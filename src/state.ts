@@ -13,7 +13,7 @@ export type Selection =
    */
   | OsmSelection
 
-export type OsmLayer = 'lighthouse' | 'wreck' | 'island'
+export type OsmLayer = 'lighthouse' | 'wreck' | 'island' | 'landmark'
 
 export interface OsmSelection {
   kind: 'osm'
@@ -53,6 +53,8 @@ export interface AtlasLayerState {
   osmWrecksNamedOnly: boolean
   wreckHeatmap: boolean
   osmIslands: boolean
+  /** Coastal forts, harbours, locks, lightships, reefs and straits from OpenStreetMap (zoom 7+). */
+  landmarks: boolean
   /** Voyage id → shown on the globe. */
   voyages: Record<string, boolean>
 }

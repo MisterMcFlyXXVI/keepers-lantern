@@ -13,6 +13,7 @@ import type { Selection } from '../state'
 import { islandKind, worldIslands } from '../utils/globalIslands'
 import { worldLighthouses } from '../utils/globalLighthouses'
 import { worldWrecks } from '../utils/globalShipwrecks'
+import { LANDMARK_LABEL, landmarkKind, landmarkSubtitle, worldLandmarks } from '../utils/globalNauticalLandmarks'
 import type { OsmFeature } from '../lib/overpass'
 
 export type SearchPick = { kind: 'selection'; selection: Selection; zoom: number } | { kind: 'treasure'; treasure: Treasure }
@@ -72,7 +73,7 @@ function staticIndex(): Result[] {
 // `_loaded` names what has been loaded, so the index is rebuilt when it changes.
 function osmIndex(_loaded: string): Result[] {
   const out: Result[] = []
-  const add = (layer: 'lighthouse' | 'wreck' | 'island', f: OsmFeature, tag: string, sub: string, words: string) => {
+  const add = (layer: 'lighthouse' | 'wreck' | 'island' | 'landmark', f: OsmFeature, tag: string, sub: string, words: string) => {
     if (!f.name) return
     out.push({
       key: `o:${layer}:${f.id}`,
@@ -85,6 +86,10 @@ function osmIndex(_loaded: string): Result[] {
   }
   for (const f of worldLighthouses.features()) add('lighthouse', f, 'Lighthouse', 'Charted light', 'lighthouse light')
   for (const f of worldWrecks.features()) add('wreck', f, 'Shipwreck', 'Charted wreck', 'wreck shipwreck')
+  for (const f of worldLandmarks.features()) {
+    const k = landmarkKind(f.tags)
+    if (k) add('landmark', f, LANDMARK_LABEL[k], landmarkSubtitle(f.tags), `${LANDMARK_LABEL[k]} landmark port fort harbour reef`)
+  }
   for (const f of worldIslands.features()) {
     const cape = islandKind(f.tags) === 'cape'
     add('island', f, cape ? 'Cape' : 'Island', cape ? 'Cape' : 'Island', 'island cape')
@@ -120,7 +125,8 @@ export function GlobalSearch({ onPick, onClose }: Props) {
   const islandsV = useSyncExternalStore(worldIslands.subscribe, worldIslands.version)
   const lightsV = useSyncExternalStore(worldLighthouses.subscribe, worldLighthouses.version)
   const wrecksV = useSyncExternalStore(worldWrecks.subscribe, worldWrecks.version)
-  const loaded = `${islandsV}:${lightsV}:${wrecksV}`
+  const landmarksV = useSyncExternalStore(worldLandmarks.subscribe, worldLandmarks.version)
+  const loaded = `${islandsV}:${lightsV}:${wrecksV}:${landmarksV}`
   const osm = useMemo(() => osmIndex(loaded), [loaded])
 
   useEffect(() => {

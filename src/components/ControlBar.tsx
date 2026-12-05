@@ -10,11 +10,13 @@ import { PIRATE_ERAS, type AtlasLayerState, type OverlaySetting, type PirateEra,
 import type { RadarStatus } from './RadarLayer'
 import type { CloudStatus } from './CloudLayer'
 import type { ShipStatus } from './LiveShipsLayer'
+import { feedBadge, realCount } from '../lib/aisSettings'
 import { dismissWelcome } from '../lib/welcome'
 import type { OverpassLoader } from '../lib/overpass'
 import { worldLighthouses } from '../utils/globalLighthouses'
 import { worldWrecks } from '../utils/globalShipwrecks'
 import { worldIslands } from '../utils/globalIslands'
+import { worldLandmarks } from '../utils/globalNauticalLandmarks'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
 import { ChevronIcon, CloseIcon, CompassIcon, LayersIcon, MenuIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
@@ -45,6 +47,8 @@ export interface AtlasControls {
   shipsOn: boolean
   setShipsOn: (v: boolean) => void
   shipStatus: ShipStatus | null
+  /** Opens the Vessel Radar Console (and turns the radar on). */
+  onOpenRadar: () => void
   onOpenStream: (id: string) => void
   layers: AtlasLayerState
   setLayers: (fn: (l: AtlasLayerState) => AtlasLayerState) => void
@@ -327,13 +331,12 @@ function WeatherSection(p: AtlasControls) {
 function shipText(s: ShipStatus | null) {
   if (!s?.on) return ''
   const sim = s.counts.simulated
-  const real = s.counts.openwaters + s.counts.digitraffic
-  const parts = [`${real.toLocaleString()} live`, `${sim} simulated`]
+  const parts = [`${realCount(s).toLocaleString()} live`, `${sim} simulated`]
   let stream: string
-  if (!s.zoomedIn) stream = 'Zoom in to 4.5+ for the live AIS stream'
+  if (!s.zoomedIn) stream = `Zoom in to ${s.minZoom}+ for the live AIS stream`
   else if (s.stream === 'connecting') stream = `Opening the ${s.windowDeg}° AIS window…`
   else if (s.stream === 'live') stream = `Live AIS · ${s.windowDeg}° × ${s.windowDeg}° window`
-  else if (s.stream === 'unavailable') stream = 'AIS stream not answering: showing Baltic AIS and the simulated fleet'
+  else if (s.stream === 'unavailable') stream = s.streamNote ? `AIS stream: ${s.streamNote}` : 'AIS stream not answering: showing Baltic AIS and the simulated fleet'
   else stream = ''
   const baltic = s.digitraffic === 'unavailable' ? 'Baltic feed offline' : ''
   return [parts.join(' · '), stream, baltic].filter(Boolean).join('\n')
@@ -351,9 +354,18 @@ function LiveAtSeaSection(p: AtlasControls) {
         />
         {p.shipsOn && (
           <p className="whitespace-pre-line pl-2 font-mono text-[0.68rem] leading-relaxed text-faint" aria-live="polite">
+            <span className="text-ink">{feedBadge(p.shipStatus)}</span>
+            {'\n'}
             {shipText(p.shipStatus)}
           </p>
         )}
+        <button
+          type="button"
+          onClick={p.onOpenRadar}
+          className="kl-touch kl-focus mb-1 ml-2 self-start rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          Radar console · search &amp; follow ships
+        </button>
         <Toggle
           label="Nautical Livestreams"
           hint="Harbour, lighthouse & shipboard cameras on the globe"
@@ -493,6 +505,13 @@ function AtlasLayersSection(p: AtlasControls) {
             />
           </div>
         )}
+        <OsmToggle
+          label="Nautical Landmarks & Ports"
+          what="forts, harbours, locks & reefs"
+          loader={worldLandmarks}
+          checked={p.layers.landmarks}
+          onChange={(v) => p.setLayers((l) => ({ ...l, landmarks: v }))}
+        />
         <Toggle
           label="Seafloor Graveyard Heatmap"
           hint="Outer Banks, Goodwin Sands, Cape Horn, the Great Lakes…"
@@ -857,7 +876,13 @@ export function DesktopControlBar(props: AtlasControls) {
             <div className="xl:hidden">
               <QuickRow p={props} theme onDone={() => setOpen('none')} />
             </div>
-            <LayerPanel {...props} />
+            <LayerPanel
+              {...props}
+              onOpenRadar={() => {
+                setOpen('none')
+                props.onOpenRadar()
+              }}
+            />
           </div>
         )}
       </div>
@@ -926,7 +951,13 @@ export function MobileControlBar(props: AtlasControls) {
           ) : (
             <>
               <QuickRow p={props} voyage pirate theme onDone={() => setOpen('none')} />
-              <LayerPanel {...props} />
+              <LayerPanel
+                {...props}
+                onOpenRadar={() => {
+                  setOpen('none')
+                  props.onOpenRadar()
+                }}
+              />
             </>
           )}
         </div>

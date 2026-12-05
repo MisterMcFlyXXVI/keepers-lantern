@@ -1,7 +1,7 @@
 import { selectionKey, type Selection } from '../state'
 import { describeSelection } from '../utils/describe'
 import { selectionPosition } from '../utils/crossovers'
-import { vesselStore, type Vessel } from './vessels'
+import { VESSEL_SOURCES, vesselStore, type Vessel } from './vessels'
 import { persistedStore } from './persisted'
 
 /**
@@ -14,7 +14,7 @@ import { persistedStore } from './persisted'
  * first time the app runs, and the old storage key is left untouched as a backup.
  */
 
-export type TreasureCategory = 'lighthouse' | 'shipwreck' | 'pirate' | 'voyage' | 'island' | 'stream' | 'vessel' | 'sky'
+export type TreasureCategory = 'lighthouse' | 'shipwreck' | 'pirate' | 'voyage' | 'island' | 'landmark' | 'stream' | 'vessel' | 'sky'
 
 export const CATEGORY_LABEL: Record<TreasureCategory, string> = {
   lighthouse: 'Lighthouse',
@@ -22,6 +22,7 @@ export const CATEGORY_LABEL: Record<TreasureCategory, string> = {
   pirate: 'Pirate Lore',
   voyage: 'Voyage',
   island: 'Island & Cape',
+  landmark: 'Landmark & Port',
   stream: 'Livestream',
   vessel: 'Vessel',
   sky: 'Sky & Sea Spot',
@@ -104,7 +105,7 @@ function isTreasure(v: unknown): v is Treasure {
 function isVessel(v: unknown): v is Vessel {
   if (!v || typeof v !== 'object') return false
   const x = v as Vessel
-  return typeof x.id === 'string' && typeof x.name === 'string' && isNum(x.lat) && isNum(x.lon) && isNum(x.time) && ['openwaters', 'digitraffic', 'simulated'].includes(x.source)
+  return typeof x.id === 'string' && typeof x.name === 'string' && isNum(x.lat) && isNum(x.lon) && isNum(x.time) && VESSEL_SOURCES.includes(x.source)
 }
 
 const isChest = (v: unknown): v is TreasureChest =>
@@ -131,7 +132,7 @@ export function categoryFor(s: Selection): TreasureCategory {
     case 'ship':
       return 'vessel'
     case 'osm':
-      return s.layer === 'lighthouse' ? 'lighthouse' : s.layer === 'wreck' ? 'shipwreck' : 'island'
+      return s.layer === 'lighthouse' ? 'lighthouse' : s.layer === 'wreck' ? 'shipwreck' : s.layer === 'landmark' ? 'landmark' : 'island'
     default:
       return 'sky'
   }

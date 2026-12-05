@@ -113,6 +113,10 @@ export function eventDateFor(s: Selection): EventDate | null {
         const d = osmDate(s.tags.start_date)
         return d ? parseEventDate(d, s.lng, 'First lit') : null
       }
+      if (s.layer === 'landmark') {
+        const d = osmDate(s.tags.start_date ?? s.tags.construction_date)
+        return d ? parseEventDate(d, s.lng, 'Built') : null
+      }
       return null
     }
     default:

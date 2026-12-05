@@ -14,6 +14,8 @@ import { KeeperNote } from './ReaderTools'
 import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
 import { SkyInspector } from './SkyInspector'
+import { MediaGallery } from './MediaGallery'
+import { galleryFor, osmGallery } from '../utils/galleryQueries'
 import { HorizonSightline } from './HorizonSightline'
 import { PlaceCard } from './PlaceCard'
 import { placeTitle, usePlace } from '../hooks/usePlace'
@@ -21,6 +23,7 @@ import type { OsmSelection, Selection } from '../state'
 import { osmDate } from '../lib/eventDate'
 import { fetchWikiSummary, type WikiSummary, type WikiTopic } from '../lib/wikipedia'
 import { islandKind } from '../utils/globalIslands'
+import { landmarkKind, landmarkSubtitle, worldLandmarks, type LandmarkKind } from '../utils/globalNauticalLandmarks'
 import { WRECK_CATEGORY, worldWrecks } from '../utils/globalShipwrecks'
 import { composeCharacter, worldLighthouses } from '../utils/globalLighthouses'
 import {
@@ -163,6 +166,7 @@ function LighthouseReading({ id }: { id: string }) {
         <Readout label="Tower" value={l.heightM ? `${l.heightM} m` : '—'} sub={l.heightM ? `${Math.round(l.heightM * 3.281)} ft` : undefined} />
         <Readout label="Focal plane" value={l.focalPlaneM ? `${l.focalPlaneM} m` : '—'} sub={l.focalPlaneM ? `${Math.round(l.focalPlaneM * 3.281)} ft` : undefined} />
       </div>
+      <MediaGallery query={galleryFor({ kind: 'lighthouse', id: l.id })} />
       <Chapter numeral="I." title="The Light">{l.story}</Chapter>
       <Chapter numeral="II." title="Wrecks & Lore">{l.wreckLore}</Chapter>
       <Position lat={l.lat} lon={l.lon} />
@@ -184,6 +188,7 @@ function WreckReading({ id }: { id: string }) {
         <span className="kl-eyebrow">Cause</span>
         <p className="mt-1 font-serif text-[1rem] italic text-ink">{w.cause}</p>
       </div>
+      <MediaGallery query={galleryFor({ kind: 'wreck', id: w.id })} />
       <Chapter numeral="I." title="The Loss">{w.narrative}</Chapter>
       <Position lat={w.lat} lon={w.lon} approx={w.approx} />
     </article>
@@ -209,6 +214,7 @@ function PirateReading({ id }: { id: string }) {
         <p className="mt-1 font-serif text-[1rem] italic text-ink">{p.figures}</p>
       </div>
       <Chapter numeral="I." title="The Account">{p.narrative}</Chapter>
+      <MediaGallery query={galleryFor({ kind: 'pirate', id: p.id })} />
       <Position lat={p.lat} lon={p.lon} />
     </article>
   )
@@ -256,6 +262,8 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
           </button>
         </div>
       </section>
+
+      <MediaGallery query={galleryFor({ kind: 'waypoint', voyageId, index })} />
 
       <Position lat={wp.lat} lon={wp.lon} />
 
@@ -359,6 +367,7 @@ function StreamReading({ id }: { id: string }) {
 
 const SOURCE_LABEL: Record<Vessel['source'], string> = {
   openwaters: 'Live AIS · OpenWaters',
+  aisstream: 'Live AIS · AISStream.io',
   digitraffic: 'Live AIS · Digitraffic (Finland)',
   simulated: 'Simulated · not a real ship',
 }
@@ -431,12 +440,14 @@ const KIND_GLYPH: Record<CrossoverKind, string> = {
   waypoint: '◈',
   stream: '◉',
   ship: '▲',
+  landmark: '✶',
 }
 
 function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: Omit<Props, 'onSelect'> & { selection: Selection }) {
   const version = useSyncExternalStore(vesselStore.subscribe, vesselStore.version)
   const lightsV = useSyncExternalStore(worldLighthouses.subscribe, worldLighthouses.version)
   const wrecksV = useSyncExternalStore(worldWrecks.subscribe, worldWrecks.version)
+  const landmarksV = useSyncExternalStore(worldLandmarks.subscribe, worldLandmarks.version)
   const origin = selectionPosition(selection, vesselStore.get)
   const lat = origin?.lat
   const lon = origin?.lon
@@ -452,11 +463,12 @@ function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: O
               charts,
               osmLighthouses: worldLighthouses.status().state === 'off' ? [] : worldLighthouses.features(),
               osmWrecks: worldWrecks.status().state === 'off' ? [] : worldWrecks.features().filter((f) => f.name),
+              osmLandmarks: worldLandmarks.status().state === 'off' ? [] : worldLandmarks.features(),
             },
           ),
     // `version` refreshes the live ships; positions are read from the store.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lat, lon, selection, charts, shipsOn, version, lightsV, wrecksV],
+    [lat, lon, selection, charts, shipsOn, version, lightsV, wrecksV, landmarksV],
   )
   if (!result) return null
   const { items, charts: chartHits } = result
@@ -572,23 +584,13 @@ function WikiChapter({ selection, topic, numeral }: { selection: OsmSelection; t
             ? 'No encyclopedia article could be found for this light. Its particulars above are as charted in OpenStreetMap’s seamark records.'
             : topic === 'wreck'
               ? 'No encyclopedia article could be found for this wreck. Its particulars above are as charted in OpenStreetMap.'
-              : 'The encyclopedia could not be reached for this place just now.'}
+              : topic === 'landmark'
+                ? 'No encyclopedia article could be found for this landmark. Its particulars above are as charted in OpenStreetMap.'
+                : 'The encyclopedia could not be reached for this place just now.'}
         </p>
       )}
       {hit && (
         <div className="flex flex-col gap-3">
-          {hit.thumbnail && (
-            <figure className="overflow-hidden rounded-lg border border-hairline bg-[#05080E]">
-              <img
-                src={hit.thumbnail.source}
-                alt={hit.title}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="max-h-[260px] w-full object-cover"
-                onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = 'none')}
-              />
-            </figure>
-          )}
           {hit.description && <p className="kl-eyebrow">{hit.description}</p>}
           <p className="font-serif text-[1.04rem] leading-relaxed text-ink/90">{hit.extract}</p>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">
@@ -597,6 +599,11 @@ function WikiChapter({ selection, topic, numeral }: { selection: OsmSelection; t
             </a>
             <span>Text CC BY-SA 4.0</span>
           </p>
+        </div>
+      )}
+      {done && !failed && (
+        <div className="mt-4">
+          <MediaGallery query={osmGallery(selection, hit)} />
         </div>
       )}
     </section>
@@ -712,7 +719,60 @@ function OsmIslandReading({ s }: { s: OsmSelection }) {
   )
 }
 
+const HERITAGE: Record<string, string> = { '1': 'World Heritage', '2': 'National monument', '3': 'Regional monument', '4': 'Local monument' }
+
+const tidy = (v: string | undefined) => v?.replace(/_/g, ' ').replace(/;/g, ' · ')
+
+function OsmLandmarkReading({ s }: { s: OsmSelection }) {
+  const t = s.tags
+  const kind = landmarkKind(t)
+  const built = osmDate(t.start_date ?? t.construction_date)
+  const facts: [string, string | undefined][] = [
+    ['Built', built ?? undefined],
+    ['Type', tidy(t.fortification_type ?? t.castle_type ?? t['seamark:harbour:category'] ?? t['ship:type'])],
+    ['Defences', tidy(t.defensive_works)],
+    ['Operator', t.operator],
+    ['Berths', t.capacity],
+    ['Lift', t['lock:height'] ? `${t['lock:height']} m` : undefined],
+    ['Depth', t.depth ? `${t.depth} m` : undefined],
+    ['Elevation', t.ele ? `${t.ele} m` : undefined],
+    ['Heritage', t.heritage ? (HERITAGE[t.heritage] ?? `Protected (level ${t.heritage})`) : undefined],
+    ['Reference', t.ref],
+    ['Note', t.description],
+  ]
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={`${landmarkSubtitle(t)} · nautical landmark`} title={s.name ?? 'Unnamed landmark'} lede={kind ? LANDMARK_LEDE[kind] : undefined} />
+      {facts.some(([, v]) => v) && (
+        <dl className="grid grid-cols-1 gap-1.5 rounded-lg border border-hairline px-3 py-2.5 sm:grid-cols-2">
+          {facts
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <div key={k} className="flex min-w-0 flex-wrap gap-x-2">
+                <dt className="kl-eyebrow">{k}</dt>
+                <dd className="min-w-0 break-words font-serif text-[0.98rem] text-ink">{v}</dd>
+              </div>
+            ))}
+        </dl>
+      )}
+      <OsmSource id={s.id} />
+      <WikiChapter selection={s} topic="landmark" numeral="I." />
+      <Position lat={s.lat} lon={s.lng} />
+    </article>
+  )
+}
+
+const LANDMARK_LEDE: Record<LandmarkKind, string> = {
+  fort: 'A coastal defence that watched these approaches.',
+  harbour: 'A harbour, haven or marina on this coast.',
+  lock: 'A lock that lifts vessels between two water levels.',
+  lightship: 'A light vessel or preserved ship.',
+  hazard: 'A charted danger to navigation.',
+  strait: 'A narrow passage between two seas or shores.',
+}
+
 function OsmReading({ s }: { s: OsmSelection }) {
+  if (s.layer === 'landmark') return <OsmLandmarkReading s={s} />
   if (s.layer === 'lighthouse') return <OsmLighthouseReading s={s} />
   if (s.layer === 'wreck') return <OsmWreckReading s={s} />
   return <OsmIslandReading s={s} />
@@ -750,6 +810,12 @@ function sightFrom(s: Selection): { eyeM: number; skipKey: string | null } | nul
     }
     case 'osm': {
       if (s.layer === 'wreck') return null
+      if (s.layer === 'landmark') {
+        const h = parseFloat(s.tags.ele ?? '')
+        const k = landmarkKind(s.tags)
+        if (k === 'hazard' || k === 'strait' || k === 'lock') return null
+        return { eyeM: Number.isFinite(h) && h > 0 ? Math.min(h + 10, 2000) : k === 'fort' ? 15 : 3, skipKey: `osm:${s.id}` }
+      }
       const raw = s.layer === 'lighthouse' ? (s.tags['seamark:light:height'] ?? s.tags.height) : s.tags.ele
       const h = parseFloat(raw ?? '')
       return { eyeM: Number.isFinite(h) && h > 0 ? Math.min(h, 2000) : s.layer === 'lighthouse' ? 15 : 2, skipKey: `osm:${s.id}` }

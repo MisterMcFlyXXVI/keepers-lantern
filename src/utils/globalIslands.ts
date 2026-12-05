@@ -6,7 +6,7 @@ import { createOverpassLoader, elementPosition, pickTags, type OsmElement, type 
  * history rather than a bare name.
  */
 
-const KEEP = /^(name(:en)?|place|natural|wikipedia|wikidata|ele|population)$/
+const KEEP = /^(name(:en)?|place|natural|wikipedia|wikidata|wikimedia_commons|image|ele|population)$/
 
 function parse(el: OsmElement): OsmFeature | null {
   const at = elementPosition(el)

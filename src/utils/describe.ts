@@ -1,3 +1,4 @@
+import { landmarkSubtitle } from './globalNauticalLandmarks'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream } from '../data/livestreams'
 import { PIRATE_SITES } from '../data/pirates'
@@ -41,6 +42,7 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
       return { title: v?.name ?? 'Vessel', subtitle: v?.source === 'simulated' ? 'Simulated vessel' : 'Vessel (last fix)' }
     }
     case 'osm': {
+      if (s.layer === 'landmark') return { title: s.name ?? 'Unnamed landmark', subtitle: `${landmarkSubtitle(s.tags)} · OpenStreetMap` }
       const what = s.layer === 'lighthouse' ? 'Lighthouse' : s.layer === 'wreck' ? 'Charted wreck' : s.tags.natural === 'cape' ? 'Cape' : 'Island'
       const fallback = s.layer === 'lighthouse' ? 'Unnamed light' : s.layer === 'wreck' ? 'Unnamed wreck' : 'Unnamed island'
       return { title: s.name ?? fallback, subtitle: `${what} · OpenStreetMap` }
