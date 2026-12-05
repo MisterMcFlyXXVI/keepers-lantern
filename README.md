@@ -78,6 +78,14 @@ sw/sw.template.js      service worker, filled in with the build's file list
   layers and the Live Vessel Radar) and **D. Time-Travel Antique Charts & Spyglass**.
 - **Desktops** keep the same presets and sections in the panel under the layers
   button.
+- **The camera keeps clear of the reading panel** (`lib/cameraPadding.ts`). Every move
+  to a place (voyage Next / Previous, Guided Voyages, search, Surprise Me, Saved
+  Treasures' Fly there, crossovers, the radar) is padded by the panel: on phones by the
+  sheet's height (peek about 116 px, half about 52% of the screen, full about 72%) and
+  the top bar, on desktops by the 452 px drawer. A pin tapped where the panel is about
+  to cover it slides into view. Stepping a voyage with the sheet at full eases it to
+  half, so the ship can be seen moving. Closing the drawer eases the globe back to the
+  centre of the screen.
 
 ### The globe
 - Starfield, atmosphere glow and a live solar terminator with civil, nautical and

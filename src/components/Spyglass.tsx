@@ -52,8 +52,11 @@ export function Spyglass({ map, chart, bounds, opacity, compact }: Props) {
     })
     lensMapRef.current = lens
     const sync = () =>
-      lens.jumpTo({ center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() })
+      // The main map's padding moves its centre off the middle of the screen (the reading
+      // panel covers part of it); the lens must use the same padding to stay aligned.
+      lens.jumpTo({ center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), padding: map.getPadding() })
     const resize = () => lens.resize()
+    sync()
     map.on('move', sync)
     map.on('resize', resize)
     return () => {

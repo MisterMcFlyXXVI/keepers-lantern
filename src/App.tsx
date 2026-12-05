@@ -1,5 +1,5 @@
-import type { Map as MLMap } from 'maplibre-gl'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { Map as MLMap, PaddingOptions } from 'maplibre-gl'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AtlasLayers } from './components/AtlasLayers'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
@@ -33,6 +33,7 @@ import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
 import { vesselStore } from './lib/vessels'
 import { selectionPosition } from './utils/crossovers'
+import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
 import { surprisePick } from './lib/surprise'
@@ -50,6 +51,12 @@ function useStoredState<T extends string>(key: string, fallback: T, allowed: rea
   })
   useEffect(() => localStorage.setItem(key, value), [key, value])
   return [value, setValue] as const
+}
+
+/** Room around a chart fitted to the view: the panel's padding plus a margin. */
+function chartPadding(p: PaddingOptions): PaddingOptions {
+  const m = 40
+  return { top: (p.top ?? 0) + m, bottom: (p.bottom ?? 0) + m, left: (p.left ?? 0) + m, right: (p.right ?? 0) + m }
 }
 
 export default function App() {
@@ -169,23 +176,80 @@ export default function App() {
     setChartTrouble(title)
   }, [])
 
+  // The panel as the camera code last saw it; updated at once by select(), so a
+  // flight started in the same tap uses the snap point the sheet is moving to.
+  const snapRef = useRef(snap)
+  const drawerOpenRef = useRef(drawerOpen)
+  useEffect(() => {
+    snapRef.current = snap
+    drawerOpenRef.current = drawerOpen
+  }, [snap, drawerOpen])
+
+  // Keep the camera's padding in step with the panel. Closing eases the globe back to
+  // the centre of the screen. Opening or dragging the sheet slides the selected place
+  // into view if the panel would cover it; otherwise the view stays where it is. A
+  // flight already under way carries its own padding and is left alone.
+  useEffect(() => {
+    if (!map) return
+    const pad = cameraPadding(isDesktop, drawerOpen, snap)
+    const now = map.getPadding()
+    const same = (['top', 'bottom', 'left', 'right'] as const).every((k) => Math.abs((now[k] ?? 0) - (pad[k] ?? 0)) < 1)
+    if (!drawerOpen) {
+      if (!same) map.easeTo({ padding: NO_PADDING, duration: 350 })
+      return
+    }
+    if (map.isMoving()) return
+    const target = selection ? selectionPosition(selection, vesselStore.get) : null
+    const box = map.getContainer()
+    const w = box.clientWidth
+    const h = box.clientHeight
+    if (target && hiddenByPanel(map.project([target.lon, target.lat]), pad, w, h)) {
+      map.easeTo({ center: [target.lon, target.lat], padding: pad, duration: 700 })
+    } else if (!same) {
+      // Same view, new padding: the point now in the middle of the open area becomes the centre.
+      const x = (pad.left ?? 0) + (w - (pad.left ?? 0) - (pad.right ?? 0)) / 2
+      const y = (pad.top ?? 0) + (h - (pad.top ?? 0) - (pad.bottom ?? 0)) / 2
+      const c = map.unproject([x, y])
+      const back = map.project(c)
+      // Over open space (beyond the globe's edge) keep the centre and only change the padding.
+      map.jumpTo(Math.hypot(back.x - x, back.y - y) < 2 ? { center: c, padding: pad } : { padding: pad })
+    }
+  }, [map, isDesktop, drawerOpen, snap, selection])
+
+  /**
+   * Opens a reading. Returns the camera padding for the panel as it will be, so a
+   * caller that flies the camera itself keeps the place clear of the panel.
+   *
+   * On phones the sheet rises from peek to half. Stepping a voyage (fly to a
+   * waypoint) with the sheet at full eases it to half, so the ship can be seen
+   * moving to the next stop. `sheet` forces a snap point.
+   */
   const select = useCallback(
-    (s: Selection, fly = false, zoom?: number) => {
+    (s: Selection, fly = false, zoom?: number, sheet?: SheetSnap): PaddingOptions => {
       setSelection(s)
       setView('reading')
       setDrawerOpen(true)
+      drawerOpenRef.current = true
       dismissWelcome()
-      setSnap((cur) => (cur === 'peek' ? 'half' : cur))
+      const cur = snapRef.current
+      const next: SheetSnap = sheet ?? (cur === 'peek' || (cur === 'full' && fly && s.kind === 'waypoint') ? 'half' : cur)
+      if (next !== cur) {
+        snapRef.current = next
+        setSnap(next)
+      }
+      const padding = cameraPadding(isDesktop, true, next)
       const target = selectionPosition(s, vesselStore.get)
       if (fly && map && target) {
         map.easeTo({
           center: [target.lon, target.lat],
           duration: zoom ? 1600 : 900,
+          padding,
           ...(zoom ? { zoom: Math.max(map.getZoom(), zoom) } : {}),
         })
       }
+      return padding
     },
-    [map],
+    [map, isDesktop],
   )
 
   const flyToChart = useCallback(
@@ -203,11 +267,11 @@ export default function App() {
             [bounds[0], bounds[1]],
             [bounds[2], bounds[3]],
           ],
-          { padding: isDesktop ? { top: 90, bottom: 60, left: 60, right: drawerOpen ? 500 : 60 } : 40, duration: 2200, maxZoom: 13 },
+          { padding: chartPadding(cameraPadding(isDesktop, drawerOpenRef.current, snapRef.current)), duration: 2200, maxZoom: 13 },
         )
       }
     },
-    [map, isDesktop, drawerOpen, allCharts],
+    [map, isDesktop, allCharts],
   )
 
   /** Asks Allmaps for period charts covering the centre of the view and adds the ones whose tiles load. */
@@ -259,15 +323,14 @@ export default function App() {
       setTourStop(i)
       setSuggestOpen(false)
       if (stop.voyageId) setLayers((l) => ({ ...l, voyages: { ...l.voyages, [stop.voyageId!]: true } }))
-      select(stop.selection)
-      if (!isDesktop) setSnap('half')
+      const padding = select(stop.selection, false, undefined, isDesktop ? undefined : 'half')
       const chartReady = stop.chart && charts.some((c) => c.id === stop.chart!.id)
       if (stop.chart && chartReady) {
         flyToChart(stop.chart.id)
         setChartOpacity(stop.chart.opacity)
       } else {
         const at = selectionPosition(stop.selection, vesselStore.get)
-        if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: stop.zoom, duration: 2600, essential: true })
+        if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: stop.zoom, duration: 2600, padding, essential: true })
       }
       if (stop.showSky) {
         // Scroll only the reading pane (scrollIntoView would also shift the page under the globe),
@@ -337,7 +400,7 @@ export default function App() {
   /** Flies to a saved treasure's camera, restores its chart and opens its reading. */
   const openTreasure = useCallback(
     (t: Treasure) => {
-      select(t.selection)
+      const padding = select(t.selection)
       if (t.chartId && charts.some((c) => c.id === t.chartId)) {
         setChartId(t.chartId)
         setChartOpacity((o) => (o < 0.15 ? 0.85 : o))
@@ -348,6 +411,7 @@ export default function App() {
         bearing: t.camera.bearing ?? map.getBearing(),
         pitch: t.camera.pitch ?? map.getPitch(),
         duration: 2400,
+        padding,
         essential: true,
       })
     },
@@ -362,9 +426,9 @@ export default function App() {
     const pick = surprisePick(Math.random, visitKey(selection))
     if (!pick) return
     if (pick.selection.kind === 'osm') setLayers((l) => ({ ...l, landmarks: true }))
-    select(pick.selection)
+    const padding = select(pick.selection)
     const at = selectionPosition(pick.selection, vesselStore.get)
-    if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: pick.zoom, duration: 3200, curve: 1.6, essential: true })
+    if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: pick.zoom, duration: 3200, curve: 1.6, padding, essential: true })
   }, [select, map, selection, setLayers])
 
   const onSearchPick = useCallback(
@@ -375,9 +439,9 @@ export default function App() {
         setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: true } }))
       }
       if (p.selection.kind === 'stream') setLayers((l) => ({ ...l, livestreams: true }))
-      select(p.selection)
+      const padding = select(p.selection)
       const at = selectionPosition(p.selection, vesselStore.get)
-      if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: p.zoom, duration: 2400, essential: true })
+      if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: p.zoom, duration: 2400, padding, essential: true })
     },
     [openTreasure, select, map, setLayers],
   )
