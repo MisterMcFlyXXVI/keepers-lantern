@@ -171,3 +171,14 @@ export function lightAnimation(character: string): string {
   }
   return `${p.key} ${p.period}s linear infinite`
 }
+
+/** Brightness and colour of a pattern at a moment, for lights drawn on the map canvas. */
+export function lightLevelAt(p: LightPattern, seconds: number): { level: number; color: string } {
+  let t = ((seconds % p.period) + p.period) % p.period
+  for (const ph of p.phases) {
+    if (t < ph.dur) return { level: ph.level, color: ph.color }
+    t -= ph.dur
+  }
+  const last = p.phases[p.phases.length - 1]
+  return { level: last.level, color: last.color }
+}

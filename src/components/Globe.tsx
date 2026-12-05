@@ -12,6 +12,7 @@ import {
 } from '../lib/basemaps'
 import { TWILIGHT_BANDS, terminatorBands } from '../lib/terminator'
 import { loadWireframe } from '../lib/wireframe'
+import { osmAt } from '../lib/osmHit'
 import { shipAt } from '../lib/vessels'
 import type { WeatherState } from '../state'
 import type { Theme } from '../App'
@@ -124,9 +125,12 @@ export function Globe(props: Props) {
       if (e.sourceId === `src-${health.current.base}` && e.tile) health.current.loads++
     })
 
+    // Development only: lets the browser tests drive the globe. Stripped from production builds.
+    if (import.meta.env.DEV) Reflect.set(window, '__klMap', map)
+
     map.on('click', (e) => {
       // Ships are drawn on the map canvas; their own click handler opens them.
-      if (shipAt(map, e.point)) return
+      if (shipAt(map, e.point) || osmAt(map, e.point)) return
       latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat })
     })
 

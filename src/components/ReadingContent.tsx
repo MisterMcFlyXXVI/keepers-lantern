@@ -12,7 +12,12 @@ import { describeLight, sunFrom } from '../lib/terminator'
 import { vesselStore, type Vessel } from '../lib/vessels'
 import { KeeperNote } from './ReaderTools'
 import { SkyInspector } from './SkyInspector'
-import type { Selection } from '../state'
+import type { OsmSelection, Selection } from '../state'
+import { osmDate } from '../lib/eventDate'
+import { fetchWikiSummary, type WikiSummary, type WikiTopic } from '../lib/wikipedia'
+import { islandKind } from '../utils/globalIslands'
+import { WRECK_CATEGORY, worldWrecks } from '../utils/globalShipwrecks'
+import { composeCharacter, worldLighthouses } from '../utils/globalLighthouses'
 import {
   CROSSOVER_RADIUS_NM,
   findCrossovers,
@@ -181,7 +186,8 @@ const KIND_LABEL: Record<PirateKind, string> = {
   haven: 'Pirate haven',
   battle: 'Battle & capture',
   treasure: 'Treasure',
-  route: 'Treasure route',
+  route: 'Sea route',
+  justice: 'Trial, pardon & gallows',
 }
 
 function PirateReading({ id }: { id: string }) {
@@ -389,6 +395,8 @@ const KIND_GLYPH: Record<CrossoverKind, string> = {
 
 function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: Omit<Props, 'onSelect'> & { selection: Selection }) {
   const version = useSyncExternalStore(vesselStore.subscribe, vesselStore.version)
+  const lightsV = useSyncExternalStore(worldLighthouses.subscribe, worldLighthouses.version)
+  const wrecksV = useSyncExternalStore(worldWrecks.subscribe, worldWrecks.version)
   const origin = selectionPosition(selection, vesselStore.get)
   const lat = origin?.lat
   const lon = origin?.lon
@@ -396,10 +404,19 @@ function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: O
     () =>
       lat === undefined || lon === undefined
         ? null
-        : findCrossovers({ lat, lon }, { exclude: selection, vessels: shipsOn ? vesselStore.all() : [], charts }),
+        : findCrossovers(
+            { lat, lon },
+            {
+              exclude: selection,
+              vessels: shipsOn ? vesselStore.all() : [],
+              charts,
+              osmLighthouses: worldLighthouses.status().state === 'off' ? [] : worldLighthouses.features(),
+              osmWrecks: worldWrecks.status().state === 'off' ? [] : worldWrecks.features().filter((f) => f.name),
+            },
+          ),
     // `version` refreshes the live ships; positions are read from the store.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lat, lon, selection, charts, shipsOn, version],
+    [lat, lon, selection, charts, shipsOn, version, lightsV, wrecksV],
   )
   if (!result) return null
   const { items, charts: chartHits } = result
@@ -459,6 +476,181 @@ function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: O
   )
 }
 
+
+/* ------------------------------------------------------------ OpenStreetMap */
+
+/** Wikipedia's summary of the place, with its picture, or a plain note when there is none. */
+function WikiChapter({ selection, topic, numeral }: { selection: OsmSelection; topic: WikiTopic; numeral: string }) {
+  const [state, setState] = useState<{ key: string; hit: WikiSummary | null } | null>(null)
+  const key = `${selection.layer}:${selection.id}`
+  useEffect(() => {
+    let live = true
+    fetchWikiSummary(key, selection.tags, selection.name, topic).then((hit) => live && setState({ key, hit }))
+    return () => {
+      live = false
+    }
+  }, [key, selection.tags, selection.name, topic])
+  const done = state?.key === key
+  const hit = done ? state.hit : null
+  return (
+    <section className="border-t border-hairline pt-5" aria-label="History from Wikipedia" aria-busy={!done}>
+      <div className="mb-1.5 flex items-baseline gap-3">
+        <span className="font-display text-[1.05rem] font-semibold text-accent">{numeral}</span>
+        <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">{hit ? hit.title : 'History'}</h3>
+      </div>
+      {!done && <p className="font-serif text-[0.98rem] italic text-muted">Consulting the encyclopedia…</p>}
+      {done && !hit && (
+        <p className="font-serif text-[0.98rem] italic leading-relaxed text-muted">
+          {topic === 'lighthouse'
+            ? 'No encyclopedia article could be found for this light. Its particulars above are as charted in OpenStreetMap’s seamark records.'
+            : topic === 'wreck'
+              ? 'No encyclopedia article could be found for this wreck. Its particulars above are as charted in OpenStreetMap.'
+              : 'The encyclopedia could not be reached for this place just now.'}
+        </p>
+      )}
+      {hit && (
+        <div className="flex flex-col gap-3">
+          {hit.thumbnail && (
+            <figure className="overflow-hidden rounded-lg border border-hairline bg-[#05080E]">
+              <img
+                src={hit.thumbnail.source}
+                alt={hit.title}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="max-h-[260px] w-full object-cover"
+                onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = 'none')}
+              />
+            </figure>
+          )}
+          {hit.description && <p className="kl-eyebrow">{hit.description}</p>}
+          <p className="font-serif text-[1.04rem] leading-relaxed text-ink/90">{hit.extract}</p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">
+            <a href={hit.url} target="_blank" rel="noopener noreferrer" className="kl-focus text-accent hover:underline">
+              Read on Wikipedia →
+            </a>
+            <span>Text CC BY-SA 4.0</span>
+          </p>
+        </div>
+      )}
+    </section>
+  )
+}
+
+const num = (v: string | undefined) => {
+  const n = parseFloat(v ?? '')
+  return Number.isFinite(n) ? n : undefined
+}
+
+function OsmSource({ id }: { id: string }) {
+  return (
+    <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">
+      Charted in{' '}
+      <a href={`https://www.openstreetmap.org/${id}`} target="_blank" rel="noopener noreferrer" className="kl-focus text-accent hover:underline">
+        OpenStreetMap
+      </a>{' '}
+      · © OpenStreetMap contributors, ODbL
+    </p>
+  )
+}
+
+function OsmLighthouseReading({ s }: { s: OsmSelection }) {
+  const t = s.tags
+  const light = (k: string) => t[`seamark:light:${k}`] ?? t[`seamark:light:1:${k}`]
+  const character = composeCharacter(t)
+  const range = num(light('range'))
+  const height = num(light('height'))
+  const period = num(light('period'))
+  const sectors = new Set(Object.keys(t).map((k) => k.match(/^seamark:light:(\d+):/)?.[1]).filter(Boolean)).size
+  const lit = osmDate(t.start_date)
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={`Lighthouse · ${t.operator ?? 'charted light'}`} title={s.name ?? 'Unnamed light'} />
+      {character ? (
+        <LiveLamp character={character} />
+      ) : (
+        <p className="rounded-lg border border-hairline px-3 py-2.5 font-serif text-[0.95rem] italic text-muted">
+          No light characteristic is charted for this tower{t['disused:man_made'] || t.ruins ? '; it is recorded as disused' : ''}.
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <Readout label="Range" value={range !== undefined ? `${range} nm` : '—'} sub={range !== undefined ? `${(range * 1.852).toFixed(1)} km` : undefined} />
+        <Readout label="Light height" value={height !== undefined ? `${height} m` : '—'} sub={height !== undefined ? `${Math.round(height * 3.281)} ft` : undefined} />
+        <Readout label="Period" value={period !== undefined ? `${period} s` : '—'} sub={light('group') ? `group ${light('group')}` : undefined} />
+        <Readout label="Colour" value={(light('colour') ?? '—').replace(/;/g, ' / ')} sub={sectors > 1 ? `${sectors} sectors` : undefined} />
+        <Readout label="Established" value={lit ?? '—'} />
+        <Readout label="Tower" value={num(t.height) !== undefined ? `${num(t.height)} m` : '—'} />
+      </div>
+      <OsmSource id={s.id} />
+      <WikiChapter selection={s} topic="lighthouse" numeral="I." />
+      <Position lat={s.lat} lon={s.lng} />
+    </article>
+  )
+}
+
+function OsmWreckReading({ s }: { s: OsmSelection }) {
+  const t = s.tags
+  const lost = osmDate(t['wreck:date_sunk'])
+  const depth = num(t['wreck:depth']) ?? num(t['seamark:wreck:value_of_sounding'])
+  const category = WRECK_CATEGORY[t['seamark:wreck:category'] ?? ''] ?? t['seamark:wreck:category']
+  const facts: [string, string | undefined][] = [
+    ['Vessel type', t['wreck:type']],
+    ['Cargo', t['wreck:cargo']],
+    ['Visible at low tide', t['wreck:visible_at_low_tide'] ?? t['wreck:visible_at_high_tide']],
+    ['Note', t.description ?? t.inscription],
+  ]
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={t.historic === 'wreck' ? 'Historic wreck' : 'Charted wreck'} title={s.name ?? 'Unnamed wreck'} lede={category} />
+      <div className="grid grid-cols-2 gap-2">
+        <Readout label="Lost" value={lost ?? t['wreck:date_sunk'] ?? '—'} />
+        <Readout label="Depth" value={depth !== undefined ? `${depth} m` : '—'} sub={depth !== undefined ? `${Math.round(depth * 3.281)} ft` : undefined} />
+      </div>
+      {facts.some(([, v]) => v) && (
+        <dl className="flex flex-col gap-1.5 rounded-lg border border-hairline px-3 py-2.5">
+          {facts
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <div key={k} className="flex flex-wrap gap-x-2">
+                <dt className="kl-eyebrow">{k}</dt>
+                <dd className="font-serif text-[0.98rem] text-ink">{v}</dd>
+              </div>
+            ))}
+        </dl>
+      )}
+      <OsmSource id={s.id} />
+      <WikiChapter selection={s} topic="wreck" numeral="I." />
+      <Position lat={s.lat} lon={s.lng} />
+    </article>
+  )
+}
+
+const ISLAND_WORD = { island: 'Island', archipelago: 'Archipelago', cape: 'Historic cape' }
+
+function OsmIslandReading({ s }: { s: OsmSelection }) {
+  const kind = islandKind(s.tags)
+  const ele = num(s.tags.ele)
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={ISLAND_WORD[kind]} title={s.name ?? 'Unnamed island'} />
+      {(ele !== undefined || s.tags.population) && (
+        <div className="grid grid-cols-2 gap-2">
+          <Readout label="Highest point" value={ele !== undefined ? `${ele} m` : '—'} />
+          <Readout label="Population" value={s.tags.population ? Number(s.tags.population).toLocaleString() : '—'} />
+        </div>
+      )}
+      <WikiChapter selection={s} topic="island" numeral="I." />
+      <OsmSource id={s.id} />
+      <Position lat={s.lat} lon={s.lng} />
+    </article>
+  )
+}
+
+function OsmReading({ s }: { s: OsmSelection }) {
+  if (s.layer === 'lighthouse') return <OsmLighthouseReading s={s} />
+  if (s.layer === 'wreck') return <OsmWreckReading s={s} />
+  return <OsmIslandReading s={s} />
+}
+
 /* ------------------------------------------------------------ dispatcher */
 
 function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSelect: Props['onSelect']; shipsOn: boolean }) {
@@ -477,6 +669,8 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
       return <StreamReading id={selection.id} />
     case 'ship':
       return <ShipReading id={selection.id} lat={selection.lat} lng={selection.lng} shipsOn={shipsOn} />
+    case 'osm':
+      return <OsmReading s={selection} />
   }
 }
 

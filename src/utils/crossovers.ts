@@ -5,6 +5,7 @@ import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint } from '../lib/curves'
+import type { OsmFeature } from '../lib/overpass'
 import type { Vessel } from '../lib/vessels'
 import { selectionKey, type Selection } from '../state'
 
@@ -104,6 +105,8 @@ export function selectionPosition(s: Selection, vessels?: (id: string) => Vessel
       const v = vessels?.(s.id)
       return v ? { lat: v.lat, lon: v.lon } : { lat: s.lat, lon: s.lng }
     }
+    case 'osm':
+      return { lat: s.lat, lon: s.lng }
   }
 }
 
@@ -138,7 +141,8 @@ const PIRATE_KIND: Record<string, string> = {
   haven: 'Pirate haven',
   battle: 'Pirate battle',
   treasure: 'Pirate treasure',
-  route: 'Pirate route',
+  route: 'Sea route',
+  justice: 'Trial & pardon',
 }
 
 interface Options {
@@ -149,6 +153,9 @@ interface Options {
   charts?: ChartFootprint[]
   /** At most this many live ships, nearest first, so a busy port does not drown the rest. */
   maxShips?: number
+  /** Lights and wrecks streamed from OpenStreetMap for the coast in view. */
+  osmLighthouses?: OsmFeature[]
+  osmWrecks?: OsmFeature[]
 }
 
 export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverResult {
@@ -214,6 +221,33 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
   }
   ships.sort((a, b) => a.distanceNm - b.distanceNm)
   items.push(...ships.slice(0, opts.maxShips ?? 6))
+
+  // OpenStreetMap lights and wrecks: the nearest few of each, so a charted coast
+  // does not bury the featured entries.
+  const osm = (list: OsmFeature[] | undefined, layer: 'lighthouse' | 'wreck', label: string, fallback: string) => {
+    const near: Crossover[] = []
+    for (const f of list ?? []) {
+      const key = `osm:${f.id}`
+      if (key === skip) continue
+      const distanceNm = haversineNm(origin, f)
+      if (distanceNm > radius) continue
+      near.push({
+        key,
+        kind: layer,
+        selection: { kind: 'osm', layer, id: f.id, lng: f.lon, lat: f.lat, name: f.name, tags: f.tags },
+        title: f.name ?? fallback,
+        subtitle: label,
+        lat: f.lat,
+        lon: f.lon,
+        distanceNm,
+        bearing: bearingDeg(origin, f),
+      })
+    }
+    near.sort((a, b) => a.distanceNm - b.distanceNm)
+    items.push(...near.slice(0, 8))
+  }
+  osm(opts.osmLighthouses, 'lighthouse', 'Lighthouse · OpenStreetMap', 'Unnamed light')
+  osm(opts.osmWrecks, 'wreck', 'Charted wreck · OpenStreetMap', 'Unnamed wreck')
 
   items.sort((a, b) => a.distanceNm - b.distanceNm || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
 

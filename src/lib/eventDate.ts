@@ -104,7 +104,29 @@ export function eventDateFor(s: Selection): EventDate | null {
       const wp = v?.route.filter(isWaypoint)[s.index]
       return wp ? parseEventDate(wp.date, wp.lon, `${v!.ship} here`) : null
     }
+    case 'osm': {
+      if (s.layer === 'wreck') {
+        const d = osmDate(s.tags['wreck:date_sunk'] ?? s.tags.start_date)
+        return d ? parseEventDate(d, s.lng, 'Lost') : null
+      }
+      if (s.layer === 'lighthouse') {
+        const d = osmDate(s.tags.start_date)
+        return d ? parseEventDate(d, s.lng, 'First lit') : null
+      }
+      return null
+    }
     default:
       return null
   }
+}
+
+/** OSM dates ("1912-04-15", "1912-04", "1912", "~1850") in the atlas's written form. */
+export function osmDate(v: string | undefined): string | null {
+  if (!v) return null
+  const m = v.trim().match(/^(~|c\.\s*)?(\d{3,4})(?:-(\d{2}))?(?:-(\d{2}))?$/)
+  if (!m) return null
+  const month = m[3] ? MONTHS[Number(m[3]) - 1] : undefined
+  if (m[3] && !month) return null
+  const parts = [m[4] ? String(Number(m[4])) : '', month ? month[0].toUpperCase() + month.slice(1) : '', m[2]].filter(Boolean)
+  return `${m[1] ? 'c. ' : ''}${parts.join(' ')}`
 }

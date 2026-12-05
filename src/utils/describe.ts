@@ -40,5 +40,10 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
       const v = vesselStore.get(s.id)
       return { title: v?.name ?? 'Vessel', subtitle: v?.source === 'simulated' ? 'Simulated vessel' : 'Vessel (last fix)' }
     }
+    case 'osm': {
+      const what = s.layer === 'lighthouse' ? 'Lighthouse' : s.layer === 'wreck' ? 'Charted wreck' : s.tags.natural === 'cape' ? 'Cape' : 'Island'
+      const fallback = s.layer === 'lighthouse' ? 'Unnamed light' : s.layer === 'wreck' ? 'Unnamed wreck' : 'Unnamed island'
+      return { title: s.name ?? fallback, subtitle: `${what} · OpenStreetMap` }
+    }
   }
 }

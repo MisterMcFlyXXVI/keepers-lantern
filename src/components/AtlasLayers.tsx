@@ -7,12 +7,13 @@ import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint, routeLine, smoothLine } from '../lib/curves'
 import { lighthousePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
-import { selectionKey, type AtlasLayerState, type Selection } from '../state'
+import { inPirateEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 
 interface Props {
   map: MLMap
   layers: AtlasLayerState
   pirateMode: boolean
+  pirateEra: PirateEra
   selection: Selection | null
   onSelect: (s: Selection) => void
 }
@@ -24,13 +25,15 @@ interface PinEntry {
   group: 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream'
   voyageId?: string
   isPirate?: boolean
+  /** Years covered, for the Pirate Era filter. */
+  years?: [number, number]
 }
 
 const VOYAGE_SOURCE = 'atlas-voyages'
 const PIRATE_ROUTE_SOURCE = 'atlas-pirate-routes'
 
 /** Owns every curated pin and line on the globe; renders no React DOM itself. */
-export function AtlasLayers({ map, layers, pirateMode, selection, onSelect }: Props) {
+export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onSelect }: Props) {
   const pins = useRef(new Map<string, PinEntry>())
   const onSelectRef = useRef(onSelect)
   useEffect(() => {
@@ -49,10 +52,15 @@ export function AtlasLayers({ map, layers, pirateMode, selection, onSelect }: Pr
       add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id })), group: 'lighthouse' }, [l.lon, l.lat], 'bottom')
     }
     for (const w of SHIPWRECKS) {
-      add(`wreck:${w.id}`, { el: wreckPin(w.name, !!w.isPirate, () => select({ kind: 'wreck', id: w.id })), group: 'wreck', isPirate: w.isPirate }, [w.lon, w.lat])
+      const y = Number(String(w.date).match(/\d{4}/)?.[0])
+      add(
+        `wreck:${w.id}`,
+        { el: wreckPin(w.name, !!w.isPirate, () => select({ kind: 'wreck', id: w.id })), group: 'wreck', isPirate: w.isPirate, years: y ? [y, y] : undefined },
+        [w.lon, w.lat],
+      )
     }
     for (const p of PIRATE_SITES) {
-      add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate' }, [p.lon, p.lat])
+      add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years }, [p.lon, p.lat])
     }
     for (const c of LIVESTREAMS) {
       add(`stream:${c.id}`, { el: streamPin(c.name, () => select({ kind: 'stream', id: c.id })), group: 'stream' }, [c.lon, c.lat])
@@ -98,7 +106,7 @@ export function AtlasLayers({ map, layers, pirateMode, selection, onSelect }: Pr
         type: 'FeatureCollection',
         features: PIRATE_SITES.filter((p) => p.path).map((p) => ({
           type: 'Feature',
-          properties: { id: p.id },
+          properties: { id: p.id, treasure: p.routeStyle === 'treasure' },
           geometry: { type: 'LineString', coordinates: smoothLine(p.path!) },
         })),
       },
@@ -108,14 +116,18 @@ export function AtlasLayers({ map, layers, pirateMode, selection, onSelect }: Pr
       type: 'line',
       source: PIRATE_ROUTE_SOURCE,
       layout: { visibility: 'none', 'line-cap': 'round' },
-      paint: { 'line-color': '#D9B062', 'line-width': 8, 'line-blur': 7, 'line-opacity': 0.35 },
+      paint: { 'line-color': ['case', ['get', 'treasure'], '#C9D6E3', '#D9B062'], 'line-width': 8, 'line-blur': 7, 'line-opacity': 0.35 },
     })
     map.addLayer({
       id: 'pirate-route-line',
       type: 'line',
       source: PIRATE_ROUTE_SOURCE,
       layout: { visibility: 'none', 'line-cap': 'round' },
-      paint: { 'line-color': '#D9B062', 'line-width': 2.2, 'line-dasharray': [1, 2.2] },
+      paint: {
+        'line-color': ['case', ['get', 'treasure'], '#C9D6E3', '#D9B062'],
+        'line-width': ['case', ['get', 'treasure'], 1.8, 2.2],
+        'line-dasharray': [1, 2.2],
+      },
     })
 
     // Hide pins on the far side of the globe. A point that projects to the screen
@@ -171,11 +183,11 @@ export function AtlasLayers({ map, layers, pirateMode, selection, onSelect }: Pr
           dim = pirateMode
           break
         case 'wreck':
-          visible = layers.shipwrecks || (pirateMode && !!p.isPirate)
+          visible = layers.shipwrecks || (pirateMode && !!p.isPirate && inPirateEra(p.years, pirateEra))
           dim = pirateMode && !p.isPirate
           break
         case 'pirate':
-          visible = pirateMode
+          visible = pirateMode && inPirateEra(p.years, pirateEra)
           break
         case 'waypoint':
           visible = !!layers.voyages[p.voyageId!]
@@ -198,10 +210,12 @@ export function AtlasLayers({ map, layers, pirateMode, selection, onSelect }: Pr
     }
     map.setPaintProperty('voyage-line', 'line-opacity', pirateMode ? 0.3 : 0.95)
     map.setPaintProperty('voyage-glow', 'line-opacity', pirateMode ? 0.08 : 0.35)
+    const routes = PIRATE_SITES.filter((r) => r.path && inPirateEra(r.years, pirateEra)).map((r) => r.id)
     for (const id of ['pirate-route-glow', 'pirate-route-line']) {
       map.setLayoutProperty(id, 'visibility', pirateMode ? 'visible' : 'none')
+      map.setFilter(id, ['in', ['get', 'id'], ['literal', routes]])
     }
-  }, [map, layers, pirateMode, selection])
+  }, [map, layers, pirateMode, pirateEra, selection])
 
   return null
 }

@@ -58,7 +58,10 @@ export interface Shipwreck {
   isPirate?: boolean
 }
 
-export type PirateKind = 'haven' | 'battle' | 'treasure' | 'route'
+export type PirateKind = 'haven' | 'battle' | 'treasure' | 'route' | 'justice'
+
+/** Where in the world a pirate history belongs. */
+export type PirateRegion = 'caribbean' | 'atlantic' | 'mediterranean' | 'indian' | 'eastern' | 'pacific'
 
 export interface PirateSite {
   id: string
@@ -69,8 +72,13 @@ export interface PirateSite {
   lon: number
   figures: string
   narrative: string
-  /** For routes: the course as [lon, lat] pairs. */
+  /** First and last year the entry covers, for the era filter. */
+  years: [number, number]
+  region: PirateRegion
+  /** For routes: the course as [lon, lat] pairs (longitudes may run past ±180 to cross the Pacific). */
   path?: [number, number][]
+  /** Treasure-fleet lanes are drawn in silver; pirate courses in brass. */
+  routeStyle?: 'treasure' | 'pirate'
 }
 
 export type StreamGroup = 'fixed' | 'shipboard'

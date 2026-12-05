@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AtlasLayers } from './components/AtlasLayers'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
+import { OsmLayers } from './components/OsmLayers'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { ChartSuggestion } from './components/ChartSuggestion'
 import { WelcomeCard } from './components/WelcomeCard'
@@ -26,7 +27,7 @@ import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
 import { vesselStore } from './lib/vessels'
 import { selectionPosition } from './utils/crossovers'
-import type { AtlasLayerState, Selection, WeatherState } from './state'
+import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
 
 export type Theme = 'night' | 'vellum'
 
@@ -70,9 +71,16 @@ export default function App() {
     lighthouses: true,
     shipwrecks: true,
     livestreams: true,
+    osmLighthouses: false,
+    osmWrecks: false,
+    osmWrecksNamedOnly: true,
+    wreckHeatmap: false,
+    osmIslands: false,
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
   const [pirateMode, setPirateModeRaw] = useState(false)
+  const [pirateEra, setPirateEra] = useState<PirateEra>('all')
+  const [panelOpen, setPanelOpen] = useState(false)
   const [suggestOpen, setSuggestOpen] = useState(false)
 
   const [chartId, setChartId] = useState<string | null>(null)
@@ -265,6 +273,9 @@ export default function App() {
     },
     pirateMode,
     setPirateMode,
+    pirateEra,
+    setPirateEra,
+    onPanelOpen: setPanelOpen,
     charts,
     chartId,
     flyToChart,
@@ -324,7 +335,8 @@ export default function App() {
             onSelect={select}
             onStatus={setShipStatus}
           />
-          <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} selection={selection} onSelect={select} />
+          <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
+          <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
           <ChartLayer
             map={map}
             chart={activeChart}
@@ -341,7 +353,7 @@ export default function App() {
 
       {!suggestOpen && !drawerOpen && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
 
-      {suggestOpen && charts.some((c) => c.pirateNote) && (
+      {suggestOpen && !panelOpen && charts.some((c) => c.pirateNote) && (
         <ChartSuggestion
           charts={charts.filter((c) => c.pirateNote)}
           onFly={flyToChart}

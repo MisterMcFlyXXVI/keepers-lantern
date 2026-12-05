@@ -53,6 +53,36 @@ npm run build    # production build into dist/
 - Installable app tile: `public/apple-touch-icon.png` (180), `icon-192.png`,
   `icon-512.png`, `favicon.png` and `manifest.webmanifest` (standalone, `#0B131E`)
 
+### The worldwide atlas (OpenStreetMap, no keys)
+
+Two tiers: the hand-written entries above are the brass **Featured** pins and are
+always shown; OpenStreetMap fills in the rest of the world as you zoom in. All of
+it is switched on in Map & Overlays → Atlas Layers & Filters.
+
+- **All World Lighthouses (OSM Seamarks)** (`src/utils/globalLighthouses.ts`):
+  `man_made=lighthouse` and `seamark:type=light_major` from zoom 6. Each light's
+  `seamark:light:*` tags become a chart characteristic, so it blinks at its real
+  cadence on the canvas.
+- **All Charted Shipwrecks** (`src/utils/globalShipwrecks.ts`): `historic=wreck` and
+  `seamark:type=wreck` from zoom 6. **Named Wrecks Only** is on by default and
+  filters on the server.
+- **Seafloor Graveyard Heatmap**: a glow over notorious ship traps.
+- **Islands & Historic Capes** (`src/utils/globalIslands.ts`): islands,
+  archipelagos and capes that carry a Wikipedia or Wikidata link, from zoom 5.5.
+- Queries go to the Overpass API (`src/lib/overpass.ts`). The view is split into
+  fixed grid cells; only unseen cells are asked for (debounced, one request at a
+  time, backing off when Overpass is busy), and loaded cells are kept for the visit.
+- Clicking a streamed feature opens its reading: the charted particulars, a
+  history and photo from Wikipedia's REST summary API (`src/lib/wikipedia.ts`:
+  the feature's `wikipedia` tag, then `wikidata`, then a name match checked against
+  the topic) with a plain fallback, the Sky & Sea inspector and crossovers.
+- OpenStreetMap entries can be starred into the Logbook. Each one keeps its own
+  name and tags, so it reopens on a later visit.
+- The **Pirate Era Filter** adds an era pill bar under the control bar: All Eras,
+  1650–1700 Buccaneers, 1700–1730 Golden Age, 1790–1820 Eastern Seas.
+
+Data © OpenStreetMap contributors (ODbL). Wikipedia text CC BY-SA 4.0.
+
 ### Resilience
 
 - Every live feed (Open-Meteo, RainViewer, Wayback catalogue, Digitraffic, Allmaps) goes
@@ -70,7 +100,8 @@ npm run build    # production build into dist/
 | `lighthouses.ts` | 25 lights with built year, height, focal plane, chart light characteristic, story and wreck lore. Pins flash at each light's real rhythm (`src/lib/lightCharacter.ts`). |
 | `voyages.ts` | Beagle, Endurance, Cutty Sark (1872 tea race), Magellan–Elcano and Mayflower, with numbered stops and paraphrased log précis. |
 | `shipwrecks.ts` | 25 wrecks; `isPirate: true` marks pirate wrecks, `approx: true` marks generalised positions. |
-| `pirates.ts` | 18 havens, battles, treasure sites and two sea routes, shown by the Pirate Era filter. |
+| `pirates.ts` | 55 entries: Caribbean buccaneers and the golden age, the Barbary corsairs, the Indian Ocean Pirate Round and the Red Flag Fleet, plus the Flota de Indias and Manila Galleon lanes (silver). Each has a year span for the era pills. |
+| `shipTraps.ts` | Weighted points for the Seafloor Graveyard heatmap (Outer Banks, Goodwin Sands, Cape Horn, the Great Lakes and others). |
 | `livestreams.ts` | 14 cameras in two groups (fixed harbour & lighthouse; shipboard & expedition). Each links to the broadcaster's own page; add an `embedUrl` to play one inside the drawer. |
 | `historicCharts.ts` | Time-Travel Charts: three Allmaps maps (title and extent read live from Allmaps) and two USGS historical topographic views. Any that cannot be reached are hidden for that visit. |
 

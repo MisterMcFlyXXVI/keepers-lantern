@@ -518,3 +518,11 @@ body {
   stroke: #e9c46a;
   stroke-width: 1.5;
 }
+
+/* Horizontal pill rows scroll without a visible bar. */
+.kl-no-scrollbar {
+  scrollbar-width: none;
+}
+.kl-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

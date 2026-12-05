@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { HistoricChart } from '../data/historicCharts'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
@@ -6,11 +6,15 @@ import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from '../lib/basemaps'
-import type { AtlasLayerState, OverlaySetting, WeatherState } from '../state'
+import { PIRATE_ERAS, type AtlasLayerState, type OverlaySetting, type PirateEra, type WeatherState } from '../state'
 import type { RadarStatus } from './RadarLayer'
 import type { CloudStatus } from './CloudLayer'
 import type { ShipStatus } from './LiveShipsLayer'
 import { dismissWelcome } from '../lib/welcome'
+import type { OverpassLoader } from '../lib/overpass'
+import { worldLighthouses } from '../utils/globalLighthouses'
+import { worldWrecks } from '../utils/globalShipwrecks'
+import { worldIslands } from '../utils/globalIslands'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
 import { ChevronIcon, CloseIcon, LayersIcon, MoonIcon, PirateIcon, SunIcon } from './icons'
@@ -44,6 +48,8 @@ export interface AtlasControls {
   onShowVoyage: (voyageId: string) => void
   pirateMode: boolean
   setPirateMode: (v: boolean) => void
+  pirateEra: PirateEra
+  setPirateEra: (e: PirateEra) => void
   charts: (HistoricChart & { displayTitle: string })[]
   chartId: string | null
   flyToChart: (id: string) => void
@@ -54,6 +60,8 @@ export interface AtlasControls {
   setSpyglass: (v: boolean) => void
   /** A passing note (a chart or base map that isn't reaching the browser), stacked under the bar. */
   notice?: ReactNode
+  /** Told when a drop-down panel opens or closes, so floating cards can step aside. */
+  onPanelOpen?: (open: boolean) => void
 }
 
 /* ---------------------------------------------------------------- pieces */
@@ -373,6 +381,65 @@ function LiveAtSeaSection(p: AtlasControls) {
   )
 }
 
+/** The Pirate Era pill bar, shown under the control bar while the filter is on. */
+function EraPills({ era, setEra }: { era: PirateEra; setEra: (e: PirateEra) => void }) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Pirate era"
+      className="kl-glass kl-no-scrollbar mt-2 flex gap-1 overflow-x-auto overscroll-x-contain rounded-full p-1"
+    >
+      {PIRATE_ERAS.map((e) => {
+        const on = e.id === era
+        return (
+          <button
+            key={e.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => setEra(e.id)}
+            className={`kl-focus min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] transition-colors ${
+              on ? 'bg-[#D9B062] text-[#1A140C]' : 'text-muted hover:bg-accent-soft hover:text-ink'
+            }`}
+          >
+            {e.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** A switch for a layer streamed from OpenStreetMap, with its loading state as the hint. */
+function OsmToggle({
+  label,
+  what,
+  loader,
+  checked,
+  onChange,
+}: {
+  label: string
+  what: string
+  loader: OverpassLoader
+  checked: boolean
+  onChange: (v: boolean) => void
+}) {
+  useSyncExternalStore(loader.subscribe, loader.version)
+  const st = loader.status()
+  const hint = !checked
+    ? 'OpenStreetMap · loads as you zoom to a coast'
+    : st.state === 'zoom-in'
+      ? 'Zoom in closer to a coast to chart them'
+      : st.state === 'loading'
+        ? 'Reading the coast from OpenStreetMap…'
+        : st.state === 'busy'
+          ? `OpenStreetMap is busy · ${st.count.toLocaleString()} shown, trying again shortly`
+          : st.state === 'ready'
+            ? `${st.count.toLocaleString()} ${what} charted so far`
+            : 'OpenStreetMap'
+  return <Toggle label={label} hint={hint} checked={checked} onChange={onChange} />
+}
+
 function AtlasLayersSection(p: AtlasControls) {
   const setVoyage = (id: string, on: boolean) => p.setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: on } }))
   return (
@@ -385,16 +452,53 @@ function AtlasLayersSection(p: AtlasControls) {
           onChange={p.setPirateMode}
         />
         <Toggle
-          label="Lighthouses of the World"
-          hint={`${LIGHTHOUSES.length} lights · flashing at their true cadence`}
+          label="Featured Historic Beacons"
+          hint={`${LIGHTHOUSES.length} brass lights · flashing at their true cadence`}
           checked={p.layers.lighthouses}
           onChange={(v) => p.setLayers((l) => ({ ...l, lighthouses: v }))}
         />
+        <OsmToggle
+          label="All World Lighthouses (OSM Seamarks)"
+          what="lights"
+          loader={worldLighthouses}
+          checked={p.layers.osmLighthouses}
+          onChange={(v) => p.setLayers((l) => ({ ...l, osmLighthouses: v }))}
+        />
         <Toggle
-          label="Shipwrecks"
-          hint={`${SHIPWRECKS.length} iconic wrecks`}
+          label="Featured Historic Wrecks"
+          hint={`${SHIPWRECKS.length} iconic wrecks in brass`}
           checked={p.layers.shipwrecks}
           onChange={(v) => p.setLayers((l) => ({ ...l, shipwrecks: v }))}
+        />
+        <OsmToggle
+          label="All Charted Shipwrecks"
+          what={p.layers.osmWrecksNamedOnly ? 'named wrecks' : 'wrecks'}
+          loader={worldWrecks}
+          checked={p.layers.osmWrecks}
+          onChange={(v) => p.setLayers((l) => ({ ...l, osmWrecks: v }))}
+        />
+        {p.layers.osmWrecks && (
+          <div className="pl-5">
+            <Toggle
+              label="Named Wrecks Only"
+              hint="Hides unnamed charted obstructions"
+              checked={p.layers.osmWrecksNamedOnly}
+              onChange={(v) => p.setLayers((l) => ({ ...l, osmWrecksNamedOnly: v }))}
+            />
+          </div>
+        )}
+        <Toggle
+          label="Seafloor Graveyard Heatmap"
+          hint="Outer Banks, Goodwin Sands, Cape Horn, the Great Lakes…"
+          checked={p.layers.wreckHeatmap}
+          onChange={(v) => p.setLayers((l) => ({ ...l, wreckHeatmap: v }))}
+        />
+        <OsmToggle
+          label="Islands & Historic Capes"
+          what="islands & capes"
+          loader={worldIslands}
+          checked={p.layers.osmIslands}
+          onChange={(v) => p.setLayers((l) => ({ ...l, osmIslands: v }))}
         />
         <div className="kl-eyebrow mt-3 mb-1 px-1">Historic voyages</div>
         {VOYAGES.map((v) => {
@@ -588,13 +692,18 @@ function OverlaysButton({ open, onToggle, compact }: { open: boolean; onToggle: 
 /** Desktop: floating translucent bar anchored top-left. */
 export function DesktopControlBar(props: AtlasControls) {
   const [open, setOpen] = useState<OpenPanel>('none')
+  const { onPanelOpen } = props
+  useEffect(() => onPanelOpen?.(open !== 'none'), [open, onPanelOpen])
   const toggle = (panel: OpenPanel) => {
     dismissWelcome() // the visitor has set out; the welcome note would sit under the panel
     setOpen((o) => (o === panel ? 'none' : panel))
   }
   return (
     <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[750px]">
-      <div className={`kl-glass flex flex-col rounded-2xl ${props.notice ? 'max-h-[calc(100dvh-140px)]' : 'max-h-[calc(100dvh-24px)]'}`}>
+      <div
+        className="kl-glass flex flex-col rounded-2xl"
+        style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 52 : 0) + (props.notice ? 116 : 0)}px)` }}
+      >
         <div className="flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
           <Brand />
           <div className="flex items-center gap-1.5">
@@ -616,6 +725,7 @@ export function DesktopControlBar(props: AtlasControls) {
           </div>
         )}
       </div>
+      {props.pirateMode && <EraPills era={props.pirateEra} setEra={props.setPirateEra} />}
       {props.notice}
     </header>
   )
@@ -624,6 +734,8 @@ export function DesktopControlBar(props: AtlasControls) {
 /** Mobile: compact floating pill with drop-down cards. */
 export function MobileControlBar(props: AtlasControls) {
   const [open, setOpen] = useState<OpenPanel>('none')
+  const { onPanelOpen } = props
+  useEffect(() => onPanelOpen?.(open !== 'none'), [open, onPanelOpen])
   const toggle = (panel: OpenPanel) => {
     dismissWelcome() // the visitor has set out; the welcome note would sit under the panel
     setOpen((o) => (o === panel ? 'none' : panel))
@@ -651,10 +763,11 @@ export function MobileControlBar(props: AtlasControls) {
         </div>
       </div>
       {open !== 'none' && (
-        <div className={`kl-glass mt-2 overflow-y-auto overscroll-contain rounded-2xl px-3 py-2 ${props.notice ? 'max-h-[58dvh]' : 'max-h-[72dvh]'}`}>
+        <div className={`kl-glass mt-2 overflow-y-auto overscroll-contain rounded-2xl px-3 py-2 ${props.notice ? 'max-h-[58dvh]' : props.pirateMode ? 'max-h-[64dvh]' : 'max-h-[72dvh]'}`}>
           {open === 'imagery' ? <ImageryPicker {...props} /> : <LayerPanel {...props} />}
         </div>
       )}
+      {props.pirateMode && <EraPills era={props.pirateEra} setEra={props.setPirateEra} />}
       {props.notice}
     </header>
   )
