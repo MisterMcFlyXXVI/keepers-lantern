@@ -65,7 +65,7 @@ export interface AtlasControls {
   notice?: ReactNode
   /** Told when a drop-down panel opens or closes, so floating cards can step aside. */
   onPanelOpen?: (open: boolean) => void
-  /** Starts (or ends) the narrated Voyage of the Week. */
+  /** Starts (or ends) a narrated Guided Voyage. */
   onStartVoyage?: () => void
   voyageActive?: boolean
 }
@@ -702,7 +702,7 @@ function QuickRow({ p, voyage, pirate, theme, onDone }: { p: AtlasControls; voya
           <span className="text-accent">
             <CompassIcon />
           </span>
-          {p.voyageActive ? 'End Guided Voyage' : 'Start Guided Voyage'}
+          Guided Voyages
         </button>
       )}
       {pirate && (
@@ -771,8 +771,8 @@ function VoyageButton({ p, compact }: { p: AtlasControls; compact?: boolean }) {
         p.onStartVoyage?.()
       }}
       aria-pressed={p.voyageActive}
-      aria-label={p.voyageActive ? 'End Guided Voyage' : 'Start Guided Voyage'}
-      title={p.voyageActive ? 'End Guided Voyage' : 'Start Guided Voyage'}
+      aria-label="Guided Voyages"
+      title={p.voyageActive ? 'Guided Voyages: press to end the voyage' : 'Guided Voyages: start a narrated tour'}
       className={`kl-touch kl-focus inline-flex items-center justify-center gap-2 rounded-full transition-colors ${
         compact ? '' : 'border xl:pl-2.5 xl:pr-3.5'
       } ${p.voyageActive ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'}`}
@@ -780,8 +780,7 @@ function VoyageButton({ p, compact }: { p: AtlasControls; compact?: boolean }) {
       <CompassIcon />
       {!compact && (
         <span className="hidden whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.12em] xl:inline">
-          <span className="2xl:hidden">{p.voyageActive ? 'End' : 'Voyage'}</span>
-          <span className="hidden 2xl:inline">{p.voyageActive ? 'End Voyage' : 'Start Guided Voyage'}</span>
+          Guided Voyages
         </span>
       )}
     </button>
@@ -817,14 +816,14 @@ export function DesktopControlBar(props: AtlasControls) {
   const openSearch = useCallback(() => setOpen('search'), [])
   useSlashToSearch(openSearch)
   return (
-    <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[790px] 2xl:w-[1030px]">
+    <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[806px] 2xl:w-[1030px]">
       <div
         className="kl-glass flex flex-col rounded-2xl"
         style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 52 : 0) + (props.notice ? 116 : 0)}px)` }}
       >
         <div className="flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
           <Brand />
-          <div className="flex items-center gap-1 xl:gap-1.5">
+          <div className="flex items-center gap-1 2xl:gap-1.5">
             <VoyageButton p={props} />
             <PirateToggle pirateMode={props.pirateMode} setPirateMode={props.setPirateMode} />
             <ImageryButton p={props} open={open === 'imagery'} onToggle={() => toggle('imagery')} />
@@ -902,7 +901,7 @@ export function MobileControlBar(props: AtlasControls) {
             type="button"
             onClick={() => toggle('overlays')}
             aria-expanded={open === 'overlays'}
-            aria-label="Menu: guided voyage, pirate era, theme, chart & imagery, map & overlays"
+            aria-label="Menu: guided voyages, pirate era, theme, chart & imagery, map & overlays"
             title="Menu"
             className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full transition-colors ${
               open === 'overlays' ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-accent-soft'

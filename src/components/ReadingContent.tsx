@@ -11,6 +11,8 @@ import { lightAnimation, parseCharacter } from '../lib/lightCharacter'
 import { describeLight, sunFrom } from '../lib/terminator'
 import { vesselStore, type Vessel } from '../lib/vessels'
 import { KeeperNote } from './ReaderTools'
+import { useStore } from '../lib/persisted'
+import { treasures } from '../lib/treasures'
 import { SkyInspector } from './SkyInspector'
 import { HorizonSightline } from './HorizonSightline'
 import { PlaceCard } from './PlaceCard'
@@ -139,7 +141,7 @@ function PointReading({ lat, lng }: { lat: number; lng: number }) {
         title={title ?? 'An Unwritten Reach'}
         lede={title ? undefined : 'A position marked by the keeper’s lantern. The chart is fixed; its stories have yet to be set in type.'}
       />
-      <PlaceCard ctx={ctx} />
+      <PlaceCard ctx={ctx} onRetry={ctx.retry} />
       <Position lat={lat} lon={lng} />
       <p className="font-mono text-[0.72rem] tabular-nums text-faint">
         {lat.toFixed(5)}, {(((((lng + 180) % 360) + 360) % 360) - 180).toFixed(5)}
@@ -366,7 +368,11 @@ function ShipReading({ id, lat, lng, shipsOn }: { id: string; lat: number; lng: 
   const live = useSyncExternalStore(vesselStore.subscribe, () => vesselStore.get(id))
   const [last, setLast] = useState<Vessel | undefined>(live)
   if (live && live !== last) setLast(live)
-  const v = live ?? last
+  // A ship saved in Treasures keeps a snapshot, shown once the ship itself is gone.
+  const chest = useStore(treasures)
+  const saved = useMemo(() => Object.values(chest).find((t) => t.selection.kind === 'ship' && t.selection.id === id), [chest, id])
+  const snapshot = !live && !last ? saved?.vessel : undefined
+  const v = live ?? last ?? snapshot
   if (!v) {
     return (
       <article className="flex flex-col gap-6 pb-6">
@@ -379,6 +385,12 @@ function ShipReading({ id, lat, lng, shipsOn }: { id: string; lat: number; lng: 
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={SOURCE_LABEL[v.source]} title={v.name} lede={[v.shipType, v.destination && `bound ${v.destination}`].filter(Boolean).join(' · ') || undefined} />
+      {snapshot && saved && (
+        <p className="-mt-3 rounded-lg border border-accent/60 px-3 py-2 font-serif text-[0.9rem] italic text-muted">
+          Saved snapshot from {new Date(saved.savedAt).toISOString().slice(0, 10)}. This ship is not on the radar now, so its last saved
+          position, course and route are shown.
+        </p>
+      )}
       {v.source === 'simulated' && (
         <p className="-mt-3 rounded-lg border border-hairline px-3 py-2 font-serif text-[0.9rem] italic text-muted">
           A stand-in that sails a real shipping lane at a plausible speed, so the radar is never empty. Zoom in to 4.5 or closer for live AIS where it is available.
@@ -394,7 +406,15 @@ function ShipReading({ id, lat, lng, shipsOn }: { id: string; lat: number; lng: 
         <span className="kl-eyebrow">Navigational status</span>
         <p className="mt-1 font-serif text-[1rem] italic text-ink">{v.navStatus ?? 'Not reported'}</p>
         <p className="mt-1 font-mono text-[0.68rem] text-faint" aria-live="polite">
-          {live ? (age < 1 ? 'Fix under a minute old' : `Fix ${age} min old`) : shipsOn ? 'Out of range: showing the last fix' : 'Radar off: showing the last fix'}
+          {live
+            ? age < 1
+              ? 'Fix under a minute old'
+              : `Fix ${age} min old`
+            : snapshot
+              ? `Saved fix from ${new Date(v.time).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+              : shipsOn
+                ? 'Out of range: showing the last fix'
+                : 'Radar off: showing the last fix'}
         </p>
       </div>
       <Position lat={v.lat} lon={v.lon} />
@@ -499,19 +519,35 @@ function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: O
 
 /* ------------------------------------------------------------ OpenStreetMap */
 
+export function RetryButton({ onRetry, label = 'Retry' }: { onRetry: () => void; label?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onRetry}
+      className="kl-touch kl-focus rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+    >
+      ↻ {label}
+    </button>
+  )
+}
+
 /** Wikipedia's summary of the place, with its picture, or a plain note when there is none. */
 function WikiChapter({ selection, topic, numeral }: { selection: OsmSelection; topic: WikiTopic; numeral: string }) {
-  const [state, setState] = useState<{ key: string; hit: WikiSummary | null } | null>(null)
+  const [state, setState] = useState<{ key: string; hit: WikiSummary | null; failed: boolean } | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const key = `${selection.layer}:${selection.id}`
   useEffect(() => {
     let live = true
-    fetchWikiSummary(key, selection.tags, selection.name, topic).then((hit) => live && setState({ key, hit }))
+    fetchWikiSummary(key, selection.tags, selection.name, topic)
+      .then((hit) => live && setState({ key, hit, failed: false }))
+      .catch(() => live && setState({ key, hit: null, failed: true }))
     return () => {
       live = false
     }
-  }, [key, selection.tags, selection.name, topic])
+  }, [key, selection.tags, selection.name, topic, attempt])
   const done = state?.key === key
   const hit = done ? state.hit : null
+  const failed = done && state.failed
   return (
     <section className="border-t border-hairline pt-5" aria-label="History from Wikipedia" aria-busy={!done}>
       <div className="mb-1.5 flex items-baseline gap-3">
@@ -519,7 +555,18 @@ function WikiChapter({ selection, topic, numeral }: { selection: OsmSelection; t
         <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">{hit ? hit.title : 'History'}</h3>
       </div>
       {!done && <p className="font-serif text-[0.98rem] italic text-muted">Consulting the encyclopedia…</p>}
-      {done && !hit && (
+      {failed && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-serif text-[0.98rem] italic leading-relaxed text-muted">Wikipedia could not be reached just now.</p>
+          <RetryButton
+            onRetry={() => {
+              setState(null)
+              setAttempt((n) => n + 1)
+            }}
+          />
+        </div>
+      )}
+      {done && !hit && !failed && (
         <p className="font-serif text-[0.98rem] italic leading-relaxed text-muted">
           {topic === 'lighthouse'
             ? 'No encyclopedia article could be found for this light. Its particulars above are as charted in OpenStreetMap’s seamark records.'

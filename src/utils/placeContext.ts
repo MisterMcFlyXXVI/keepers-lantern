@@ -1,5 +1,9 @@
+import { continentOf } from '../data/continents'
+import { oceanAt, seaAt } from '../data/seaRegions'
+import { landAt, type LandFix } from '../lib/landLookup'
 import { fetchWithTimeout } from '../lib/net'
 import { elementPosition } from '../lib/overpass'
+import { nominatimReverse, type NominatimResult } from './nominatimQueue'
 import { overpassQuery } from './overpassQueue'
 import { fetchWikiSummary, type WikiSummary } from '../lib/wikipedia'
 import { bearingDeg, haversineNm } from './crossovers'
@@ -8,9 +12,12 @@ import { bearingDeg, haversineNm } from './crossovers'
  * Tap-anywhere context: where on Earth a point is, what rises or lies near it,
  * and who has held it. Three free, key-less sources:
  *
- *  - BigDataCloud's client-side reverse geocoder: country, region, continent,
- *    and the named waters (ocean, marginal sea, strait, gulf) it reports in
- *    `localityInfo.informative`.
+ *  - On the device: land or sea, the nearest coast and whose it is (Natural Earth
+ *    outlines, lib/landLookup.ts), and the named sea and ocean at sea
+ *    (data/seaRegions.ts). Approximate, but never unavailable.
+ *  - OpenStreetMap's Nominatim reverse geocoder, through a 1.1 s queue
+ *    (nominatimQueue.ts), for the country, region, town and island on land and
+ *    close inshore. Not asked about open sea, where it has nothing to say.
  *  - OpenStreetMap (Overpass): mountain ranges, ridges, named seas and charted
  *    undersea areas within 75 nautical miles.
  *  - Wikipedia's REST summary for the most specific place matched, and Wikidata
@@ -42,6 +49,10 @@ export interface PlaceFacts {
   locality?: string
   continent?: string
   island?: NamedArea
+  /** The place Nominatim matched (town, county…), with its Wikidata item. */
+  place?: NamedArea
+  /** Nominatim could not be reached: names below the country are missing and worth asking for again. */
+  partial?: boolean
 }
 
 export interface NearbyFeature {
@@ -76,76 +87,72 @@ function waterKind(name: string, description = ''): WaterKind | null {
   return null
 }
 
-interface BdcEntry {
-  name?: string
-  description?: string
-  order?: number
-  adminLevel?: number
-  wikidataId?: string
-  isoCode?: string
-}
-
-interface BdcResponse {
-  countryName?: string
-  countryCode?: string
-  principalSubdivision?: string
-  city?: string
-  locality?: string
-  continent?: string
-  localityInfo?: { administrative?: BdcEntry[]; informative?: BdcEntry[] }
-}
-
-export function parsePlace(j: BdcResponse): PlaceFacts {
-  const admin = j.localityInfo?.administrative ?? []
-  const info = j.localityInfo?.informative ?? []
+/** What a point is, from the on-device land and sea lookup plus Nominatim's answer (if any). */
+export function composePlace(lat: number, lon: number, fix: LandFix, nom: NominatimResult | null, nominatimFailed = false): PlaceFacts {
+  const atSea = !fix.onLand
+  const coastNm = fix.nearest?.nm ?? Infinity
+  const a = nom?.address ?? {}
   const waters: Water[] = []
-  let maritimeZone: NamedArea | undefined
-  let island: NamedArea | undefined
-  let continent = j.continent || undefined
-  for (const e of info) {
-    if (!e.name) continue
-    const d = e.description ?? ''
-    if (/exclusive economic zone|territorial (sea|waters)|maritime boundar/i.test(`${e.name} ${d}`)) {
-      maritimeZone ??= { name: e.name, description: d, wikidataId: e.wikidataId }
-      continue
-    }
-    if (/^continent\b/i.test(d) || /\bcontinent$/i.test(d)) {
-      continent ??= e.name
-      continue
-    }
-    if (/time ?zone|utc[+−-]/i.test(`${e.name} ${d}`)) continue
-    if (/\b(island|islet|atoll|archipelago)\b/i.test(d) && !island) {
-      island = { name: e.name, description: d, wikidataId: e.wikidataId }
-      continue
-    }
-    const kind = waterKind(e.name, d)
-    if (kind && !waters.some((w) => w.name === e.name)) waters.push({ kind, name: e.name, description: d, wikidataId: e.wikidataId })
+  const region = atSea ? seaAt(lat, lon) : undefined
+  if (atSea) {
+    if (region) waters.push({ kind: region.kind, name: region.name })
+    if (!region?.enclosed) waters.push({ kind: 'ocean', name: oceanAt(lat, lon) })
+  } else if (nom?.category === 'natural' && nom.name && ['water', 'bay', 'strait'].includes(nom.type ?? '')) {
+    waters.push({ kind: (waterKind(nom.name) ?? 'water') as WaterKind, name: nom.name, wikidataId: nom.extratags?.wikidata })
   }
-  waters.sort((a, b) => WATER_ORDER.indexOf(a.kind) - WATER_ORDER.indexOf(b.kind))
+  waters.sort((x, y) => WATER_ORDER.indexOf(x.kind) - WATER_ORDER.indexOf(y.kind))
 
-  const country = admin.find((a) => a.adminLevel === 2) ?? (j.countryName ? { name: j.countryName } : undefined)
-  const region = admin.find((a) => a.adminLevel === 4) ?? (j.principalSubdivision ? { name: j.principalSubdivision } : undefined)
-  const countryName = country?.name || j.countryName
+  const isIsland = ['island', 'islet', 'archipelago'].includes(nom?.addresstype ?? nom?.type ?? '')
+  const island: NamedArea | undefined =
+    isIsland && nom?.name
+      ? { name: nom.name, wikidataId: nom.extratags?.wikidata }
+      : a.island
+        ? { name: a.island }
+        : a.archipelago
+          ? { name: a.archipelago }
+          : undefined
+
+  const lake = !!region?.lake
+  const inshore = atSea && !lake && coastNm <= 12
+  const countryName = a.country ?? (atSea ? (inshore ? fix.nearest?.country : undefined) : fix.onLand)
+  const regionName = a.state ?? a.region ?? a.province
+  const locality = a.city ?? a.town ?? a.village ?? a.municipality ?? a.hamlet ?? a.county
+  const zoneOwner = lake ? undefined : fix.nearest?.country
+  let maritimeZone: NamedArea | undefined
+  if (inshore && zoneOwner) maritimeZone = { name: `Territorial sea of ${zoneOwner} (approx.)`, description: 'Within 12 nautical miles of the coast' }
+  else if (atSea && zoneOwner && coastNm <= 200)
+    maritimeZone = { name: `the exclusive economic zone of ${zoneOwner} (approx.)`, description: 'Within 200 nautical miles of the coast' }
+
   return {
-    internationalWaters: !countryName,
+    internationalWaters: atSea && !inshore && !lake,
     maritimeZone,
     waters,
-    country: countryName ? { name: countryName, description: country?.description, wikidataId: country?.wikidataId, code: j.countryCode } : undefined,
-    region: region?.name && region.name !== countryName ? { name: region.name, description: region.description, wikidataId: region.wikidataId } : undefined,
-    locality: j.city || j.locality || undefined,
-    continent: continent || undefined,
+    country: countryName ? { name: countryName, code: a.country_code?.toUpperCase() } : undefined,
+    region: regionName && regionName !== countryName ? { name: regionName } : undefined,
+    locality,
+    continent: atSea && !inshore ? undefined : continentOf(a.country_code),
     island,
+    place: nom?.name && !isIsland ? { name: nom.name, wikidataId: nom.extratags?.wikidata } : undefined,
+    partial: nominatimFailed || undefined,
   }
 }
 
 export async function fetchPlace(lat: number, lon: number, signal?: AbortSignal): Promise<PlaceFacts> {
   const lng = ((((lon + 180) % 360) + 360) % 360) - 180
-  const url =
-    `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(5)}` +
-    `&longitude=${lng.toFixed(5)}&localityLanguage=en`
-  const res = await fetchWithTimeout(url, { timeout: 10_000, signal })
-  if (!res.ok) throw new Error(`BigDataCloud ${res.status}`)
-  return parsePlace((await res.json()) as BdcResponse)
+  const fix = await landAt(lat, lng)
+  // Nominatim is asked only on land and close inshore: out at sea it has no address to give.
+  const ask = !!fix.onLand || (fix.nearest?.nm ?? Infinity) <= 12
+  let nom: NominatimResult | null = null
+  let failed = false
+  if (ask) {
+    try {
+      nom = await nominatimReverse(lat, lng, signal)
+    } catch (e) {
+      if (signal?.aborted) throw e
+      failed = true
+    }
+  }
+  return composePlace(lat, lng, fix, nom, failed)
 }
 
 /* ------------------------------------------------------------ physiography */
@@ -260,7 +267,7 @@ export async function fetchSovereignty(qid: string, signal?: AbortSignal): Promi
   return out.sort((a, b) => (a.start ?? a.end ?? 9999) - (b.start ?? b.end ?? 9999))
 }
 
-/** The Wikidata item whose rulers are most telling: the island, else the region, else the country. */
+/** The Wikidata item whose rulers are most telling: the island, else the matched place, region or country. */
 export function sovereigntySubject(p: PlaceFacts): NamedArea | undefined {
-  return [p.island, p.region, p.country].find((a) => a?.wikidataId)
+  return [p.island, p.place, p.region, p.country].find((a) => a?.wikidataId)
 }

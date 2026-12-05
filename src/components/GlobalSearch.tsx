@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
 import { PIRATE_SITES } from '../data/pirates'
@@ -11,6 +11,9 @@ import { useStore } from '../lib/persisted'
 import { CATEGORY_LABEL, treasures, type Treasure } from '../lib/treasures'
 import type { Selection } from '../state'
 import { islandKind, worldIslands } from '../utils/globalIslands'
+import { worldLighthouses } from '../utils/globalLighthouses'
+import { worldWrecks } from '../utils/globalShipwrecks'
+import type { OsmFeature } from '../lib/overpass'
 
 export type SearchPick = { kind: 'selection'; selection: Selection; zoom: number } | { kind: 'treasure'; treasure: Treasure }
 
@@ -65,6 +68,30 @@ function staticIndex(): Result[] {
   return out
 }
 
+/** Named OpenStreetMap lighthouses, wrecks, islands and capes loaded on the map so far. */
+// `_loaded` names what has been loaded, so the index is rebuilt when it changes.
+function osmIndex(_loaded: string): Result[] {
+  const out: Result[] = []
+  const add = (layer: 'lighthouse' | 'wreck' | 'island', f: OsmFeature, tag: string, sub: string, words: string) => {
+    if (!f.name) return
+    out.push({
+      key: `o:${layer}:${f.id}`,
+      label: f.name,
+      sub: `${sub} · OpenStreetMap`,
+      tag,
+      haystack: `${f.name} ${words}`,
+      pick: { kind: 'selection', selection: { kind: 'osm', layer, id: f.id, lng: f.lon, lat: f.lat, name: f.name, tags: f.tags }, zoom: 9 },
+    })
+  }
+  for (const f of worldLighthouses.features()) add('lighthouse', f, 'Lighthouse', 'Charted light', 'lighthouse light')
+  for (const f of worldWrecks.features()) add('wreck', f, 'Shipwreck', 'Charted wreck', 'wreck shipwreck')
+  for (const f of worldIslands.features()) {
+    const cape = islandKind(f.tags) === 'cape'
+    add('island', f, cape ? 'Cape' : 'Island', cape ? 'Cape' : 'Island', 'island cape')
+  }
+  return out
+}
+
 function score(r: Result, q: string): number {
   const label = fold(r.label)
   if (label === q) return 0
@@ -89,6 +116,12 @@ export function GlobalSearch({ onPick, onClose }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const chest = useStore(treasures)
   const base = useMemo(() => staticIndex(), [])
+  // OpenStreetMap features arrive as the map loads them; search what has been loaded so far.
+  const islandsV = useSyncExternalStore(worldIslands.subscribe, worldIslands.version)
+  const lightsV = useSyncExternalStore(worldLighthouses.subscribe, worldLighthouses.version)
+  const wrecksV = useSyncExternalStore(worldWrecks.subscribe, worldWrecks.version)
+  const loaded = `${islandsV}:${lightsV}:${wrecksV}`
+  const osm = useMemo(() => osmIndex(loaded), [loaded])
 
   useEffect(() => {
     input.current?.focus()
@@ -117,21 +150,7 @@ export function GlobalSearch({ onPick, onClose }: Props) {
       haystack: `${t.notes} ${t.subtitle}`,
       pick: { kind: 'treasure', treasure: t },
     }))
-    const islands: Result[] = worldIslands.features().flatMap((f) =>
-      f.name
-        ? [
-            {
-              key: `i:${f.id}`,
-              label: f.name,
-              sub: `${islandKind(f.tags) === 'cape' ? 'Cape' : 'Island'} · OpenStreetMap`,
-              tag: 'Island',
-              haystack: `${f.name} island cape`,
-              pick: { kind: 'selection' as const, selection: { kind: 'osm' as const, layer: 'island' as const, id: f.id, lng: f.lon, lat: f.lat, name: f.name, tags: f.tags }, zoom: 8 },
-            },
-          ]
-        : [],
-    )
-    const ranked = [...treasureResults, ...base, ...islands]
+    const ranked = [...treasureResults, ...base, ...osm]
       .map((r, i) => ({ r, s: score(r, query), i }))
       .filter((x) => x.s >= 0)
       // Treasures first among equals: they are the reader's own.
@@ -139,7 +158,7 @@ export function GlobalSearch({ onPick, onClose }: Props) {
       .slice(0, 12)
       .map((x) => x.r)
     return [...out, ...ranked]
-  }, [q, chest, base])
+  }, [q, chest, base, osm])
 
   const choose = (r: Result | undefined) => {
     if (!r) return

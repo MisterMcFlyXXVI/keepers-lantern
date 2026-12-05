@@ -27,6 +27,8 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'pirate', label: 'Pirates' },
   { id: 'voyage', label: 'Voyages' },
   { id: 'island', label: 'Islands' },
+  { id: 'stream', label: 'Livestreams' },
+  { id: 'vessel', label: 'Vessels' },
   { id: 'sky', label: 'Sky Spots' },
 ]
 
