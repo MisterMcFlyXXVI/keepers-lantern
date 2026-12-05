@@ -1,7 +1,8 @@
 /**
- * Live Vessel Radar data: one shared store fed by up to three sources.
+ * Live Vessel Radar data: one shared store fed by up to four sources.
  *
- * - OpenWaters AIS WebSocket (zoom ≥ 4.5, bounding-box limited)
+ * - An AIS WebSocket for the area in view: OpenWaters (with or without a
+ *   token) or AISStream.io (with the reader's own key)
  * - Digitraffic Marine: the Finnish Transport Infrastructure Agency's open AIS
  *   feed for the Baltic. Real positions, a minute or so behind.
  * - A simulated fleet on the great shipping lanes, so the radar is never empty.
@@ -11,7 +12,9 @@
 import type { Map as MLMap, PointLike } from 'maplibre-gl'
 import { fetchWithTimeout } from './net'
 
-export type VesselSource = 'openwaters' | 'digitraffic' | 'simulated'
+export type VesselSource = 'openwaters' | 'aisstream' | 'digitraffic' | 'simulated'
+
+export const VESSEL_SOURCES: VesselSource[] = ['openwaters', 'aisstream', 'digitraffic', 'simulated']
 
 export interface Vessel {
   id: string
@@ -27,6 +30,8 @@ export interface Vessel {
   navStatus?: string
   shipType?: string
   destination?: string
+  callSign?: string
+  imo?: number
   source: VesselSource
   /** Time of the fix, ms since epoch. */
   time: number
@@ -36,8 +41,34 @@ export interface Vessel {
 
 const bySource: Record<VesselSource, Map<string, Vessel>> = {
   openwaters: new Map(),
+  aisstream: new Map(),
   digitraffic: new Map(),
   simulated: new Map(),
+}
+
+/** Each real vessel's recent fixes ([lon, lat]), oldest first: the wake drawn behind a followed ship. */
+const trails = new Map<string, [number, number][]>()
+const TRAIL_MAX = 80
+
+function remember(v: Vessel) {
+  if (v.source === 'simulated') return
+  let t = trails.get(v.id)
+  if (!t) {
+    // Keep the memory bounded on a busy stream: forget the oldest wakes first.
+    if (trails.size > 20_000) trails.delete(trails.keys().next().value!)
+    trails.set(v.id, (t = []))
+  }
+  const last = t[t.length - 1]
+  if (last && Math.abs(last[0] - v.lon) < 1e-4 && Math.abs(last[1] - v.lat) < 1e-4) return
+  t.push([v.lon, v.lat])
+  if (t.length > TRAIL_MAX) t.shift()
+}
+
+/** Drops keys whose value is undefined, so a partial message never erases what is known. */
+function defined<T extends object>(o: T): Partial<T> {
+  const out: Partial<T> = {}
+  for (const [k, v] of Object.entries(o)) if (v !== undefined) (out as Record<string, unknown>)[k] = v
+  return out
 }
 const listeners = new Set<() => void>()
 let version = 0
@@ -46,7 +77,7 @@ let snapshot: Vessel[] = []
 function emit() {
   version++
   // Real fixes win over a simulated ship of the same id (there are none today, but keep it safe).
-  snapshot = [...bySource.simulated.values(), ...bySource.digitraffic.values(), ...bySource.openwaters.values()]
+  snapshot = [...bySource.simulated.values(), ...bySource.digitraffic.values(), ...bySource.openwaters.values(), ...bySource.aisstream.values()]
   for (const l of listeners) l()
 }
 
@@ -54,23 +85,39 @@ export const vesselStore = {
   replace(source: VesselSource, list: Vessel[]) {
     const m = bySource[source]
     m.clear()
-    for (const v of list) m.set(v.id, v)
+    for (const v of list) {
+      m.set(v.id, v)
+      remember(v)
+    }
     emit()
   },
   upsert(source: VesselSource, list: Vessel[]) {
     const m = bySource[source]
-    for (const v of list) m.set(v.id, { ...m.get(v.id), ...v })
+    for (const v of list) {
+      const old = m.get(v.id)
+      const next = old ? ({ ...old, ...defined(v) } as Vessel) : v
+      // A static-data message names the ship but may not move it.
+      if (old && next.name.startsWith('MMSI ') && !old.name.startsWith('MMSI ')) next.name = old.name
+      m.set(v.id, next)
+      remember(next)
+    }
     emit()
   },
   clear(source?: VesselSource) {
-    for (const s of source ? [source] : (Object.keys(bySource) as VesselSource[])) bySource[s].clear()
+    for (const s of source ? [source] : VESSEL_SOURCES) bySource[s].clear()
+    if (!source) trails.clear()
     emit()
   },
   all: () => snapshot,
   get(id: string): Vessel | undefined {
-    return bySource.openwaters.get(id) ?? bySource.digitraffic.get(id) ?? bySource.simulated.get(id)
+    return bySource.aisstream.get(id) ?? bySource.openwaters.get(id) ?? bySource.digitraffic.get(id) ?? bySource.simulated.get(id)
   },
   count: (source: VesselSource) => bySource[source].size,
+  /** A vessel's recent fixes as [lon, lat], oldest first (simulated ships: their last half hour). */
+  trail(id: string): [number, number][] {
+    if (id.startsWith('sim:')) return simulatedTrail(id)
+    return trails.get(id) ?? []
+  },
   version: () => version,
   subscribe(fn: () => void) {
     listeners.add(fn)
@@ -178,43 +225,52 @@ export async function fetchDigitraffic(signal?: AbortSignal): Promise<Vessel[]> 
  * flat ({ mmsi, lat, lon, sog, … }), nested ({ MetaData, Message.PositionReport })
  * or GeoJSON-like ({ geometry.coordinates, properties }).
  */
-export function parseAisMessage(raw: unknown): Vessel[] {
-  if (Array.isArray(raw)) return raw.flatMap(parseAisMessage)
+export function parseAisMessage(raw: unknown, source: 'openwaters' | 'aisstream' = 'openwaters'): Vessel[] {
+  const again = (x: unknown) => parseAisMessage(x, source)
+  if (Array.isArray(raw)) return raw.flatMap(again)
   if (!raw || typeof raw !== 'object') return []
   const r = raw as Record<string, unknown>
-  if (Array.isArray(r.features)) return (r.features as unknown[]).flatMap(parseAisMessage)
-  if (Array.isArray(r.vessels)) return (r.vessels as unknown[]).flatMap(parseAisMessage)
-  if (Array.isArray(r.data)) return (r.data as unknown[]).flatMap(parseAisMessage)
+  if (Array.isArray(r.features)) return (r.features as unknown[]).flatMap(again)
+  if (Array.isArray(r.vessels)) return (r.vessels as unknown[]).flatMap(again)
+  if (Array.isArray(r.data)) return (r.data as unknown[]).flatMap(again)
 
   const meta = (r.MetaData ?? r.meta ?? {}) as Record<string, unknown>
   const msg = (r.Message ?? {}) as Record<string, Record<string, unknown>>
   const report = msg.PositionReport ?? msg.StandardClassBPositionReport ?? msg.ExtendedClassBPositionReport ?? {}
+  // AISStream's static voyage data: name, destination and ship type.
+  const stat = msg.ShipStaticData ?? msg.StaticDataReport ?? {}
+  const statB = (stat.ReportA ?? {}) as Record<string, unknown>
+  const statBType = (stat.ReportB ?? {}) as Record<string, unknown>
   const props = (r.properties ?? {}) as Record<string, unknown>
   const coords = (r.geometry as { coordinates?: [number, number] } | undefined)?.coordinates
 
   const num = (...vals: unknown[]) => vals.map((v) => (typeof v === 'string' ? Number(v) : v)).find((v) => typeof v === 'number' && Number.isFinite(v)) as number | undefined
   const str = (...vals: unknown[]) => vals.find((v) => typeof v === 'string' && v.trim()) as string | undefined
 
-  const mmsi = num(r.mmsi, r.MMSI, meta.MMSI, meta.mmsi, props.mmsi, report.UserID)
+  const mmsi = num(r.mmsi, r.MMSI, meta.MMSI, meta.mmsi, props.mmsi, report.UserID, stat.UserID)
   const lat = num(r.lat, r.latitude, meta.latitude, meta.Latitude, report.Latitude, props.lat, coords?.[1])
   const lon = num(r.lon, r.lng, r.longitude, meta.longitude, meta.Longitude, report.Longitude, props.lon, coords?.[0])
   if (mmsi === undefined || lat === undefined || lon === undefined || Math.abs(lat) > 90 || Math.abs(lon) > 180) return []
   const status = num(r.navStatus, r.nav_status, report.NavigationalStatus, props.navStat)
-  const type = num(r.shipType, r.ship_type, props.shipType)
+  const type = num(r.shipType, r.ship_type, props.shipType, stat.Type, statBType.ShipType)
+  const isStatic = !!(msg.ShipStaticData || msg.StaticDataReport)
   return [
     {
       id: `mmsi:${mmsi}`,
       mmsi,
-      name: str(r.name, r.shipName, r.ship_name, meta.ShipName, props.name)?.trim() || `MMSI ${mmsi}`,
+      name: str(r.name, r.shipName, r.ship_name, meta.ShipName, props.name, stat.Name, statB.Name)?.trim() || `MMSI ${mmsi}`,
       lat,
       lon,
-      sog: clean(num(r.sog, r.speed, report.Sog, props.sog), 102.3),
-      cog: clean(num(r.cog, r.course, report.Cog, props.cog), 360),
-      heading: clean(num(r.heading, r.trueHeading, report.TrueHeading, props.heading), 360),
+      // A static-data message carries no motion: leave speed and course as they were.
+      sog: isStatic ? undefined : clean(num(r.sog, r.speed, report.Sog, props.sog), 102.3),
+      cog: isStatic ? undefined : clean(num(r.cog, r.course, report.Cog, props.cog), 360),
+      heading: isStatic ? undefined : clean(num(r.heading, r.trueHeading, report.TrueHeading, props.heading), 360),
       navStatus: navStatusText(status),
       shipType: shipTypeText(type) ?? str(r.type),
-      destination: str(r.destination, props.destination),
-      source: 'openwaters',
+      destination: str(r.destination, props.destination, stat.Destination)?.replace(/@+$/, '').trim() || undefined,
+      callSign: str(r.callSign, stat.CallSign, statBType.CallSign)?.trim() || undefined,
+      imo: num(r.imo, stat.ImoNumber) || undefined,
+      source,
       time: Date.now(),
     },
   ]
@@ -355,6 +411,81 @@ export function simulatedFleet(now = Date.now()): Vessel[] {
       time: now,
     }
   })
+}
+
+/** A simulated ship's course over the last half hour, one fix a minute. */
+function simulatedTrail(id: string): [number, number][] {
+  const now = Date.now()
+  const out: [number, number][] = []
+  for (let k = 30; k >= 0; k--) {
+    const v = simulatedFleet(now - k * 60_000).find((x) => x.id === id)
+    if (v) out.push([v.lon, v.lat])
+  }
+  return out
+}
+
+// ---- search -------------------------------------------------------------------------
+
+export type VesselCategory = 'cargo' | 'tanker' | 'passenger' | 'sailing' | 'research' | 'tug' | 'fishing' | 'other'
+
+export const VESSEL_CATEGORY_LABEL: Record<VesselCategory, string> = {
+  cargo: 'Cargo',
+  tanker: 'Tanker',
+  passenger: 'Passenger & Cruise',
+  sailing: 'Sailing & Tall Ships',
+  research: 'Research',
+  tug: 'Tug',
+  fishing: 'Fishing',
+  other: 'Other',
+}
+
+/**
+ * A vessel's broad class from its AIS ship type. AIS has no code for research
+ * ships, so they are recognised from the name or type ("R/V", "Research").
+ */
+export function vesselCategory(v: Vessel): VesselCategory {
+  const t = (v.shipType ?? '').toLowerCase()
+  if (/\bresearch\b|survey/.test(t) || /^(r\/?v|rv)\s|research/i.test(v.name)) return 'research'
+  if (/tanker/.test(t)) return 'tanker'
+  if (/cargo|container|bulk/.test(t)) return 'cargo'
+  if (/passenger|cruise|ferry/.test(t)) return 'passenger'
+  if (/sailing/.test(t)) return 'sailing'
+  if (/tug/.test(t)) return 'tug'
+  if (/fishing/.test(t)) return 'fishing'
+  return 'other'
+}
+
+const foldText = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+/**
+ * Vessels on the radar matching a query (name, MMSI, call sign, destination or
+ * type words) and a class. Exact MMSI and name starts rank first.
+ */
+export function searchVessels(query: string, category: VesselCategory | 'all' = 'all', limit = 60, list: Vessel[] = vesselStore.all()): Vessel[] {
+  const q = foldText(query.trim())
+  const scored: [number, Vessel][] = []
+  for (const v of list) {
+    if (category !== 'all' && vesselCategory(v) !== category) continue
+    if (!q) {
+      scored.push([v.source === 'simulated' ? 9 : 5, v])
+      continue
+    }
+    const name = foldText(v.name)
+    const mmsi = v.mmsi ? String(v.mmsi) : ''
+    let s = -1
+    if (mmsi && mmsi === q) s = 0
+    else if (name === q) s = 1
+    else if (name.startsWith(q)) s = 2
+    else if (mmsi.startsWith(q)) s = 3
+    else if (name.includes(q)) s = 4
+    else {
+      const hay = foldText(`${v.destination ?? ''} ${v.shipType ?? ''} ${v.callSign ?? ''} ${VESSEL_CATEGORY_LABEL[vesselCategory(v)]}`)
+      if (q.split(/\s+/).every((w) => hay.includes(w))) s = 6
+    }
+    if (s >= 0) scored.push([s + (v.source === 'simulated' ? 0.5 : 0), v])
+  }
+  scored.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name))
+  return scored.slice(0, limit).map(([, v]) => v)
 }
 
 // ---- hit testing ------------------------------------------------------------------

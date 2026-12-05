@@ -6,12 +6,14 @@ export const OSM_LIGHT_DOT = 'osm-lights-dot'
 export const OSM_LIGHT_HALO = 'osm-lights-halo'
 export const OSM_WRECK_DOT = 'osm-wrecks-dot'
 export const OSM_ISLAND_DOT = 'osm-islands-dot'
+export const OSM_LANDMARK_PIN = 'osm-landmarks-pin'
 
 const LAYER_OF: Record<string, OsmLayer> = {
   [OSM_LIGHT_DOT]: 'lighthouse',
   [OSM_LIGHT_HALO]: 'lighthouse',
   [OSM_WRECK_DOT]: 'wreck',
   [OSM_ISLAND_DOT]: 'island',
+  [OSM_LANDMARK_PIN]: 'landmark',
 }
 
 const loaders = new Map<OsmLayer, OverpassLoader>()
@@ -21,7 +23,7 @@ export const registerOsmLoader = (layer: OsmLayer, l: OverpassLoader) => loaders
 export function osmAt(map: MLMap, point: { x: number; y: number }): OsmSelection | undefined {
   const layers = Object.keys(LAYER_OF).filter((id) => map.getLayer(id))
   if (!layers.length) return undefined
-  const r = 11
+  const r = 12
   const box: [PointLike, PointLike] = [
     [point.x - r, point.y - r],
     [point.x + r, point.y + r],

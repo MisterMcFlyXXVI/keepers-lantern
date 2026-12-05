@@ -112,3 +112,55 @@ export async function landAt(lat: number, lon: number, maxNm = 210): Promise<Lan
     }
   return { nearest: best }
 }
+
+// ---- distance to the sea coast ---------------------------------------------------
+// Natural Earth's coastlines (country borders left out), bucketed into 1° cells so
+// that many features can be measured synchronously once the index is built.
+
+let coastCells: Map<string, number[]> | null = null
+let coastBuild: Promise<void> | null = null
+
+/** Builds the coastline index (once); resolves when `coastDistanceNm` is ready. */
+export function prepareCoast(): Promise<void> {
+  coastBuild ??= loadWireframe().then(({ coastlines }) => {
+    const cells = new Map<string, number[]>()
+    for (const line of coastlines.geometry.coordinates)
+      for (let i = 1; i < line.length; i++) {
+        const [ax, ay] = line[i - 1]
+        const [bx, by] = line[i]
+        // A segment is filed under every cell its bounding box touches.
+        for (let y = Math.floor(Math.min(ay, by)); y <= Math.floor(Math.max(ay, by)); y++)
+          for (let x = Math.floor(Math.min(ax, bx)); x <= Math.floor(Math.max(ax, bx)); x++) {
+            const k = `${x}:${y}`
+            let c = cells.get(k)
+            if (!c) cells.set(k, (c = []))
+            c.push(ax, ay, bx, by)
+          }
+      }
+    coastCells = cells
+  })
+  return coastBuild
+}
+
+export const coastReady = () => coastCells !== null
+
+/**
+ * Nautical miles to the nearest sea coast, searched out to `maxNm` (at most
+ * about 30): Infinity when none is that close, or before `prepareCoast()` has
+ * finished.
+ */
+export function coastDistanceNm(lat: number, lon: number, maxNm = 5): number {
+  if (!coastCells) return Infinity
+  const reach = Math.min(0.5, maxNm / NM_PER_DEG / Math.max(0.2, Math.cos((lat * Math.PI) / 180)))
+  let best = Infinity
+  for (let y = Math.floor(lat - reach); y <= Math.floor(lat + reach); y++)
+    for (let x = Math.floor(lon - reach); x <= Math.floor(lon + reach); x++) {
+      const segs = coastCells.get(`${x}:${y}`)
+      if (!segs) continue
+      for (let i = 0; i < segs.length; i += 4) {
+        const d = segmentNm(lon, lat, segs[i], segs[i + 1], segs[i + 2], segs[i + 3])
+        if (d < best) best = d
+      }
+    }
+  return best <= maxNm ? best : Infinity
+}

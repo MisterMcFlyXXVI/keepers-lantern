@@ -52,10 +52,11 @@ sw/sw.template.js      service worker, filled in with the build's file list
 | Esri, CartoDB | base imagery and charts | Satellite, Archive (Wayback), Night Watch, Vellum, Ocean Floor |
 | Open-Meteo | current conditions, 48-hour hourly forecast, cloud layer | no key |
 | RainViewer, NASA GIBS, OpenSeaMap | radar, satellite cloud fallback, seamarks | |
-| Overpass API (`overpass-api.de`, backup `overpass.kumi.systems`) | OpenStreetMap lighthouses, wrecks, islands, nearby physiography | `utils/overpassQueue.ts`: 1.2 s apart, 10 s timeout, mirror failover, LRU cache |
+| Overpass API (`overpass-api.de`, backup `overpass.kumi.systems`) | OpenStreetMap lighthouses, wrecks, islands, nautical landmarks, nearby physiography | `utils/overpassQueue.ts`: 1.2 s apart, 10 s timeout, mirror failover, LRU cache |
 | Nominatim (OpenStreetMap) | place names on land and close inshore | `utils/nominatimQueue.ts`: 1.1 s apart, 10 s timeout, cached; not asked about open sea |
-| Wikipedia REST, Wikidata | histories, photos, who has held a place | failures are not cached; readings offer Retry |
-| Digitraffic, OpenWaters | live AIS ships | OpenWaters only with an optional token |
+| Wikipedia REST, Wikidata | histories, lead pictures, who has held a place | failures are not cached; readings offer Retry |
+| Wikimedia Commons API | illustrated plates: photographs, engravings, plans | `utils/wikimediaGallery.ts`; images only, with caption, artist and licence |
+| Digitraffic, OpenWaters, AISStream.io | live AIS ships | OpenWaters works without a token (small window); AISStream needs the reader's own key |
 | Allmaps, USGS (Esri) | Time-Travel Charts | each chart is checked before it is offered |
 | YouTube | Nautilus Live player, on request | other cameras open on the broadcaster's page |
 
@@ -83,12 +84,29 @@ Layers & Filters).
 - **All Charted Shipwrecks** (`utils/globalShipwrecks.ts`), from zoom 6; **Named
   Wrecks Only** is on by default.
 - **Islands & Historic Capes** (`utils/globalIslands.ts`), from zoom 5.5.
+- **Nautical Landmarks & Ports** (`utils/globalNauticalLandmarks.ts`,
+  `components/NauticalLandmarksLayer.tsx`), on by default, from zoom 7: named coastal
+  forts, castles and watchtowers (kept only within about 5 nm of the sea, measured on
+  the device from Natural Earth's coastline), harbours and marinas, canal locks,
+  lightships and museum ships, reefs, shoals and straits. Each kind has its own
+  brass-and-slate pin; names are labelled most important first, and a label that
+  would overlap another is left out.
 - **Seafloor Graveyard Heatmap** over notorious ship traps.
 - **Pirate Era Filter** with era pills: Buccaneers, Golden Age, Eastern Seas.
 - **Historic voyages**: ten routes with numbered, dated stops.
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
-  Vessel Radar** (off by default): Baltic AIS from Digitraffic, OpenWaters AIS when
-  zoomed in with a token, and a clearly labelled simulated fleet on the main lanes.
+  Vessel Radar** (off by default): Baltic AIS from Digitraffic, an AIS stream for the
+  area in view (OpenWaters, or AISStream.io with the reader's key), and a clearly
+  labelled simulated fleet on the main lanes.
+- **Radar Console** (`components/VesselRadarDrawer.tsx`): a badge naming the feed that
+  is live (Live AISStream, Live OpenWaters Stream, Live Digitraffic Baltic/North Sea or
+  Simulated Shipping Lanes) and the vessel count; **Search Active Vessels** by name,
+  MMSI, destination or type, with Cargo, Tanker, Passenger & Cruise, Sailing, Research,
+  Tug and Fishing filters (AIS has no research code, so research ships are recognised
+  by name); **Follow** keeps the camera on a moving ship with its wake drawn behind it
+  until you drag the map or press Stop; and **AIS feed settings**, where a reader can
+  paste an AISStream.io key or an OpenWaters token. Keys are kept only in that
+  browser's localStorage and override the site's built-in token.
 - **Time-Travel Charts**: antique and historical maps laid over the globe with an
   opacity slider.
 
@@ -113,6 +131,13 @@ point) has:
     alongside.
 - **Wikipedia history** for OpenStreetMap features (`lib/wikipedia.ts`: the feature's
   `wikipedia` tag, then `wikidata`, then a checked name match).
+- **Illustrated Plates & Photographs** (`components/MediaGallery.tsx`) for featured
+  lighthouses, wrecks and pirate sites, voyage stops and every OpenStreetMap light,
+  wreck, island and landmark: the Wikipedia lead picture plus up to four Wikimedia
+  Commons files (from the feature's `wikimedia_commons` tag, its Commons category, or
+  a search on its name), in a brass frame with a full-size view, caption, artist and
+  licence. A plate that will not load is dropped; with nothing found, no gallery
+  appears. Search matches are on the name, so an occasional plate may be off topic.
 
 **Tap anywhere**: the place card (`utils/placeContext.ts`, `components/PlaceCard.tsx`):
 - Land or sea, the nearest coast and whose it is, worked out on the device from the
@@ -190,7 +215,8 @@ and has not been checked line by line against sources; corrections are welcome.
 ## Optional keys (environment variables)
 
 Nothing is required. Two optional keys widen what the atlas can show; they are read
-at build time and never shown or asked for in the app.
+at build time. (Separately, a reader can paste their own AIS key into the Radar
+Console; that stays in their browser.)
 
 | Variable | What it does |
 | --- | --- |
@@ -205,5 +231,6 @@ is compiled into the JavaScript the browser downloads, so anyone can read it.
 
 Map data © OpenStreetMap contributors (ODbL), via Overpass and Nominatim. Natural
 Earth outlines via world-atlas (public domain). Wikipedia text CC BY-SA 4.0;
-Wikidata CC0. Weather by Open-Meteo. Imagery by Esri and CARTO; historical maps by
+Wikidata CC0. Pictures from Wikimedia Commons under the licence shown with each.
+Weather by Open-Meteo. Live AIS from Digitraffic (Fintraffic), OpenWaters and AISStream.io. Imagery by Esri and CARTO; historical maps by
 the USGS and Allmaps contributors.

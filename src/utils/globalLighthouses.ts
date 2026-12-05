@@ -9,7 +9,7 @@ import { haversineNm } from './crossovers'
  * out so a famous light never appears twice.
  */
 
-const KEEP = /^(name(:en)?|seamark:(name|type|light:.*)|man_made|operator|start_date|height|wikipedia|wikidata|heritage|disused.*|ruins)$/
+const KEEP = /^(name(:en)?|seamark:(name|type|light:.*)|man_made|operator|start_date|height|wikipedia|wikidata|wikimedia_commons|image|heritage|disused.*|ruins)$/
 
 const COLOUR: Record<string, string> = { white: 'W', red: 'R', green: 'G', yellow: 'Y', amber: 'Y', orange: 'Y', blue: 'Bu' }
 

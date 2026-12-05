@@ -531,3 +531,54 @@ body {
 .kl-no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ---------------------------------------------- illustrated plates (MediaGallery) */
+.kl-plate-frame {
+  border-radius: 10px;
+  border: 2px solid #8a6a35;
+  background:
+    linear-gradient(#0b131e, #0b131e) padding-box,
+    linear-gradient(135deg, #e9c46a, #8a6a35 40%, #d9b062 60%, #6f5428) border-box;
+  border-color: transparent;
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 196, 106, 0.25),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+[data-theme='vellum'] .kl-plate-frame {
+  background:
+    linear-gradient(#efe4c9, #efe4c9) padding-box,
+    linear-gradient(135deg, #b8913f, #7a5a26 40%, #c9a24f 60%, #6f5428) border-box;
+}
+
+/* ---------------------------------------------- nautical landmark labels */
+.kl-landmark-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.kl-landmark-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: #f4ebd0;
+  background: rgba(8, 13, 21, 0.72);
+  border: 1px solid rgba(201, 178, 124, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  will-change: transform;
+}
+[data-theme='vellum'] .kl-landmark-label {
+  color: #2a1f10;
+  background: rgba(244, 235, 208, 0.88);
+  border-color: rgba(122, 90, 38, 0.55);
+  text-shadow: none;
+}

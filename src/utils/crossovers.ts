@@ -8,6 +8,7 @@ import { isWaypoint } from '../lib/curves'
 import type { OsmFeature } from '../lib/overpass'
 import type { Vessel } from '../lib/vessels'
 import { selectionKey, type Selection } from '../state'
+import { landmarkSubtitle } from './globalNauticalLandmarks'
 
 /**
  * The Spatial Crossover Engine: given any selected place, find every other atlas
@@ -44,7 +45,7 @@ export function bearingDeg(a: GeoPoint, b: GeoPoint): number {
   return (deg(Math.atan2(y, x)) + 360) % 360
 }
 
-export type CrossoverKind = 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream' | 'ship'
+export type CrossoverKind = 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream' | 'ship' | 'landmark'
 
 export interface Crossover {
   key: string
@@ -136,7 +137,7 @@ export function distanceToBoundsNm(p: GeoPoint, [w, s, e, n]: [number, number, n
   return haversineNm(p, { lat, lon })
 }
 
-const KIND_ORDER: CrossoverKind[] = ['lighthouse', 'wreck', 'pirate', 'waypoint', 'stream', 'ship']
+const KIND_ORDER: CrossoverKind[] = ['lighthouse', 'wreck', 'pirate', 'waypoint', 'landmark', 'stream', 'ship']
 const PIRATE_KIND: Record<string, string> = {
   haven: 'Pirate haven',
   battle: 'Pirate battle',
@@ -156,6 +157,8 @@ interface Options {
   /** Lights and wrecks streamed from OpenStreetMap for the coast in view. */
   osmLighthouses?: OsmFeature[]
   osmWrecks?: OsmFeature[]
+  /** Coastal forts, harbours, locks, lightships, reefs and straits. */
+  osmLandmarks?: OsmFeature[]
 }
 
 export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverResult {
@@ -224,7 +227,7 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
 
   // OpenStreetMap lights and wrecks: the nearest few of each, so a charted coast
   // does not bury the featured entries.
-  const osm = (list: OsmFeature[] | undefined, layer: 'lighthouse' | 'wreck', label: string, fallback: string) => {
+  const osm = (list: OsmFeature[] | undefined, layer: 'lighthouse' | 'wreck' | 'landmark', label: string, fallback: string, max = 8) => {
     const near: Crossover[] = []
     for (const f of list ?? []) {
       const key = `osm:${f.id}`
@@ -233,10 +236,10 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
       if (distanceNm > radius) continue
       near.push({
         key,
-        kind: layer,
+        kind: layer === 'landmark' ? 'landmark' : layer,
         selection: { kind: 'osm', layer, id: f.id, lng: f.lon, lat: f.lat, name: f.name, tags: f.tags },
         title: f.name ?? fallback,
-        subtitle: label,
+        subtitle: layer === 'landmark' ? `${landmarkSubtitle(f.tags)} · OpenStreetMap` : label,
         lat: f.lat,
         lon: f.lon,
         distanceNm,
@@ -244,10 +247,11 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
       })
     }
     near.sort((a, b) => a.distanceNm - b.distanceNm)
-    items.push(...near.slice(0, 8))
+    items.push(...near.slice(0, max))
   }
   osm(opts.osmLighthouses, 'lighthouse', 'Lighthouse · OpenStreetMap', 'Unnamed light')
   osm(opts.osmWrecks, 'wreck', 'Charted wreck · OpenStreetMap', 'Unnamed wreck')
+  osm(opts.osmLandmarks, 'landmark', 'Landmark · OpenStreetMap', 'Unnamed landmark', 6)
 
   items.sort((a, b) => a.distanceNm - b.distanceNm || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
 

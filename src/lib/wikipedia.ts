@@ -28,12 +28,13 @@ export interface WikiSummary {
   lang: string
 }
 
-export type WikiTopic = 'lighthouse' | 'wreck' | 'island'
+export type WikiTopic = 'lighthouse' | 'wreck' | 'island' | 'landmark'
 
 const TOPIC_WORDS: Record<WikiTopic, RegExp> = {
   lighthouse: /lighthouse|light ?house|beacon|light station|lightship/i,
   wreck: /wreck|sank|sunk|foundered|ran aground|shipwreck|steamship|schooner|barque|brig|frigate|vessel|ship/i,
   island: /island|archipelago|cape|headland|promontory|peninsula|atoll|islet/i,
+  landmark: /fort|castle|tower|batter(y|ies)|bastion|citadel|harbou?r|port|marina|dock|lock|canal|lightship|light vessel|museum ship|ship|reef|shoal|bank|strait|channel|sound/i,
 }
 
 const cache = new Map<string, Promise<WikiSummary | null>>()

@@ -5,6 +5,9 @@ import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
 import { SightlineLayer } from './components/SightlineLayer'
 import { OsmLayers } from './components/OsmLayers'
+import { VesselRadarDrawer } from './components/VesselRadarDrawer'
+import { FollowPill } from './components/FollowPill'
+import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { ChartSuggestion } from './components/ChartSuggestion'
 import { WelcomeCard } from './components/WelcomeCard'
@@ -70,6 +73,13 @@ export default function App() {
   const [terminator, setTerminator] = useState(true)
   const [shipsOn, setShipsOn] = useState(false)
   const [shipStatus, setShipStatus] = useState<ShipStatus | null>(null)
+  const [radarOpen, setRadarOpen] = useState(false)
+  const [followId, setFollowId] = useState<string | null>(null)
+  // Turning the radar off also ends any follow.
+  const setRadarOn = useCallback((on: boolean) => {
+    setShipsOn(on)
+    if (!on) setFollowId(null)
+  }, [])
 
   const [map, setMap] = useState<MLMap | null>(null)
   const [layers, setLayers] = useState<AtlasLayerState>(() => ({
@@ -81,6 +91,7 @@ export default function App() {
     osmWrecksNamedOnly: true,
     wreckHeatmap: false,
     osmIslands: false,
+    landmarks: true,
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
   const [pirateMode, setPirateModeRaw] = useState(false)
@@ -379,11 +390,15 @@ export default function App() {
     terminator,
     setTerminator,
     shipsOn,
-    setShipsOn,
+    setShipsOn: setRadarOn,
     treasuresOpen,
     onToggleTreasures: toggleTreasures,
     onSearchPick,
     shipStatus,
+    onOpenRadar: () => {
+      setRadarOn(true)
+      setRadarOpen(true)
+    },
     onOpenStream: (id) => {
       setLayers((l) => ({ ...l, livestreams: true }))
       select({ kind: 'stream', id }, true, 4)
@@ -461,11 +476,14 @@ export default function App() {
             map={map}
             on={shipsOn}
             selectedId={selection?.kind === 'ship' ? selection.id : null}
+            followId={followId}
+            onFollowEnd={() => setFollowId(null)}
             onSelect={select}
             onStatus={setShipStatus}
           />
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
+          <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
           <SightlineLayer map={map} />
           <ChartLayer
             map={map}
@@ -479,6 +497,36 @@ export default function App() {
             <Spyglass map={map} chart={activeChart} bounds={activeChart.bounds} opacity={chartOpacity} compact={!isDesktop} />
           )}
         </>
+      )}
+
+      {radarOpen && (
+        <VesselRadarDrawer
+          status={shipStatus}
+          shipsOn={shipsOn}
+          setShipsOn={setRadarOn}
+          followId={followId}
+          compact={!isDesktop}
+          onClose={() => setRadarOpen(false)}
+          onOpen={(v) => {
+            if (!isDesktop) setRadarOpen(false)
+            select({ kind: 'ship', id: v.id, lng: v.lon, lat: v.lat }, true, 7)
+          }}
+          onFollow={(v) => {
+            setFollowId(v?.id ?? null)
+            if (v && map) map.easeTo({ center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 7), duration: 1400 })
+            if (v && !isDesktop) setRadarOpen(false)
+          }}
+        />
+      )}
+      {followId && shipsOn && (
+        <FollowPill
+          id={followId}
+          onStop={() => setFollowId(null)}
+          onOpen={() => {
+            const v = vesselStore.get(followId)
+            if (v) select({ kind: 'ship', id: v.id, lng: v.lon, lat: v.lat })
+          }}
+        />
       )}
 
       {!suggestOpen && !drawerOpen && tourStop === null && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
