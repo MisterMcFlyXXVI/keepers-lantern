@@ -1,4 +1,4 @@
-import type { Map as MLMap } from 'maplibre-gl'
+import type { ErrorEvent, Map as MLMap, MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect } from 'react'
 import type { HistoricChart } from '../data/historicCharts'
 import { CLOUD_ANCHOR } from '../lib/basemaps'
@@ -13,10 +13,14 @@ interface Props {
   bounds?: [number, number, number, number]
   opacity: number
   hidden: boolean
+  /** Called when the chart's tiles fail and nothing has drawn. */
+  onFail: (id: string, title: string) => void
 }
 
 /** Adds the chosen antique chart to the main globe, just above the base map. */
-export function ChartLayer({ map, chart, bounds, opacity, hidden }: Props) {
+export function ChartLayer({ map, chart, bounds, opacity, hidden, onFail }: Props) {
+  // Rebuild only when the chart itself changes, not each time the list is re-derived.
+  const chartKey = chart ? `${chart.id}|${chart.tiles}` : null
   useEffect(() => {
     if (!chart) return
     map.addSource(SOURCE, {
@@ -30,11 +34,30 @@ export function ChartLayer({ map, chart, bounds, opacity, hidden }: Props) {
       { id: LAYER, type: 'raster', source: SOURCE, paint: { 'raster-fade-duration': 250 } },
       map.getLayer(CLOUD_LAYER) ? CLOUD_LAYER : CLOUD_ANCHOR,
     )
+    // Several tile errors before a single tile has drawn means the server is not answering.
+    let errors = 0
+    let loads = 0
+    let failed = false
+    const onError = (e: ErrorEvent) => {
+      if ((e as { sourceId?: string }).sourceId !== SOURCE || failed) return
+      if (++errors >= 4 && loads === 0) {
+        failed = true
+        onFail(chart.id, (chart as { displayTitle?: string }).displayTitle ?? chart.title)
+      }
+    }
+    const onData = (e: MapSourceDataEvent) => {
+      if (e.sourceId === SOURCE && e.tile) loads++
+    }
+    map.on('error', onError)
+    map.on('sourcedata', onData)
     return () => {
+      map.off('error', onError)
+      map.off('sourcedata', onData)
       if (map.getLayer(LAYER)) map.removeLayer(LAYER)
       if (map.getSource(SOURCE)) map.removeSource(SOURCE)
     }
-  }, [map, chart, bounds])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, chartKey, bounds?.join(), onFail])
 
   useEffect(() => {
     if (!chart || !map.getLayer(LAYER)) return

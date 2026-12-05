@@ -1,6 +1,7 @@
 import { addProtocol, type ErrorEvent, type Map as MLMap, type MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect, useState } from 'react'
 import { CLOUD_ANCHOR } from '../lib/basemaps'
+import { fetchWithTimeout } from '../lib/net'
 import { gibsDate, gibsTrueColorTiles } from '../lib/weather'
 import type { OverlaySetting } from '../state'
 
@@ -76,7 +77,7 @@ function registerOpenMeteo(): Promise<void> {
 async function openMeteoDetail(): Promise<string> {
   const hour = new Date(Math.round(Date.now() / 3_600_000) * 3_600_000).toISOString().slice(11, 16)
   try {
-    const res = await fetch(OM_META)
+    const res = await fetchWithTimeout(OM_META, { timeout: 8_000 })
     const meta = (await res.json()) as { reference_time?: string }
     const run = meta.reference_time?.slice(11, 16)
     return `ECMWF IFS model · ${hour} UTC${run ? ` · run ${run} UTC` : ''}`
@@ -84,6 +85,8 @@ async function openMeteoDetail(): Promise<string> {
     return `ECMWF IFS model · ${hour} UTC`
   }
 }
+
+const LOAD_TIMEOUT_MS = 25_000
 
 const SOURCE_SPEC = {
   'open-meteo': () => ({
@@ -103,7 +106,8 @@ const SOURCE_SPEC = {
     tiles: [gibsTrueColorTiles(gibsDate())],
     tileSize: 256,
     maxzoom: 9,
-    attribution: 'Clouds: <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA EOSDIS GIBS</a> (VIIRS NOAA-20)',
+    attribution:
+      'Clouds: <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA EOSDIS GIBS</a> (VIIRS NOAA-20)',
   }),
 }
 
@@ -155,6 +159,8 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
     }
 
     onStatus({ state: 'loading', provider })
+    // A provider that has drawn nothing within this time is passed over quietly.
+    const watchdog = window.setTimeout(() => loads === 0 && next(), LOAD_TIMEOUT_MS)
     const ready = provider === 'open-meteo' ? registerOpenMeteo() : Promise.resolve()
     ready
       .then(() => {
@@ -179,6 +185,7 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
 
     return () => {
       cancelled = true
+      window.clearTimeout(watchdog)
       map.off('error', onError)
       map.off('sourcedata', onData)
       if (map.getLayer(CLOUD_LAYER)) map.removeLayer(CLOUD_LAYER)

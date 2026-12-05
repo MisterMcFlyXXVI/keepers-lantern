@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from './net'
 /**
  * Free, key-less weather sources.
  *
@@ -25,7 +26,10 @@ export interface RadarFrame {
 }
 
 export async function fetchRadarFrames(): Promise<RadarFrame[]> {
-  const res = await fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' })
+  const res = await fetchWithTimeout('https://api.rainviewer.com/public/weather-maps.json', {
+    cache: 'no-store',
+    timeout: 10_000,
+  })
   if (!res.ok) throw new Error(`RainViewer ${res.status}`)
   const json = (await res.json()) as { host?: string; radar?: { past?: { time: number; path: string }[] } }
   const host = json.host ?? 'https://tilecache.rainviewer.com'
@@ -39,7 +43,9 @@ export async function fetchRadarFrames(): Promise<RadarFrame[]> {
 /** Exact date of a Wayback release, read from Esri's public release catalogue. */
 export async function fetchWaybackReleaseDate(release: number): Promise<string | null> {
   try {
-    const res = await fetch('https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json')
+    const res = await fetchWithTimeout('https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json', {
+      timeout: 10_000,
+    })
     if (!res.ok) return null
     const json = (await res.json()) as Record<string, { itemTitle?: string }>
     const title = json[String(release)]?.itemTitle

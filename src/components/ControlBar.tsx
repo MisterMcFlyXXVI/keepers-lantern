@@ -10,6 +10,7 @@ import type { AtlasLayerState, OverlaySetting, WeatherState } from '../state'
 import type { RadarStatus } from './RadarLayer'
 import type { CloudStatus } from './CloudLayer'
 import type { ShipStatus } from './LiveShipsLayer'
+import { dismissWelcome } from '../lib/welcome'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
 import { ChevronIcon, CloseIcon, LayersIcon, MoonIcon, PirateIcon, SunIcon } from './icons'
@@ -51,6 +52,8 @@ export interface AtlasControls {
   setChartOpacity: (v: number) => void
   spyglass: boolean
   setSpyglass: (v: boolean) => void
+  /** A passing note (a chart or base map that isn't reaching the browser), stacked under the bar. */
+  notice?: ReactNode
 }
 
 /* ---------------------------------------------------------------- pieces */
@@ -436,7 +439,12 @@ function AtlasLayersSection(p: AtlasControls) {
 function ChartsSection(p: AtlasControls) {
   const pct = Math.round(p.chartOpacity * 100)
   return (
-    <Section title="Time-Travel Charts" count={`${p.charts.length} charts`}>
+    <Section title="Time-Travel Charts" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'}`}>
+      {p.charts.length === 0 && (
+        <p className="rounded-lg border border-hairline px-3 py-2 font-serif text-[0.92rem] italic text-muted">
+          The chart room’s archives can’t be reached just now. The old charts will return when they can be read again.
+        </p>
+      )}
       <ul className="flex flex-col gap-1.5">
         {p.charts.map((c) => {
           const active = c.id === p.chartId
@@ -580,10 +588,13 @@ function OverlaysButton({ open, onToggle, compact }: { open: boolean; onToggle: 
 /** Desktop: floating translucent bar anchored top-left. */
 export function DesktopControlBar(props: AtlasControls) {
   const [open, setOpen] = useState<OpenPanel>('none')
-  const toggle = (panel: OpenPanel) => setOpen((o) => (o === panel ? 'none' : panel))
+  const toggle = (panel: OpenPanel) => {
+    dismissWelcome() // the visitor has set out; the welcome note would sit under the panel
+    setOpen((o) => (o === panel ? 'none' : panel))
+  }
   return (
     <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[750px]">
-      <div className="kl-glass flex max-h-[calc(100dvh-24px)] flex-col rounded-2xl">
+      <div className={`kl-glass flex flex-col rounded-2xl ${props.notice ? 'max-h-[calc(100dvh-140px)]' : 'max-h-[calc(100dvh-24px)]'}`}>
         <div className="flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
           <Brand />
           <div className="flex items-center gap-1.5">
@@ -605,6 +616,7 @@ export function DesktopControlBar(props: AtlasControls) {
           </div>
         )}
       </div>
+      {props.notice}
     </header>
   )
 }
@@ -612,7 +624,10 @@ export function DesktopControlBar(props: AtlasControls) {
 /** Mobile: compact floating pill with drop-down cards. */
 export function MobileControlBar(props: AtlasControls) {
   const [open, setOpen] = useState<OpenPanel>('none')
-  const toggle = (panel: OpenPanel) => setOpen((o) => (o === panel ? 'none' : panel))
+  const toggle = (panel: OpenPanel) => {
+    dismissWelcome() // the visitor has set out; the welcome note would sit under the panel
+    setOpen((o) => (o === panel ? 'none' : panel))
+  }
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -636,10 +651,11 @@ export function MobileControlBar(props: AtlasControls) {
         </div>
       </div>
       {open !== 'none' && (
-        <div className="kl-glass mt-2 max-h-[72dvh] overflow-y-auto overscroll-contain rounded-2xl px-3 py-2">
+        <div className={`kl-glass mt-2 overflow-y-auto overscroll-contain rounded-2xl px-3 py-2 ${props.notice ? 'max-h-[58dvh]' : 'max-h-[72dvh]'}`}>
           {open === 'imagery' ? <ImageryPicker {...props} /> : <LayerPanel {...props} />}
         </div>
       )}
+      {props.notice}
     </header>
   )
 }

@@ -48,6 +48,20 @@ npm run build    # production build into dist/
 - Live solar terminator with civil, nautical and astronomical twilight bands
 - Night Watch (default) and Vellum Chart themes
 - Desktop reading drawer (440 px) and a three-stop mobile bottom sheet
+- A one-time **Welcome Aboard** note for first visits (dismissed for good once closed,
+  or as soon as the visitor opens a panel or a reading; stored as `kl.welcomed`)
+- Installable app tile: `public/apple-touch-icon.png` (180), `icon-192.png`,
+  `icon-512.png`, `favicon.png` and `manifest.webmanifest` (standalone, `#0B131E`)
+
+### Resilience
+
+- Every live feed (Open-Meteo, RainViewer, Wayback catalogue, Digitraffic, Allmaps) goes
+  through `fetchWithTimeout` (`src/lib/net.ts`) and ends in a quiet status note.
+- A cloud provider that draws nothing within 25 s is passed over for the next one.
+- Each Time-Travel Chart is checked on load (`src/lib/chartHealth.ts`): its Allmaps
+  annotation must give an extent and a real tile from the middle of the chart must come
+  back as an image. A chart that fails is left off the list; a chart whose tiles stop
+  arriving while shown is removed with a short note under the control bar.
 
 ## Curated datasets (`src/data/`)
 
@@ -58,7 +72,7 @@ npm run build    # production build into dist/
 | `shipwrecks.ts` | 25 wrecks; `isPirate: true` marks pirate wrecks, `approx: true` marks generalised positions. |
 | `pirates.ts` | 18 havens, battles, treasure sites and two sea routes, shown by the Pirate Era filter. |
 | `livestreams.ts` | 14 cameras in two groups (fixed harbour & lighthouse; shipboard & expedition). Each links to the broadcaster's own page; add an `embedUrl` to play one inside the drawer. |
-| `historicCharts.ts` | Time-Travel Charts: three Allmaps maps (title and extent read live from Allmaps) and two USGS historical topographic views. |
+| `historicCharts.ts` | Time-Travel Charts: three Allmaps maps (title and extent read live from Allmaps) and two USGS historical topographic views. Any that cannot be reached are hidden for that visit. |
 
 ## Optional keys (environment variables)
 

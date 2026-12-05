@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from './net'
 /**
  * Current conditions from the Open-Meteo forecast API (free, no key). Values
  * are the model's estimate for the current 15-minute step at the point, not a
@@ -43,7 +44,7 @@ export async function fetchConditions(lat: number, lon: number, signal?: AbortSi
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}` +
     `&current=${FIELDS.join(',')}&wind_speed_unit=kn&timezone=GMT`
-  const res = await fetch(url, { signal })
+  const res = await fetchWithTimeout(url, { signal, timeout: 12_000 })
   if (!res.ok) throw new Error(`Open-Meteo ${res.status}`)
   const json = (await res.json()) as { current?: Record<string, number | string | null> }
   const c = json.current

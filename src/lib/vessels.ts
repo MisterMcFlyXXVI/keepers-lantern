@@ -9,6 +9,7 @@
  */
 
 import type { Map as MLMap, PointLike } from 'maplibre-gl'
+import { fetchWithTimeout } from './net'
 
 export type VesselSource = 'openwaters' | 'digitraffic' | 'simulated'
 
@@ -125,21 +126,24 @@ interface DigitrafficFeature {
 }
 
 function loadDigitrafficMeta() {
-  digitrafficMeta ??= fetch(`${DIGITRAFFIC}/vessels`)
+  digitrafficMeta ??= fetchWithTimeout(`${DIGITRAFFIC}/vessels`, { timeout: 20_000 })
     .then((r) => (r.ok ? r.json() : []))
     .then((list: { mmsi: number; name?: string; destination?: string; shipType?: number }[]) => {
       const m = new Map<number, { name?: string; destination?: string; shipType?: number }>()
       for (const v of Array.isArray(list) ? list : []) m.set(v.mmsi, v)
       return m
     })
-    .catch(() => new Map())
+    .catch(() => {
+      digitrafficMeta = null // try the vessel list again on the next poll
+      return new Map()
+    })
   return digitrafficMeta
 }
 
 /** Vessels heard in the last 30 minutes around Finland and the northern Baltic. */
 export async function fetchDigitraffic(signal?: AbortSignal): Promise<Vessel[]> {
   const from = Date.now() - 30 * 60 * 1000
-  const [res, meta] = await Promise.all([fetch(`${DIGITRAFFIC}/locations?from=${from}`, { signal }), loadDigitrafficMeta()])
+  const [res, meta] = await Promise.all([fetchWithTimeout(`${DIGITRAFFIC}/locations?from=${from}`, { signal, timeout: 15_000 }), loadDigitrafficMeta()])
   if (!res.ok) throw new Error(`Digitraffic ${res.status}`)
   const json = (await res.json()) as { features?: DigitrafficFeature[] }
   const out: Vessel[] = []

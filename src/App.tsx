@@ -5,6 +5,7 @@ import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { ChartSuggestion } from './components/ChartSuggestion'
+import { WelcomeCard } from './components/WelcomeCard'
 import { DesktopControlBar, MobileControlBar, type AtlasControls } from './components/ControlBar'
 import { Globe, type LngLat } from './components/Globe'
 import { LiveShipsLayer, type ShipStatus } from './components/LiveShipsLayer'
@@ -19,6 +20,8 @@ import { HISTORIC_CHARTS } from './data/historicCharts'
 import { VOYAGES } from './data/voyages'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
+import { checkChart, type ChartHealth } from './lib/chartHealth'
+import { dismissWelcome } from './lib/welcome'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
 import { vesselStore } from './lib/vessels'
@@ -76,6 +79,8 @@ export default function App() {
   const [chartOpacity, setChartOpacity] = useState(0.85)
   const [spyglass, setSpyglass] = useState(false)
   const [allmapsMeta, setAllmapsMeta] = useState<Record<string, AllmapsMeta>>({})
+  const [chartHealth, setChartHealth] = useState<Record<string, ChartHealth>>({})
+  const [chartTrouble, setChartTrouble] = useState<string | null>(null)
 
   const [selection, setSelection] = useState<Selection | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -100,23 +105,39 @@ export default function App() {
       const id = c.allmapsId
       fetchAllmapsMeta(id).then((meta) => setAllmapsMeta((m) => ({ ...m, [id]: meta })))
     }
+    // Check every chart once; any that cannot be reached is left off the list.
+    for (const c of HISTORIC_CHARTS) {
+      checkChart(c).then((h) => {
+        setChartHealth((m) => ({ ...m, [c.id]: h }))
+        if (h === 'failed') setChartId((cur) => (cur === c.id ? null : cur))
+      })
+    }
   }, [])
 
   const charts = useMemo(
     () =>
-      HISTORIC_CHARTS.map((c) => {
+      HISTORIC_CHARTS.filter((c) => chartHealth[c.id] !== 'failed').map((c) => {
         const meta = c.allmapsId ? allmapsMeta[c.allmapsId] : undefined
         return { ...c, displayTitle: meta?.title ?? c.title, bounds: c.bounds ?? meta?.bounds }
       }),
-    [allmapsMeta],
+    [allmapsMeta, chartHealth],
   )
   const activeChart = charts.find((c) => c.id === chartId) ?? null
+
+  // A chart whose tiles stop arriving is put away with a note, never left broken on the globe.
+  const onChartFail = useCallback((id: string, title: string) => {
+    setChartHealth((m) => ({ ...m, [id]: 'failed' }))
+    setChartId((cur) => (cur === id ? null : cur))
+    setSpyglass(false)
+    setChartTrouble(title)
+  }, [])
 
   const select = useCallback(
     (s: Selection, fly = false, zoom?: number) => {
       setSelection(s)
       setView('reading')
       setDrawerOpen(true)
+      dismissWelcome()
       setSnap((cur) => (cur === 'peek' ? 'half' : cur))
       const target = selectionPosition(s, vesselStore.get)
       if (fly && map && target) {
@@ -133,6 +154,7 @@ export default function App() {
   const flyToChart = useCallback(
     async (id: string) => {
       setChartId(id)
+      setChartTrouble(null)
       setSuggestOpen(false)
       setChartOpacity((o) => (o < 0.15 ? 0.85 : o))
       const chart = HISTORIC_CHARTS.find((c) => c.id === id)
@@ -173,6 +195,43 @@ export default function App() {
     setDrawerOpen(true)
     setSnap((cur) => (cur === 'peek' ? 'half' : cur))
   }
+  // Passing notes ride under the control bar, so they never sit beneath an open panel.
+  const noteClass = 'kl-glass mt-2 flex items-center gap-3 rounded-2xl px-4 py-3'
+  const dismissButton = (onClick: () => void) => (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Dismiss"
+      className="kl-touch kl-focus -mr-2 inline-flex shrink-0 items-center justify-center rounded-full text-muted hover:text-ink"
+    >
+      ×
+    </button>
+  )
+  const notice =
+    baseTrouble && baseTrouble === baseMap ? (
+      <aside role="alert" className={noteClass}>
+        <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+          The {BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles aren’t reaching this browser. The brass coastlines
+          underneath are drawn offline.
+        </p>
+        <button
+          type="button"
+          onClick={() => setBaseMap('wireframe')}
+          className="kl-touch kl-focus shrink-0 rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          Use Brass &amp; Slate
+        </button>
+        {dismissButton(() => setBaseTrouble(null))}
+      </aside>
+    ) : chartTrouble ? (
+      <aside role="status" className={noteClass}>
+        <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+          The chart “{chartTrouble}” isn’t reaching this browser just now, so the keeper has put it back in the drawer.
+        </p>
+        {dismissButton(() => setChartTrouble(null))}
+      </aside>
+    ) : null
+
   const controls: AtlasControls = {
     theme,
     setTheme,
@@ -217,6 +276,7 @@ export default function App() {
     setChartOpacity,
     spyglass,
     setSpyglass,
+    notice,
   }
 
   const reading = (
@@ -271,6 +331,7 @@ export default function App() {
             bounds={activeChart?.bounds}
             opacity={chartOpacity}
             hidden={spyglass}
+            onFail={onChartFail}
           />
           {spyglass && activeChart && (
             <Spyglass map={map} chart={activeChart} bounds={activeChart.bounds} opacity={chartOpacity} compact={!isDesktop} />
@@ -278,36 +339,9 @@ export default function App() {
         </>
       )}
 
-      {baseTrouble && baseTrouble === baseMap && (
-        <aside
-          role="alert"
-          className={`kl-glass absolute z-20 flex items-center gap-3 rounded-2xl px-4 py-3 ${
-            isDesktop ? 'left-1/2 top-24 w-[460px] -translate-x-1/2' : 'inset-x-3 top-20'
-          }`}
-        >
-          <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
-            The {BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles aren’t reaching this browser. The brass
-            coastlines underneath are drawn offline.
-          </p>
-          <button
-            type="button"
-            onClick={() => setBaseMap('wireframe')}
-            className="kl-touch kl-focus shrink-0 rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
-          >
-            Use Brass &amp; Slate
-          </button>
-          <button
-            type="button"
-            onClick={() => setBaseTrouble(null)}
-            aria-label="Dismiss"
-            className="kl-touch kl-focus -mr-2 inline-flex items-center justify-center rounded-full text-muted hover:text-ink"
-          >
-            ×
-          </button>
-        </aside>
-      )}
+      {!suggestOpen && !drawerOpen && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
 
-      {suggestOpen && (
+      {suggestOpen && charts.some((c) => c.pirateNote) && (
         <ChartSuggestion
           charts={charts.filter((c) => c.pirateNote)}
           onFly={flyToChart}

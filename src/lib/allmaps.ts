@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from './net'
 /**
  * Reads an Allmaps Georeference Annotation at runtime to learn a chart's title
  * and geographic extent (from its ground control points).
@@ -40,7 +41,7 @@ function findLabel(node: unknown, depth = 0): string | undefined {
 export function fetchAllmapsMeta(id: string): Promise<AllmapsMeta> {
   const hit = cache.get(id)
   if (hit) return hit
-  const promise = fetch(`https://annotations.allmaps.org/maps/${id}`)
+  const promise = fetchWithTimeout(`https://annotations.allmaps.org/maps/${id}`, { timeout: 12_000 })
     .then((r) => (r.ok ? (r.json() as Promise<Json>) : Promise.reject(new Error(String(r.status)))))
     .then((json) => {
       const annotation = (Array.isArray(json.items) ? json.items[0] : json) as Json
