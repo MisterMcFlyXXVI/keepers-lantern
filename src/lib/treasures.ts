@@ -3,6 +3,7 @@ import { describeSelection } from '../utils/describe'
 import { selectionPosition } from '../utils/crossovers'
 import { VESSEL_SOURCES, vesselStore, type Vessel } from './vessels'
 import { persistedStore } from './persisted'
+import { mergeVisited, visited } from './visited'
 
 /**
  * Saved Treasures: the reader's own collection of places, with a title, a
@@ -266,16 +267,28 @@ export function removeTreasure(key: string) {
 
 /* ------------------------------------------------------------ backup */
 
-export function exportTreasures(): string {
+/** The backup file; with `includeProgress`, the Atlas Progress log rides along as `visited`. */
+export function exportTreasures(includeProgress = false): string {
   const list = Object.values(treasures.get()).sort((a, b) => b.savedAt - a.savedAt)
-  return JSON.stringify({ app: 'keepers-lantern', kind: 'saved-treasures', version: 1, exportedAt: new Date().toISOString(), treasures: list }, null, 2)
+  return JSON.stringify(
+    {
+      app: 'keepers-lantern',
+      kind: 'saved-treasures',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      treasures: list,
+      ...(includeProgress ? { visited: visited.get() } : {}),
+    },
+    null,
+    2,
+  )
 }
 
 /**
  * Merges a backup file into the collection. A treasure already here is kept
  * unless the file's copy is newer; nothing is ever deleted by an import.
  */
-export function importTreasures(text: string): { added: number; updated: number; skipped: number } {
+export function importTreasures(text: string): { added: number; updated: number; skipped: number; explored: number } {
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
@@ -315,7 +328,8 @@ export function importTreasures(text: string): { added: number; updated: number;
       })
     } else skipped++
   }
-  if (!incoming.length && list.length === 0) throw new Error('That file holds no treasures.')
+  const explored = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? mergeVisited((parsed as { visited?: unknown }).visited) : 0
+  if (!incoming.length && list.length === 0 && !explored) throw new Error('That file holds no treasures.')
   treasures.set((c) => {
     const next = { ...c }
     for (const t of incoming) {
@@ -330,5 +344,5 @@ export function importTreasures(text: string): { added: number; updated: number;
     }
     return next
   })
-  return { added, updated, skipped }
+  return { added, updated, skipped, explored }
 }

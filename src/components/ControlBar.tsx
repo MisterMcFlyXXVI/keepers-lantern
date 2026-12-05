@@ -19,7 +19,7 @@ import { worldIslands } from '../utils/globalIslands'
 import { worldLandmarks } from '../utils/globalNauticalLandmarks'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
-import { ChevronIcon, CloseIcon, CompassIcon, LayersIcon, MenuIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
+import { ChevronIcon, CloseIcon, CompassDieIcon, CompassIcon, LayersIcon, MenuIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
 import { Toggle } from './Toggle'
 import { TreasuresButton } from './ReaderTools'
 import { GlobalSearch, type SearchPick } from './GlobalSearch'
@@ -49,6 +49,8 @@ export interface AtlasControls {
   shipStatus: ShipStatus | null
   /** Opens the Vessel Radar Console (and turns the radar on). */
   onOpenRadar: () => void
+  /** Spin the globe: fly to a random place not yet explored and open its reading. */
+  onSurprise: () => void
   onOpenStream: (id: string) => void
   layers: AtlasLayerState
   setLayers: (fn: (l: AtlasLayerState) => AtlasLayerState) => void
@@ -405,7 +407,7 @@ function EraPills({ era, setEra }: { era: PirateEra; setEra: (e: PirateEra) => v
     <div
       role="radiogroup"
       aria-label="Pirate era"
-      className="kl-glass kl-no-scrollbar mt-2 flex gap-1 overflow-x-auto overscroll-x-contain rounded-full p-1"
+      className="kl-glass mt-2 flex flex-wrap justify-center gap-1 rounded-2xl p-1"
     >
       {PIRATE_ERAS.map((e) => {
         const on = e.id === era
@@ -415,12 +417,14 @@ function EraPills({ era, setEra }: { era: PirateEra; setEra: (e: PirateEra) => v
             type="button"
             role="radio"
             aria-checked={on}
+            aria-label={e.label}
+            title={e.years ? `${e.label} (${e.years[0]}–${e.years[1]})` : e.label}
             onClick={() => setEra(e.id)}
-            className={`kl-focus min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] transition-colors ${
+            className={`kl-focus min-h-[34px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
               on ? 'bg-[#D9B062] text-[#1A140C]' : 'text-muted hover:bg-accent-soft hover:text-ink'
             }`}
           >
-            {e.label}
+            {e.short}
           </button>
         )
       })}
@@ -701,12 +705,49 @@ function SearchButton({ open, onToggle, compact }: { open: boolean; onToggle: ()
   )
 }
 
+/** "Surprise Me": a brass compass die that spins as it rolls the globe to an unexplored place. */
+function SurpriseButton({ onSurprise }: { onSurprise: () => void }) {
+  const [rolling, setRolling] = useState(0)
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        dismissWelcome()
+        setRolling((n) => n + 1)
+        onSurprise()
+      }}
+      aria-label="Surprise Me: fly to a place you have not explored yet"
+      title="Surprise Me"
+      className="kl-touch kl-focus kl-brass-die inline-flex items-center justify-center rounded-full border border-[#B08A47] text-[#E9C46A] transition-colors hover:bg-accent-soft"
+    >
+      <span key={rolling} className={rolling ? 'kl-die-roll inline-flex' : 'inline-flex'}>
+        <CompassDieIcon />
+      </span>
+    </button>
+  )
+}
+
 /** Controls that leave the bar when it is narrow, gathered at the top of the menu panel. */
 function QuickRow({ p, voyage, pirate, theme, onDone }: { p: AtlasControls; voyage?: boolean; pirate?: boolean; theme?: boolean; onDone: () => void }) {
   const chip =
     'kl-touch kl-focus inline-flex items-center gap-2 rounded-full border px-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors'
   return (
     <div className="flex flex-wrap gap-1.5 border-b border-hairline pb-2.5 pt-1.5">
+      {voyage && (
+        <button
+          type="button"
+          onClick={() => {
+            dismissWelcome()
+            onDone()
+            p.onSurprise()
+          }}
+          aria-label="Surprise Me: fly to a place you have not explored yet"
+          className={`${chip} border-[#B08A47] text-[#E9C46A] hover:bg-accent-soft`}
+        >
+          <CompassDieIcon />
+          Surprise Me
+        </button>
+      )}
       {voyage && p.onStartVoyage && (
         <button
           type="button"
@@ -835,10 +876,10 @@ export function DesktopControlBar(props: AtlasControls) {
   const openSearch = useCallback(() => setOpen('search'), [])
   useSlashToSearch(openSearch)
   return (
-    <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[806px] 2xl:w-[1030px]">
+    <header className="kl-safe-top kl-safe-left absolute z-20 w-[576px] max-w-[calc(100vw-24px)] xl:w-[860px] 2xl:w-[1030px]">
       <div
         className="kl-glass flex flex-col rounded-2xl"
-        style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 52 : 0) + (props.notice ? 116 : 0)}px)` }}
+        style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 92 : 0) + (props.notice ? 116 : 0)}px)` }}
       >
         <div className="flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
           <Brand />
@@ -849,6 +890,12 @@ export function DesktopControlBar(props: AtlasControls) {
             <span className="hidden xl:contents">
               <ThemeToggle theme={props.theme} setTheme={props.setTheme} withLabel />
             </span>
+            <SurpriseButton
+              onSurprise={() => {
+                setOpen('none')
+                props.onSurprise()
+              }}
+            />
             <SearchButton open={open === 'search'} onToggle={() => toggle('search')} />
             <TreasuresButton open={props.treasuresOpen} onToggle={props.onToggleTreasures} bordered />
             <OverlaysButton open={open === 'overlays'} onToggle={() => toggle('overlays')} />

@@ -87,6 +87,33 @@ body {
   overscroll-behavior: none;
 }
 
+/* The "Charted" stamp in a reading: brass ink on the page. */
+.kl-stamp {
+  color: #b08a47;
+  border-color: rgb(176 138 71 / 0.75);
+  background: rgb(176 138 71 / 0.06);
+}
+[data-theme='night'] .kl-stamp {
+  color: #e9c46a;
+  border-color: rgb(233 196 106 / 0.6);
+}
+
+/* "Surprise Me": the brass die tumbles once per roll. */
+.kl-brass-die {
+  background: radial-gradient(circle at 35% 30%, rgb(233 196 106 / 0.18), transparent 70%);
+}
+@keyframes kl-die-roll {
+  0% { transform: rotate(0) scale(1); }
+  40% { transform: rotate(200deg) scale(0.82); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.kl-die-roll {
+  animation: kl-die-roll 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kl-die-roll { animation: none; }
+}
+
 /* Elevated glass panel used by every floating surface. */
 .kl-glass {
   background: var(--kl-panel);

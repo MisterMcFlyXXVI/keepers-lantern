@@ -13,9 +13,10 @@ import { vesselStore, type Vessel } from '../lib/vessels'
 import { KeeperNote } from './ReaderTools'
 import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
+import { visitKey, visited } from '../lib/visited'
 import { SkyInspector } from './SkyInspector'
 import { MediaGallery } from './MediaGallery'
-import { WreckVideoCard } from './WreckVideoCard'
+import { CuratedLinks, WreckVideoCard } from './WreckVideoCard'
 import { galleryFor, osmGallery } from '../utils/galleryQueries'
 import { HorizonSightline } from './HorizonSightline'
 import { PlaceCard } from './PlaceCard'
@@ -166,7 +167,9 @@ function LighthouseReading({ id }: { id: string }) {
         <LiveLamp character={l.character} />
       ) : (
         <p className="rounded-lg border border-hairline px-3 py-3 font-serif text-[0.92rem] italic text-muted">
-          The light’s present characteristic is not given here: see the national List of Lights for its flash pattern.
+          {l.status
+            ? 'Historical light: it no longer shows a flash pattern to shipping, so none is drawn here.'
+            : 'The light’s present characteristic is not given here: see the national List of Lights for its flash pattern.'}
         </p>
       )}
       {l.status && <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-accent">{l.status}</p>}
@@ -235,6 +238,7 @@ function WreckReading({ id }: { id: string }) {
       <Chapter numeral="I." title="The Loss">{w.narrative}</Chapter>
       {w.discovery && <Chapter numeral="II." title="The Discovery">{w.discovery}</Chapter>}
       {w.expeditionVideo && <WreckVideoCard video={w.expeditionVideo} name={w.name} />}
+      {w.links && <CuratedLinks links={w.links} />}
       <Position lat={w.lat} lon={w.lon} approx={w.approx} />
     </article>
   )
@@ -409,6 +413,7 @@ function StreamReading({ id }: { id: string }) {
         <Readout label="Station" value={c.place} />
       </div>
       <Chapter numeral="I." title="On Watch">{c.note}</Chapter>
+      {c.links && <CuratedLinks links={c.links} title="The expedition behind the camera" />}
       <Position lat={c.lat} lon={c.lon} approx={c.roaming} />
       {c.roaming && (
         <p className="-mt-4 font-serif text-[0.85rem] italic text-faint">This camera sails with its ship; the pin marks its usual waters.</p>
@@ -880,6 +885,31 @@ function sightFrom(s: Selection): { eyeM: number; skipKey: string | null } | nul
   }
 }
 
+/**
+ * The brass "Charted" stamp on a featured place, voyage leg or landmark: its
+ * first-explored date, or "Newly charted" when this is the first opening.
+ */
+function ChartedStamp({ selection }: { selection: Selection }) {
+  const log = useStore(visited)
+  const key = visitKey(selection)
+  // Read once, before this opening is logged, to tell a return visit from a first.
+  const [before] = useState(() => (key ? visited.get()[key] : undefined))
+  if (!key || !log[key]) return null
+  const date = new Date(before ?? log[key]).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  return (
+    <div className="pointer-events-none flex justify-end">
+      <span
+        role="note"
+        aria-label={before ? `Charted: explored on ${date}` : 'Newly charted: added to your Atlas Progress'}
+        className="kl-stamp inline-flex -rotate-3 items-center gap-1.5 rounded-md border-2 border-double px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.16em]"
+      >
+        <span aria-hidden="true">✦</span>
+        {before ? `Charted · ${date}` : 'Newly charted'}
+      </span>
+    </div>
+  )
+}
+
 export function ReadingContent(props: Props) {
   const { selection, onSelect, shipsOn } = props
   if (!selection) {
@@ -896,6 +926,7 @@ export function ReadingContent(props: Props) {
   const sight = sightFrom(selection)
   return (
     <div className="flex flex-col gap-1 pb-6">
+      <ChartedStamp key={visitKey(selection) ?? 'none'} selection={selection} />
       <Reading key={selection.kind === 'ship' ? `ship:${selection.id}` : undefined} selection={selection} onSelect={onSelect} shipsOn={shipsOn} />
       {at && sight && (
         <div className="mb-6">

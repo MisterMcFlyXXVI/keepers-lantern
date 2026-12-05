@@ -35,6 +35,8 @@ import { vesselStore } from './lib/vessels'
 import { selectionPosition } from './utils/crossovers'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
+import { surprisePick } from './lib/surprise'
+import { markVisited, visitKey } from './lib/visited'
 import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
 
 export type Theme = 'night' | 'vellum'
@@ -321,6 +323,19 @@ export default function App() {
     [select, charts, map],
   )
 
+  // Every featured place, voyage leg and landmark opened goes in the Atlas Progress log.
+  useEffect(() => markVisited(selection), [selection])
+
+  /** Surprise Me: roll the globe to a place not yet explored and open its reading. */
+  const onSurprise = useCallback(() => {
+    const pick = surprisePick(Math.random, visitKey(selection))
+    if (!pick) return
+    if (pick.selection.kind === 'osm') setLayers((l) => ({ ...l, landmarks: true }))
+    select(pick.selection)
+    const at = selectionPosition(pick.selection, vesselStore.get)
+    if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: pick.zoom, duration: 3200, curve: 1.6, essential: true })
+  }, [select, map, selection, setLayers])
+
   const onSearchPick = useCallback(
     (p: SearchPick) => {
       if (p.kind === 'treasure') return openTreasure(p.treasure)
@@ -395,6 +410,7 @@ export default function App() {
     onToggleTreasures: toggleTreasures,
     onSearchPick,
     shipStatus,
+    onSurprise,
     onOpenRadar: () => {
       setRadarOn(true)
       setRadarOpen(true)

@@ -92,9 +92,10 @@ Layers & Filters).
   brass-and-slate pin; names are labelled most important first, and a label that
   would overlap another is left out.
 - **Seafloor Graveyard Heatmap** over notorious ship traps.
-- **Pirate Era Filter** with one pill per chapter of the pirate encyclopedia: Elizabethan
-  Sea Dogs, 1650–1700 Buccaneers, 1700–1730 Golden Age, Indian Ocean Pirate Round,
-  Barbary Corsairs and 1790–1820 Eastern Seas.
+- **Pirate Era Filter** with one pill per chapter of the pirate encyclopedia: All Eras,
+  Elizabethan, Buccaneers, Golden Age, Pirate Round, Barbary and Eastern Seas. The pills
+  wrap onto a second row rather than scroll, so all seven show at 375 px; each pill's
+  full name and years are its accessible name and tooltip.
 - **Historic voyages**: ten routes with numbered, dated stops.
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
   Vessel Radar** (off by default): Baltic AIS from Digitraffic, an AIS stream for the
@@ -178,6 +179,20 @@ islands and wrecks along the ray clear it, and which stars rise or set on it ton
 - Kept in this browser (`kl.treasures`). Entries from the old Keeper's Logbook
   (`kl.logbook`) were carried over automatically; the old key is left as a backup.
 
+### Surprise Me & Atlas Progress
+`lib/surprise.ts`, `lib/visited.ts`
+- **Surprise Me** (the brass compass die in the top bar; in the menu on phones) flies
+  to a random featured lighthouse, wreck or pirate site, or a loaded coastal landmark,
+  that you have not opened yet, and opens its reading. Once everything has been
+  explored, any place will do; it never repeats the place you are on.
+- Every featured lighthouse, wreck, pirate event, voyage stop and landmark you open is
+  logged with the date (`kl_visited_v1`). The reading shows a brass stamp: **Newly
+  charted** on a first visit, **Charted · date** after.
+- **Atlas Progress** in Saved Treasures counts lighthouses, wrecks, pirate sites and
+  voyage stops explored out of the totals, plus landmarks. **Reset progress** asks to
+  confirm. The backup file includes progress unless you untick it; importing merges it
+  and keeps the earlier date.
+
 ### Search & jump
 `components/GlobalSearch.tsx`: the search button or `/`. Finds your treasures, the
 featured lights, wrecks, pirate events, voyages and their stops, cameras, and the
@@ -208,13 +223,13 @@ top bar on desktop and in the menu on phones.
 
 | File | Contents |
 | --- | --- |
-| `lighthouses.ts` | 61 lights with year, height, focal plane, light characteristic (only where confirmed), history and, for some, keepers and rescues. |
-| `shipwrecks.ts` | 62 wrecks; `specs` (builder, tonnage, command, aboard, cargo, armament), `discovery`, `expeditionVideo`; `isPirate` marks pirate wrecks, `approx` generalised positions. |
+| `lighthouses.ts` | 61 lights with year, height, focal plane, light characteristic, history and, for some, keepers and rescues. The three retired lights (Roter Sand, Kīlauea Point, Cape Bruny) carry a `status` and no characteristic, and their readings say so. |
+| `shipwrecks.ts` | 62 wrecks; `specs` (builder, tonnage, command, aboard, cargo, armament), `discovery`, `expeditionVideo`, `links` (curated museum and expedition pages); `isPirate` marks pirate wrecks, `approx` generalised positions. |
 | `pirates.ts` | 67 havens, battles, treasures and routes in eight chapters (`pirateChapter`), with flagships where known. |
 | `voyages.ts` | Ten expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki, with paraphrased log précis. |
 | `voyageOfTheWeek.ts` | The seven Guided Voyages. |
 | `historicCharts.ts` | 18 Time-Travel Charts: three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes. Add a chart from anywhere with `allmaps('<map id>')` after georeferencing it on allmaps.org. |
-| `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player. `auditLivestreams()` checks the links in development. |
+| `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |
 | `seaRegions.ts`, `continents.ts` | Approximate named-water boxes and ocean rules; country code to continent. |
 | `navStars.ts`, `shipTraps.ts` | The navigational stars; weighted points for the heatmap. |
 

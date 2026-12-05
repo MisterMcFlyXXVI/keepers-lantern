@@ -60,6 +60,14 @@ export interface WreckSpecs {
   armament?: string
 }
 
+/** A curated link to an expedition, museum or archive's own page. */
+export interface CuratedLink {
+  label: string
+  /** Who runs the page, e.g. "Vasa Museum". */
+  host: string
+  url: string
+}
+
 /** Footage from an expedition or ROV dive on the wreck. */
 export interface ExpeditionVideo {
   title: string
@@ -88,6 +96,8 @@ export interface Shipwreck {
   /** How and when the wreck was found. Paragraphs are separated by a blank line. */
   discovery?: string
   expeditionVideo?: ExpeditionVideo
+  /** The expedition, museum and archive pages that hold the wreck's record. */
+  links?: CuratedLink[]
 }
 
 /** The encyclopedia's chapters of pirate and privateer history. */
@@ -143,6 +153,8 @@ export interface Livestream {
   provider: string
   /** The broadcaster's own page, opened in a new tab. */
   pageUrl: string
+  /** The expedition or institution behind the stream: their own pages. */
+  links?: CuratedLink[]
   /**
    * An iframe-embeddable player URL, only where the broadcaster allows framing
    * (for YouTube: https://www.youtube.com/embed/<VIDEO_ID> or

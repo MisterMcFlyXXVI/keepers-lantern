@@ -113,3 +113,13 @@ export const MenuIcon = () => (
     <path d="M4 7h16M4 12h16M4 17h16" />
   </svg>
 )
+
+/** A brass compass die: a die's face with a compass needle across it, for "Surprise Me". */
+export const CompassDieIcon = () => (
+  <svg {...base}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+    <path d="m12 6.5 2 5.5-2 5.5-2-5.5z" />
+    <circle cx="7.3" cy="7.3" r="0.9" fill="currentColor" stroke="none" />
+    <circle cx="16.7" cy="16.7" r="0.9" fill="currentColor" stroke="none" />
+  </svg>
+)
