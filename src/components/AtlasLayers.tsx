@@ -2,12 +2,13 @@ import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
-import { PIRATE_SITES } from '../data/pirates'
+import { PIRATE_SITES, pirateChapter } from '../data/pirates'
+import type { PirateChapter } from '../data/types'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint, routeLine, smoothLine } from '../lib/curves'
 import { lighthousePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
-import { inPirateEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
+import { inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 
 interface Props {
   map: MLMap
@@ -27,6 +28,7 @@ interface PinEntry {
   isPirate?: boolean
   /** Years covered, for the Pirate Era filter. */
   years?: [number, number]
+  chapter?: PirateChapter
 }
 
 const VOYAGE_SOURCE = 'atlas-voyages'
@@ -60,7 +62,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       )
     }
     for (const p of PIRATE_SITES) {
-      add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years }, [p.lon, p.lat])
+      add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years, chapter: pirateChapter(p) }, [p.lon, p.lat])
     }
     for (const c of LIVESTREAMS) {
       add(`stream:${c.id}`, { el: streamPin(c.name, () => select({ kind: 'stream', id: c.id })), group: 'stream' }, [c.lon, c.lat])
@@ -187,7 +189,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           dim = pirateMode && !p.isPirate
           break
         case 'pirate':
-          visible = pirateMode && inPirateEra(p.years, pirateEra)
+          visible = pirateMode && pirateSiteInEra(p.chapter!, p.years!, pirateEra)
           break
         case 'waypoint':
           visible = !!layers.voyages[p.voyageId!]
@@ -210,7 +212,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
     map.setPaintProperty('voyage-line', 'line-opacity', pirateMode ? 0.3 : 0.95)
     map.setPaintProperty('voyage-glow', 'line-opacity', pirateMode ? 0.08 : 0.35)
-    const routes = PIRATE_SITES.filter((r) => r.path && inPirateEra(r.years, pirateEra)).map((r) => r.id)
+    const routes = PIRATE_SITES.filter((r) => r.path && pirateSiteInEra(pirateChapter(r), r.years, pirateEra)).map((r) => r.id)
     for (const id of ['pirate-route-glow', 'pirate-route-line']) {
       map.setLayoutProperty(id, 'visibility', pirateMode ? 'visible' : 'none')
       map.setFilter(id, ['in', ['get', 'id'], ['literal', routes]])

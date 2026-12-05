@@ -12,12 +12,15 @@ export interface Lighthouse {
   heightM?: number
   /** Focal plane (height of the light above mean high water) in metres. */
   focalPlaneM?: number
-  /** Light characteristic in standard chart notation, e.g. "Fl (2) W 10s". */
-  character: string
+  /** Light characteristic in standard chart notation, e.g. "Fl (2) W 10s". Left out where it could not be confirmed. */
+  character?: string
   /** Set when the light is no longer an active aid to navigation. */
   status?: string
+  /** The light's history. Paragraphs are separated by a blank line. */
   story: string
   wreckLore: string
+  /** Keepers' lives and rescues at the station, where there is more to tell. */
+  keepers?: string
 }
 
 export interface Waypoint {
@@ -43,6 +46,31 @@ export interface Voyage {
   route: RoutePoint[]
 }
 
+/** The ship as built and on her last voyage. Only confirmed figures are given. */
+export interface WreckSpecs {
+  launched?: string
+  builder?: string
+  /** Tonnage with its measure, e.g. "46,328 GRT" or "41,700 t displacement". */
+  tonnage?: string
+  lengthM?: number
+  captain?: string
+  /** Who was aboard on the last voyage, e.g. "1,959 passengers and crew". */
+  aboard?: string
+  cargo?: string
+  armament?: string
+}
+
+/** Footage from an expedition or ROV dive on the wreck. */
+export interface ExpeditionVideo {
+  title: string
+  /** Who filmed it and when, e.g. "Falklands Maritime Heritage Trust, 2022". */
+  source: string
+  /** A YouTube video ID confirmed to show this footage; played only on click, from youtube-nocookie.com. */
+  youtubeId?: string
+  /** A YouTube search or archive page for the footage. */
+  searchUrl: string
+}
+
 export interface Shipwreck {
   id: string
   name: string
@@ -56,7 +84,22 @@ export interface Shipwreck {
   cause: string
   narrative: string
   isPirate?: boolean
+  specs?: WreckSpecs
+  /** How and when the wreck was found. Paragraphs are separated by a blank line. */
+  discovery?: string
+  expeditionVideo?: ExpeditionVideo
 }
+
+/** The encyclopedia's chapters of pirate and privateer history. */
+export type PirateChapter =
+  | 'sea-dogs'
+  | 'buccaneers'
+  | 'golden-age'
+  | 'pirate-round'
+  | 'barbary'
+  | 'eastern-seas'
+  | 'treasure-lanes'
+  | 'gulf-privateers'
 
 export type PirateKind = 'haven' | 'battle' | 'treasure' | 'route' | 'justice'
 
@@ -79,6 +122,11 @@ export interface PirateSite {
   path?: [number, number][]
   /** Treasure-fleet lanes are drawn in silver; pirate courses in brass. */
   routeStyle?: 'treasure' | 'pirate'
+  /** Set where the chapter cannot be told from the era and sea alone (see pirateChapter). */
+  chapter?: PirateChapter
+  /** The flagship or ship that matters most in the story, with what is known of her. */
+  flagship?: string
+  expeditionVideo?: ExpeditionVideo
 }
 
 export type StreamGroup = 'fixed' | 'shipboard'

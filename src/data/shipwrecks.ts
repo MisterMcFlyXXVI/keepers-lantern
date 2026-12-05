@@ -1,7 +1,12 @@
 import type { Shipwreck } from './types'
 
+/** A YouTube search for expedition footage, used where no single video ID has been confirmed. */
+function yt(query: string): string {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
+}
+
 /**
- * Twenty-five wrecks. Positions marked `approx` are generalised: either the
+ * Wrecks of every ocean and era. Positions marked `approx` are generalised: either the
  * published position is imprecise or the site is protected and kept vague on
  * purpose. Depths are approximate.
  */
@@ -29,6 +34,17 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Struck an iceberg on her maiden voyage',
     narrative:
       'Four days out of Southampton and steaming near full speed through a field of reported ice, Titanic struck an iceberg on her starboard side at 11:40 pm. Too many of her watertight compartments were opened for her to stay afloat. She sank in two hours and forty minutes, with lifeboats for only about half of the 2,200 people aboard; more than 1,500 died. Robert Ballard’s team found her in two pieces in 1985.',
+    specs: {
+      launched: '31 May 1911',
+      builder: 'Harland & Wolff, Belfast',
+      tonnage: '46,328 GRT',
+      lengthM: 269,
+      captain: 'Capt. Edward J. Smith',
+      aboard: 'About 2,224 passengers and crew',
+    },
+    discovery:
+      'On 1 September 1985 a French–American expedition led by Jean-Louis Michel of IFREMER and Robert Ballard of the Woods Hole Oceanographic Institution found Titanic with Argo, a towed video sled. The first image was one of her boilers. Ballard returned in 1986 in the submersible Alvin.\n\nThe bow and stern lie about 600 metres apart in a wide debris field. In 2023 a project using deep-sea robots published the first complete 3D scan of the wreck, built from hundreds of thousands of images.',
+    expeditionVideo: { title: 'Titanic on the seabed', source: 'Woods Hole dives of 1986; later expeditions and the 2023 digital scan', searchUrl: yt('Titanic wreck footage 1986 Alvin dive') },
   },
   {
     id: 'hms-terror',
@@ -42,6 +58,14 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Trapped in sea ice and abandoned during the search for the Northwest Passage',
     narrative:
       'Sir John Franklin’s two ships were locked in the ice off King William Island in 1846. After Franklin died, the 105 survivors abandoned both ships and marched south, and none of them survived. Inuit oral history kept the memory of a ship drifting south, and in 2016 Terror was found in Terror Bay exactly where those accounts said she would be. She is remarkably intact, her hatches closed and a desk drawer still shut.',
+    specs: {
+      launched: '1813, Topsham, Devon',
+      captain: 'Capt. Francis Crozier',
+      aboard: 'Part of the 129 men of Franklin’s expedition',
+    },
+    discovery:
+      'In September 2016 an Arctic Research Foundation expedition found Terror in Terror Bay, guided by Inuk crewman Sammy Kogvik, who remembered seeing a mast sticking out of the ice. Parks Canada archaeologists sent remotely operated vehicles inside her in 2019. They found bottles on shelves, plates in racks and the captain’s cabin intact.',
+    expeditionVideo: { title: 'Inside HMS Terror', source: 'Parks Canada, 2019', searchUrl: yt('HMS Terror Parks Canada underwater footage 2019') },
   },
   {
     id: 'hms-erebus',
@@ -67,6 +91,16 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Capsized on her maiden voyage, top-heavy with guns',
     narrative:
       'King Gustavus Adolphus’s magnificent new warship was carved with hundreds of painted sculptures. She sailed barely 1,300 metres into Stockholm harbour before a gust heeled her over and water poured in through her open gunports. The cold, brackish Baltic preserved her almost whole. Raised in 1961, she is now the best-preserved 17th-century ship in the world.',
+    specs: {
+      launched: '1627, Stockholm',
+      builder: 'Henrik Hybertsson',
+      lengthM: 69,
+      captain: 'Capt. Söfring Hansson',
+      armament: '64 guns',
+    },
+    discovery:
+      'Amateur researcher Anders Franzén found Vasa in 1956 after years of dragging the harbour with a core sampler. Navy divers dug tunnels under her hull for lifting cables, and on 24 April 1961 she broke the surface after 333 years. She is now the centrepiece of the Vasa Museum, the best-preserved 17th-century ship in the world.',
+    expeditionVideo: { title: 'The raising of Vasa', source: 'Swedish Navy salvage, 1961; Vasa Museum', searchUrl: yt('Vasa ship salvage 1961 raising footage') },
   },
   {
     id: 'atocha',
@@ -106,6 +140,14 @@ export const SHIPWRECKS: Shipwreck[] = [
     narrative:
       'Blackbeard captured the French slave ship La Concorde in 1717, armed her with about forty guns and made her his flagship. Days after blockading Charleston he ran her aground off Beaufort, perhaps on purpose, to break up his crew and keep the plunder. Found in 1996, the wreck has given up cannons, medical tools and gold dust.',
     isPirate: true,
+    specs: {
+      launched: 'Built in France; formerly the slave ship La Concorde, captured by Blackbeard in November 1717',
+      captain: 'Edward Teach (Blackbeard)',
+      armament: 'About 40 guns',
+    },
+    discovery:
+      'Intersal, a salvage company, found the wreck in Beaufort Inlet in 1996. North Carolina’s archaeologists have since raised hundreds of thousands of artifacts, including more than 30 cannons, and the state confirmed the identification in 2011. Many finds are on show at the North Carolina Maritime Museum in Beaufort.',
+    expeditionVideo: { title: 'Queen Anne’s Revenge excavation', source: 'North Carolina Queen Anne’s Revenge Project', searchUrl: yt('Queen Anne\'s Revenge shipwreck excavation dive') },
   },
   {
     id: 'whydah',
@@ -120,6 +162,16 @@ export const SHIPWRECKS: Shipwreck[] = [
     narrative:
       '“Black Sam” Bellamy captured the Whydah on her return leg from the slave trade and made her his flagship, packed with plunder from more than fifty ships. Off Cape Cod a violent storm rolled her over in the surf; only two of some 145 men survived. Barry Clifford found her in 1984 by her bell, inscribed THE WHYDAH GALLY 1716. She is the first fully authenticated pirate wreck ever found.',
     isPirate: true,
+    specs: {
+      launched: '1715, London, as a slave ship',
+      captain: 'Samuel “Black Sam” Bellamy',
+      aboard: 'About 146',
+      cargo: 'Plunder from more than 50 ships',
+      armament: 'About 28 guns',
+    },
+    discovery:
+      'Barry Clifford found the wreck off Wellfleet in 1984. In 1985 he raised her bell, inscribed “THE WHYDAH GALLY 1716”, which made her the first pirate shipwreck to be identified beyond doubt. Coins, cannons and concretions from the wreck are on display at the Whydah Pirate Museum.',
+    expeditionVideo: { title: 'Diving the Whydah', source: 'Barry Clifford’s Whydah expeditions', searchUrl: yt('Whydah Gally pirate shipwreck dive Barry Clifford') },
   },
   {
     id: 'ss-america',
@@ -144,6 +196,15 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Heeled over and flooded during the Battle of the Solent',
     narrative:
       'Henry VIII’s favourite warship turned to engage a French invasion fleet and heeled over, flooding through her open gunports while the King watched from Southsea Castle. Fewer than 35 of some 400 men escaped. She was raised in 1982 in front of a worldwide television audience, together with 19,000 objects, from longbows to a dog named Hatch.',
+    specs: {
+      launched: '1511, Portsmouth',
+      captain: 'Vice-Adm. Sir George Carew',
+      aboard: 'About 400–500; around 30 survived',
+      armament: 'About 90 guns, bronze and iron',
+    },
+    discovery:
+      'Alexander McKee located the wreck in 1971 after years of searching the Solent. On 11 October 1982 the hull was raised in a lifting cradle, watched live on television by an estimated 60 million people. She is now in the Mary Rose Museum in Portsmouth, with some 19,000 objects found aboard.',
+    expeditionVideo: { title: 'The raising of the Mary Rose', source: 'Mary Rose Trust, 1982', searchUrl: yt('Mary Rose raising 1982 footage') },
   },
   {
     id: 'lusitania',
@@ -156,6 +217,17 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Torpedoed by the German submarine U-20',
     narrative:
       'Eleven miles off the Old Head of Kinsale, a single torpedo struck the great Cunarder, followed by a mysterious second explosion. She sank in just eighteen minutes and 1,197 people died, among them 128 Americans. The outrage helped turn American opinion against Germany. Ownership of the wreck, and what was in her holds, is still disputed.',
+    specs: {
+      launched: '7 Jun 1906',
+      builder: 'John Brown & Company, Clydebank',
+      tonnage: '31,550 GRT',
+      lengthM: 240,
+      captain: 'Capt. William Turner',
+      aboard: '1,960; 1,197 died',
+    },
+    discovery:
+      'The wreck was located in 1935, lying about 90 metres down off the Old Head of Kinsale. Robert Ballard surveyed it in 1993. She is protected under Irish law, and her collapsed hull still draws technical divers.',
+    expeditionVideo: { title: 'Lusitania on the seabed', source: 'Ballard expedition, 1993, and later dives', searchUrl: yt('Lusitania wreck dive footage') },
   },
   {
     id: 'bismarck',
@@ -168,6 +240,18 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Sunk by the Royal Navy after a week-long pursuit',
     narrative:
       'Three days after Bismarck blew up HMS Hood in the Denmark Strait, a Swordfish torpedo from Ark Royal jammed her rudder. Unable to steer, she was battered into a wreck by Rodney and King George V, then sank, possibly helped by her own scuttling charges. Of more than 2,000 men aboard, only 114 survived. Ballard found her upright on a deep undersea volcano in 1989.',
+    specs: {
+      launched: '14 Feb 1939',
+      builder: 'Blohm & Voss, Hamburg',
+      tonnage: 'About 41,700 t standard; about 50,000 t at full load',
+      lengthM: 251,
+      captain: 'Capt. Ernst Lindemann; fleet commander Adm. Günther Lütjens',
+      aboard: 'About 2,200',
+      armament: 'Eight 38 cm (15-inch) guns',
+    },
+    discovery:
+      'Robert Ballard found Bismarck in 1989, about 4,700 metres down, sitting upright on the slope of an undersea volcano. Her four main gun turrets had fallen out as she capsized. James Cameron filmed her in 2002, and his surveys suggested that scuttling charges had hastened her end.',
+    expeditionVideo: { title: 'Bismarck on the seabed', source: 'Ballard expedition, 1989; James Cameron dives, 2002', searchUrl: yt('Bismarck wreck footage Ballard Cameron') },
   },
   {
     id: 'uss-arizona',
@@ -192,6 +276,17 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Struck a mine laid by U-73 in the Kea Channel',
     narrative:
       'Titanic’s younger sister was completed as a hospital ship. She sank in 55 minutes in the Aegean, faster than Titanic despite improvements made after that disaster, because open portholes let the sea flood in. Thirty people died. Nurse Violet Jessop, who had already survived both Olympic’s collision and Titanic’s sinking, survived this too. Britannic is the largest liner on the sea floor.',
+    specs: {
+      launched: '26 Feb 1914',
+      builder: 'Harland & Wolff, Belfast',
+      tonnage: '48,158 GRT',
+      lengthM: 269,
+      captain: 'Capt. Charles Bartlett',
+      aboard: '1,066',
+    },
+    discovery:
+      'Jacques Cousteau found and filmed the wreck in 1975, lying on her starboard side about 120 metres down in the Kea Channel. She is the largest passenger ship on the seabed and is visited by technical divers under permit from the Greek authorities.',
+    expeditionVideo: { title: 'HMHS Britannic dives', source: 'Cousteau, 1975, and later technical-diving expeditions', searchUrl: yt('HMHS Britannic wreck dive footage') },
   },
   {
     id: 'ss-central-america',
@@ -229,6 +324,16 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Crushed by pack ice in the Weddell Sea',
     narrative:
       'After ten months gripped in the ice, Shackleton’s ship was crushed and sank, and her crew set out on their epic escape. In March 2022 the Endurance22 expedition found her upright and astonishingly well preserved. Her name still reads in gilt letters across the stern. She is protected as a monument under the Antarctic Treaty.',
+    specs: {
+      launched: '17 Dec 1912, Framnæs shipyard, Sandefjord, Norway',
+      tonnage: '348 GRT',
+      lengthM: 44,
+      captain: 'Frank Worsley; expedition led by Sir Ernest Shackleton',
+      aboard: '28 men',
+    },
+    discovery:
+      'In March 2022 the Endurance22 expedition of the Falklands Maritime Heritage Trust, working from the South African icebreaker S.A. Agulhas II, found Endurance 3,008 metres down in the Weddell Sea. She was about 6 km south of the position Frank Worsley had recorded in 1915.\n\nThe ship was upright and remarkably intact, with her name still clear across the stern above a five-pointed star. Unmanned submersibles filmed and scanned her but touched nothing: she is a protected monument under the Antarctic Treaty.',
+    expeditionVideo: { title: 'Endurance found at 3,008 metres', source: 'Falklands Maritime Heritage Trust, Endurance22, 2022', searchUrl: yt('Endurance22 Shackleton Endurance wreck footage Falklands Maritime Heritage Trust') },
   },
   {
     id: 'yongala',
@@ -253,6 +358,18 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Foundered under tow in a gale off Cape Hatteras',
     narrative:
       'Ten months after her famous duel with CSS Virginia at Hampton Roads, the low-sided “cheesebox on a raft” was being towed south when seas broke over her deck and into the turret. Sixteen men were lost. Her revolving turret, raised in 2002, held the remains of two sailors.',
+    specs: {
+      launched: '30 Jan 1862',
+      builder: 'Continental Iron Works, Greenpoint, New York; designed by John Ericsson',
+      tonnage: '987 t',
+      lengthM: 52,
+      captain: 'Cdr John P. Bankhead',
+      aboard: '62; 16 died',
+      armament: 'Two 11-inch Dahlgren guns in one revolving turret',
+    },
+    discovery:
+      'A Duke University team found the wreck in 1973, lying upside down about 70 metres down off Cape Hatteras. In 1975 the site became the first US National Marine Sanctuary. NOAA and the Navy raised her turret in 2002. Inside it were the remains of two sailors, and it is now conserved at the Mariners’ Museum in Newport News, Virginia.',
+    expeditionVideo: { title: 'USS Monitor and the raising of her turret', source: 'NOAA Monitor National Marine Sanctuary', searchUrl: yt('USS Monitor wreck NOAA turret recovery') },
   },
   {
     id: 'adventure-galley',
@@ -316,5 +433,753 @@ export const SHIPWRECKS: Shipwreck[] = [
     narrative:
       'Joseph Bannister was a respected merchant captain who turned pirate. He careened the Golden Fleece in Samaná Bay, Hispaniola, and mounted her guns ashore to fight off HMS Drake and HMS Falcon in a two-day battle. The ship was sunk, but Bannister escaped, only to be caught later and hanged from a yardarm off Port Royal. Archaeologists identified the wreck in 2009.',
     isPirate: true,
+  },
+  {
+    id: 'yamato',
+    name: 'Yamato',
+    vessel: 'Imperial Japanese Navy battleship',
+    lat: 30.43,
+    lon: 128.07,
+    approx: true,
+    date: '7 Apr 1945',
+    depthM: 340,
+    cause: 'Sunk by US carrier aircraft on a one-way sortie to Okinawa',
+    narrative:
+      'Yamato and her sister Musashi were the largest and most heavily armed battleships ever built. In April 1945, with Japan’s fleet nearly gone, Yamato was sent on Operation Ten-Go: a sortie to Okinawa, where she was to beach herself and fight as a fortress. She had no air cover.\n\nSouthwest of Kyushu, waves of American carrier planes hit her with torpedoes and bombs over about two hours. She capsized and her magazines exploded, sending a mushroom cloud thousands of feet high. Some 3,000 of her crew died, including the fleet commander, Vice Admiral Seiichi Itō.',
+    specs: {
+      launched: '8 Aug 1940, Kure Naval Arsenal',
+      builder: 'Kure Naval Arsenal',
+      tonnage: 'About 65,000 t standard; over 70,000 t at full load',
+      lengthM: 263,
+      captain: 'Capt. Kōsaku Aruga; fleet commander Vice Adm. Seiichi Itō',
+      aboard: 'About 3,300 crew',
+      armament: 'Nine 46 cm (18.1-inch) guns, the largest ever mounted on a warship, and over 150 anti-aircraft guns',
+    },
+    discovery:
+      'Japanese expeditions located the wreck in 1985, broken in two on the seabed of the East China Sea. A detailed survey for the city of Kure in 2016 mapped the bow and stern sections and the debris of the great explosion. The wreck is a war grave.',
+    expeditionVideo: { title: 'Yamato wreck survey', source: 'Kure city survey, 2016', searchUrl: yt('Yamato battleship wreck survey footage') },
+  },
+  {
+    id: 'uss-indianapolis',
+    name: 'USS Indianapolis (CA-35)',
+    vessel: 'US Navy Portland-class heavy cruiser',
+    lat: 12.03,
+    lon: 134.8,
+    approx: true,
+    date: '30 Jul 1945',
+    depthM: 5500,
+    cause: 'Torpedoed by the Japanese submarine I-58',
+    narrative:
+      'Indianapolis had just delivered parts for the atomic bomb “Little Boy” to Tinian when she was sent on alone toward Leyte. Shortly after midnight on 30 July 1945, two torpedoes from I-58 struck her and she sank in about twelve minutes.\n\nAbout 900 of her 1,195 men went into the water. Her loss was not noticed for days. Men died of exposure, thirst and shark attacks before a patrol plane spotted the survivors by chance on the fourth day. Only 316 survived. It was the US Navy’s worst single-ship loss at sea.',
+    specs: {
+      launched: '7 Nov 1931',
+      builder: 'New York Shipbuilding, Camden, New Jersey',
+      tonnage: 'About 9,950 t standard',
+      lengthM: 186,
+      captain: 'Capt. Charles B. McVay III',
+      aboard: '1,195 crew',
+      armament: 'Nine 8-inch guns',
+    },
+    discovery:
+      'In August 2017 the research vessel Petrel, funded by Microsoft co-founder Paul Allen, found the wreck about 5,500 metres down in the Philippine Sea. A newly found Navy record had narrowed the search area. Its exact position is kept confidential.',
+    expeditionVideo: { title: 'USS Indianapolis found', source: 'RV Petrel expedition, 2017', searchUrl: yt('USS Indianapolis wreck RV Petrel 2017 footage') },
+  },
+  {
+    id: 'hunley',
+    name: 'H. L. Hunley',
+    vessel: 'Confederate hand-cranked submarine',
+    lat: 32.72,
+    lon: -79.77,
+    approx: true,
+    date: '17 Feb 1864',
+    depthM: 9,
+    cause: 'Lost with all hands after sinking USS Housatonic',
+    narrative:
+      'The Hunley was the first submarine to sink an enemy warship. Eight men turned a hand crank to drive her. On the night of 17 February 1864, off Charleston, she rammed a spar torpedo into the Union sloop Housatonic, which sank in minutes.\n\nThe Hunley never came home. She had already sunk twice in trials, killing her inventor Horace Hunley among others. This time all eight crew under Lt. George Dixon died at their stations.',
+    specs: {
+      launched: '1863, Mobile, Alabama',
+      lengthM: 12,
+      captain: 'Lt. George E. Dixon',
+      aboard: '8 crew',
+      armament: 'Spar torpedo carrying about 135 lb of black powder',
+    },
+    discovery:
+      'Novelist Clive Cussler’s National Underwater and Marine Agency found the Hunley buried in sediment in 1995. She was raised in 2000 and is being conserved in Charleston. Inside, archaeologists found the crew at their posts, and a gold coin, bent by a bullet, that Dixon carried as a good-luck charm.',
+  },
+  {
+    id: 'san-jose',
+    name: 'San José',
+    vessel: 'Spanish treasure galleon',
+    lat: 10.2,
+    lon: -75.9,
+    approx: true,
+    date: '8 Jun 1708',
+    depthM: 600,
+    cause: 'Exploded in battle with a British squadron off Cartagena',
+    narrative:
+      'The San José was the flagship of the treasure fleet leaving Portobelo for Spain during the War of the Spanish Succession, laden with gold, silver and emeralds. Off Barú, near Cartagena, a British squadron under Commodore Charles Wager intercepted the fleet.\n\nAs night fell, the San José blew up and sank. About 600 of her people died, and only a handful survived. Her cargo has been called the richest treasure ever lost at sea, though its value is disputed.',
+    specs: {
+      launched: '1698',
+      captain: 'Gen. José Fernández de Santillán',
+      aboard: 'About 600',
+      cargo: 'Gold, silver and emeralds from the Viceroyalty of Peru',
+      armament: '64 guns',
+    },
+    discovery:
+      'Colombia announced in December 2015 that its navy had found the wreck with the help of an autonomous underwater vehicle from the Woods Hole Oceanographic Institution. Bronze cannons stamped with dolphins identified her. Her ownership is disputed between Colombia, Spain, a salvage company and Indigenous Bolivian groups, and her position is a state secret.',
+    expeditionVideo: { title: 'The San José galleon on the seabed', source: 'Colombian Navy, 2015 and later surveys', searchUrl: yt('San José galleon wreck Colombian navy footage') },
+  },
+  {
+    id: 'sao-jose-paquete',
+    name: 'São José Paquete de África',
+    vessel: 'Portuguese slave ship',
+    lat: -33.94,
+    lon: 18.38,
+    approx: true,
+    date: '27 Dec 1794',
+    depthM: 8,
+    cause: 'Wrecked on rocks off the Cape of Good Hope',
+    narrative:
+      'The São José was carrying more than 400 enslaved people from Mozambique to Brazil when she was driven onto rocks near Cape Town in a gale. The crew and about half the captives were brought ashore. More than 200 enslaved Mozambicans drowned in the hold. The survivors were sold again at the Cape.',
+    specs: {
+      captain: 'Manuel João Pereira',
+      aboard: 'More than 400 enslaved Mozambicans and the crew',
+    },
+    discovery:
+      'The Slave Wrecks Project, a partnership of Iziko Museums of South Africa, the Smithsonian’s National Museum of African American History and Culture and others, identified the wreck in 2015. It is the first wreck of a ship known to have sunk with enslaved people aboard to be studied by archaeologists.\n\nIron ballast and shackles from the wreck are displayed in Washington. In a ceremony at the site, soil from Mozambique was scattered over the water.',
+  },
+  {
+    id: 'quest',
+    name: 'Quest',
+    vessel: 'Shackleton’s last expedition ship',
+    lat: 53.0,
+    lon: -55.0,
+    approx: true,
+    date: '5 May 1962',
+    depthM: 390,
+    cause: 'Holed by ice and sunk off the Labrador coast',
+    narrative:
+      'Ernest Shackleton bought the Norwegian sealer Foca I for his Shackleton–Rowett Expedition and renamed her Quest. In January 1922, at South Georgia, he died aboard her of a heart attack, and the expedition’s heroic age closed with him.\n\nQuest went back to sealing and served in the Second World War. In May 1962, working the ice off Labrador, she was holed and sank; her crew were saved.',
+    specs: {
+      launched: '1917, Risør, Norway',
+      lengthM: 34,
+    },
+    discovery:
+      'In June 2024 an expedition of the Royal Canadian Geographical Society, with shipwreck hunter David Mearns, found the Quest almost upright on the seabed, about 390 metres down off Labrador.',
+    expeditionVideo: { title: 'Shackleton’s Quest found', source: 'Royal Canadian Geographical Society, 2024', searchUrl: yt('Shackleton Quest shipwreck found 2024') },
+  },
+  {
+    id: 'sultana',
+    name: 'Sultana',
+    vessel: 'Mississippi River side-wheel steamboat',
+    lat: 35.21,
+    lon: -90.15,
+    approx: true,
+    date: '27 Apr 1865',
+    cause: 'Boiler explosion and fire on the Mississippi',
+    narrative:
+      'Two weeks after Lincoln’s assassination, the Sultana steamed north from Vicksburg packed with Union soldiers just freed from Confederate prison camps such as Cahaba and Andersonville. She was licensed for 376 passengers but carried more than 2,100.\n\nJust north of Memphis, a patched boiler exploded, then the others. The fire and the flooded spring river killed about 1,100 people or more. It remains the worst maritime disaster in American history, yet it was overshadowed by the news of the war’s end.',
+    specs: {
+      launched: '1863, Cincinnati',
+      tonnage: '1,719 tons',
+      captain: 'J. Cass Mason',
+      aboard: 'More than 2,100',
+    },
+    discovery:
+      'The Mississippi has since changed course. In 1982 an excavation found what may be the Sultana’s charred timbers beneath a soybean field on the Arkansas side, about two miles from the river’s present channel.',
+  },
+  {
+    id: 'general-slocum',
+    name: 'PS General Slocum',
+    vessel: 'New York excursion paddle steamer',
+    lat: 40.8,
+    lon: -73.9,
+    date: '15 Jun 1904',
+    cause: 'Caught fire in the East River',
+    narrative:
+      'On 15 June 1904 the General Slocum was chartered for a church picnic by St. Mark’s Evangelical Lutheran Church in Manhattan’s Little Germany. Most of the more than 1,300 aboard were women and children. A fire broke out in a forward storeroom. The life jackets were rotten and the fire hose burst.\n\nThe captain kept steaming upriver to beach her on North Brother Island. More than 1,000 people died, burned or drowned. It was New York’s deadliest disaster until 11 September 2001. Grief scattered the German community of the Lower East Side.',
+    specs: {
+      launched: '1891, Brooklyn',
+      captain: 'William Van Schaick',
+      aboard: 'More than 1,300',
+    },
+    discovery:
+      'The burned hull was raised and converted into a barge, the Maryland, which sank off New Jersey in 1911. The captain was jailed for criminal negligence, and federal steamboat inspections were reformed.',
+  },
+  {
+    id: 'morro-castle',
+    name: 'SS Morro Castle',
+    vessel: 'Ward Line liner, Havana–New York',
+    lat: 40.22,
+    lon: -74.0,
+    date: '8 Sep 1934',
+    cause: 'Fire at sea off New Jersey',
+    narrative:
+      'Homeward bound from Havana, the Morro Castle’s captain, Robert Willmott, died suddenly in his cabin hours before a fire broke out in a writing-room locker. The flames spread fast through the ship. The acting captain, William Warms, kept steaming into a gale, which fanned the blaze, and a distress call went out late.\n\n137 people died. The burned-out ship drifted ashore at Asbury Park, where crowds came to look at her, before she was towed away for scrap. Arson by the radio officer was suspected but never proved.',
+    specs: {
+      launched: '1930, Newport News Shipbuilding',
+      tonnage: '11,520 GRT',
+      captain: 'Robert Willmott, then William Warms',
+      aboard: '549 passengers and crew',
+    },
+    discovery: 'She was never a wreck on the seabed: towed off the beach at Asbury Park in 1935, she was scrapped. The disaster led to new fire-safety rules for ships.',
+  },
+  {
+    id: 'wilhelm-gustloff',
+    name: 'MV Wilhelm Gustloff',
+    vessel: 'German cruise ship, evacuation transport',
+    lat: 55.07,
+    lon: 17.42,
+    date: '30 Jan 1945',
+    depthM: 45,
+    cause: 'Torpedoed by the Soviet submarine S-13',
+    narrative:
+      'The Wilhelm Gustloff was built as a cruise ship for the Nazi leisure organisation “Strength Through Joy”. In January 1945, as the Red Army advanced, she left Gotenhafen (Gdynia) crammed with refugees, wounded soldiers and naval personnel, perhaps more than 10,000 people.\n\nThat night the Soviet submarine S-13 under Alexander Marinesko hit her with three torpedoes in the freezing Baltic. Estimates of the dead run to more than 9,000, many of them children. It is the deadliest sinking of a single ship in history.',
+    specs: {
+      launched: '5 May 1937',
+      builder: 'Blohm & Voss, Hamburg',
+      tonnage: '25,484 GRT',
+      lengthM: 208,
+      aboard: 'Probably over 10,000',
+    },
+    discovery: 'The wreck lies about 45 metres down off the Polish coast near Łeba. It is a war grave, and diving on it is forbidden.',
+  },
+  {
+    id: 'rainbow-warrior',
+    name: 'Rainbow Warrior',
+    vessel: 'Greenpeace flagship',
+    lat: -34.98,
+    lon: 173.95,
+    date: '10 Jul 1985',
+    depthM: 26,
+    cause: 'Bombed in Auckland harbour by French secret agents',
+    narrative:
+      'The Rainbow Warrior was preparing to lead a protest flotilla to the French nuclear test site at Moruroa when two limpet mines exploded against her hull at her berth in Auckland. Fernando Pereira, a photographer, drowned in the flooding cabin.\n\nNew Zealand police caught two agents of the French foreign intelligence service, the DGSE. France eventually admitted the operation, and its defence minister resigned.',
+    specs: {
+      launched: '1955, as the fisheries research trawler Sir William Hardy',
+      lengthM: 40,
+    },
+    discovery: 'In December 1987 the hull was scuttled off Matauri Bay in the Cavalli Islands, where it has become an artificial reef and a well-known dive site.',
+  },
+  {
+    id: 'carl-d-bradley',
+    name: 'SS Carl D. Bradley',
+    vessel: 'Great Lakes limestone carrier',
+    lat: 45.65,
+    lon: -85.87,
+    approx: true,
+    date: '18 Nov 1958',
+    depthM: 110,
+    cause: 'Broke in two in a Lake Michigan storm',
+    narrative:
+      'Running empty up Lake Michigan in a November storm, the Bradley cracked and broke in half about 12 miles from Gull Island. Of her 35 crew, only two, first mate Elmer Fleming and deck watchman Frank Mays, survived a night on a life raft in the storm.\n\nMost of the crew came from the small town of Rogers City, Michigan, which lost 23 men in a single night.',
+    specs: {
+      launched: '1927',
+      builder: 'American Ship Building Company, Lorain, Ohio',
+      lengthM: 195,
+      captain: 'Capt. Roland Bryan',
+      aboard: '35 crew',
+      cargo: 'None: running in ballast',
+    },
+    discovery: 'The Army Corps of Engineers located the wreck by sonar in 1959. Divers have since confirmed that she lies in two pieces about 110 metres down. Her bell was recovered in 2007 and replaced with a memorial bell.',
+  },
+  {
+    id: 'daniel-j-morrell',
+    name: 'SS Daniel J. Morrell',
+    vessel: 'Great Lakes bulk freighter',
+    lat: 44.25,
+    lon: -82.83,
+    approx: true,
+    date: '29 Nov 1966',
+    depthM: 60,
+    cause: 'Broke in two in a Lake Huron storm',
+    narrative:
+      'The sixty-year-old Morrell broke in half in a gale off Michigan’s Thumb. Her stern section, engines still running, steamed on into the dark for miles before it too sank.\n\nOf 29 crew, only deck watchman Dennis Hale survived. He spent almost 40 hours on a raft in freezing spray, wearing only shorts, a pea coat and a life jacket, while three shipmates died beside him.',
+    specs: {
+      launched: '1906',
+      lengthM: 183,
+      captain: 'Capt. Arthur Crawley',
+      aboard: '29 crew',
+    },
+    discovery: 'The two halves were found in 1967, about five miles apart. Investigators blamed brittle steel in her hull, and the Coast Guard ordered changes for the older lakers.',
+  },
+  {
+    id: 'hms-royal-oak',
+    name: 'HMS Royal Oak',
+    vessel: 'Royal Navy Revenge-class battleship',
+    lat: 58.93,
+    lon: -2.98,
+    date: '14 Oct 1939',
+    depthM: 30,
+    cause: 'Torpedoed at anchor in Scapa Flow by U-47',
+    narrative:
+      'Six weeks into the Second World War, Günther Prien took the submarine U-47 through a gap in the blockships guarding Scapa Flow, the Royal Navy’s great anchorage in Orkney. He torpedoed the old battleship Royal Oak as she lay at anchor. She capsized within minutes, and 835 of her crew died, more than a hundred of them boy seamen.\n\nThe Churchill Barriers were built across the eastern sounds of Scapa Flow so that no submarine could repeat the raid.',
+    specs: {
+      launched: '17 Nov 1914, Devonport Dockyard',
+      tonnage: 'About 29,000 t',
+      lengthM: 190,
+      aboard: '1,234 crew',
+      armament: 'Eight 15-inch guns',
+    },
+    discovery: 'The wreck lies upside down in Scapa Flow and is a designated war grave. Each year, Royal Navy divers place a new White Ensign on her hull.',
+  },
+  {
+    id: 'empress-of-ireland',
+    name: 'RMS Empress of Ireland',
+    vessel: 'Canadian Pacific ocean liner',
+    lat: 48.63,
+    lon: -68.4,
+    date: '29 May 1914',
+    depthM: 40,
+    cause: 'Rammed in fog by the collier Storstad in the St. Lawrence',
+    narrative:
+      'Two years after Titanic, the Empress of Ireland was outbound from Quebec City when she was struck amidships in fog near Pointe-au-Père by the Norwegian collier Storstad. She rolled over and sank in about fourteen minutes. 1,012 people died, more passengers than on Titanic.\n\nAmong them were more than 130 members of the Salvation Army on their way to a congress in London. Her captain, Henry Kendall, survived; in 1910 he had alerted the police to the murderer Dr Crippen aboard his earlier ship.',
+    specs: {
+      launched: '1906',
+      builder: 'Fairfield Shipbuilding, Glasgow',
+      tonnage: '14,191 GRT',
+      lengthM: 174,
+      captain: 'Henry Kendall',
+      aboard: '1,477 passengers and crew',
+    },
+    discovery: 'The wreck was located soon after the sinking, and divers recovered mail and silver bullion in 1914. She is now protected as a historic site, and many of her artifacts are at the Site historique maritime de la Pointe-au-Père.',
+  },
+  {
+    id: 'la-belle',
+    name: 'La Belle',
+    vessel: 'La Salle’s French barque',
+    lat: 28.47,
+    lon: -96.42,
+    approx: true,
+    date: '1686',
+    depthM: 4,
+    cause: 'Driven aground in a storm in Matagorda Bay',
+    narrative:
+      'René-Robert Cavelier, Sieur de La Salle, sailed from France in 1684 to found a colony at the mouth of the Mississippi. He missed the river by some 400 miles and landed in Texas. La Belle, the last of his ships, was blown aground in Matagorda Bay in early 1686.\n\nWithout her, the colony was doomed. La Salle was murdered by his own men the next year, and the settlement was destroyed.',
+    specs: {
+      launched: '1684, Rochefort',
+      lengthM: 16,
+      cargo: 'Supplies, trade goods and arms for the colony',
+      armament: 'Bronze cannon',
+    },
+    discovery:
+      'The Texas Historical Commission found La Belle in 1995. It built a cofferdam around the wreck and pumped out the sea so that it could be dug like a dry land site. Her hull, a bronze cannon and the skeleton of a crewman were recovered, and she is now on display at the Bullock Texas State History Museum in Austin.',
+  },
+  {
+    id: 'kronan',
+    name: 'Kronan',
+    vessel: 'Swedish navy flagship',
+    lat: 56.33,
+    lon: 16.7,
+    approx: true,
+    date: '1 Jun 1676',
+    depthM: 26,
+    cause: 'Capsized and exploded at the Battle of Öland',
+    narrative:
+      'Kronan was one of the largest warships in the world. At the Battle of Öland, fought against a Danish-Dutch fleet, she turned too sharply under full sail with her gunports open. She heeled over and her powder magazine exploded.\n\nAbout 800 men died, including the admiral Lorentz Creutz, and the Swedish fleet broke and fled.',
+    specs: {
+      launched: '1668, Stockholm',
+      builder: 'Francis Sheldon',
+      lengthM: 53,
+      captain: 'Adm. Lorentz Creutz',
+      aboard: 'About 850',
+      armament: 'About 110–126 guns',
+    },
+    discovery: 'Anders Franzén, who had found the Vasa, found Kronan in 1980. Excavation has raised tens of thousands of objects, including a hoard of over 250 gold coins found in 1989, the largest gold find in Sweden. They are shown at the Kalmar County Museum.',
+  },
+  {
+    id: 'mars',
+    name: 'Mars',
+    vessel: 'Swedish navy flagship',
+    lat: 57.0,
+    lon: 17.0,
+    approx: true,
+    date: '31 May 1564',
+    depthM: 75,
+    cause: 'Burned and sank at the First Battle of Öland',
+    narrative:
+      'Mars, called “Makalös” (“Matchless”), was the flagship of King Erik XIV of Sweden and one of the largest warships of her time. In the Northern Seven Years’ War, a Danish-Lübeck fleet attacked her off Öland. After two days of fighting, boarders swarmed aboard, fire reached her powder and she exploded.\n\nAdmiral Jakob Bagge was captured. Several hundred men are thought to have died.',
+    specs: {
+      launched: '1563',
+      captain: 'Adm. Jakob Bagge',
+      aboard: 'Perhaps 800–900',
+      armament: 'Over 100 guns of bronze and iron',
+    },
+    discovery: 'Diver Richard Lundgren’s team found Mars in 2011. The cold, brackish Baltic water, free of shipworms, has preserved her timbers and bronze guns. She is one of the best-preserved warships of her century.',
+    expeditionVideo: { title: 'Mars on the Baltic seabed', source: 'Ocean Discovery and Swedish archaeologists', searchUrl: yt('Mars Makalös shipwreck 1564 dive footage') },
+  },
+  {
+    id: 'sms-scharnhorst',
+    name: 'SMS Scharnhorst',
+    vessel: 'German armoured cruiser',
+    lat: -52.67,
+    lon: -56.0,
+    approx: true,
+    date: '8 Dec 1914',
+    depthM: 1610,
+    cause: 'Sunk at the Battle of the Falkland Islands',
+    narrative:
+      'Scharnhorst was the flagship of Admiral Maximilian von Spee’s East Asia Squadron, which destroyed a British squadron at Coronel off Chile in November 1914. Five weeks later Spee tried to raid the Falkland Islands and found British battlecruisers waiting.\n\nInvincible and Inflexible chased the Germans down. Scharnhorst sank with all hands, including Spee himself. His two sons also died in the battle, aboard other ships of the squadron.',
+    specs: {
+      launched: '22 Mar 1906',
+      builder: 'Blohm & Voss, Hamburg',
+      tonnage: '11,616 t',
+      lengthM: 144,
+      captain: 'Vice Adm. Maximilian von Spee (squadron), Capt. Felix Schultz',
+      aboard: 'About 860',
+      armament: 'Eight 21 cm guns',
+    },
+    discovery: 'In December 2019 the Falklands Maritime Heritage Trust, led by Mensun Bound, found Scharnhorst about 1,600 metres down, roughly a hundred miles southeast of Stanley. The same team found Shackleton’s Endurance in 2022.',
+  },
+  {
+    id: 'uss-lexington',
+    name: 'USS Lexington (CV-2)',
+    vessel: 'US Navy aircraft carrier',
+    lat: -15.33,
+    lon: 155.6,
+    approx: true,
+    date: '8 May 1942',
+    depthM: 3000,
+    cause: 'Bombed and torpedoed at the Battle of the Coral Sea, then scuttled',
+    narrative:
+      'The Battle of the Coral Sea was the first naval battle in which the opposing ships never saw each other: all the fighting was done by aircraft. “Lady Lex” was hit by Japanese torpedoes and bombs. Leaking fuel vapour then set off explosions, and she was abandoned and sunk by an American destroyer. 216 of her crew died.\n\nThe battle stopped the Japanese invasion of Port Moresby.',
+    specs: {
+      launched: '3 Oct 1925',
+      builder: 'Fore River Shipyard, Quincy, Massachusetts',
+      lengthM: 270,
+      captain: 'Capt. Frederick C. Sherman',
+      aboard: 'About 2,950',
+      cargo: 'Aircraft of her air group',
+    },
+    discovery: 'In March 2018 the research vessel Petrel found Lexington about 3,000 metres down, some 500 miles off Australia’s east coast. Aircraft with their insignia still bright lay around her.',
+    expeditionVideo: { title: 'USS Lexington found', source: 'RV Petrel expedition, 2018', searchUrl: yt('USS Lexington wreck found Petrel 2018') },
+  },
+  {
+    id: 'hms-hood',
+    name: 'HMS Hood',
+    vessel: 'Royal Navy battlecruiser',
+    lat: 63.33,
+    lon: -31.83,
+    date: '24 May 1941',
+    depthM: 2800,
+    cause: 'Blew up in action with Bismarck in the Denmark Strait',
+    narrative:
+      'Hood was the largest warship in the world for twenty years, the pride of the Royal Navy. In May 1941 she and the new battleship Prince of Wales met Bismarck and Prinz Eugen in the Denmark Strait. Within minutes a shell from Bismarck reached Hood’s magazines and she blew apart.\n\nOnly three of her 1,418 men survived: Ted Briggs, Bob Tilburn and William Dundas. The Royal Navy hunted Bismarck down three days later.',
+    specs: {
+      launched: '22 Aug 1918',
+      builder: 'John Brown & Company, Clydebank',
+      tonnage: 'About 47,000 t at full load',
+      lengthM: 262,
+      captain: 'Capt. Ralph Kerr; Vice Adm. Lancelot Holland in command',
+      aboard: '1,418',
+      armament: 'Eight 15-inch guns',
+    },
+    discovery: 'David Mearns found Hood in 2001, in three main pieces about 2,800 metres down. In 2015 an expedition funded by Paul Allen recovered her ship’s bell, which is now in the National Museum of the Royal Navy in Portsmouth.',
+    expeditionVideo: { title: 'HMS Hood on the seabed', source: 'Wreck expeditions of 2001 and 2015', searchUrl: yt('HMS Hood wreck footage 2015 bell') },
+  },
+  {
+    id: 'hmas-sydney',
+    name: 'HMAS Sydney (II)',
+    vessel: 'Royal Australian Navy light cruiser',
+    lat: -26.23,
+    lon: 111.13,
+    approx: true,
+    date: '19 Nov 1941',
+    depthM: 2468,
+    cause: 'Sunk in battle with the German raider Kormoran',
+    narrative:
+      'Off Western Australia, Sydney challenged a merchant ship that claimed to be Dutch. She closed to point-blank range. The ship was the disguised German raider Kormoran, which dropped her disguise and opened fire. Both ships were wrecked.\n\nKormoran’s crew were scuttled and mostly survived. Sydney drifted burning over the horizon and was never seen again; all 645 of her crew died. It is Australia’s greatest naval loss.',
+    specs: {
+      launched: '22 Sep 1934',
+      builder: 'Swan Hunter, Wallsend',
+      lengthM: 171,
+      captain: 'Capt. Joseph Burnett',
+      aboard: '645',
+      armament: 'Eight 6-inch guns',
+    },
+    discovery: 'For decades, the secret of where and how Sydney sank fuelled controversy. In March 2008 a search led by David Mearns found Kormoran, then Sydney, about 2,500 metres down.',
+  },
+  {
+    id: 'gairsoppa',
+    name: 'SS Gairsoppa',
+    vessel: 'British cargo steamer',
+    lat: 51.0,
+    lon: -16.0,
+    approx: true,
+    date: '17 Feb 1941',
+    depthM: 4700,
+    cause: 'Torpedoed by U-101',
+    narrative:
+      'Short of coal and struggling to keep up with her convoy, Gairsoppa was left alone in a storm and torpedoed by U-101 off southwest Ireland. Of her 85 crew, only Second Officer Richard Ayres survived, after thirteen days in a lifeboat.',
+    specs: {
+      launched: '1919',
+      tonnage: '5,237 GRT',
+      aboard: '85',
+      cargo: 'Pig iron, tea and silver from India',
+    },
+    discovery: 'In 2011 Odyssey Marine Exploration found Gairsoppa about 4,700 metres down. Under contract with the British government, it recovered over 110 tonnes of silver, said to be the deepest and largest recovery of precious metal from a shipwreck.',
+  },
+  {
+    id: 'girona',
+    name: 'La Girona',
+    vessel: 'Spanish Armada galleass',
+    lat: 55.245,
+    lon: -6.49,
+    date: '26 Oct 1588',
+    depthM: 10,
+    cause: 'Wrecked at Lacada Point, County Antrim',
+    narrative:
+      'After the Armada’s defeat, its ships fled around the north of Scotland and down the west of Ireland, where gales wrecked many of them. The galleass Girona picked up survivors of other wrecks and set out for Scotland, overloaded with about 1,300 men.\n\nOff the Giant’s Causeway, her rudder failed and she was driven onto Lacada Point. Only nine men are said to have survived. Among the dead was Don Alonso Martínez de Leiva, one of the Armada’s leading commanders.',
+    specs: {
+      aboard: 'About 1,300',
+      captain: 'Don Fabricio Spínola; Don Alonso de Leiva aboard',
+    },
+    discovery: 'Belgian diver Robert Sténuit found the site in 1967 and raised a trove of gold and silver, including a gold salamander pendant set with rubies. The finds are in the Ulster Museum in Belfast.',
+  },
+  {
+    id: 'belitung',
+    name: 'Belitung Wreck',
+    vessel: 'Arab sewn-plank dhow',
+    lat: -2.75,
+    lon: 107.6,
+    approx: true,
+    date: 'c. 830',
+    depthM: 17,
+    cause: 'Struck a reef off Belitung Island, Indonesia',
+    narrative:
+      'Around 830 AD a sewn-plank ship from the western Indian Ocean was returning from China with tens of thousands of Tang dynasty ceramics, gold and silver. She sank off Belitung, south of Singapore.\n\nThe wreck is the earliest direct evidence of a sea trade route between the Arab world and Tang China, the “Maritime Silk Road”.',
+    specs: {
+      cargo: 'About 60,000 pieces of Tang pottery, mostly Changsha bowls, with gold and silver vessels',
+    },
+    discovery: 'Sea-cucumber divers found the wreck in 1998. Its cargo, the Tang Shipwreck Collection, is now in the Asian Civilisations Museum in Singapore. The commercial way it was raised drew criticism from archaeologists.',
+  },
+  {
+    id: 'uluburun',
+    name: 'Uluburun Wreck',
+    vessel: 'Late Bronze Age merchant ship',
+    lat: 36.13,
+    lon: 29.68,
+    approx: true,
+    date: 'c. 1300 BC',
+    depthM: 50,
+    cause: 'Lost off Cape Uluburun, near Kaş, Turkey',
+    narrative:
+      'More than three thousand years ago, a merchant ship carrying a royal cargo sank off southern Turkey. Her hold held about ten tons of copper ingots and a ton of tin, enough to make eleven tons of bronze, plus glass ingots, ebony, ivory, gold and amber.\n\nAmong the finds was a gold scarab bearing the name of Nefertiti. The ship offers a rare glimpse of trade among the Bronze Age kingdoms of Egypt, Canaan, Cyprus and Mycenae.',
+    specs: {
+      lengthM: 15,
+      cargo: 'Copper and tin ingots, glass, ebony, ivory, gold, amber and resin',
+    },
+    discovery: 'A sponge diver, Mehmet Çakır, reported “metal biscuits with ears” in 1982. The Institute of Nautical Archaeology excavated the wreck from 1984 to 1994 in more than 22,000 dives. Its finds are in the Bodrum Museum of Underwater Archaeology.',
+  },
+  {
+    id: 'ss-republic',
+    name: 'SS Republic',
+    vessel: 'Side-wheel steamer',
+    lat: 31.5,
+    lon: -79.0,
+    approx: true,
+    date: '25 Oct 1865',
+    depthM: 520,
+    cause: 'Foundered in a hurricane off Georgia',
+    narrative:
+      'Six months after the Civil War ended, the Republic sailed from New York for New Orleans with passengers and a cargo of coins to help rebuild the shattered South. A hurricane caught her off Georgia and she sank. Most of those aboard escaped in boats and on a raft.',
+    specs: {
+      launched: '1853, as the Tennessee',
+      cargo: 'Gold and silver coins',
+    },
+    discovery: 'Odyssey Marine Exploration found the Republic in 2003 about 520 metres down, and recovered more than 51,000 coins with a remotely operated vehicle.',
+  },
+  {
+    id: 'zenobia',
+    name: 'MS Zenobia',
+    vessel: 'Swedish ro-ro ferry',
+    lat: 34.9,
+    lon: 33.66,
+    date: '7 Jun 1980',
+    depthM: 42,
+    cause: 'Capsized off Larnaca after a ballast fault',
+    narrative:
+      'On her maiden voyage, the Zenobia developed a fault in her computerised ballast system and began to list. She was towed out of Larnaca harbour and capsized at anchor. No one died.\n\nHer cargo, more than a hundred lorries, went down with her.',
+    specs: {
+      launched: '1979',
+      builder: 'Kockums, Malmö',
+      lengthM: 172,
+      cargo: 'More than 100 lorries',
+    },
+    discovery: 'She lies on her side about 42 metres down, and is often named one of the best wreck dives in the world.',
+  },
+  {
+    id: 'president-coolidge',
+    name: 'SS President Coolidge',
+    vessel: 'American liner, wartime troopship',
+    lat: -15.53,
+    lon: 167.21,
+    date: '26 Oct 1942',
+    depthM: 70,
+    cause: 'Struck two American mines off Espiritu Santo',
+    narrative:
+      'The luxury liner President Coolidge was carrying more than 5,000 troops to Espiritu Santo in the New Hebrides when she entered the harbour by an unswept channel and struck two American mines. Her captain, Henry Nelson, drove her onto the shore so the men could walk off.\n\nOnly two died: a fireman, and Captain Elwood Euart of the Army, who went back inside to rescue men trapped below and was caught as the ship slid back into deep water.',
+    specs: {
+      launched: '1931',
+      builder: 'Newport News Shipbuilding',
+      tonnage: '21,936 GRT',
+      lengthM: 199,
+      captain: 'Capt. Henry Nelson',
+      aboard: 'More than 5,000',
+    },
+    discovery: 'She lies on her side on a slope from about 20 to 70 metres deep, off Luganville in Vanuatu. Divers visit a porcelain relief of a lady and a unicorn, known as “The Lady”, in what was the first-class smoking room.',
+  },
+  {
+    id: 'eastland',
+    name: 'SS Eastland',
+    vessel: 'Great Lakes excursion steamer',
+    lat: 41.887,
+    lon: -87.633,
+    date: '24 Jul 1915',
+    cause: 'Capsized at her dock in the Chicago River',
+    narrative:
+      'The Eastland was loading employees of Western Electric for a company picnic when she rolled over onto her side, still moored to the wharf in downtown Chicago. 844 people died, most of them young workers and their families trapped below decks, in water only about 20 feet deep.\n\nThe Eastland was top-heavy, made more so by extra lifeboats added after the Titanic disaster.',
+    specs: {
+      launched: '1903',
+      lengthM: 81,
+      aboard: 'About 2,500',
+    },
+    discovery: 'She was raised, and the Navy turned her into the gunboat and training ship USS Wilmette.',
+  },
+  {
+    id: 'hms-victory-1744',
+    name: 'HMS Victory (1737)',
+    vessel: 'Royal Navy first-rate ship of the line',
+    lat: 49.7,
+    lon: -2.4,
+    approx: true,
+    date: '5 Oct 1744',
+    depthM: 75,
+    cause: 'Lost with all hands in a storm in the Channel',
+    narrative:
+      'The predecessor of Nelson’s famous Victory was the most powerful warship of her age. Returning from a campaign under Admiral Sir John Balchin, she was overwhelmed in a storm and vanished with all hands, about 1,100 men.\n\nFor 264 years she was thought to have been wrecked on the Casquets rocks off Alderney, and the lighthouse keepers there were blamed for letting their lights go out.',
+    specs: {
+      launched: '1737, Portsmouth Dockyard',
+      captain: 'Adm. Sir John Balchin',
+      aboard: 'About 1,100',
+      armament: '100 bronze guns',
+    },
+    discovery: 'Odyssey Marine Exploration found her in 2008, far from the Casquets, which cleared the keepers’ names. Two of her bronze cannons were raised. The wreck is owned by a trust, and plans for further recovery have been controversial.',
+  },
+  {
+    id: 'quedagh-merchant',
+    name: 'Quedagh Merchant',
+    vessel: 'Armenian-chartered Indian merchant ship, Kidd’s prize',
+    lat: 18.36,
+    lon: -69.01,
+    date: 'c. 1699',
+    depthM: 3,
+    cause: 'Abandoned and burned off Catalina Island, Hispaniola',
+    narrative:
+      'In January 1698 William Kidd captured the Quedagh Merchant off India, a rich prize whose capture turned him from privateer to wanted pirate. He sailed her to the Caribbean, then left her near Catalina Island off Hispaniola while he went north to clear his name. Her guard is said to have looted and burned her. Kidd was arrested in Boston and hanged in London.',
+    specs: {
+      cargo: 'Satins, muslins, silk, gold and silver',
+    },
+    discovery: 'In 2007 a diver found her cannons in about three metres of water off Catalina Island. Archaeologists from Indiana University identified the wreck, which is now a living museum in the sea.',
+    isPirate: true,
+  },
+  {
+    id: 'mercedes',
+    name: 'Nuestra Señora de las Mercedes',
+    vessel: 'Spanish navy frigate',
+    lat: 36.6,
+    lon: -7.8,
+    approx: true,
+    date: '5 Oct 1804',
+    depthM: 1100,
+    cause: 'Exploded in battle with a British squadron off Cape Santa Maria',
+    narrative:
+      'Spain and Britain were at peace when a British squadron intercepted four Spanish frigates carrying treasure from South America off the coast of Portugal. In the fight, the Mercedes blew up; about 250 people died. The attack helped drive Spain into war against Britain, which ended at Trafalgar.',
+    specs: {
+      aboard: 'About 300',
+      cargo: 'Silver and gold coins',
+    },
+    discovery: 'Odyssey Marine Exploration recovered some 17 tonnes of coins from the site in 2007 under the code name “Black Swan”. American courts ruled that the coins belonged to Spain, and in 2012 they were flown to Madrid.',
+  },
+  {
+    id: 'uss-johnston',
+    name: 'USS Johnston (DD-557)',
+    vessel: 'US Navy Fletcher-class destroyer',
+    lat: 11.75,
+    lon: 126.15,
+    approx: true,
+    date: '25 Oct 1944',
+    depthM: 6460,
+    cause: 'Sunk at the Battle off Samar',
+    narrative:
+      'Off Samar in the Philippines, a small group of escort carriers and destroyers suddenly faced the main Japanese battleship fleet. Cdr Ernest Evans took Johnston straight into the enemy line to fire her torpedoes and draw fire from the carriers.\n\nShe fought until she was sinking. 186 of her crew died, including Evans, who was awarded the Medal of Honor.',
+    specs: {
+      launched: '25 Mar 1943',
+      builder: 'Seattle-Tacoma Shipbuilding',
+      lengthM: 115,
+      captain: 'Cdr Ernest E. Evans',
+      aboard: '327',
+      armament: 'Five 5-inch guns and ten torpedo tubes',
+    },
+    discovery: 'In March 2021 explorer Victor Vescovo dived to Johnston in his submersible Limiting Factor, about 6,460 metres down, making it the deepest shipwreck ever found and dived.',
+    expeditionVideo: { title: 'The deepest shipwreck dive', source: 'Caladan Oceanic, 2021', searchUrl: yt('USS Johnston deepest shipwreck dive Vescovo') },
+  },
+  {
+    id: 'ss-mendi',
+    name: 'SS Mendi',
+    vessel: 'British troopship',
+    lat: 50.47,
+    lon: -1.33,
+    approx: true,
+    date: '21 Feb 1917',
+    depthM: 40,
+    cause: 'Rammed in fog by the SS Darro off the Isle of Wight',
+    narrative:
+      'The Mendi was carrying men of the South African Native Labour Corps to France when the much larger Darro ran into her in thick fog. The Darro steamed away without helping. 646 people died, most of them Black South African volunteers.\n\nTradition tells that their chaplain, Isaac Wauchope Dyobha, called the men to dance the death drill on the sinking deck. The Mendi is remembered as one of South Africa’s most important stories of the First World War.',
+    specs: {
+      launched: '1905',
+      builder: 'Alexander Stephen & Sons, Glasgow',
+      tonnage: '4,230 GRT',
+      aboard: 'More than 800',
+    },
+    discovery: 'The wreck was identified by divers in 1974 and lies about 40 metres down south of the Isle of Wight. It is protected as a war grave.',
+  },
+  {
+    id: 'lady-elgin',
+    name: 'PS Lady Elgin',
+    vessel: 'Great Lakes side-wheel steamer',
+    lat: 42.18,
+    lon: -87.6,
+    approx: true,
+    date: '8 Sep 1860',
+    depthM: 15,
+    cause: 'Rammed by the schooner Augusta in a Lake Michigan storm',
+    narrative:
+      'The Lady Elgin was carrying members of a Milwaukee militia company and their families home from a political rally in Chicago when, in the early hours of a stormy night, the schooner Augusta rammed her amidships. She broke up off Winnetka.\n\nAbout 300 people died, many of them from Milwaukee’s Irish community. Edward Spencer, a student at the new Northwestern University, swam out again and again and is credited with saving seventeen people.',
+    specs: {
+      launched: '1851, Buffalo, New York',
+      captain: 'Capt. Jack Wilson',
+      aboard: 'About 400',
+    },
+    discovery: 'Shipwreck hunter Harry Zych found the scattered remains in 1989. After a long legal fight, the site was handed to the State of Illinois and protected.',
+  },
+  {
+    id: 'kyrenia',
+    name: 'Kyrenia Ship',
+    vessel: 'Ancient Greek merchant ship',
+    lat: 35.36,
+    lon: 33.33,
+    approx: true,
+    date: 'c. 300 BC',
+    depthM: 30,
+    cause: 'Sank off Kyrenia, northern Cyprus',
+    narrative:
+      'Around 300 BC a small Greek merchant ship sank off the north coast of Cyprus with a cargo of wine amphorae, almonds and millstones. Her hull, built shell-first with mortise-and-tenon joints, is one of the best-preserved ancient Greek ships ever found.',
+    specs: {
+      lengthM: 14,
+      aboard: 'Perhaps four crew',
+      cargo: 'Hundreds of wine amphorae, about 10,000 almonds and millstones',
+    },
+    discovery: 'Sponge diver Andreas Cariolou found the wreck in 1965. Michael Katzev’s team excavated it in 1968–69 and reassembled the hull, which is now displayed in Kyrenia Castle. Full-size replicas, Kyrenia II and Kyrenia Liberty, have sailed the Aegean to test how she handled.',
   },
 ]

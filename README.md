@@ -92,7 +92,9 @@ Layers & Filters).
   brass-and-slate pin; names are labelled most important first, and a label that
   would overlap another is left out.
 - **Seafloor Graveyard Heatmap** over notorious ship traps.
-- **Pirate Era Filter** with era pills: Buccaneers, Golden Age, Eastern Seas.
+- **Pirate Era Filter** with one pill per chapter of the pirate encyclopedia: Elizabethan
+  Sea Dogs, 1650–1700 Buccaneers, 1700–1730 Golden Age, Indian Ocean Pirate Round,
+  Barbary Corsairs and 1790–1820 Eastern Seas.
 - **Historic voyages**: ten routes with numbered, dated stops.
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
   Vessel Radar** (off by default): Baltic AIS from Digitraffic, an AIS stream for the
@@ -138,6 +140,12 @@ point) has:
   a search on its name), in a brass frame with a full-size view, caption, artist and
   licence. A plate that will not load is dropped; with nothing found, no gallery
   appears. Search matches are on the name, so an occasional plate may be off topic.
+- **Expedition & ROV footage** (`components/WreckVideoCard.tsx`) on wrecks that have
+  been filmed, such as Titanic, Endurance, Bismarck, Hood, Britannic, USS Monitor,
+  Queen Anne’s Revenge, Whydah, Vasa, Mary Rose and HMS Terror: who filmed it, and a
+  link to the footage on YouTube. A wreck's `expeditionVideo.youtubeId`, where set, adds
+  a player that loads from youtube-nocookie.com only when pressed. No IDs are set yet,
+  because none could be confirmed from the build environment.
 
 **Tap anywhere**: the place card (`utils/placeContext.ts`, `components/PlaceCard.tsx`):
 - Land or sea, the nearest coast and whose it is, worked out on the device from the
@@ -177,9 +185,10 @@ OpenStreetMap lighthouses, wrecks, islands and capes loaded so far; also accepts
 coordinates (`35.22, -75.52`, `35°13'N 75°31'W`, `N35.22 W75.52`; `lib/coords.ts`).
 
 ### Guided Voyages
-`data/voyageOfTheWeek.ts`, `components/GuidedVoyage.tsx`: narrated five-chapter
-tours with Previous and Next: The Outer Cape, Graveyard of the Atlantic, Pirate
-Republic of Nassau, and Scottish Hebrides & Northern Lights. One is featured each
+`data/voyageOfTheWeek.ts`, `components/GuidedVoyage.tsx`: narrated tours with
+Previous and Next: The Outer Cape, Graveyard of the Atlantic, Pirate Republic of
+Nassau, Scottish Hebrides & Northern Lights, The Gales of November, Sea Dogs & Silver,
+and Found in the Deep. One is featured each
 ISO week; the picker in the card switches to any other. **Guided Voyages** is in the
 top bar on desktop and in the menu on phones.
 
@@ -199,11 +208,11 @@ top bar on desktop and in the menu on phones.
 
 | File | Contents |
 | --- | --- |
-| `lighthouses.ts` | 25 lights with year, height, focal plane, light characteristic and story. |
-| `shipwrecks.ts` | 25 wrecks; `isPirate` marks pirate wrecks, `approx` generalised positions. |
-| `pirates.ts` | 55 havens, battles and treasure routes, each with a year span for the era pills. |
+| `lighthouses.ts` | 61 lights with year, height, focal plane, light characteristic (only where confirmed), history and, for some, keepers and rescues. |
+| `shipwrecks.ts` | 62 wrecks; `specs` (builder, tonnage, command, aboard, cargo, armament), `discovery`, `expeditionVideo`; `isPirate` marks pirate wrecks, `approx` generalised positions. |
+| `pirates.ts` | 67 havens, battles, treasures and routes in eight chapters (`pirateChapter`), with flagships where known. |
 | `voyages.ts` | Ten expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki, with paraphrased log précis. |
-| `voyageOfTheWeek.ts` | The four Guided Voyages. |
+| `voyageOfTheWeek.ts` | The seven Guided Voyages. |
 | `historicCharts.ts` | 18 Time-Travel Charts: three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes. Add a chart from anywhere with `allmaps('<map id>')` after georeferencing it on allmaps.org. |
 | `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player. `auditLivestreams()` checks the links in development. |
 | `seaRegions.ts`, `continents.ts` | Approximate named-water boxes and ocean rules; country code to continent. |

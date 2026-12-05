@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
-import { PIRATE_SITES } from '../data/pirates'
+import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
-import type { PirateKind, Waypoint } from '../data/types'
+import type { PirateKind, Waypoint, WreckSpecs } from '../data/types'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint } from '../lib/curves'
 import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '../lib/format'
@@ -15,6 +15,7 @@ import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
 import { SkyInspector } from './SkyInspector'
 import { MediaGallery } from './MediaGallery'
+import { WreckVideoCard } from './WreckVideoCard'
 import { galleryFor, osmGallery } from '../utils/galleryQueries'
 import { HorizonSightline } from './HorizonSightline'
 import { PlaceCard } from './PlaceCard'
@@ -82,7 +83,9 @@ function Chapter({ numeral, title, children }: { numeral: string; title: string;
         <span className="font-display text-[1.05rem] font-semibold text-accent">{numeral}</span>
         <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">{title}</h3>
       </div>
-      <div className="font-serif text-[1.04rem] leading-relaxed text-ink/90">{children}</div>
+      <div className="flex flex-col gap-3 font-serif text-[1.04rem] leading-relaxed text-ink/90">
+        {typeof children === 'string' ? children.split(/\n\n+/).map((para, i) => <p key={i}>{para}</p>) : children}
+      </div>
     </section>
   )
 }
@@ -159,7 +162,13 @@ function LighthouseReading({ id }: { id: string }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} />
-      <LiveLamp character={l.character} />
+      {l.character ? (
+        <LiveLamp character={l.character} />
+      ) : (
+        <p className="rounded-lg border border-hairline px-3 py-3 font-serif text-[0.92rem] italic text-muted">
+          The light’s present characteristic is not given here: see the national List of Lights for its flash pattern.
+        </p>
+      )}
       {l.status && <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-accent">{l.status}</p>}
       <div className="grid grid-cols-3 gap-2">
         <Readout label="First lit" value={String(l.built)} />
@@ -168,9 +177,42 @@ function LighthouseReading({ id }: { id: string }) {
       </div>
       <MediaGallery query={galleryFor({ kind: 'lighthouse', id: l.id })} />
       <Chapter numeral="I." title="The Light">{l.story}</Chapter>
-      <Chapter numeral="II." title="Wrecks & Lore">{l.wreckLore}</Chapter>
+      {l.keepers && <Chapter numeral="II." title="Keepers & Rescues">{l.keepers}</Chapter>}
+      <Chapter numeral={l.keepers ? 'III.' : 'II.'} title="Wrecks & Lore">{l.wreckLore}</Chapter>
       <Position lat={l.lat} lon={l.lon} />
     </article>
+  )
+}
+
+const SPEC_ROWS: [keyof WreckSpecs, string][] = [
+  ['launched', 'Launched'],
+  ['builder', 'Builder'],
+  ['tonnage', 'Tonnage'],
+  ['lengthM', 'Length'],
+  ['captain', 'Command'],
+  ['aboard', 'Aboard'],
+  ['cargo', 'Cargo'],
+  ['armament', 'Armament'],
+]
+
+/** The ship as built and on her last voyage: only the figures the atlas has. */
+function WreckSpecsTable({ specs }: { specs: WreckSpecs }) {
+  const rows = SPEC_ROWS.filter(([k]) => specs[k] !== undefined)
+  if (!rows.length) return null
+  return (
+    <section aria-label="Vessel specifications" className="rounded-lg border border-hairline px-3 py-2.5">
+      <span className="kl-eyebrow">The Vessel</span>
+      <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+        {rows.map(([k, label]) => (
+          <div key={k} className="contents">
+            <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">{label}</dt>
+            <dd className="font-serif text-[0.98rem] text-ink">
+              {k === 'lengthM' ? `${specs.lengthM} m (${Math.round(specs.lengthM! * 3.281)} ft)` : String(specs[k])}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }
 
@@ -188,8 +230,11 @@ function WreckReading({ id }: { id: string }) {
         <span className="kl-eyebrow">Cause</span>
         <p className="mt-1 font-serif text-[1rem] italic text-ink">{w.cause}</p>
       </div>
+      {w.specs && <WreckSpecsTable specs={w.specs} />}
       <MediaGallery query={galleryFor({ kind: 'wreck', id: w.id })} />
       <Chapter numeral="I." title="The Loss">{w.narrative}</Chapter>
+      {w.discovery && <Chapter numeral="II." title="The Discovery">{w.discovery}</Chapter>}
+      {w.expeditionVideo && <WreckVideoCard video={w.expeditionVideo} name={w.name} />}
       <Position lat={w.lat} lon={w.lon} approx={w.approx} />
     </article>
   )
@@ -208,12 +253,19 @@ function PirateReading({ id }: { id: string }) {
   if (!p) return null
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={`${KIND_LABEL[p.kind]} · ${p.era}`} title={p.name} />
+      <Header eyebrow={`${PIRATE_CHAPTER_LABEL[pirateChapter(p)]} · ${KIND_LABEL[p.kind]} · ${p.era}`} title={p.name} />
       <div className="rounded-lg border border-hairline px-3 py-2.5">
         <span className="kl-eyebrow">Figures</span>
         <p className="mt-1 font-serif text-[1rem] italic text-ink">{p.figures}</p>
       </div>
+      {p.flagship && (
+        <div className="rounded-lg border border-hairline px-3 py-2.5">
+          <span className="kl-eyebrow">Flagship</span>
+          <p className="mt-1 font-serif text-[1rem] italic text-ink">{p.flagship}</p>
+        </div>
+      )}
       <Chapter numeral="I." title="The Account">{p.narrative}</Chapter>
+      {p.expeditionVideo && <WreckVideoCard video={p.expeditionVideo} name={p.name} />}
       <MediaGallery query={galleryFor({ kind: 'pirate', id: p.id })} />
       <Position lat={p.lat} lon={p.lon} />
     </article>

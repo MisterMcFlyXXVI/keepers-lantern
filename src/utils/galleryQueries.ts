@@ -25,7 +25,33 @@ const WIKI_TITLE: Record<string, string> = {
   batavia: 'Batavia (1628 ship)',
   'endurance-wreck': 'Endurance (1912 ship)',
   antikythera: 'Antikythera wreck',
+  yamato: 'Japanese battleship Yamato',
+  hunley: 'H. L. Hunley (submarine)',
+  quest: 'Quest (ship)',
+  sultana: 'Sultana (steamboat)',
+  'hms-royal-oak': 'HMS Royal Oak (08)',
+  'hmas-sydney': 'HMAS Sydney (D48)',
+  kronan: 'Kronan (ship)',
+  mars: 'Mars (ship)',
+  'la-belle': 'La Belle (ship)',
+  belitung: 'Belitung shipwreck',
+  uluburun: 'Uluburun shipwreck',
+  kyrenia: 'Kyrenia ship',
+  'rainbow-warrior': 'Rainbow Warrior (1955)',
 }
+
+/** Wikipedia titles for lights whose display name is not the article's own. */
+const LIGHT_TITLE: Record<string, string> = {
+  skagen: 'Skagen Lighthouse',
+  'minots-ledge': "Minot's Ledge Light",
+  'ponce-inlet': 'Ponce de Leon Inlet Light',
+  'lanterna-genova': 'Lanterna',
+  eckmuhl: "Phare d'Eckmühl",
+  creach: "Phare du Créac'h",
+}
+
+/** Wikipedia titles use a straight apostrophe. */
+const straight = (t: string) => t.replace(/[‘’]/g, "'")
 
 /** Commons search words where the display name searches poorly. */
 const SEARCH: Record<string, string> = {
@@ -33,6 +59,9 @@ const SEARCH: Record<string, string> = {
   'endurance-wreck': 'Endurance Shackleton',
   'hms-terror': 'HMS Terror',
   'hms-erebus': 'HMS Erebus',
+  yamato: 'Yamato battleship',
+  quest: 'Quest Shackleton ship',
+  mars: 'Mars 1564 shipwreck',
 }
 
 const LIGHT = /lighthouse|light ?house|light station|beacon|tower/i
@@ -45,7 +74,7 @@ export function galleryFor(s: Selection): GalleryQuery | null {
     case 'lighthouse': {
       const l = LIGHTHOUSES.find((x) => x.id === s.id)
       if (!l) return null
-      return { key: `lighthouse:${l.id}`, wikiTitle: l.name, expect: LIGHT, search: l.name, context: 'lighthouse' }
+      return { key: `lighthouse:${l.id}`, wikiTitle: straight(LIGHT_TITLE[l.id] ?? l.name), expect: LIGHT, search: straight(l.name.replace(/\s*\(.*?\)/, '')), context: 'lighthouse' }
     }
     case 'wreck': {
       const w = SHIPWRECKS.find((x) => x.id === s.id)
@@ -53,7 +82,7 @@ export function galleryFor(s: Selection): GalleryQuery | null {
       const exact = WIKI_TITLE[w.id]
       return {
         key: `wreck:${w.id}`,
-        wikiTitle: exact ?? w.name,
+        wikiTitle: exact ?? straight(w.name),
         expect: exact ? undefined : VESSEL,
         search: SEARCH[w.id] ?? w.name,
         context: SEARCH[w.id] ? undefined : 'ship',
@@ -63,7 +92,7 @@ export function galleryFor(s: Selection): GalleryQuery | null {
       const p = PIRATE_SITES.find((x) => x.id === s.id)
       if (!p) return null
       const name = shortName(p.name)
-      return { key: `pirate:${p.id}`, wikiTitle: name, expect: PIRATE, search: name, context: p.kind === 'route' ? undefined : 'pirate' }
+      return { key: `pirate:${p.id}`, wikiTitle: straight(name), expect: PIRATE, search: straight(name), context: p.kind === 'route' ? undefined : 'pirate' }
     }
     case 'waypoint': {
       const v = VOYAGES.find((x) => x.id === s.voyageId)

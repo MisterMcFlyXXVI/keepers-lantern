@@ -174,7 +174,7 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
   }
 
   for (const l of LIGHTHOUSES) {
-    consider({ key: `lighthouse:${l.id}`, kind: 'lighthouse', selection: { kind: 'lighthouse', id: l.id }, title: l.name, subtitle: `Lighthouse · ${l.character}`, lat: l.lat, lon: l.lon })
+    consider({ key: `lighthouse:${l.id}`, kind: 'lighthouse', selection: { kind: 'lighthouse', id: l.id }, title: l.name, subtitle: `Lighthouse · ${l.character ?? l.place}`, lat: l.lat, lon: l.lon })
   }
   for (const w of SHIPWRECKS) {
     consider({ key: `wreck:${w.id}`, kind: 'wreck', selection: { kind: 'wreck', id: w.id }, title: w.name, subtitle: `Shipwreck · ${w.date}`, lat: w.lat, lon: w.lon })
