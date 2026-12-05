@@ -1,10 +1,35 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
+
+/**
+ * Emits /sw.js from sw/sw.template.js with the build's hashed assets listed for
+ * precaching, so the atlas (and the Keeper's Logbook) opens offline. The large
+ * weather decoder (WebAssembly) is left to load on demand: it is no use offline.
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: 'kl-service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const files = Object.keys(bundle)
+        .filter((f) => f.startsWith('assets/') && !f.endsWith('.wasm') && !f.endsWith('.map'))
+        .sort()
+        .map((f) => `/${f}`)
+      const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
+      const source = readFileSync(new URL('./sw/sw.template.js', import.meta.url), 'utf8')
+        .replace('__KL_VERSION__', version)
+        .replace('__KL_PRECACHE__', JSON.stringify(files))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorker()],
   build: {
     // MapLibre alone is ~1 MB; it is cached separately from app code.
     chunkSizeWarningLimit: 1200,

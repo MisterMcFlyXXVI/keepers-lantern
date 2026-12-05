@@ -44,16 +44,23 @@ function offsetOf(id: string) {
 
 function lightData(list: OsmFeature[]) {
   const keys = new Map<string, { character: string; offset: number }>()
-  const features = list.map((f) => {
+  // Each feature's flash group, by feature id (its index), for the feature-state tick.
+  const groups: string[] = []
+  const features = list.map((f, i) => {
     const character = composeCharacter(f.tags)
-    if (!character) return point(f, { fk: '', col: '#FFE7A3' })
-    const p = parseCharacter(character)
-    const offset = offsetOf(f.id)
-    const fk = `${p.key}|${offset}`
-    keys.set(fk, { character, offset })
-    return point(f, { fk, col: p.color })
+    let fk = ''
+    let col = '#FFE7A3'
+    if (character) {
+      const p = parseCharacter(character)
+      const offset = offsetOf(f.id)
+      fk = `${p.key}|${offset}`
+      col = p.color
+      keys.set(fk, { character, offset })
+    }
+    groups.push(fk)
+    return { ...point(f, { fk, col }), id: i }
   })
-  return { data: { type: 'FeatureCollection', features } as GeoJSON.FeatureCollection, keys }
+  return { data: { type: 'FeatureCollection', features } as GeoJSON.FeatureCollection, keys, groups }
 }
 
 function viewOf(map: MLMap): ViewState {
@@ -77,6 +84,8 @@ export function OsmLayers({ map, layers, selection, onSelect }: Props) {
   const islandsV = useLoader(worldIslands)
   const wreckVariant = layers.osmWrecksNamedOnly ? 'named' : 'all'
   const flashKeys = useRef(new Map<string, { character: string; offset: number }>())
+  const flashGroups = useRef<string[]>([])
+  const flashSeen = useRef<string[]>([])
 
   // ---- sources and layers, once per map ----------------------------------------
   useEffect(() => {
@@ -169,9 +178,11 @@ export function OsmLayers({ map, layers, selection, onSelect }: Props) {
       minzoom: 5,
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 16],
-        'circle-color': ['get', 'col'],
+        // Animated through feature-state: changing a data-driven paint property instead
+        // would rebuild every tile of the source on each tick.
+        'circle-color': ['coalesce', ['feature-state', 'c'], ['get', 'col']] as unknown as ExpressionSpecification,
         'circle-blur': 0.85,
-        'circle-opacity': 0.25,
+        'circle-opacity': ['coalesce', ['feature-state', 'o'], 0.25] as unknown as ExpressionSpecification,
         'circle-pitch-alignment': 'map',
       },
     })
@@ -250,8 +261,10 @@ export function OsmLayers({ map, layers, selection, onSelect }: Props) {
 
   // ---- push loaded features to the globe --------------------------------------------
   useEffect(() => {
-    const { data, keys } = lightData(layers.osmLighthouses ? worldLighthouses.features() : [])
+    const { data, keys, groups } = lightData(layers.osmLighthouses ? worldLighthouses.features() : [])
     flashKeys.current = keys
+    flashGroups.current = groups
+    flashSeen.current = []
     ;(map.getSource(LIGHT_SRC) as GeoJSONSource | undefined)?.setData(data)
   }, [map, layers.osmLighthouses, lightsV])
 
@@ -292,21 +305,24 @@ export function OsmLayers({ map, layers, selection, onSelect }: Props) {
     const tick = () => {
       if (!map.getLayer(OSM_LIGHT_HALO) || document.hidden) return
       const keys = flashKeys.current
-      if (!keys.size) {
-        map.setPaintProperty(OSM_LIGHT_HALO, 'circle-opacity', 0.25)
-        return
-      }
+      if (!keys.size) return
       const t = performance.now() / 1000
-      const opacity: (string | number)[] = []
-      const colour: string[] = []
+      const now = new Map<string, { o: number; c: string; sig: string }>()
       for (const [fk, { character, offset }] of keys) {
         const p = parseCharacter(character)
         const { level, color } = reduce ? { level: 0.6, color: p.color } : lightLevelAt(p, t + (offset * p.period) / OFFSETS)
-        opacity.push(fk, 0.12 + level * 0.88)
-        colour.push(fk, color)
+        const o = Math.round((0.12 + level * 0.88) * 50) / 50
+        now.set(fk, { o, c: color, sig: `${o}${color}` })
       }
-      map.setPaintProperty(OSM_LIGHT_HALO, 'circle-opacity', ['match', ['get', 'fk'], ...opacity, 0.25] as unknown as ExpressionSpecification)
-      map.setPaintProperty(OSM_LIGHT_HALO, 'circle-color', ['match', ['get', 'fk'], ...colour, ['get', 'col']] as unknown as ExpressionSpecification)
+      // Only features whose light has changed since the last tick are touched.
+      const groups = flashGroups.current
+      const seen = flashSeen.current
+      for (let id = 0; id < groups.length; id++) {
+        const s = groups[id] && now.get(groups[id])
+        if (!s || seen[id] === s.sig) continue
+        seen[id] = s.sig
+        map.setFeatureState({ source: LIGHT_SRC, id }, { o: s.o, c: s.c })
+      }
     }
     tick()
     const timer = window.setInterval(tick, reduce ? 2000 : 100)

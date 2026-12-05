@@ -17,7 +17,7 @@ import { worldWrecks } from '../utils/globalShipwrecks'
 import { worldIslands } from '../utils/globalIslands'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
-import { ChevronIcon, CloseIcon, LayersIcon, MoonIcon, PirateIcon, SunIcon } from './icons'
+import { ChevronIcon, CloseIcon, CompassIcon, LayersIcon, MoonIcon, PirateIcon, SunIcon } from './icons'
 import { Toggle } from './Toggle'
 import { LogbookButton } from './ReaderTools'
 
@@ -62,6 +62,9 @@ export interface AtlasControls {
   notice?: ReactNode
   /** Told when a drop-down panel opens or closes, so floating cards can step aside. */
   onPanelOpen?: (open: boolean) => void
+  /** Starts (or ends) the narrated Voyage of the Week. */
+  onStartVoyage?: () => void
+  voyageActive?: boolean
 }
 
 /* ---------------------------------------------------------------- pieces */
@@ -626,14 +629,14 @@ function LayerPanel(p: AtlasControls) {
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex min-w-0 shrink-0 items-center gap-2.5">
       <LanternIcon size={compact ? 26 : 32} />
       <div className="flex min-w-0 flex-col leading-none">
-        <h1 className={`whitespace-nowrap font-display font-bold tracking-[0.01em] text-ink ${compact ? 'text-[1.05rem] min-[400px]:text-[1.2rem]' : 'text-[1.65rem]'}`}>
+        <h1 className={`whitespace-nowrap font-display font-bold tracking-[0.01em] text-ink ${compact ? 'text-[1.05rem] max-[459px]:sr-only min-[400px]:text-[1.2rem]' : 'text-[1.4rem] xl:text-[1.65rem]'}`}>
           Keeper’s Lantern
         </h1>
         {!compact && (
-          <p className="mt-1 whitespace-nowrap font-serif text-[0.78rem] italic text-muted">A Maritime, Celestial &amp; Historical Atlas</p>
+          <p className="mt-1 hidden whitespace-nowrap font-serif text-[0.78rem] italic text-muted xl:block">A Maritime, Celestial &amp; Historical Atlas</p>
         )}
       </div>
     </div>
@@ -672,6 +675,33 @@ function ImageryButton({ p, open, onToggle, compact }: { p: AtlasControls; open:
   )
 }
 
+function VoyageButton({ p, compact }: { p: AtlasControls; compact?: boolean }) {
+  if (!p.onStartVoyage) return null
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        dismissWelcome()
+        p.onStartVoyage?.()
+      }}
+      aria-pressed={p.voyageActive}
+      aria-label={p.voyageActive ? 'End Guided Voyage' : 'Start Guided Voyage'}
+      title={p.voyageActive ? 'End Guided Voyage' : 'Start Guided Voyage'}
+      className={`kl-touch kl-focus inline-flex items-center justify-center gap-2 rounded-full transition-colors ${
+        compact ? '' : 'border xl:pl-2.5 xl:pr-3.5'
+      } ${p.voyageActive ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'}`}
+    >
+      <CompassIcon />
+      {!compact && (
+        <span className="hidden whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.12em] xl:inline">
+          <span className="2xl:hidden">{p.voyageActive ? 'End' : 'Voyage'}</span>
+          <span className="hidden 2xl:inline">{p.voyageActive ? 'End Voyage' : 'Start Guided Voyage'}</span>
+        </span>
+      )}
+    </button>
+  )
+}
+
 function OverlaysButton({ open, onToggle, compact }: { open: boolean; onToggle: () => void; compact?: boolean }) {
   return (
     <button
@@ -699,14 +729,15 @@ export function DesktopControlBar(props: AtlasControls) {
     setOpen((o) => (o === panel ? 'none' : panel))
   }
   return (
-    <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[750px]">
+    <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[790px] 2xl:w-[980px]">
       <div
         className="kl-glass flex flex-col rounded-2xl"
         style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 52 : 0) + (props.notice ? 116 : 0)}px)` }}
       >
         <div className="flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
           <Brand />
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 xl:gap-1.5">
+            <VoyageButton p={props} />
             <PirateToggle pirateMode={props.pirateMode} setPirateMode={props.setPirateMode} />
             <ImageryButton p={props} open={open === 'imagery'} onToggle={() => toggle('imagery')} />
             <ThemeToggle theme={props.theme} setTheme={props.setTheme} withLabel />
@@ -756,6 +787,7 @@ export function MobileControlBar(props: AtlasControls) {
       <div className="kl-glass flex items-center justify-between gap-1 rounded-full py-1 pl-3.5 pr-1">
         <Brand compact />
         <div className="flex items-center">
+          <VoyageButton p={props} compact />
           <PirateToggle pirateMode={props.pirateMode} setPirateMode={props.setPirateMode} compact />
           <ImageryButton p={props} open={open === 'imagery'} onToggle={() => toggle('imagery')} compact />
           <ThemeToggle theme={props.theme} setTheme={props.setTheme} />

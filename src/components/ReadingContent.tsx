@@ -12,6 +12,9 @@ import { describeLight, sunFrom } from '../lib/terminator'
 import { vesselStore, type Vessel } from '../lib/vessels'
 import { KeeperNote } from './ReaderTools'
 import { SkyInspector } from './SkyInspector'
+import { HorizonSightline } from './HorizonSightline'
+import { PlaceCard } from './PlaceCard'
+import { placeTitle, usePlace } from '../hooks/usePlace'
 import type { OsmSelection, Selection } from '../state'
 import { osmDate } from '../lib/eventDate'
 import { fetchWikiSummary, type WikiSummary, type WikiTopic } from '../lib/wikipedia'
@@ -127,13 +130,16 @@ function LiveLamp({ character }: { character: string }) {
 
 function PointReading({ lat, lng }: { lat: number; lng: number }) {
   const now = useNow()
+  const ctx = usePlace(lat, lng)
+  const title = placeTitle(ctx.place.state === 'ready' ? ctx.place.value : undefined)
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header
         eyebrow={`Reading · ${now.toISOString().slice(11, 16)} UTC`}
-        title="An Unwritten Reach"
-        lede="A position marked by the keeper’s lantern. The chart is fixed; its stories have yet to be set in type."
+        title={title ?? 'An Unwritten Reach'}
+        lede={title ? undefined : 'A position marked by the keeper’s lantern. The chart is fixed; its stories have yet to be set in type.'}
       />
+      <PlaceCard ctx={ctx} />
       <Position lat={lat} lon={lng} />
       <p className="font-mono text-[0.72rem] tabular-nums text-faint">
         {lat.toFixed(5)}, {(((((lng + 180) % 360) + 360) % 360) - 180).toFixed(5)}
@@ -674,6 +680,27 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
   }
 }
 
+/** Where a Horizon Sightline can be taken from, and how high the eye stands. */
+function sightFrom(s: Selection): { eyeM: number; skipKey: string | null } | null {
+  switch (s.kind) {
+    case 'lighthouse': {
+      const l = LIGHTHOUSES.find((x) => x.id === s.id)
+      return l ? { eyeM: l.focalPlaneM ?? l.heightM ?? 20, skipKey: `lighthouse:${l.id}` } : null
+    }
+    case 'osm': {
+      if (s.layer === 'wreck') return null
+      const raw = s.layer === 'lighthouse' ? (s.tags['seamark:light:height'] ?? s.tags.height) : s.tags.ele
+      const h = parseFloat(raw ?? '')
+      return { eyeM: Number.isFinite(h) && h > 0 ? Math.min(h, 2000) : s.layer === 'lighthouse' ? 15 : 2, skipKey: `osm:${s.id}` }
+    }
+    case 'point':
+    case 'pirate':
+      return { eyeM: 2, skipKey: null }
+    default:
+      return null
+  }
+}
+
 export function ReadingContent(props: Props) {
   const { selection, onSelect, shipsOn } = props
   if (!selection) {
@@ -687,9 +714,22 @@ export function ReadingContent(props: Props) {
     )
   }
   const at = selectionPosition(selection, vesselStore.get)
+  const sight = sightFrom(selection)
   return (
     <div className="flex flex-col gap-1 pb-6">
       <Reading key={selection.kind === 'ship' ? `ship:${selection.id}` : undefined} selection={selection} onSelect={onSelect} shipsOn={shipsOn} />
+      {at && sight && (
+        <div className="mb-6">
+          <HorizonSightline
+            key={JSON.stringify(selection)}
+            lat={at.lat}
+            lon={at.lon}
+            defaultEyeM={sight.eyeM}
+            skipKey={sight.skipKey}
+            onSelect={props.onCrossover}
+          />
+        </div>
+      )}
       {at && <SkyInspector key={JSON.stringify(selection)} selection={selection} lat={at.lat} lon={at.lon} />}
       <div className="h-5" />
       <KeeperNote selection={selection} />

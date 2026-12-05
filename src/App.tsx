@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AtlasLayers } from './components/AtlasLayers'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
+import { SightlineLayer } from './components/SightlineLayer'
 import { OsmLayers } from './components/OsmLayers'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { ChartSuggestion } from './components/ChartSuggestion'
@@ -27,6 +28,8 @@ import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
 import { vesselStore } from './lib/vessels'
 import { selectionPosition } from './utils/crossovers'
+import { tourOfTheWeek } from './data/voyageOfTheWeek'
+import { GuidedVoyage } from './components/GuidedVoyage'
 import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
 
 export type Theme = 'night' | 'vellum'
@@ -192,6 +195,56 @@ export default function App() {
     return () => window.clearTimeout(t)
   }, [suggestOpen])
 
+  // ---- Voyage of the Week: a narrated tour across the globe ----------------------
+  const tour = useMemo(() => tourOfTheWeek(), [])
+  const [tourStop, setTourStop] = useState<number | null>(null)
+  const goTour = useCallback(
+    (i: number) => {
+      const stop = tour.stops[i]
+      if (!stop) return
+      setTourStop(i)
+      setSuggestOpen(false)
+      if (stop.voyageId) setLayers((l) => ({ ...l, voyages: { ...l.voyages, [stop.voyageId!]: true } }))
+      select(stop.selection)
+      if (!isDesktop) setSnap('half')
+      const chartReady = stop.chart && charts.some((c) => c.id === stop.chart!.id)
+      if (stop.chart && chartReady) {
+        flyToChart(stop.chart.id)
+        setChartOpacity(stop.chart.opacity)
+      } else {
+        const at = selectionPosition(stop.selection, vesselStore.get)
+        if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: stop.zoom, duration: 2600, essential: true })
+      }
+      if (stop.showSky) {
+        // Scroll only the reading pane (scrollIntoView would also shift the page under the globe),
+        // and keep the chart near the top for a few seconds while the place card above it fills in.
+        let tries = 0
+        let lastTop = -1
+        const started = Date.now()
+        const toSky = () => {
+          const el = document.querySelector('svg[aria-label^="Sky chart"]')
+          let pane = el?.parentElement ?? null
+          while (pane && !/(auto|scroll)/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement
+          if (!el || !pane) {
+            if (++tries < 20) window.setTimeout(toSky, 200)
+            return
+          }
+          // The reader has scrolled away: leave the pane alone.
+          if (lastTop >= 0 && Math.abs(pane.scrollTop - lastTop) > 4) return
+          const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop
+          lastTop = Math.min(pane.scrollHeight - pane.clientHeight, Math.max(0, Math.round(top - 64)))
+          pane.scrollTo({ top: lastTop })
+          if (Date.now() - started < 5000) window.setTimeout(toSky, 400)
+        }
+        window.setTimeout(toSky, 900)
+      }
+    },
+    [tour, select, isDesktop, charts, flyToChart, map, setLayers],
+  )
+  const endTour = useCallback(() => setTourStop(null), [])
+  const tourCard =
+    tourStop !== null ? <GuidedVoyage tour={tour} index={tourStop} onGo={goTour} onClose={endTour} compact={!isDesktop} /> : null
+
   const logbookOpen = drawerOpen && view === 'logbook'
   const toggleLogbook = () => {
     if (logbookOpen) {
@@ -276,6 +329,8 @@ export default function App() {
     pirateEra,
     setPirateEra,
     onPanelOpen: setPanelOpen,
+    onStartVoyage: () => (tourStop === null ? goTour(0) : endTour()),
+    voyageActive: tourStop !== null,
     charts,
     chartId,
     flyToChart,
@@ -287,7 +342,12 @@ export default function App() {
     setChartOpacity,
     spyglass,
     setSpyglass,
-    notice,
+    notice: isDesktop ? notice : (notice || tourCard) && (
+      <>
+        {notice}
+        {tourCard}
+      </>
+    ),
   }
 
   const reading = (
@@ -337,6 +397,7 @@ export default function App() {
           />
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
+          <SightlineLayer map={map} />
           <ChartLayer
             map={map}
             chart={activeChart}
@@ -351,9 +412,9 @@ export default function App() {
         </>
       )}
 
-      {!suggestOpen && !drawerOpen && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
+      {!suggestOpen && !drawerOpen && tourStop === null && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
 
-      {suggestOpen && !panelOpen && charts.some((c) => c.pirateNote) && (
+      {suggestOpen && !panelOpen && tourStop === null && charts.some((c) => c.pirateNote) && (
         <ChartSuggestion
           charts={charts.filter((c) => c.pirateNote)}
           onFly={flyToChart}
@@ -365,6 +426,7 @@ export default function App() {
       {isDesktop ? (
         <>
           <DesktopControlBar {...controls} />
+          {!panelOpen && tourCard}
           <ReadingDrawer
             open={drawerOpen}
             title={view === 'logbook' ? 'The Keeper’s Logbook' : 'The Reading Room'}

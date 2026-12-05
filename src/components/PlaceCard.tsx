@@ -1,0 +1,135 @@
+import type { PlaceContext } from '../hooks/usePlace'
+import { compassPoint } from '../lib/format'
+import { NEARBY_RADIUS_NM, type PlaceFacts } from '../utils/placeContext'
+
+const WATER_LABEL: Record<string, string> = {
+  ocean: 'Ocean',
+  sea: 'Sea',
+  strait: 'Strait',
+  gulf: 'Gulf',
+  bay: 'Bay',
+  channel: 'Channel',
+  sound: 'Sound',
+  water: 'Waters',
+}
+
+function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 border-t border-hairline py-2 first:border-t-0 first:pt-0">
+      <dt className="kl-eyebrow">{label}</dt>
+      <dd className="font-serif text-[1rem] leading-snug text-ink">
+        {value}
+        {sub && <span className="block font-serif text-[0.85rem] italic text-faint first-letter:uppercase">{sub}</span>}
+      </dd>
+    </div>
+  )
+}
+
+function Waiting({ children }: { children: string }) {
+  return <p className="font-serif text-[0.92rem] italic text-muted">{children}</p>
+}
+
+function Facts({ p }: { p: PlaceFacts }) {
+  const status = p.internationalWaters
+    ? p.maritimeZone
+      ? `High seas within ${p.maritimeZone.name}`
+      : p.waters.length
+        ? 'International waters (the high seas)'
+        : 'No country recorded here'
+    : undefined
+  return (
+    <dl className="flex flex-col">
+      {p.waters.map((w) => (
+        <Row key={w.name} label={WATER_LABEL[w.kind]} value={w.name} sub={w.description} />
+      ))}
+      {p.island && <Row label="Island" value={p.island.name} sub={p.island.description} />}
+      {p.country && <Row label="Country or territory" value={p.country.name} sub={p.region ? p.region.name : undefined} />}
+      {p.locality && p.country && <Row label="Nearest place" value={p.locality} />}
+      {status && <Row label="Sovereignty" value={status} />}
+      {!p.internationalWaters && p.maritimeZone && <Row label="Maritime zone" value={p.maritimeZone.name} />}
+      {p.continent && <Row label="Continent" value={p.continent} />}
+    </dl>
+  )
+}
+
+/** "Place, Physiography & Historic Sovereignty": the top of every tap-anywhere reading. */
+export function PlaceCard({ ctx }: { ctx: PlaceContext }) {
+  const { place, nearby, history, sovereignty } = ctx
+  return (
+    <section aria-label="Place, physiography and historic sovereignty" className="flex flex-col gap-4 rounded-2xl border border-line px-4 py-4">
+      <span className="kl-eyebrow">Place, Physiography &amp; Historic Sovereignty</span>
+
+      {place.state === 'loading' && <Waiting>Taking a fix on this position…</Waiting>}
+      {place.state === 'failed' && <Waiting>The gazetteer could not be reached just now. The position and sky below are still exact.</Waiting>}
+      {place.state === 'ready' && <Facts p={place.value} />}
+
+      <div className="flex flex-col gap-1.5">
+        <span className="kl-eyebrow">Within {NEARBY_RADIUS_NM} nautical miles</span>
+        {nearby.state === 'loading' && <Waiting>Searching the charts for ranges, ridges and seas…</Waiting>}
+        {nearby.state === 'failed' && <Waiting>OpenStreetMap is busy; nearby features could not be read.</Waiting>}
+        {nearby.state === 'ready' && nearby.value.length === 0 && <Waiting>No named mountain range, ridge or sea feature is charted nearby.</Waiting>}
+        {nearby.state === 'ready' && nearby.value.length > 0 && (
+          <ul className="flex flex-col gap-1">
+            {nearby.value.map((f) => (
+              <li key={f.id} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="font-serif text-[1rem] text-ink">{f.name}</span>{' '}
+                  <span className="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-faint">{f.tags.category ?? f.kind}</span>
+                </span>
+                <span className="shrink-0 font-mono text-[0.68rem] tabular-nums text-muted">
+                  {f.distanceNm < 1 ? 'here' : `${Math.round(f.distanceNm)} nm ${compassPoint(f.bearing)}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {nearby.state === 'ready' && nearby.value.some((f) => f.kind === 'Mountain range') && (
+          <p className="font-mono text-[0.6rem] text-faint">Distances run to the centre of each range; some part of it lies within reach.</p>
+        )}
+      </div>
+
+      {(sovereignty.state === 'ready' && sovereignty.value.length > 0) && (
+        <div className="flex flex-col gap-1.5">
+          <span className="kl-eyebrow">Held by</span>
+          <ol className="flex flex-col gap-1 border-l border-line pl-3">
+            {sovereignty.value.map((s) => (
+              <li key={`${s.name}-${s.start ?? ''}`} className="flex items-baseline justify-between gap-3">
+                <span className="font-serif text-[0.98rem] text-ink">{s.name}</span>
+                <span className="shrink-0 font-mono text-[0.68rem] tabular-nums text-muted">
+                  {s.start !== undefined || s.end !== undefined ? `${s.start ?? '…'}–${s.end ?? 'today'}` : ''}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="font-mono text-[0.6rem] text-faint">From Wikidata</p>
+        </div>
+      )}
+
+      {history.state === 'ready' && history.value && (
+        <div className="flex flex-col gap-2 border-t border-hairline pt-3">
+          <span className="kl-eyebrow">{history.value.title}</span>
+          {history.value.thumbnail && (
+            <img
+              src={history.value.thumbnail.source}
+              alt={history.value.title}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="max-h-[200px] w-full rounded-lg border border-hairline object-cover"
+              onError={(e) => (e.currentTarget.style.display = 'none')}
+            />
+          )}
+          <p className="font-serif text-[1rem] leading-relaxed text-ink/90">{history.value.extract}</p>
+          <p className="flex flex-wrap gap-x-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">
+            <a href={history.value.url} target="_blank" rel="noopener noreferrer" className="kl-focus text-accent hover:underline">
+              Read on Wikipedia →
+            </a>
+            <span>Text CC BY-SA 4.0</span>
+          </p>
+        </div>
+      )}
+      {history.state === 'loading' && place.state !== 'failed' && <Waiting>Opening the history books…</Waiting>}
+
+      <p className="font-mono text-[0.6rem] text-faint">Place names: BigDataCloud · Features: © OpenStreetMap contributors</p>
+    </section>
+  )
+}

@@ -81,7 +81,49 @@ it is switched on in Map & Overlays → Atlas Layers & Filters.
 - The **Pirate Era Filter** adds an era pill bar under the control bar: All Eras,
   1650–1700 Buccaneers, 1700–1730 Golden Age, 1790–1820 Eastern Seas.
 
-Data © OpenStreetMap contributors (ODbL). Wikipedia text CC BY-SA 4.0.
+Data © OpenStreetMap contributors (ODbL). Wikipedia text CC BY-SA 4.0. Wikidata CC0.
+Place names by BigDataCloud.
+
+### Reading tools (no keys)
+
+- **Place, Physiography & Historic Sovereignty** (`src/utils/placeContext.ts`,
+  `src/components/PlaceCard.tsx`): tap any sea, shore or summit and the reading opens
+  with:
+  - the ocean, marginal sea, strait, gulf or bay; the country or territory and region;
+    the continent; or "International waters" (BigDataCloud's free client-side
+    reverse geocoder);
+  - named mountain ranges, ridges, straits, bays and charted sea areas within
+    75 nautical miles (Overpass);
+  - who has held the place over time (Wikidata SPARQL);
+  - a short history of the island, strait, sea or country (Wikipedia REST summary).
+- **Horizon Sightline** (`src/lib/sightline.ts`, `src/components/HorizonSightline.tsx`,
+  `src/components/SightlineLayer.tsx`): from a lighthouse, island, cape or any tapped
+  point, a 0–359° compass slider swings a great-circle ray across the globe.
+  - The ray is solid to the visible horizon and dashed beyond.
+  - The eye height starts at the light's focal plane (or summit, or 2 m on a shore)
+    and can be changed.
+  - Shows the geometric horizon √(2Rh + h²) and the horizon with standard
+    refraction.
+  - Lists every light, island and wreck within 150 nm along the bearing, and says
+    whether each one's top clears the horizon.
+  - Shows which navigational stars, planets, the Moon and the Sun rise or set within
+    5° of the bearing tonight (`astronomy-engine`).
+- **Voyage of the Week** (`src/data/voyageOfTheWeek.ts`, `src/components/GuidedVoyage.tsx`):
+  **Start Guided Voyage** in the control bar runs a narrated five-chapter tour with
+  Previous and Next. The current tour, "The Outer Cape", goes from the Mayflower's
+  landfall to Boston Light, the Whydah Gally, an old survey laid faintly over the
+  coast, and tonight's sky. Add more tours to `TOURS`; one is picked by ISO week
+  number.
+- **Coastal Ambience** (`src/lib/ambience.ts`): a switch in the reading-comfort (Aa)
+  menu. Surf and a distant foghorn are synthesised with the Web Audio API from
+  brown and pink noise and low oscillators. No sound files are downloaded. It starts
+  only when tapped and goes quiet while the tab is hidden.
+- **Offline**: a service worker (`sw/sw.template.js`) is emitted at build time with
+  the hashed app files listed for precaching. Once the atlas has been opened online,
+  it reopens offline with the Logbook and its saved readings; the globe falls back
+  to the built-in brass coastlines. Wikipedia summaries and fonts are cached as
+  they are used. Map tiles, weather and live feeds are never cached. The worker is
+  only registered in production builds.
 
 ### Resilience
 

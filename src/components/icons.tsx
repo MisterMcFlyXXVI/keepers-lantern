@@ -73,3 +73,19 @@ export const TextSizeIcon = () => (
     <path d="M14.5 19l3-8 3 8M15.5 16.4h4" opacity="0.8" />
   </svg>
 )
+
+export const CompassIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m15.5 8.5-2 5-5 2 2-5z" />
+    <path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21" opacity="0.55" />
+  </svg>
+)
+
+export const WavesIcon = () => (
+  <svg {...base}>
+    <path d="M2.5 9c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5" />
+    <path d="M2.5 14c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5" opacity="0.7" />
+    <path d="M2.5 19c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5" opacity="0.45" />
+  </svg>
+)

@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { ambience } from '../lib/ambience'
+import { Toggle } from './Toggle'
 import { entryKey, logbook, setNote, toggleBookmark } from '../lib/logbook'
 import { useStore } from '../lib/persisted'
 import { readerPrefs, TEXT_SIZES } from '../lib/readerPrefs'
@@ -12,6 +14,7 @@ const iconButton =
 /** Text size and typeface for the reading drawer, remembered in this browser. */
 export function ReaderSettings() {
   const prefs = useStore(readerPrefs)
+  const ambienceOn = useSyncExternalStore(ambience.subscribe, ambience.get)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -27,7 +30,7 @@ export function ReaderSettings() {
   }, [open])
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-label="Reading comfort: text size and typeface" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`${iconButton} ${open ? 'bg-accent-soft text-ink' : ''}`}>
+      <button type="button" aria-label="Reading comfort: text size, typeface and ambience" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`${iconButton} ${open ? 'bg-accent-soft text-ink' : ''}`}>
         <TextSizeIcon />
       </button>
       {open && (
@@ -74,6 +77,12 @@ export function ReaderSettings() {
               ))}
             </div>
           </div>
+          {ambience.supported() && (
+            <div className="-mx-1 flex flex-col gap-1 border-t border-hairline pt-2">
+              <Toggle label="Coastal Ambience" hint="Surf & a distant foghorn" checked={ambienceOn} onChange={(v) => ambience.set(v)} />
+              <p className="px-2 font-serif text-[0.8rem] italic leading-snug text-faint">Synthesised in your browser. No sound files are downloaded.</p>
+            </div>
+          )}
         </div>
       )}
     </div>
