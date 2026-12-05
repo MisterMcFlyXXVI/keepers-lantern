@@ -402,11 +402,22 @@ function StreamReading({ id }: { id: string }) {
   if (!c) return null
   const group = STREAM_GROUPS.find((g) => g.id === c.group)?.title
   const embed = liveEmbedUrl(c)
+  const highlights = c.highlightsYoutubeId && /^[\w-]{11}$/.test(c.highlightsYoutubeId) ? c.highlightsYoutubeId : null
+  const playingHighlights = !!highlights && playing === `${c.id}:highlights`
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Livestream · ${group}`} title={c.name} lede={c.view} />
       <div className="relative w-full overflow-hidden rounded-xl border border-line bg-[#05080E]" style={{ aspectRatio: '16 / 9' }}>
-        {embed && playing === c.id ? (
+        {playingHighlights ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${highlights}?autoplay=1&rel=0`}
+            title={`${c.name} highlights`}
+            className="absolute inset-0 h-full w-full"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : embed && playing === c.id ? (
           <iframe
             src={embed}
             title={`${c.name} live stream`}
@@ -438,6 +449,15 @@ function StreamReading({ id }: { id: string }) {
                 ▶ Play live feed here
               </button>
             )}
+            {highlights && (
+              <button
+                type="button"
+                onClick={() => setPlaying(`${c.id}:highlights`)}
+                className="kl-touch kl-focus rounded-full border border-line px-4 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-[#C9C2B3] hover:bg-brass/15"
+              >
+                ▶ Off the air? Watch highlights
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -450,6 +470,16 @@ function StreamReading({ id }: { id: string }) {
         Open Direct Stream in New Tab
         <span aria-hidden="true">↗</span>
       </a>
+      {highlights && (
+        <a
+          href={`https://www.youtube.com/watch?v=${highlights}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="kl-touch kl-focus -mt-4 inline-flex items-center justify-center rounded-full border border-line px-4 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          Expedition highlights on YouTube ↗
+        </a>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <Readout label="Broadcaster" value={c.provider.split(' (')[0]} />
         <Readout label="Station" value={c.place} />

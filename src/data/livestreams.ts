@@ -175,6 +175,9 @@ export const LIVESTREAMS: Livestream[] = [
     // youtube.com/@evnautilus/about before relying on it. A wrong ID only shows
     // YouTube's "unavailable" player; the direct link below it always works.
     youtubeChannelId: 'UC1KOOWHthbQVXH2kZue3_xA',
+    // Highlights video supplied by the owner (not reachable from the build sandbox),
+    // offered for the weeks when the ship is between expeditions.
+    highlightsYoutubeId: 'U7R1oabhpPM',
     view: 'ROV dives on the deep seafloor, narrated live by the science team aboard.',
     note: 'Streams run during expeditions, around the clock. Between seasons the ship is in port and the page shows highlights.',
     links: [

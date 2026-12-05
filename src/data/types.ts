@@ -172,6 +172,12 @@ export interface Livestream {
    * new video ID. See liveEmbedUrl().
    */
   youtubeChannelId?: string
+  /**
+   * A recorded highlights video (YouTube video ID) to offer when the channel is
+   * between broadcasts. Played from youtube-nocookie.com only on request, with a
+   * direct watch link beside it.
+   */
+  highlightsYoutubeId?: string
   view: string
   note: string
 }

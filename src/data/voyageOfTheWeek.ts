@@ -1,5 +1,6 @@
 import type { Selection } from '../state'
 import { isWaypoint } from '../lib/curves'
+import { TOURS_MORE } from './toursMore'
 import { VOYAGES } from './voyages'
 
 /**
@@ -382,6 +383,7 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  ...TOURS_MORE,
 ]
 
 function isoWeek(d: Date): number {
