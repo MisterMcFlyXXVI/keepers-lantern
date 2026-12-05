@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
-import { PIRATE_SITES } from '../data/pirates'
+import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { parseCoordinates } from '../lib/coords'
@@ -38,11 +38,11 @@ const fold = (s: string) =>
 function staticIndex(): Result[] {
   const out: Result[] = []
   for (const l of LIGHTHOUSES)
-    out.push({ key: `l:${l.id}`, label: l.name, sub: l.place, tag: 'Lighthouse', haystack: `${l.name} ${l.place}`, pick: { kind: 'selection', selection: { kind: 'lighthouse', id: l.id }, zoom: 8 } })
+    out.push({ key: `l:${l.id}`, label: l.name, sub: l.place, tag: 'Lighthouse', haystack: `${l.name} ${l.place} lighthouse`, pick: { kind: 'selection', selection: { kind: 'lighthouse', id: l.id }, zoom: 8 } })
   for (const w of SHIPWRECKS)
-    out.push({ key: `w:${w.id}`, label: w.name, sub: `Shipwreck · ${w.date}`, tag: 'Shipwreck', haystack: `${w.name} ${w.date} wreck`, pick: { kind: 'selection', selection: { kind: 'wreck', id: w.id }, zoom: 7 } })
+    out.push({ key: `w:${w.id}`, label: w.name, sub: `Shipwreck · ${w.date}`, tag: 'Shipwreck', haystack: `${w.name} ${w.vessel} ${w.date} ${w.specs?.captain ?? ''} wreck`, pick: { kind: 'selection', selection: { kind: 'wreck', id: w.id }, zoom: 7 } })
   for (const p of PIRATE_SITES)
-    out.push({ key: `p:${p.id}`, label: p.name, sub: `Pirate lore · ${p.era}`, tag: 'Pirates', haystack: `${p.name} ${p.era} pirate`, pick: { kind: 'selection', selection: { kind: 'pirate', id: p.id }, zoom: 6 } })
+    out.push({ key: `p:${p.id}`, label: p.name, sub: `${PIRATE_CHAPTER_LABEL[pirateChapter(p)]} · ${p.era}`, tag: 'Pirates', haystack: `${p.name} ${p.era} ${p.figures} ${p.flagship ?? ''} ${PIRATE_CHAPTER_LABEL[pirateChapter(p)]} pirate`, pick: { kind: 'selection', selection: { kind: 'pirate', id: p.id }, zoom: 6 } })
   for (const v of VOYAGES) {
     const stops = v.route.filter(isWaypoint)
     out.push({

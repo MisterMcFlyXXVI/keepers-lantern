@@ -1,5 +1,5 @@
 import { SHIPWRECKS } from './shipwrecks'
-import type { PirateSite } from './types'
+import type { PirateChapter, PirateSite } from './types'
 
 /**
  * Pirate, privateer and treasure-fleet history: the Caribbean buccaneers and the
@@ -44,6 +44,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 35.115,
     lon: -76.04,
     figures: 'Edward Teach (Blackbeard), Lt. Robert Maynard',
+    flagship: 'Adventure, a sloop; Queen Anne’s Revenge had been lost at Beaufort Inlet that June',
     narrative:
       'Sent by Virginia’s governor, Lt. Maynard caught Blackbeard at anchor in Ocracoke Inlet. After a broadside raked his sloop, Maynard hid his men below decks and drew the pirates aboard. In the hand-to-hand fight that followed, Blackbeard fell with five pistol wounds and some twenty sword cuts. Maynard sailed home with Blackbeard’s head hanging from his bowsprit.',
   },
@@ -161,6 +162,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 34.04,
     lon: -6.8,
     figures: 'Jan Janszoon (Murat Reis the Younger), the Salé Rovers',
+    chapter: 'barbary',
     narrative:
       'Moriscos expelled from Spain set up a corsair republic at the mouth of the Bou Regreg. Its “Salé Rovers” sailed far into the Atlantic. The Dutch renegade Jan Janszoon was its first president and grand admiral; in 1631 he raided Baltimore in Ireland and took more than a hundred villagers captive.',
   },
@@ -228,6 +230,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: -0.63,
     lon: 8.7,
     figures: 'Bartholomew Roberts (Black Bart), Capt. Chaloner Ogle of HMS Swallow',
+    flagship: 'Royal Fortune, about 40 guns',
     narrative:
       'The most successful pirate of the golden age, with some 400 ships taken, Roberts was killed by grapeshot early in the action against HMS Swallow. His crew threw his body overboard in his finery, as he had asked. The mass trial of his men at Cape Coast Castle helped end the golden age of piracy.',
   },
@@ -241,6 +244,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 20.0,
     lon: 70.5,
     figures: 'Henry Every',
+    flagship: 'Fancy, about 46 guns, a fast frigate-built ship',
     narrative:
       'Every’s Fancy and her consorts took the Mughal emperor’s great treasure ship as she returned from Mocha to Surat. The haul made his crew among the richest pirates in history. The violence of the attack provoked Aurangzeb and threatened the East India Company’s trade, and the first worldwide manhunt followed. Every himself vanished.',
   },
@@ -267,6 +271,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 41.09,
     lon: -72.1,
     figures: 'William Kidd, John Gardiner',
+    chapter: 'pirate-round',
     narrative:
       'Sailing home to clear his name, Kidd buried a cache of gold, silver and jewels on Gardiners Island off Long Island, with the owner’s permission. It is the only confirmed buried pirate treasure. Lord Bellomont seized it as evidence for Kidd’s trial, which only fed the legend of treasure still hidden elsewhere.',
   },
@@ -496,6 +501,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 33.93,
     lon: -77.97,
     figures: 'Stede Bonnet, the “Gentleman Pirate”; Col. William Rhett',
+    flagship: 'Royal James (formerly Revenge)',
     narrative:
       'Rhett’s two sloops from Charleston found Bonnet careening in the Cape Fear River. All three vessels ran aground on the bars, and the crews traded musket fire for some five hours until the tide lifted Rhett’s ships first. Bonnet surrendered. He was hanged at White Point in Charleston that December.',
   },
@@ -561,6 +567,8 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 51.506,
     lon: -0.056,
     figures: 'William Kidd',
+    chapter: 'pirate-round',
+    flagship: 'Adventure Galley, 34 guns, with oars for calms',
     narrative:
       'Admiralty courts hanged pirates on the Thames foreshore at low tide, leaving the bodies until three tides had washed over them. Kidd was hanged here after a trial that still divides historians. The rope broke on the first attempt. His tarred body was then hung in a gibbet at Tilbury Point as a warning to passing seamen.',
   },
@@ -628,6 +636,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 25.79,
     lon: 55.94,
     figures: 'The Al Qasimi; Bombay Marine expeditions',
+    chapter: 'eastern-seas',
     narrative:
       'The British East India Company blamed attacks on Gulf shipping on the Qawasim of Ras al-Khaimah and sent fleets against them in 1809 and 1819, the second destroying the town’s fleet. The General Maritime Treaty of 1820 followed. Whether the Qawasim were pirates at all is disputed; some historians argue the charge served the Company’s trade.',
   },
@@ -775,6 +784,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 63.44,
     lon: -20.27,
     figures: 'Jan Janszoon (Murat Reis) and the corsairs of Algiers and Salé',
+    chapter: 'barbary',
     narrative:
       'Corsair ships reached as far as Iceland and took about 400 people, nearly half of them from the Westman Islands, where they also killed dozens. The captives were sold in Algiers. About fifty were ransomed years later, among them Guðríður Símonardóttir, who came home to become the wife of the poet Hallgrímur Pétursson.',
   },
@@ -788,6 +798,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 51.48,
     lon: -9.37,
     figures: 'Jan Janszoon (Murat Reis)',
+    chapter: 'barbary',
     narrative:
       'Before dawn, corsairs landed at this West Cork village and carried off 107 or more English settlers and Irish villagers to the slave markets of Algiers. Very few ever returned. The survivors abandoned the village, which stayed nearly empty for generations.',
   },
@@ -804,6 +815,194 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'When the US refused tribute to Tripoli, war followed. The frigate Philadelphia ran aground and was captured with her crew. Decatur sailed a captured ketch into the harbour by night, boarded the frigate, set her on fire and escaped under the guns of the forts without losing a man. Nelson is said to have called it the most daring act of the age.',
   },
+  {
+    id: 'san-juan-de-ulua-1568',
+    name: 'Ambush at San Juan de Ulúa',
+    kind: 'battle',
+    era: 'Sep 1568',
+    years: [1568, 1568],
+    region: 'caribbean',
+    lat: 19.21,
+    lon: -96.13,
+    figures: 'John Hawkins, Francis Drake; Viceroy Martín Enríquez',
+    flagship: 'Jesus of Lübeck, an old royal carrack lent by Queen Elizabeth; lost in the fight',
+    narrative:
+      'John Hawkins’ third slaving voyage was battered by a storm and put into San Juan de Ulúa, the island fortress that guarded Veracruz, for repairs. Next day the annual fleet arrived carrying the new viceroy of New Spain. The two sides agreed a truce and exchanged hostages.\n\nOn 23 September the Spanish attacked. Only two English ships escaped: Hawkins in the Minion and his young cousin Francis Drake in the Judith. Drake never forgave the treachery, and it set the course of his life against Spain.',
+  },
+  {
+    id: 'nombre-de-dios-1572',
+    name: 'Drake at Nombre de Dios',
+    kind: 'battle',
+    era: '1572–1573',
+    years: [1572, 1573],
+    region: 'caribbean',
+    lat: 9.58,
+    lon: -79.47,
+    figures: 'Francis Drake, the Cimarrons, Guillaume Le Testu',
+    flagship: 'Pasha, about 70 tons, with the little Swan',
+    narrative:
+      'Nombre de Dios on the Isthmus of Panama was where Peru’s silver came overland by mule train to meet the treasure fleet. In July 1572 Drake stormed the town at night, but he was wounded and his men fell back without the treasure.\n\nDrake stayed on the coast for months. He allied with the Cimarrons, Africans who had escaped slavery and built free communities in the jungle, and from a tree on the isthmus he became the first Englishman to see the Pacific. In April 1573, with the French corsair Guillaume Le Testu, he ambushed a mule train near Nombre de Dios and carried off so much gold and silver that the men buried much of the silver.',
+  },
+  {
+    id: 'cacafuego-1579',
+    name: 'The Golden Hind takes the Cacafuego',
+    kind: 'treasure',
+    era: '1 Mar 1579',
+    years: [1577, 1580],
+    region: 'pacific',
+    lat: 0.67,
+    lon: -80.1,
+    figures: 'Francis Drake; Capt. San Juan de Antón',
+    flagship: 'Golden Hind (renamed from Pelican), roughly 100–150 tons, about 18 guns',
+    narrative:
+      'On his voyage around the world, Drake burst into the Pacific, where Spanish ships sailed unarmed because no enemy had ever reached them. Off the coast of Ecuador he chased down Nuestra Señora de la Concepción, nicknamed Cacafuego, and took her without a fight.\n\nHer hold held about 26 tons of silver, with gold and jewels. Drake came home to Plymouth in September 1580 so rich that his backers, the Queen among them, were repaid many times over. She knighted him on the deck of the Golden Hind.',
+  },
+  {
+    id: 'cadiz-1587',
+    name: 'Singeing the King of Spain’s Beard',
+    kind: 'battle',
+    era: 'Apr 1587',
+    years: [1587, 1587],
+    region: 'atlantic',
+    lat: 36.53,
+    lon: -6.3,
+    figures: 'Sir Francis Drake',
+    flagship: 'Elizabeth Bonaventure',
+    narrative:
+      'As Philip II gathered the Armada to invade England, Drake sailed into the harbour of Cádiz with some two dozen ships. Over a day and a half he burned or captured a large number of ships and their stores. He then cruised off Cape St Vincent destroying barrel staves, which spoiled the Armada’s food and water the next year.\n\nDrake boasted that he had “singed the King of Spain’s beard”. The raid delayed the Armada by a year.',
+  },
+  {
+    id: 'santa-ana-1587',
+    name: 'Cavendish takes the Santa Ana',
+    kind: 'treasure',
+    era: '14 Nov 1587',
+    years: [1587, 1587],
+    region: 'pacific',
+    lat: 22.88,
+    lon: -109.9,
+    figures: 'Thomas Cavendish',
+    flagship: 'Desire, about 140 tons',
+    narrative:
+      'Thomas Cavendish followed Drake’s path into the Pacific and lay in wait off Cabo San Lucas at the tip of Baja California, the landfall of the Manila galleon after its long crossing from Asia. When the Santa Ana appeared, he attacked her and took her after a long fight.\n\nHer silks, spices and gold were more than his two ships could carry. He burned the rest with the galleon, and came home by way of the Cape of Good Hope as the third captain to sail around the world.',
+  },
+  {
+    id: 'gibraltar-1666',
+    name: 'L’Olonnais sacks Maracaibo and Gibraltar',
+    kind: 'battle',
+    era: '1666',
+    years: [1666, 1666],
+    region: 'caribbean',
+    lat: 9.07,
+    lon: -71.17,
+    figures: 'François l’Olonnais, Michel le Basque',
+    narrative:
+      'François l’Olonnais was the most feared buccaneer of Tortuga, notorious even among his own kind for cruelty to prisoners. In 1666 he led a fleet of eight ships and about 650 men into Lake Maracaibo, took the town of Maracaibo, then crossed the lake and stormed Gibraltar.\n\nHe held both towns to ransom and came home with a fortune in coin, jewels and church silver. Two years later, shipwrecked on the coast of Darién, he was killed by the local people.',
+  },
+  {
+    id: 'green-cay-1718',
+    name: 'Hornigold hunts his old comrades',
+    kind: 'justice',
+    era: 'Nov–Dec 1718',
+    years: [1718, 1719],
+    region: 'caribbean',
+    lat: 24.04,
+    lon: -77.18,
+    figures: 'Benjamin Hornigold, John Augur, Governor Woodes Rogers',
+    narrative:
+      'Benjamin Hornigold had been the founding commodore of the pirates of Nassau, the mentor of Blackbeard and Sam Bellamy. Yet he refused to attack English ships, and in 1718 he took the King’s pardon. Woodes Rogers sent him out to hunt the pirates who had not.\n\nIn late 1718 Hornigold captured John Augur and his crew among the cays of the Bahamas. They were tried in Nassau, and eight men were hanged from the battery. Hornigold himself was lost the next year when his ship struck a reef.',
+  },
+  {
+    id: 'gallows-point',
+    name: 'Gallows Point — Charles Vane’s end',
+    kind: 'justice',
+    era: '29 Mar 1721',
+    years: [1718, 1721],
+    region: 'caribbean',
+    lat: 17.94,
+    lon: -76.83,
+    figures: 'Charles Vane, Jack Rackham',
+    flagship: 'Ranger, a brigantine',
+    narrative:
+      'Charles Vane was the most defiant of the Nassau pirates. When Woodes Rogers arrived in July 1718 with the King’s pardon, Vane sent a blazing fire ship into the harbour at the governor’s squadron and escaped through the other channel, firing a parting shot.\n\nLater that year his crew voted him out for refusing to attack a French warship, and Jack Rackham took command. Shipwrecked in the Bay of Honduras, Vane was recognised, brought to Jamaica and hanged at Gallows Point, Port Royal, in March 1721. His body was hung in chains at the harbour mouth.',
+  },
+  {
+    id: 'saint-denis-1730',
+    name: 'The hanging of La Buse',
+    kind: 'justice',
+    era: '7 Jul 1730',
+    years: [1730, 1730],
+    region: 'indian',
+    lat: -20.88,
+    lon: 55.45,
+    figures: 'Olivier Levasseur (La Buse)',
+    narrative:
+      'After the capture of the Nossa Senhora do Cabo, Olivier Levasseur, called La Buse (“the Buzzard”), settled in Madagascar. He was captured and brought to Saint-Denis on Île Bourbon (Réunion), where he was hanged in July 1730.\n\nLegend says that on the scaffold he threw a cryptogram into the crowd and cried “Find my treasure, the one who may understand it!” Treasure hunters have searched the Seychelles and Réunion for it ever since, though historians doubt the story.',
+  },
+  {
+    id: 'newport-tew',
+    name: 'Thomas Tew comes home to Newport',
+    kind: 'treasure',
+    era: '1693–1694',
+    years: [1692, 1695],
+    region: 'atlantic',
+    chapter: 'pirate-round',
+    lat: 41.49,
+    lon: -71.31,
+    figures: 'Thomas Tew, Governor Benjamin Fletcher of New York',
+    flagship: 'Amity, a sloop of eight guns',
+    narrative:
+      'Thomas Tew sailed from Bermuda in 1692 with a privateering commission against the French in West Africa. Instead he persuaded his crew to sail for the Red Sea, where they captured a rich ship of the Mughal empire without losing a man.\n\nTew came home to Newport, Rhode Island, in 1694 with treasure enough to give each man a fortune. His success opened the Pirate Round from American ports to the Indian Ocean. On his next voyage, with Henry Every in 1695, he was killed attacking another Mughal ship.',
+  },
+  {
+    id: 'toulon-1543',
+    name: 'Barbarossa winters at Toulon',
+    kind: 'haven',
+    era: '1543–1544',
+    years: [1543, 1544],
+    region: 'mediterranean',
+    lat: 43.12,
+    lon: 5.93,
+    figures: 'Hayreddin Barbarossa, King Francis I of France',
+    narrative:
+      'Hayreddin Barbarossa rose from a corsair captain of Algiers to Kapudan Pasha, grand admiral of the Ottoman fleet. In 1543 Francis I of France, allied to the Sultan against the Habsburgs, invited his fleet to help besiege Nice. Afterwards the Ottoman fleet wintered at Toulon.\n\nMost of the town’s people were moved out and Toulon became an Ottoman base for the winter, its cathedral serving as a mosque. Christendom was scandalised. Barbarossa died in Constantinople in 1546, and his tomb stands on the Bosphorus.',
+  },
+  {
+    id: 'glasspoole-1809',
+    name: 'Richard Glasspoole, prisoner of the Red Flag Fleet',
+    kind: 'battle',
+    era: 'Sep–Dec 1809',
+    years: [1809, 1809],
+    region: 'eastern',
+    lat: 22.2,
+    lon: 113.55,
+    figures: 'Richard Glasspoole, Zheng Yi Sao, Zhang Bao',
+    narrative:
+      'In September 1809 Richard Glasspoole, an officer of the East India Company ship Marquis of Ely, was rowing to Macau when the boat was seized by the Red Flag Fleet. He spent eleven weeks as a prisoner while the fleet raided villages along the Pearl River delta.\n\nHis written account, published after the East India Company paid his ransom, is one of the few eyewitness descriptions of the fleet at the height of its power under Zheng Yi Sao and Zhang Bao.',
+  },
 ]
 
 export const PIRATE_WRECK_IDS = new Set(SHIPWRECKS.filter((w) => w.isPirate).map((w) => w.id))
+
+export const PIRATE_CHAPTER_LABEL: Record<PirateChapter, string> = {
+  'sea-dogs': 'Elizabethan Sea Dogs',
+  buccaneers: '1650–1700 Buccaneers',
+  'golden-age': '1700–1730 Golden Age',
+  'pirate-round': 'Indian Ocean Pirate Round',
+  barbary: 'Barbary Corsairs',
+  'eastern-seas': '1790–1820 Eastern Seas',
+  'treasure-lanes': 'Treasure Lanes',
+  'gulf-privateers': 'Gulf Privateers',
+}
+
+/** The encyclopedia chapter an entry belongs to: its own, or one told from its sea and years. */
+export function pirateChapter(p: PirateSite): PirateChapter {
+  if (p.chapter) return p.chapter
+  if (p.routeStyle === 'treasure') return 'treasure-lanes'
+  if (p.region === 'mediterranean') return 'barbary'
+  if (p.region === 'eastern') return 'eastern-seas'
+  if (p.region === 'indian') return 'pirate-round'
+  if (p.years[1] <= 1610) return 'sea-dogs'
+  if (p.years[0] >= 1790) return 'gulf-privateers'
+  if (p.years[1] <= 1700) return 'buccaneers'
+  return 'golden-age'
+}

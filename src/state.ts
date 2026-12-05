@@ -1,3 +1,5 @@
+import type { PirateChapter } from './data/types'
+
 export type Selection =
   | { kind: 'point'; lng: number; lat: number }
   | { kind: 'lighthouse'; id: string }
@@ -27,19 +29,38 @@ export interface OsmSelection {
 }
 
 /** The Pirate Era filter's eras; 'all' shows every century. */
-export type PirateEra = 'all' | 'buccaneers' | 'golden' | 'eastern'
+export type PirateEra = 'all' | 'sea-dogs' | 'buccaneers' | 'golden' | 'round' | 'barbary' | 'eastern'
 
-export const PIRATE_ERAS: { id: PirateEra; label: string; years?: [number, number] }[] = [
+/**
+ * The Pirate Era pills. Each era is one chapter of the pirate encyclopedia
+ * (see pirateChapter); wrecks, which have no chapter, are matched by years.
+ */
+export const PIRATE_ERAS: { id: PirateEra; label: string; years?: [number, number]; chapter?: PirateChapter }[] = [
   { id: 'all', label: 'All Eras' },
-  { id: 'buccaneers', label: '1650–1700 Buccaneers', years: [1650, 1700] },
-  { id: 'golden', label: '1700–1730 Golden Age', years: [1700, 1730] },
-  { id: 'eastern', label: '1790–1820 Eastern Seas', years: [1790, 1820] },
+  { id: 'sea-dogs', label: 'Elizabethan Sea Dogs', years: [1560, 1610], chapter: 'sea-dogs' },
+  { id: 'buccaneers', label: '1650–1700 Buccaneers', years: [1650, 1700], chapter: 'buccaneers' },
+  { id: 'golden', label: '1700–1730 Golden Age', years: [1700, 1730], chapter: 'golden-age' },
+  { id: 'round', label: 'Indian Ocean Pirate Round', years: [1690, 1730], chapter: 'pirate-round' },
+  { id: 'barbary', label: 'Barbary Corsairs', years: [1500, 1830], chapter: 'barbary' },
+  { id: 'eastern', label: '1790–1820 Eastern Seas', years: [1790, 1820], chapter: 'eastern-seas' },
 ]
 
 export function inPirateEra(years: [number, number] | undefined, era: PirateEra): boolean {
   if (era === 'all' || !years) return true
   const span = PIRATE_ERAS.find((e) => e.id === era)!.years!
   return years[0] <= span[1] && years[1] >= span[0]
+}
+
+/**
+ * Whether a pirate entry shows under an era pill: its chapter must match. The
+ * treasure lanes and the Gulf privateers belong to no era pill, so they show
+ * wherever their years overlap the era's.
+ */
+export function pirateSiteInEra(chapter: PirateChapter, years: [number, number], era: PirateEra): boolean {
+  if (era === 'all') return true
+  const e = PIRATE_ERAS.find((x) => x.id === era)!
+  if (chapter === 'treasure-lanes' || chapter === 'gulf-privateers') return inPirateEra(years, era)
+  return chapter === e.chapter
 }
 
 export interface AtlasLayerState {

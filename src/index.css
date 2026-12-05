@@ -64,17 +64,22 @@
 
 /* ------------------------------------------------------------------ */
 
+/*
+ * The page itself is the ocean colour, never the near-black of space: on iOS
+ * Safari the area under the home indicator and any gap below a 100dvh box show
+ * the page background.
+ */
 html,
 body,
 #root {
+  min-height: 100%;
   height: 100%;
-  height: 100dvh;
   margin: 0;
   overflow: hidden;
+  background-color: var(--kl-bg, #0b131e);
 }
 
 body {
-  background: var(--kl-space);
   color: var(--kl-text);
   font-family: var(--font-serif);
   -webkit-font-smoothing: antialiased;

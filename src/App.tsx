@@ -455,7 +455,7 @@ export default function App() {
   const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-space">
+    <main className="fixed inset-0 overflow-hidden bg-bg">
       <Globe
         baseMap={baseMap}
         sepia={sepia}
@@ -560,11 +560,16 @@ export default function App() {
       ) : (
         <>
           <MobileControlBar {...controls} />
-          <BottomSheet snap={snap} onSnapChange={setSnap}>
-            <div className="-mx-2 mb-1 flex items-center justify-between gap-1">
-              <span className="kl-eyebrow pl-2">{view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}</span>
-              <div className="flex items-center">{tools}</div>
-            </div>
+          <BottomSheet
+            snap={snap}
+            onSnapChange={setSnap}
+            header={
+              <div className="flex items-center justify-between gap-1">
+                <span className="kl-eyebrow pl-2">{view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}</span>
+                <div className="flex items-center">{tools}</div>
+              </div>
+            }
+          >
             {drawerBody}
           </BottomSheet>
         </>

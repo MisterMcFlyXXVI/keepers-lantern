@@ -233,6 +233,155 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    id: 'gales-of-november',
+    title: 'The Gales of November',
+    subtitle: 'Lights and lost freighters of the Great Lakes',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'The turning point of Superior',
+        narration:
+          'Every ship bound in or out of Lake Superior rounds Whitefish Point. Its iron tower of 1861 is the oldest working light on the lake. The eighty miles of shore to the west are called the Shipwreck Coast, and the museum at the point keeps the bell of the most famous Great Lakes wreck of all.',
+        selection: { kind: 'lighthouse', id: 'whitefish-point' },
+        zoom: 8,
+      },
+      {
+        chapter: 'II',
+        title: '“We are holding our own”',
+        narration:
+          'On 10 November 1975 the Edmund Fitzgerald was running for the shelter of Whitefish Point in a storm with waves of 35 feet. She vanished from radar about 17 miles short of it, with all 29 of her crew. Divers raised her bronze bell in 1995.',
+        selection: { kind: 'wreck', id: 'edmund-fitzgerald' },
+        zoom: 7.5,
+      },
+      {
+        chapter: 'III',
+        title: 'The lonely light',
+        narration:
+          'West along the Shipwreck Coast stands Crisp Point, one of the most remote stations on the Lakes, built in 1904 beside a life-saving station whose surfmen rowed out to wrecks in Superior’s storms. Volunteers have saved the tower from the lake that took the rest of the station.',
+        selection: { kind: 'lighthouse', id: 'crisp-point' },
+        zoom: 9,
+      },
+      {
+        chapter: 'IV',
+        title: 'A town loses its men',
+        narration:
+          'In November 1958 the limestone carrier Carl D. Bradley broke in half in a Lake Michigan storm. Only two of her 35 crew survived a night on a raft. Twenty-three of the dead came from the little port of Rogers City.',
+        selection: { kind: 'wreck', id: 'carl-d-bradley' },
+        zoom: 7.5,
+      },
+      {
+        chapter: 'V',
+        title: 'The sole survivor',
+        narration:
+          'Eight years later, almost to the week, the Daniel J. Morrell broke in two on Lake Huron. Dennis Hale clung to a raft for almost 40 hours in freezing spray, the only one of 29 men to live. The findings led the Coast Guard to order changes for the older lakers.',
+        selection: { kind: 'wreck', id: 'daniel-j-morrell' },
+        zoom: 7.5,
+      },
+    ],
+  },
+  {
+    id: 'sea-dogs',
+    title: 'Sea Dogs & Silver',
+    subtitle: 'Drake, Hawkins and the war on the Spanish treasure',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'The treachery at Ulúa',
+        narration:
+          'In September 1568 a Spanish fleet broke a truce and fell on John Hawkins’ ships in the harbour of San Juan de Ulúa. Only two English ships escaped. One was commanded by the young Francis Drake, who never forgave Spain.',
+        selection: { kind: 'pirate', id: 'san-juan-de-ulua-1568' },
+        zoom: 7,
+      },
+      {
+        chapter: 'II',
+        title: 'The silver trains of Panama',
+        narration:
+          'Four years later Drake struck at Nombre de Dios, where Peru’s silver crossed the isthmus. With the Cimarrons, Africans who had escaped slavery, he ambushed a mule train and took more silver than his men could carry.',
+        selection: { kind: 'pirate', id: 'nombre-de-dios-1572' },
+        zoom: 7,
+      },
+      {
+        chapter: 'III',
+        title: 'Into the Pacific',
+        narration:
+          'On his voyage around the world, Drake surprised the unguarded Pacific coast. Off Ecuador, the Golden Hind took the treasure ship nicknamed Cacafuego, laden with about 26 tons of silver.',
+        selection: { kind: 'pirate', id: 'cacafuego-1579' },
+        zoom: 5,
+      },
+      {
+        chapter: 'IV',
+        title: 'Singeing the King’s beard',
+        narration:
+          'In 1587 Drake raided the harbour of Cádiz and burned the ships and stores Philip II was gathering for the Armada. The invasion was delayed by a year.',
+        selection: { kind: 'pirate', id: 'cadiz-1587' },
+        zoom: 7,
+      },
+      {
+        chapter: 'V',
+        title: 'The Armada’s end',
+        narration:
+          'When the Armada came in 1588, it was beaten in the Channel and driven north around Scotland. Off the Giant’s Causeway, the galleass Girona was wrecked with about 1,300 men. Divers raised her gold in 1967.',
+        selection: { kind: 'wreck', id: 'girona' },
+        zoom: 8,
+      },
+    ],
+  },
+  {
+    id: 'deep-finds',
+    title: 'Found in the Deep',
+    subtitle: 'The great wreck discoveries of the deep ocean',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'The ship everyone looked for',
+        narration:
+          'In September 1985 a French–American team towing a camera sled across the North Atlantic saw a boiler on the seabed. Titanic had been found, 3,800 metres down. The search for great deep-sea wrecks had begun.',
+        selection: { kind: 'wreck', id: 'titanic' },
+        zoom: 5,
+      },
+      {
+        chapter: 'II',
+        title: 'Hood and Bismarck',
+        narration:
+          'In the Denmark Strait, HMS Hood blew up under Bismarck’s guns in May 1941, leaving three survivors. David Mearns found her in 2001, and her bell was raised in 2015. Robert Ballard had already found Bismarck, sunk three days after Hood.',
+        selection: { kind: 'wreck', id: 'hms-hood' },
+        zoom: 5,
+      },
+      {
+        chapter: 'III',
+        title: 'Lost and found in the Pacific',
+        narration:
+          'USS Indianapolis sank in twelve minutes in July 1945, and her loss went unnoticed for days. In 2017 the research ship Petrel found her 5,500 metres down in the Philippine Sea.',
+        selection: { kind: 'wreck', id: 'uss-indianapolis' },
+        zoom: 5,
+      },
+      {
+        chapter: 'IV',
+        title: 'The deepest wreck dive',
+        narration:
+          'Off Samar in 1944, the destroyer Johnston charged a battleship fleet. In 2021 Victor Vescovo dived to her in a submersible, about 6,460 metres down, the deepest wreck ever found and visited.',
+        selection: { kind: 'wreck', id: 'uss-johnston' },
+        zoom: 5,
+      },
+      {
+        chapter: 'V',
+        title: 'Endurance',
+        narration:
+          'In March 2022, under the sea ice of the Weddell Sea, unmanned submersibles found Shackleton’s Endurance 3,008 metres down, upright and with her name still across the stern.',
+        selection: { kind: 'wreck', id: 'endurance-wreck' },
+        zoom: 5,
+      },
+      {
+        chapter: 'VI',
+        title: 'The last ship',
+        narration:
+          'Two years later the same hunt went north. In 2024 an expedition found the Quest, the ship on which Shackleton died, about 390 metres down off Labrador.',
+        selection: { kind: 'wreck', id: 'quest' },
+        zoom: 6,
+      },
+    ],
+  },
 ]
 
 function isoWeek(d: Date): number {
