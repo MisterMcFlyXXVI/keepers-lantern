@@ -1,11 +1,24 @@
-import { useEffect, useState } from 'react'
+import type { Map as MLMap } from 'maplibre-gl'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AtlasLayers } from './components/AtlasLayers'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
+import { ChartLayer } from './components/ChartLayer'
+import { ChartSuggestion } from './components/ChartSuggestion'
 import { DesktopControlBar, MobileControlBar, type AtlasControls } from './components/ControlBar'
 import { Globe, type LngLat } from './components/Globe'
 import { ReadingContent } from './components/ReadingContent'
 import { ReadingDrawer } from './components/ReadingDrawer'
+import { Spyglass } from './components/Spyglass'
+import { HISTORIC_CHARTS } from './data/historicCharts'
+import { LIGHTHOUSES } from './data/lighthouses'
+import { PIRATE_SITES } from './data/pirates'
+import { SHIPWRECKS } from './data/shipwrecks'
+import { VOYAGES } from './data/voyages'
 import { useMediaQuery } from './hooks/useMediaQuery'
+import { fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
 import type { BaseMapId } from './lib/basemaps'
+import { isWaypoint } from './lib/curves'
+import type { AtlasLayerState, Selection } from './state'
 
 export type Theme = 'night' | 'vellum'
 
@@ -20,6 +33,30 @@ function useStoredState<T extends string>(key: string, fallback: T, allowed: rea
   return [value, setValue] as const
 }
 
+function selectionLngLat(s: Selection): [number, number] | null {
+  switch (s.kind) {
+    case 'point':
+      return null
+    case 'lighthouse': {
+      const l = LIGHTHOUSES.find((x) => x.id === s.id)
+      return l ? [l.lon, l.lat] : null
+    }
+    case 'wreck': {
+      const w = SHIPWRECKS.find((x) => x.id === s.id)
+      return w ? [w.lon, w.lat] : null
+    }
+    case 'pirate': {
+      const p = PIRATE_SITES.find((x) => x.id === s.id)
+      return p ? [p.lon, p.lat] : null
+    }
+    case 'waypoint': {
+      const v = VOYAGES.find((x) => x.id === s.voyageId)
+      const wp = v?.route.filter(isWaypoint)[s.index]
+      return wp ? [wp.lon, wp.lat] : null
+    }
+  }
+}
+
 export default function App() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
@@ -28,7 +65,21 @@ export default function App() {
   const [seamarks, setSeamarks] = useState(false)
   const [terminator, setTerminator] = useState(true)
 
-  const [selected, setSelected] = useState<LngLat | null>(null)
+  const [map, setMap] = useState<MLMap | null>(null)
+  const [layers, setLayers] = useState<AtlasLayerState>(() => ({
+    lighthouses: true,
+    shipwrecks: true,
+    voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
+  }))
+  const [pirateMode, setPirateModeRaw] = useState(false)
+  const [suggestOpen, setSuggestOpen] = useState(false)
+
+  const [chartId, setChartId] = useState<string | null>(null)
+  const [chartOpacity, setChartOpacity] = useState(0.85)
+  const [spyglass, setSpyglass] = useState(false)
+  const [allmapsMeta, setAllmapsMeta] = useState<Record<string, AllmapsMeta>>({})
+
+  const [selection, setSelection] = useState<Selection | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [snap, setSnap] = useState<SheetSnap>('peek')
 
@@ -37,11 +88,67 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme])
   }, [theme])
 
-  const handleSelect = (point: LngLat) => {
-    setSelected(point)
-    setDrawerOpen(true)
-    setSnap((s) => (s === 'peek' ? 'half' : s))
+  // Learn titles and extents of the Allmaps charts from their annotations.
+  useEffect(() => {
+    for (const c of HISTORIC_CHARTS) {
+      if (!c.allmapsId) continue
+      const id = c.allmapsId
+      fetchAllmapsMeta(id).then((meta) => setAllmapsMeta((m) => ({ ...m, [id]: meta })))
+    }
+  }, [])
+
+  const charts = useMemo(
+    () =>
+      HISTORIC_CHARTS.map((c) => {
+        const meta = c.allmapsId ? allmapsMeta[c.allmapsId] : undefined
+        return { ...c, displayTitle: meta?.title ?? c.title, bounds: c.bounds ?? meta?.bounds }
+      }),
+    [allmapsMeta],
+  )
+  const activeChart = charts.find((c) => c.id === chartId) ?? null
+
+  const select = useCallback(
+    (s: Selection, fly = false) => {
+      setSelection(s)
+      setDrawerOpen(true)
+      setSnap((cur) => (cur === 'peek' ? 'half' : cur))
+      const target = selectionLngLat(s)
+      if (fly && map && target) map.easeTo({ center: target, duration: 900 })
+    },
+    [map],
+  )
+
+  const flyToChart = useCallback(
+    async (id: string) => {
+      setChartId(id)
+      setSuggestOpen(false)
+      setChartOpacity((o) => (o < 0.15 ? 0.85 : o))
+      const chart = HISTORIC_CHARTS.find((c) => c.id === id)
+      if (!chart || !map) return
+      const bounds = chart.bounds ?? (chart.allmapsId ? (await fetchAllmapsMeta(chart.allmapsId)).bounds : undefined)
+      if (bounds) {
+        map.fitBounds(
+          [
+            [bounds[0], bounds[1]],
+            [bounds[2], bounds[3]],
+          ],
+          { padding: isDesktop ? { top: 90, bottom: 60, left: 60, right: drawerOpen ? 500 : 60 } : 40, duration: 2200, maxZoom: 13 },
+        )
+      }
+    },
+    [map, isDesktop, drawerOpen],
+  )
+
+  const setPirateMode = (v: boolean) => {
+    setPirateModeRaw(v)
+    setSuggestOpen(v && !chartId)
   }
+
+  useEffect(() => {
+    if (!suggestOpen) return
+    const t = window.setTimeout(() => setSuggestOpen(false), 20_000)
+    return () => window.clearTimeout(t)
+  }, [suggestOpen])
 
   const controls: AtlasControls = {
     theme,
@@ -52,7 +159,29 @@ export default function App() {
     setSeamarks,
     terminator,
     setTerminator,
+    layers,
+    setLayers,
+    onShowVoyage: (id) => {
+      setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: true } }))
+      select({ kind: 'waypoint', voyageId: id, index: 0 }, true)
+    },
+    pirateMode,
+    setPirateMode,
+    charts,
+    chartId,
+    flyToChart,
+    clearChart: () => {
+      setChartId(null)
+      setSpyglass(false)
+    },
+    chartOpacity,
+    setChartOpacity,
+    spyglass,
+    setSpyglass,
   }
+
+  const reading = <ReadingContent selection={selection} onSelect={(s) => select(s, true)} />
+  const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-space">
@@ -61,9 +190,35 @@ export default function App() {
         seamarks={seamarks}
         terminator={terminator}
         theme={theme}
-        selected={selected}
-        onSelect={handleSelect}
+        selected={pointSelected}
+        onSelect={(p: LngLat) => select({ kind: 'point', ...p })}
+        onReady={setMap}
       />
+
+      {map && (
+        <>
+          <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} selection={selection} onSelect={select} />
+          <ChartLayer
+            map={map}
+            chart={activeChart}
+            bounds={activeChart?.bounds}
+            opacity={chartOpacity}
+            hidden={spyglass}
+          />
+          {spyglass && activeChart && (
+            <Spyglass map={map} chart={activeChart} bounds={activeChart.bounds} opacity={chartOpacity} compact={!isDesktop} />
+          )}
+        </>
+      )}
+
+      {suggestOpen && (
+        <ChartSuggestion
+          charts={charts.filter((c) => c.pirateNote)}
+          onFly={flyToChart}
+          onDismiss={() => setSuggestOpen(false)}
+          compact={!isDesktop}
+        />
+      )}
 
       {isDesktop ? (
         <>
@@ -72,17 +227,17 @@ export default function App() {
             open={drawerOpen}
             onClose={() => {
               setDrawerOpen(false)
-              setSelected(null)
+              setSelection(null)
             }}
           >
-            <ReadingContent point={selected} />
+            {reading}
           </ReadingDrawer>
         </>
       ) : (
         <>
           <MobileControlBar {...controls} />
           <BottomSheet snap={snap} onSnapChange={setSnap}>
-            <ReadingContent point={selected} />
+            {reading}
           </BottomSheet>
         </>
       )}

@@ -17,6 +17,7 @@ interface Props {
   theme: Theme
   selected: LngLat | null
   onSelect: (point: LngLat) => void
+  onReady?: (map: MLMap | null) => void
 }
 
 // MapLibre 6 loads its worker by URL; let Vite emit and fingerprint the file.
@@ -30,16 +31,16 @@ const DUSK = {
   vellum: { color: '#1C232B', opacity: 0.12 },
 } as const
 
-export function Globe({ baseMap, seamarks, terminator, theme, selected, onSelect }: Props) {
+export function Globe({ baseMap, seamarks, terminator, theme, selected, onSelect, onReady }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MLMap | null>(null)
   const markerRef = useRef<Marker | null>(null)
   const readyRef = useRef(false)
 
   // Keep the latest props available to the one-time style.load handler.
-  const latest = useRef({ baseMap, seamarks, terminator, theme, onSelect })
+  const latest = useRef({ baseMap, seamarks, terminator, theme, onSelect, onReady })
   useLayoutEffect(() => {
-    latest.current = { baseMap, seamarks, terminator, theme, onSelect }
+    latest.current = { baseMap, seamarks, terminator, theme, onSelect, onReady }
   })
 
   // --- create map once ---------------------------------------------------
@@ -78,6 +79,7 @@ export function Globe({ baseMap, seamarks, terminator, theme, selected, onSelect
       }
       readyRef.current = true
       applyAll(map)
+      latest.current.onReady?.(map)
     })
 
     map.on('click', (e) => latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat }))
@@ -91,6 +93,7 @@ export function Globe({ baseMap, seamarks, terminator, theme, selected, onSelect
     return () => {
       window.clearInterval(timer)
       readyRef.current = false
+      latest.current.onReady?.(null)
       markerRef.current = null
       map.remove()
       mapRef.current = null

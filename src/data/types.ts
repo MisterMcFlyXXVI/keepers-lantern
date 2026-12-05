@@ -1,0 +1,74 @@
+/** Shared shapes for the curated atlas datasets. Coordinates are WGS84 degrees. */
+
+export interface Lighthouse {
+  id: string
+  name: string
+  place: string
+  lat: number
+  lon: number
+  /** Year the present tower was first lit (earlier towers are told in the story). */
+  built: number | string
+  /** Tower height in metres. */
+  heightM?: number
+  /** Focal plane (height of the light above mean high water) in metres. */
+  focalPlaneM?: number
+  /** Light characteristic in standard chart notation, e.g. "Fl (2) W 10s". */
+  character: string
+  /** Set when the light is no longer an active aid to navigation. */
+  status?: string
+  story: string
+  wreckLore: string
+}
+
+export interface Waypoint {
+  name: string
+  lat: number
+  lon: number
+  date: string
+  /** A short paraphrased précis of the log or journal for this leg — not a verbatim quotation. */
+  log: string
+}
+
+/** A bare [lon, lat] steers the drawn line around land without becoming a numbered stop. */
+export type RoutePoint = Waypoint | [number, number]
+
+export interface Voyage {
+  id: string
+  name: string
+  ship: string
+  years: string
+  commander: string
+  color: string
+  summary: string
+  route: RoutePoint[]
+}
+
+export interface Shipwreck {
+  id: string
+  name: string
+  vessel: string
+  lat: number
+  lon: number
+  /** True when the published position is approximate or the site is protected. */
+  approx?: boolean
+  date: string
+  depthM?: number
+  cause: string
+  narrative: string
+  isPirate?: boolean
+}
+
+export type PirateKind = 'haven' | 'battle' | 'treasure' | 'route'
+
+export interface PirateSite {
+  id: string
+  name: string
+  kind: PirateKind
+  era: string
+  lat: number
+  lon: number
+  figures: string
+  narrative: string
+  /** For routes: the course as [lon, lat] pairs. */
+  path?: [number, number][]
+}

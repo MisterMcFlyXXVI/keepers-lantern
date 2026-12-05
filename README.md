@@ -20,3 +20,13 @@ npm run build    # production build into dist/
 - Live solar terminator with civil, nautical and astronomical twilight bands
 - Night Watch (default) and Vellum Chart themes
 - Desktop reading drawer (440 px) and a three-stop mobile bottom sheet
+
+## Curated datasets (`src/data/`)
+
+| File | Contents |
+| --- | --- |
+| `lighthouses.ts` | 25 lights with built year, height, focal plane, chart light characteristic, story and wreck lore. Pins flash at each light's real rhythm (`src/lib/lightCharacter.ts`). |
+| `voyages.ts` | Beagle, Endurance, Cutty Sark (1872 tea race), Magellan–Elcano and Mayflower, with numbered stops and paraphrased log précis. |
+| `shipwrecks.ts` | 25 wrecks; `isPirate: true` marks pirate wrecks, `approx: true` marks generalised positions. |
+| `pirates.ts` | 18 havens, battles, treasure sites and two sea routes, shown by the Pirate Era filter. |
+| `historicCharts.ts` | Time-Travel Charts: three Allmaps maps (title and extent read live from Allmaps) and two USGS historical topographic views. |

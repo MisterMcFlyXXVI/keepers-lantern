@@ -1,0 +1,90 @@
+import { lightAnimation } from './lightCharacter'
+
+/** DOM factories for the custom globe pins. All are keyboard-reachable buttons. */
+
+const LANTERN_PIN = `
+<svg class="kl-pin-svg" viewBox="0 0 34 44" aria-hidden="true">
+  <path d="M17 43 L11 30 H23 Z" fill="var(--kl-pin-stem)" />
+  <g fill="none" stroke="var(--kl-pin-brass)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="17" cy="3.4" r="1.6" fill="var(--kl-pin-brass)"/>
+    <path d="M11 9.5 17 5.2l6 4.3z" fill="var(--kl-pin-brass)"/>
+    <path d="M9.5 9.8h15"/>
+    <rect x="11" y="10.8" width="12" height="11.5" rx="1.2" fill="var(--kl-pin-glass)"/>
+    <path d="M14.9 10.8v11.5M19.1 10.8v11.5" opacity=".55"/>
+    <path d="M9.5 23.2h15l-1.6 4.6h-11.8z" fill="var(--kl-pin-brass)"/>
+  </g>
+</svg>`
+
+const WRECK_SVG = `
+<svg class="kl-wreck-svg" viewBox="0 0 28 28" aria-hidden="true">
+  <circle cx="14" cy="14" r="12.5" fill="var(--kl-wreck-fill)" stroke="var(--kl-wreck-ring)" stroke-width="1.3"/>
+  <g fill="none" stroke="var(--kl-wreck-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 15.5h15l-2.2 4.2H8.7z"/>
+    <path d="M11 15.5V8.2l5.6 4.6"/>
+    <path d="M11 9.6l4.6 3.3" opacity=".6"/>
+    <path d="M5.5 22.4c1.4-.9 2.8-.9 4.2 0s2.8.9 4.2 0 2.8-.9 4.2 0 2.8.9 4.2 0" opacity=".75"/>
+  </g>
+</svg>`
+
+/** Brass compass rose crossed by a cutlass — the Pirate Era emblem. */
+export const PIRATE_SVG = `
+<svg class="kl-pirate-svg" viewBox="0 0 36 36" aria-hidden="true">
+  <circle cx="18" cy="18" r="16" fill="var(--kl-pirate-fill)" stroke="var(--kl-pirate-brass)" stroke-width="1.4"/>
+  <circle cx="18" cy="18" r="12.6" fill="none" stroke="var(--kl-pirate-brass)" stroke-width=".7" stroke-dasharray="1.2 2.1" opacity=".8"/>
+  <path d="M18 4.5 20.2 15.8 18 18l-2.2-2.2z M18 31.5l-2.2-11.3L18 18l2.2 2.2z M4.5 18l11.3-2.2L18 18l-2.2 2.2z M31.5 18l-11.3 2.2L18 18l2.2-2.2z" fill="var(--kl-pirate-brass)" opacity=".9"/>
+  <g stroke="var(--kl-pirate-steel)" stroke-width="1.7" stroke-linecap="round" fill="none">
+    <path d="M9 27.5c4.8-3.2 10-8.5 16.8-18.2"/>
+  </g>
+  <path d="M7.4 26.2l3.4 3.4M8.4 29.8l-1.9 1.9" stroke="var(--kl-pirate-brass)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M10.3 25.3c-.3 1.8.6 3.4 2.3 3.9" fill="none" stroke="var(--kl-pirate-brass)" stroke-width="1.2" stroke-linecap="round"/>
+</svg>`
+
+function baseButton(className: string, label: string, onActivate: () => void) {
+  const el = document.createElement('button')
+  el.type = 'button'
+  el.className = `kl-pin ${className}`
+  el.setAttribute('aria-label', label)
+  el.title = label
+  const activate = (e: Event) => {
+    e.stopPropagation()
+    onActivate()
+  }
+  el.addEventListener('click', activate)
+  // Keep the map from starting a drag when a pin is pressed.
+  el.addEventListener('mousedown', (e) => e.stopPropagation())
+  el.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true })
+  return el
+}
+
+export function lighthousePin(name: string, character: string, onActivate: () => void) {
+  const el = baseButton('kl-pin-light', `${name} lighthouse, ${character}`, onActivate)
+  const beam = document.createElement('span')
+  beam.className = 'kl-beam'
+  beam.style.animation = lightAnimation(character)
+  el.appendChild(beam)
+  el.insertAdjacentHTML('beforeend', LANTERN_PIN)
+  return el
+}
+
+export function wreckPin(name: string, isPirate: boolean, onActivate: () => void) {
+  const el = baseButton('kl-pin-wreck', `Shipwreck: ${name}`, onActivate)
+  el.innerHTML = WRECK_SVG + (isPirate ? `<span class="kl-pirate-face">${PIRATE_SVG}</span>` : '')
+  if (isPirate) el.classList.add('is-pirate-wreck')
+  return el
+}
+
+export function pirateSitePin(name: string, onActivate: () => void) {
+  const el = baseButton('kl-pin-pirate', `Pirate history: ${name}`, onActivate)
+  el.innerHTML = PIRATE_SVG
+  return el
+}
+
+export function waypointPin(n: number, label: string, color: string, onActivate: () => void) {
+  const el = baseButton('kl-pin-waypoint', label, onActivate)
+  el.style.setProperty('--kl-voyage', color)
+  const disc = document.createElement('span')
+  disc.className = 'kl-waypoint-disc'
+  disc.textContent = String(n)
+  el.appendChild(disc)
+  return el
+}
