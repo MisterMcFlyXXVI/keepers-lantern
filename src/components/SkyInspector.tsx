@@ -412,9 +412,30 @@ function MoonPanel({ sky }: { sky: SkyReading }) {
   )
 }
 
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const GREGORIAN_START = Date.UTC(1582, 9, 15)
+
+/**
+ * The calendar day of a moment. Before the Gregorian reform (15 Oct 1582) the
+ * day is given in the Julian calendar, as the atlas's old dates are written;
+ * ISO strings would silently shift them to the proleptic Gregorian calendar.
+ */
+function civilDay(local: Date): string {
+  if (local.getTime() >= GREGORIAN_START) return local.toISOString().slice(0, 10)
+  const jdn = Math.floor(local.getTime() / 86_400_000) + 2440588
+  const c = jdn + 32082
+  const dd = Math.floor((4 * c + 3) / 1461)
+  const e = c - Math.floor((1461 * dd) / 4)
+  const m = Math.floor((5 * e + 2) / 153)
+  const day = e - Math.floor((153 * m + 2) / 5) + 1
+  const month = m + 3 - 12 * Math.floor(m / 10)
+  const year = dd - 4800 + Math.floor(m / 10)
+  return `${day} ${MON[month - 1]} ${year > 0 ? year : `${1 - year} BC`} (Julian)`
+}
+
 function whenText(d: Date, lon: number) {
   const local = new Date(d.getTime() + (lon / 15) * 3600_000)
-  const day = local.toISOString().slice(0, 10)
+  const day = civilDay(local)
   const hm = local.toISOString().slice(11, 16)
   return `${day} · ${hm} local mean time · ${d.toISOString().slice(11, 16)} UTC`
 }

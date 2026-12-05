@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { bottomInset, PEEK_PX } from '../lib/sheetMetrics'
 
 export type SheetSnap = 'peek' | 'half' | 'full'
 const ORDER: SheetSnap[] = ['peek', 'half', 'full']
-const PEEK_PX = 116
 /** A press that moves less than this is a tap, not a drag. */
 const TAP_SLOP = 6
 
@@ -14,19 +14,10 @@ interface Props {
   children: ReactNode
 }
 
-/** The home-indicator inset in px, read from CSS (JavaScript has no direct access to env()). */
-function bottomInset(): number {
-  const probe = document.createElement('div')
-  probe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;visibility:hidden;height:env(safe-area-inset-bottom,0px)'
-  document.body.appendChild(probe)
-  const h = probe.getBoundingClientRect().height
-  probe.remove()
-  return h
-}
-
 /** Where the full sheet must stop: just under the top control bar, if there is one. */
 function topLimit(): number {
-  const bar = document.querySelector('main > header')
+  // The bar itself, not the header around it: search results drop down inside the header.
+  const bar = document.querySelector('main > header .kl-glass')
   return bar ? bar.getBoundingClientRect().bottom + 8 : 0
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ExpeditionVideo } from '../data/types'
+import type { CuratedLink, ExpeditionVideo } from '../data/types'
 
 /**
  * Expedition & ROV footage for a wreck. Nothing is loaded from YouTube until
@@ -54,6 +54,39 @@ export function WreckVideoCard({ video, name }: { video: ExpeditionVideo; name: 
         Watch ROV / expedition footage on YouTube ↗
       </a>
       {id && <p className="px-1 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-faint">The player loads from youtube-nocookie.com only when you press play.</p>}
+    </section>
+  )
+}
+
+/**
+ * Curated pages from the expeditions, museums and archives that hold a
+ * wreck's or a stream's record. Each opens the institution's own site in a new
+ * tab; nothing is fetched or framed here.
+ */
+export function CuratedLinks({ links, title = 'Expeditions & archives' }: { links: CuratedLink[]; title?: string }) {
+  const safe = links.filter((l) => l.url.startsWith('https://'))
+  if (!safe.length) return null
+  return (
+    <section aria-label={title} className="flex flex-col gap-2">
+      <span className="kl-eyebrow">{title}</span>
+      <ul className="flex flex-col gap-1.5">
+        {safe.map((l) => (
+          <li key={l.url}>
+            <a
+              href={l.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kl-touch kl-focus flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 hover:bg-accent-soft"
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="font-serif text-[0.98rem] text-ink">{l.host}</span>
+                <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">{l.label}</span>
+              </span>
+              <span aria-hidden="true" className="text-accent">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

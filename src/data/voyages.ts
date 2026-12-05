@@ -1,7 +1,8 @@
 import type { Voyage } from './types'
+import { VOYAGES_MORE } from './voyagesMore'
 
 /**
- * Ten expeditions. Numbered stops carry a date and a short paraphrased log précis
+ * Sixteen expeditions (the later six live in voyagesMore.ts). Numbered stops carry a date and a short paraphrased log précis
  * (summaries of what the journals record — not verbatim quotations). Bare
  * [lon, lat] pairs are unnumbered course points that keep the drawn line at sea.
  * Positions of open-ocean events are approximate.
@@ -384,4 +385,5 @@ export const VOYAGES: Voyage[] = [
       { name: 'Papeete, Tahiti', lat: -17.53, lon: -149.57, date: 'Aug 1947', log: 'A French schooner carries the men and the battered raft to Tahiti. The Kon-Tiki now stands in a museum in Oslo.' },
     ],
   },
+  ...VOYAGES_MORE,
 ]

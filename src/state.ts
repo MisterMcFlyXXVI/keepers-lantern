@@ -5,6 +5,8 @@ export type Selection =
   | { kind: 'lighthouse'; id: string }
   | { kind: 'wreck'; id: string }
   | { kind: 'pirate'; id: string }
+  /** A naval battle, strait or canal, or observatory (data/maritimeLandmarks). */
+  | { kind: 'maritime'; id: string }
   | { kind: 'waypoint'; voyageId: string; index: number }
   | { kind: 'stream'; id: string }
   /** A live (or simulated) vessel; lng/lat is the fix when it was selected. */
@@ -35,14 +37,15 @@ export type PirateEra = 'all' | 'sea-dogs' | 'buccaneers' | 'golden' | 'round' |
  * The Pirate Era pills. Each era is one chapter of the pirate encyclopedia
  * (see pirateChapter); wrecks, which have no chapter, are matched by years.
  */
-export const PIRATE_ERAS: { id: PirateEra; label: string; years?: [number, number]; chapter?: PirateChapter }[] = [
-  { id: 'all', label: 'All Eras' },
-  { id: 'sea-dogs', label: 'Elizabethan Sea Dogs', years: [1560, 1610], chapter: 'sea-dogs' },
-  { id: 'buccaneers', label: '1650–1700 Buccaneers', years: [1650, 1700], chapter: 'buccaneers' },
-  { id: 'golden', label: '1700–1730 Golden Age', years: [1700, 1730], chapter: 'golden-age' },
-  { id: 'round', label: 'Indian Ocean Pirate Round', years: [1690, 1730], chapter: 'pirate-round' },
-  { id: 'barbary', label: 'Barbary Corsairs', years: [1500, 1830], chapter: 'barbary' },
-  { id: 'eastern', label: '1790–1820 Eastern Seas', years: [1790, 1820], chapter: 'eastern-seas' },
+export const PIRATE_ERAS: { id: PirateEra; label: string; short: string; years?: [number, number]; chapter?: PirateChapter }[] = [
+  { id: 'all', label: 'All Eras', short: 'All Eras' },
+  { id: 'sea-dogs', label: 'Elizabethan Sea Dogs', short: 'Elizabethan', years: [1560, 1610], chapter: 'sea-dogs' },
+  { id: 'buccaneers', label: '1650–1700 Buccaneers', short: 'Buccaneers', years: [1650, 1700], chapter: 'buccaneers' },
+  { id: 'golden', label: '1700–1730 Golden Age', short: 'Golden Age', years: [1700, 1730], chapter: 'golden-age' },
+  { id: 'round', label: 'Indian Ocean Pirate Round', short: 'Pirate Round', years: [1690, 1730], chapter: 'pirate-round' },
+  { id: 'barbary', label: 'Barbary Corsairs', short: 'Barbary', years: [1500, 1830], chapter: 'barbary' },
+  // Matching wrecks by years keeps 1790–1820; the chapter now runs from the Wokou to the 1840s.
+  { id: 'eastern', label: 'Eastern Seas & Wokou', short: 'Eastern Seas', years: [1790, 1820], chapter: 'eastern-seas' },
 ]
 
 export function inPirateEra(years: [number, number] | undefined, era: PirateEra): boolean {
@@ -76,6 +79,11 @@ export interface AtlasLayerState {
   osmIslands: boolean
   /** Coastal forts, harbours, locks, lightships, reefs and straits from OpenStreetMap (zoom 7+). */
   landmarks: boolean
+  /** The curated maritime history layers. */
+  battles: boolean
+  straits: boolean
+  observatories: boolean
+  islands: boolean
   /** Voyage id → shown on the globe. */
   voyages: Record<string, boolean>
 }

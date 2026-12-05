@@ -130,6 +130,9 @@ export const LIVESTREAMS: Livestream[] = [
     pageUrl: 'https://www.nps.gov/boha/learn/photosmultimedia/webcams.htm',
     view: 'America’s oldest light station and the approaches to Boston Harbor.',
     note: 'The Coast Guard installed public webcams on Little Brewster Island; the park service links them here.',
+    links: [
+      { label: 'The islands and Boston Light', host: 'Boston Harbor Islands (NPS)', url: 'https://www.nps.gov/boha' },
+    ],
   },
   {
     id: 'kiel',
@@ -172,8 +175,14 @@ export const LIVESTREAMS: Livestream[] = [
     // youtube.com/@evnautilus/about before relying on it. A wrong ID only shows
     // YouTube's "unavailable" player; the direct link below it always works.
     youtubeChannelId: 'UC1KOOWHthbQVXH2kZue3_xA',
+    // Highlights video supplied by the owner (not reachable from the build sandbox),
+    // offered for the weeks when the ship is between expeditions.
+    highlightsYoutubeId: 'U7R1oabhpPM',
     view: 'ROV dives on the deep seafloor, narrated live by the science team aboard.',
     note: 'Streams run during expeditions, around the clock. Between seasons the ship is in port and the page shows highlights.',
+    links: [
+      { label: 'Expeditions and dive archive', host: 'Ocean Exploration Trust', url: 'https://oceanexplorationtrust.org' },
+    ],
   },
   {
     id: 'okeanos',
@@ -187,6 +196,9 @@ export const LIVESTREAMS: Livestream[] = [
     pageUrl: 'https://oceanexplorer.noaa.gov/livestreams/',
     view: 'Deep-sea ROV video, seafloor mapping and deck cameras from America’s ship for ocean exploration.',
     note: 'The livestream page shows the ship’s status: at sea it carries several camera feeds; in port it shows a holding card.',
+    links: [
+      { label: 'Expeditions and dive archive', host: 'NOAA Ocean Exploration', url: 'https://oceanexplorer.noaa.gov' },
+    ],
   },
   {
     id: 'okeanos-cam2',
@@ -200,6 +212,9 @@ export const LIVESTREAMS: Livestream[] = [
     pageUrl: 'https://oceanexplorer.noaa.gov/livestreams/camera2.html',
     view: 'The second ROV feed: usually the wide view from the camera sled during dives.',
     note: 'Only live when the ship is on an expedition.',
+    links: [
+      { label: 'Expeditions and dive archive', host: 'NOAA Ocean Exploration', url: 'https://oceanexplorer.noaa.gov' },
+    ],
   },
   {
     id: 'north-sea-ferry',

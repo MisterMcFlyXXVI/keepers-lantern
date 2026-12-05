@@ -63,3 +63,23 @@ export function fetchAllmapsMeta(id: string): Promise<AllmapsMeta> {
   cache.set(id, promise)
   return promise
 }
+
+/**
+ * Allmaps maps whose georeferenced area covers a point: "Discover Period Charts
+ * Near View". Asks the Allmaps annotation server for maps that intersect the
+ * map centre and returns their map IDs (at most `max`), nearest first as the
+ * server orders them. The reply's shape is read defensively: any map URL of the
+ * form annotations.allmaps.org/maps/<16 hex digits> in it counts. Throws when the
+ * server cannot be reached, so the caller can say so.
+ */
+export async function discoverAllmaps(lon: number, lat: number, max = 8): Promise<string[]> {
+  const r = await fetchWithTimeout(`https://annotations.allmaps.org/maps?intersects=${lon.toFixed(5)},${lat.toFixed(5)}`, { timeout: 15_000 })
+  if (!r.ok) throw new Error(`Allmaps answered ${r.status}`)
+  const text = await r.text()
+  const ids: string[] = []
+  for (const m of text.matchAll(/allmaps\.org\/maps\/([0-9a-f]{16})\b/g)) {
+    if (!ids.includes(m[1])) ids.push(m[1])
+    if (ids.length >= max) break
+  }
+  return ids
+}

@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import { HISTORIC_CHARTS } from '../data/historicCharts'
 import { formatDM } from '../lib/format'
 import { useStore } from '../lib/persisted'
+import { atlasProgress, resetVisited, visited } from '../lib/visited'
 import {
   CATEGORIES,
   CATEGORY_LABEL,
@@ -150,6 +151,7 @@ export function SavedTreasures({ onOpen }: Props) {
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
   const [message, setMessage] = useState<string | null>(null)
+  const [withProgress, setWithProgress] = useState(true)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const q = query.trim().toLowerCase()
@@ -162,8 +164,11 @@ export function SavedTreasures({ onOpen }: Props) {
     return c
   }, [all])
 
+  const explored = Object.keys(useStore(visited)).length
+  const canExport = all.length > 0 || (withProgress && explored > 0)
+
   const download = () => {
-    const blob = new Blob([exportTreasures()], { type: 'application/json' })
+    const blob = new Blob([exportTreasures(withProgress)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -172,7 +177,9 @@ export function SavedTreasures({ onOpen }: Props) {
     a.click()
     a.remove()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setMessage(`Exported ${all.length} ${all.length === 1 ? 'treasure' : 'treasures'}. Keep the file somewhere safe.`)
+    setMessage(
+      `Exported ${all.length} ${all.length === 1 ? 'treasure' : 'treasures'}${withProgress && explored ? ` and ${explored} explored ${explored === 1 ? 'place' : 'places'}` : ''}. Keep the file somewhere safe.`,
+    )
   }
 
   const upload = async (file: File | undefined) => {
@@ -180,7 +187,7 @@ export function SavedTreasures({ onOpen }: Props) {
     try {
       const r = importTreasures(await file.text())
       setMessage(
-        `Imported: ${r.added} new, ${r.updated} updated${r.skipped ? `, ${r.skipped} not recognised` : ''}. Nothing already here was removed.`,
+        `Imported: ${r.added} new, ${r.updated} updated${r.explored ? `, ${r.explored} explored places` : ''}${r.skipped ? `, ${r.skipped} not recognised` : ''}. Nothing already here was removed.`,
       )
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'That file could not be read.')
@@ -199,8 +206,14 @@ export function SavedTreasures({ onOpen }: Props) {
         </p>
       </header>
 
+      <AtlasProgressCard />
+
+      <label className="flex items-center gap-2 font-serif text-[0.95rem] text-muted">
+        <input type="checkbox" checked={withProgress} onChange={(e) => setWithProgress(e.target.checked)} className="kl-focus h-4 w-4 accent-[#B08A47]" />
+        Include Atlas Progress in the backup file
+      </label>
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" onClick={download} disabled={!all.length} className={`${small} border border-line text-ink hover:bg-accent-soft disabled:opacity-35`}>
+        <button type="button" onClick={download} disabled={!canExport} className={`${small} border border-line text-ink hover:bg-accent-soft disabled:opacity-35`}>
           Export Treasures (.json)
         </button>
         <button type="button" onClick={() => fileRef.current?.click()} className={`${small} border border-line text-ink hover:bg-accent-soft`}>
@@ -255,5 +268,90 @@ export function SavedTreasures({ onOpen }: Props) {
         </ul>
       )}
     </article>
+  )
+}
+
+/** Atlas Progress: how much of the featured atlas this browser has explored. */
+function AtlasProgressCard() {
+  const log = useStore(visited)
+  const p = atlasProgress(log)
+  const [confirm, setConfirm] = useState(false)
+  const total = Object.keys(log).length
+  const rows: [string, [number, number]][] = [
+    ['Lighthouses', p.lighthouses],
+    ['Wrecks', p.wrecks],
+    ['Pirate Sites', p.pirates],
+    ['Voyage Legs', p.legs],
+    ['Battles, Straits, Islands & Observatories', p.maritime],
+  ]
+  return (
+    <section aria-label="Atlas Progress" className="kl-plate-frame flex flex-col gap-2 px-3 py-2.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="kl-eyebrow">Atlas Progress</span>
+        <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-faint">{total} explored</span>
+      </div>
+      <p className="font-serif text-[0.98rem] leading-snug text-ink">
+        {/* Each count stays on one line; the lines break between counts. */}
+        {rows.map(([label, [n, of]], i) => (
+          <Fragment key={label}>
+            {i > 0 && <span className="text-faint"> · </span>}
+            <span className="whitespace-nowrap">
+              <span className="font-mono tabular-nums">
+                {n} / {of}
+              </span>{' '}
+              {label}
+            </span>
+          </Fragment>
+        ))}
+        {p.landmarks > 0 && (
+          <>
+            <span className="text-faint"> · </span>
+            <span className="whitespace-nowrap">
+              <span className="font-mono tabular-nums">{p.landmarks}</span> Landmarks
+            </span>
+          </>
+        )}
+      </p>
+      <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
+        {rows.map(([label, [n, of]]) => (
+          <span key={label} className="h-1.5 overflow-hidden rounded-full bg-accent-soft">
+            <span className="block h-full rounded-full bg-[#B08A47]" style={{ width: `${of ? (100 * n) / of : 0}%` }} />
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {confirm ? (
+          <>
+            <span className="font-serif text-[0.92rem] italic text-muted">Forget every explored place in this browser?</span>
+            <button
+              type="button"
+              onClick={() => {
+                resetVisited()
+                setConfirm(false)
+              }}
+              className="kl-touch kl-focus rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+            >
+              Yes, reset
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirm(false)}
+              className="kl-touch kl-focus rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:bg-accent-soft"
+            >
+              Keep it
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled={!total}
+            onClick={() => setConfirm(true)}
+            className="kl-touch kl-focus rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-35"
+          >
+            Reset progress
+          </button>
+        )}
+      </div>
+    </section>
   )
 }

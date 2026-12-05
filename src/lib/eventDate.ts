@@ -1,4 +1,5 @@
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { findMaritime } from '../data/maritimeLandmarks'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
@@ -81,6 +82,17 @@ export function parseEventDate(text: string | number, lon: number, what: string)
   return { date, label, what, precision, approximate, note: notes.join(' ') || undefined }
 }
 
+/**
+ * A date before the written form can carry it (an ancient battle): a proleptic
+ * Julian date with an astronomical year (480 BC is -479), shown at 9 pm local
+ * mean solar time like every other event.
+ */
+export function ancientEventDate(d: { year: number; month: number; day: number; note: string }, lon: number, label: string, what: string): EventDate {
+  const midnight = (julianCalendarJdn(d.year, d.month, d.day) - 2440588) * 86_400_000
+  const date = localSolar(new Date(midnight + 12 * 3600_000 - (lon / 15) * 3600_000), lon, 21)
+  return { date, label, what, precision: 'day', approximate: true, note: d.note }
+}
+
 const WRECK_VERB = (date: string) => (/abandon/i.test(date) ? 'Abandoned' : 'Lost')
 
 /** The historical moment behind a selection, if it has one the sky can be shown for. */
@@ -98,6 +110,12 @@ export function eventDateFor(s: Selection): EventDate | null {
       const p = PIRATE_SITES.find((x) => x.id === s.id)
       if (!p || p.kind === 'route') return null
       return parseEventDate(p.era, p.lon, p.kind === 'battle' ? 'Battle' : 'Event')
+    }
+    case 'maritime': {
+      const m = findMaritime(s.id)
+      if (!m) return null
+      if (m.ancient) return ancientEventDate(m.ancient, m.lon, m.date, m.dateWhat)
+      return parseEventDate(m.date, m.lon, m.dateWhat)
     }
     case 'waypoint': {
       const v = VOYAGES.find((x) => x.id === s.voyageId)

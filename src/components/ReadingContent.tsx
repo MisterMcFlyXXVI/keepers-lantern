@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { MARITIME_CATEGORY_LABEL, findMaritime } from '../data/maritimeLandmarks'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
@@ -7,15 +8,16 @@ import type { PirateKind, Waypoint, WreckSpecs } from '../data/types'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint } from '../lib/curves'
 import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '../lib/format'
-import { lightAnimation, parseCharacter } from '../lib/lightCharacter'
+import { lightAnimation, lightParts, parseCharacter } from '../lib/lightCharacter'
 import { describeLight, sunFrom } from '../lib/terminator'
 import { vesselStore, type Vessel } from '../lib/vessels'
 import { KeeperNote } from './ReaderTools'
 import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
+import { visitKey, visited } from '../lib/visited'
 import { SkyInspector } from './SkyInspector'
 import { MediaGallery } from './MediaGallery'
-import { WreckVideoCard } from './WreckVideoCard'
+import { CuratedLinks, WreckVideoCard } from './WreckVideoCard'
 import { galleryFor, osmGallery } from '../utils/galleryQueries'
 import { HorizonSightline } from './HorizonSightline'
 import { PlaceCard } from './PlaceCard'
@@ -114,22 +116,30 @@ function Position({ lat, lon, approx }: { lat: number; lon: number; approx?: boo
 /** A tiny lamp that flashes in the light's real rhythm. */
 function LiveLamp({ character }: { character: string }) {
   const pattern = parseCharacter(character)
+  const parts = lightParts(character)
   return (
-    <div className="flex items-center gap-4 rounded-lg border border-hairline px-3 py-3">
-      <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#05080E] ring-1 ring-line">
-        <span
-          className="absolute inset-1 rounded-full"
-          style={{
-            background: 'radial-gradient(circle, currentColor 0 22%, transparent 70%)',
-            animation: lightAnimation(character),
-            color: pattern.color,
-          }}
-        />
-      </span>
-      <span className="flex flex-col gap-0.5">
-        <span className="font-mono text-[1.05rem] font-medium text-ink">{character}</span>
-        <span className="font-serif text-[0.9rem] italic text-muted">{pattern.description}</span>
-      </span>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-4 rounded-lg border border-hairline px-3 py-3">
+        <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#05080E] ring-1 ring-line">
+          <span
+            className="absolute inset-1 rounded-full"
+            style={{
+              background: 'radial-gradient(circle, currentColor 0 22%, transparent 70%)',
+              animation: lightAnimation(character),
+              color: pattern.color,
+            }}
+          />
+        </span>
+        <span className="flex flex-col gap-0.5">
+          <span className="font-mono text-[1.05rem] font-medium text-ink">{character}</span>
+          <span className="font-serif text-[0.9rem] italic text-muted">{pattern.description}</span>
+        </span>
+      </div>
+      <div className="grid grid-cols-3 gap-2" aria-label="Light characteristic">
+        <Readout label="Character" value={parts.kind ?? '—'} />
+        <Readout label="Period" value={parts.period ?? '—'} />
+        <Readout label="Colour" value={parts.colour ?? '—'} />
+      </div>
     </div>
   )
 }
@@ -166,7 +176,9 @@ function LighthouseReading({ id }: { id: string }) {
         <LiveLamp character={l.character} />
       ) : (
         <p className="rounded-lg border border-hairline px-3 py-3 font-serif text-[0.92rem] italic text-muted">
-          The light’s present characteristic is not given here: see the national List of Lights for its flash pattern.
+          {l.status
+            ? 'Historical light: it no longer shows a flash pattern to shipping, so none is drawn here.'
+            : 'The light’s present characteristic is not given here: see the national List of Lights for its flash pattern.'}
         </p>
       )}
       {l.status && <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-accent">{l.status}</p>}
@@ -234,7 +246,8 @@ function WreckReading({ id }: { id: string }) {
       <MediaGallery query={galleryFor({ kind: 'wreck', id: w.id })} />
       <Chapter numeral="I." title="The Loss">{w.narrative}</Chapter>
       {w.discovery && <Chapter numeral="II." title="The Discovery">{w.discovery}</Chapter>}
-      {w.expeditionVideo && <WreckVideoCard video={w.expeditionVideo} name={w.name} />}
+      {w.expeditionVideo && <WreckVideoCard key={w.id} video={w.expeditionVideo} name={w.name} />}
+      {w.links && <CuratedLinks links={w.links} />}
       <Position lat={w.lat} lon={w.lon} approx={w.approx} />
     </article>
   )
@@ -265,9 +278,42 @@ function PirateReading({ id }: { id: string }) {
         </div>
       )}
       <Chapter numeral="I." title="The Account">{p.narrative}</Chapter>
-      {p.expeditionVideo && <WreckVideoCard video={p.expeditionVideo} name={p.name} />}
+      {p.expeditionVideo && <WreckVideoCard key={p.id} video={p.expeditionVideo} name={p.name} />}
       <MediaGallery query={galleryFor({ kind: 'pirate', id: p.id })} />
       <Position lat={p.lat} lon={p.lon} />
+    </article>
+  )
+}
+
+/** A naval battle, a strait or canal, or an observatory (data/maritimeLandmarks). */
+function MaritimeReading({ id }: { id: string }) {
+  const m = findMaritime(id)
+  if (!m) return null
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={`${MARITIME_CATEGORY_LABEL[m.category]} · ${m.place}`} title={m.name} lede={m.lede} />
+      <div className="rounded-lg border border-hairline px-3 py-2.5">
+        <span className="kl-eyebrow">{m.dateWhat}</span>
+        <p className="mt-1 font-mono text-[1rem] text-ink">{m.date}</p>
+      </div>
+      <dl className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
+        {m.facts.map((f) => (
+          <div key={f.label} className="flex flex-col gap-0.5 px-3 py-2.5">
+            <dt className="kl-eyebrow">{f.label}</dt>
+            <dd className="font-serif text-[1rem] leading-snug text-ink">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <MediaGallery query={galleryFor({ kind: 'maritime', id: m.id })} />
+      <Chapter numeral="I." title={m.category === 'battle' ? 'The Battle' : m.category === 'strait' ? 'The Passage' : m.category === 'island' ? 'The Island' : 'The Observatory'}>
+        {m.story}
+      </Chapter>
+      {m.weather && (
+        <Chapter numeral="II." title="Wind & Weather">
+          {m.weather}
+        </Chapter>
+      )}
+      <Position lat={m.lat} lon={m.lon} approx={m.approx} />
     </article>
   )
 }
@@ -356,11 +402,22 @@ function StreamReading({ id }: { id: string }) {
   if (!c) return null
   const group = STREAM_GROUPS.find((g) => g.id === c.group)?.title
   const embed = liveEmbedUrl(c)
+  const highlights = c.highlightsYoutubeId && /^[\w-]{11}$/.test(c.highlightsYoutubeId) ? c.highlightsYoutubeId : null
+  const playingHighlights = !!highlights && playing === `${c.id}:highlights`
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Livestream · ${group}`} title={c.name} lede={c.view} />
       <div className="relative w-full overflow-hidden rounded-xl border border-line bg-[#05080E]" style={{ aspectRatio: '16 / 9' }}>
-        {embed && playing === c.id ? (
+        {playingHighlights ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${highlights}?autoplay=1&rel=0`}
+            title={`${c.name} highlights`}
+            className="absolute inset-0 h-full w-full"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : embed && playing === c.id ? (
           <iframe
             src={embed}
             title={`${c.name} live stream`}
@@ -392,6 +449,15 @@ function StreamReading({ id }: { id: string }) {
                 ▶ Play live feed here
               </button>
             )}
+            {highlights && (
+              <button
+                type="button"
+                onClick={() => setPlaying(`${c.id}:highlights`)}
+                className="kl-touch kl-focus rounded-full border border-line px-4 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-[#C9C2B3] hover:bg-brass/15"
+              >
+                ▶ Off the air? Watch highlights
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -404,11 +470,22 @@ function StreamReading({ id }: { id: string }) {
         Open Direct Stream in New Tab
         <span aria-hidden="true">↗</span>
       </a>
+      {highlights && (
+        <a
+          href={`https://www.youtube.com/watch?v=${highlights}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="kl-touch kl-focus -mt-4 inline-flex items-center justify-center rounded-full border border-line px-4 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          Expedition highlights on YouTube ↗
+        </a>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <Readout label="Broadcaster" value={c.provider.split(' (')[0]} />
         <Readout label="Station" value={c.place} />
       </div>
       <Chapter numeral="I." title="On Watch">{c.note}</Chapter>
+      {c.links && <CuratedLinks links={c.links} title="The expedition behind the camera" />}
       <Position lat={c.lat} lon={c.lon} approx={c.roaming} />
       {c.roaming && (
         <p className="-mt-4 font-serif text-[0.85rem] italic text-faint">This camera sails with its ship; the pin marks its usual waters.</p>
@@ -489,6 +566,7 @@ const KIND_GLYPH: Record<CrossoverKind, string> = {
   lighthouse: '✦',
   wreck: '⚓',
   pirate: '☠',
+  maritime: '⚔',
   waypoint: '◈',
   stream: '◉',
   ship: '▲',
@@ -842,6 +920,8 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
       return <WreckReading id={selection.id} />
     case 'pirate':
       return <PirateReading id={selection.id} />
+    case 'maritime':
+      return <MaritimeReading id={selection.id} />
     case 'waypoint':
       return <VoyageReading voyageId={selection.voyageId} index={selection.index} onSelect={onSelect} />
     case 'stream':
@@ -880,6 +960,31 @@ function sightFrom(s: Selection): { eyeM: number; skipKey: string | null } | nul
   }
 }
 
+/**
+ * The brass "Charted" stamp on a featured place, voyage leg or landmark: its
+ * first-explored date, or "Newly charted" when this is the first opening.
+ */
+function ChartedStamp({ selection }: { selection: Selection }) {
+  const log = useStore(visited)
+  const key = visitKey(selection)
+  // Read once, before this opening is logged, to tell a return visit from a first.
+  const [before] = useState(() => (key ? visited.get()[key] : undefined))
+  if (!key || !log[key]) return null
+  const date = new Date(before ?? log[key]).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  return (
+    <div className="pointer-events-none flex justify-end">
+      <span
+        role="note"
+        aria-label={before ? `Explored on ${date}` : 'Newly explored: added to your Atlas Progress'}
+        className="kl-stamp inline-flex -rotate-3 items-center gap-1.5 rounded-md border-2 border-double px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.16em]"
+      >
+        <span aria-hidden="true">✦</span>
+        {before ? `Explored · ${date}` : 'Newly explored'}
+      </span>
+    </div>
+  )
+}
+
 export function ReadingContent(props: Props) {
   const { selection, onSelect, shipsOn } = props
   if (!selection) {
@@ -896,6 +1001,7 @@ export function ReadingContent(props: Props) {
   const sight = sightFrom(selection)
   return (
     <div className="flex flex-col gap-1 pb-6">
+      <ChartedStamp key={visitKey(selection) ?? 'none'} selection={selection} />
       <Reading key={selection.kind === 'ship' ? `ship:${selection.id}` : undefined} selection={selection} onSelect={onSelect} shipsOn={shipsOn} />
       {at && sight && (
         <div className="mb-6">

@@ -31,12 +31,16 @@ function serviceWorker(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), serviceWorker()],
   build: {
-    // MapLibre alone is ~1 MB; it is cached separately from app code.
+    // MapLibre alone is ~1 MB, and astronomy-engine (sun, moon and tides) is the
+    // next largest library: each gets its own chunk, cached apart from app code.
     chunkSizeWarningLimit: 1200,
     rolldownOptions: {
       output: {
-        advancedChunks: {
-          groups: [{ name: 'maplibre', test: /node_modules[\\/]maplibre-gl/ }],
+        codeSplitting: {
+          groups: [
+            { name: 'maplibre', test: /node_modules[\\/]maplibre-gl/ },
+            { name: 'astronomy', test: /node_modules[\\/]astronomy-engine/ },
+          ],
         },
       },
     },

@@ -1,4 +1,5 @@
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { findMaritime } from '../data/maritimeLandmarks'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
@@ -101,6 +102,11 @@ export function galleryFor(s: Selection): GalleryQuery | null {
       // The stop's place for the lead picture; the ship and her voyage for the plates.
       const place = wp.name.replace(/\s*\(.*?\)\s*/g, ' ').split(/[,—–]/)[0].trim()
       return { key: `waypoint:${v.id}:${s.index}`, wikiTitle: place, expect: PLACE, search: v.ship, context: 'ship', max: 3 }
+    }
+    case 'maritime': {
+      const m = findMaritime(s.id)
+      if (!m) return null
+      return { key: `maritime:${m.id}`, wikiTitle: m.wiki, search: m.wiki, max: 4 }
     }
     case 'osm':
       return osmGallery(s, null)

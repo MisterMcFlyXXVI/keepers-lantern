@@ -182,3 +182,35 @@ export function lightLevelAt(p: LightPattern, seconds: number): { level: number;
   const last = p.phases[p.phases.length - 1]
   return { level: last.level, color: last.color }
 }
+
+const KIND_NAME: [RegExp, string][] = [
+  [/^Alt\b/i, 'Alternating'],
+  [/^(Q|VQ|IQ)\b/, 'Quick flashing'],
+  [/^LFl\b/, 'Long flashing'],
+  [/^Fl\s*\(/, 'Group flashing'],
+  [/^Fl\b/, 'Flashing'],
+  [/^Oc\s*\(/, 'Group occulting'],
+  [/^Oc\b/, 'Occulting'],
+  [/^Iso\b/, 'Isophase'],
+  [/^Mo\b/, 'Morse code'],
+  [/^F\b/, 'Fixed'],
+]
+const COLOUR_WORD: Record<string, string> = { W: "White", R: "Red", G: "Green", Y: "Yellow", Bu: "Blue" }
+
+/**
+ * The chart notation split into the three things a navigator reads from it:
+ * the kind of light, its period and its colours. "Fl (2) W 20s" gives
+ * Group flashing (2), 20 s, White. Parts that cannot be read are left out.
+ */
+export function lightParts(character: string): { kind?: string; period?: string; colour?: string } {
+  const c = character.trim()
+  const kind = KIND_NAME.find(([re]) => re.test(c))?.[1]
+  const group = c.match(/\(([\d+]+)\)/)?.[1]
+  const period = c.match(/(\d+(?:\.\d+)?)\s*s\b/)?.[1]
+  const colours = [...new Set((c.replace(/\([^)]*\)/g, ' ').match(/\b(Bu|W|R|G|Y)+\b/g) ?? []).flatMap((t) => t.match(/Bu|W|R|G|Y/g) ?? []))]
+  return {
+    kind: kind ? `${kind}${group ? ` (${group})` : ''}` : undefined,
+    period: period ? `${period} s` : undefined,
+    colour: colours.length ? colours.map((k) => COLOUR_WORD[k]).join(' & ') : undefined,
+  }
+}

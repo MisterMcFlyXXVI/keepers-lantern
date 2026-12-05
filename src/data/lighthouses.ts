@@ -1,3 +1,5 @@
+import { LIGHTHOUSES_NORTH } from './lighthousesNorth'
+import { LIGHTHOUSES_SOUTH } from './lighthousesSouth'
 import type { Lighthouse } from './types'
 
 /**
@@ -398,6 +400,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 57.9825,
     lon: 7.0475,
     built: 1915,
+    heightM: 16,
+    character: 'Fl W 20s',
     focalPlaneM: 50,
     story:
       'Lindesnes is the southernmost point of mainland Norway and the site of the country’s first lighthouse. A light was first built here in 1655. That light was soon put out, and a coal fire burning in an open grate was lit again in 1725.\n\nThe present cast-iron tower dates from 1915. The old coal-fire beacon was rebuilt beside it, so the two ages of lighting stand together on the headland. The station is now a lighthouse museum.',
@@ -411,6 +415,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 57.7364,
     lon: 10.6306,
     built: 1858,
+    character: 'Fl W 4s',
     heightM: 46,
     story:
       'At Grenen, the sandy point at the very top of Denmark, the Skagerrak and the Kattegat meet in a line of breaking water. Skagen has kept a light longer than almost anywhere in Scandinavia. In 1627, under Christian IV, a vippefyr was set up here: a fire basket swung up on a long lever. The whitewashed Hvide Fyr followed in 1747.\n\nThe present Grå Fyr (“Grey Light”), first lit in 1858, is one of the tallest lighthouses in Denmark. Its gallery looks over both seas at once.',
@@ -424,6 +429,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 38.7806,
     lon: -9.4989,
     built: 1772,
+    heightM: 22,
     character: 'Fl (4) W 18s',
     story:
       'Cabo da Roca is the westernmost point of mainland Europe. A monument on the cliff carries the line from Camões, Portugal’s national poet: “where the land ends and the sea begins.” The lighthouse was built in 1772 during the rebuilding of Portugal under the Marquis of Pombal, after the great Lisbon earthquake. It is one of the oldest lights on the Portuguese coast.\n\nIts lantern stands on cliffs more than a hundred metres above the Atlantic, at the northern gate to the Tagus and Lisbon.',
@@ -437,6 +443,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: -32.4408,
     lon: 152.5389,
     built: 1875,
+    heightM: 15,
+    character: 'Fl W 7.5s',
     story:
       'Sugarloaf Point Light was designed by James Barnet, the colonial architect who built many of the lights along the New South Wales coast. It was first lit in 1875 to guard the Seal Rocks, a scatter of reefs off the headland that lay across the coastal steamer route between Sydney and the northern rivers.\n\nThe keepers’ cottages still stand below the tower. The station looks over some of the finest surf beaches on the coast.',
     wreckLore:
@@ -449,6 +457,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 37.9956,
     lon: -123.0233,
     built: 1870,
+    character: 'Fl W 5s',
     heightM: 11,
     status: 'The Fresnel lens is kept as a museum piece; an automated light nearby carries the duty.',
     story:
@@ -465,6 +474,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 37.1819,
     lon: -122.3939,
     built: 1872,
+    character: 'Fl W 10s',
     heightM: 35,
     status: 'The tower is closed for restoration; an LED beacon on the fog-signal building keeps the light.',
     story:
@@ -479,6 +489,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 42.8372,
     lon: -124.5636,
     built: 1870,
+    heightM: 18,
+    character: 'Fl W 20s',
     story:
       'Cape Blanco is the westernmost point of Oregon, and its light, first lit in 1870, is the oldest standing lighthouse on the Oregon coast. The tower is built of bricks fired nearby. It still holds its first-order Fresnel lens, and stands more than 60 metres above the sea on a windswept bluff.',
     keepers:
@@ -493,6 +505,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 29.0806,
     lon: -80.9281,
     built: 1887,
+    character: 'Fl (6) W 30s',
     heightM: 53,
     story:
       'At 53 metres (175 feet), the Ponce de Leon Inlet Light is the tallest lighthouse in Florida and one of the tallest brick towers in the United States. An earlier tower here collapsed before it was ever lit, and the present light was first shown in 1887.\n\nThe station and its keepers’ houses are a museum, and the tower can still be climbed.',
@@ -534,6 +547,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 39.7642,
     lon: -74.1061,
     built: 1859,
+    character: 'Fl W 10s',
     heightM: 52,
     status: 'Retired by the Coast Guard in 1944; now shown as a private aid to navigation.',
     story:
@@ -562,6 +576,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 31.1342,
     lon: -81.3933,
     built: 1872,
+    character: 'Fl W 10s',
     heightM: 32,
     story:
       'The first lighthouse here was built in 1810 by James Gould, using tabby (a concrete of lime, sand and oyster shell) for its base. Retreating Confederate troops blew it up in 1862 so it could not guide Union ships.\n\nThe present tower was finished in 1872. Its architect, Charles Cluskey, died of malaria contracted in the marshes while it was being built. The light still guides ships into St. Simons Sound and the port of Brunswick.',
@@ -577,6 +592,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 30.3944,
     lon: -88.9014,
     built: 1848,
+    character: 'Fl W 6s',
     heightM: 19,
     story:
       'Biloxi’s white tower, first lit in 1848, was one of the first cast-iron lighthouses in the American South. It stands in the middle of the beach highway, a symbol of the Mississippi Gulf Coast.\n\nIt has survived many hurricanes. Hurricane Katrina in 2005 sent a storm surge high up the tower and damaged its brick lining. It was restored and reopened in 2010.',
@@ -592,6 +608,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 44.6914,
     lon: -86.2553,
     built: 1858,
+    heightM: 12,
+    character: 'Fl W 10s',
     story:
       'Point Betsie marks the southern entrance to the Manitou Passage, the short cut that Lake Michigan ships took between the mainland and the Manitou Islands. The light was first shown in 1858.\n\nIts keepers waged a long battle against erosion, building breakwaters and concrete aprons to hold the shore beneath the tower. A Life-Saving Service station stood beside the light from the 1870s.',
     wreckLore:
@@ -604,6 +622,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 46.7711,
     lon: -84.9572,
     built: 1861,
+    character: 'Fl W 10s',
     heightM: 23,
     story:
       'Whitefish Point is the turning point for every ship entering or leaving Lake Superior through Whitefish Bay and the Soo Locks. A light was first shown here in 1849. The present iron skeleton tower was built in 1861, and it is the oldest working light on Lake Superior.\n\nThe station is home to the Great Lakes Shipwreck Museum. Its centrepiece is the bronze bell of the Edmund Fitzgerald, raised from the wreck in 1995.',
@@ -617,6 +636,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 46.7533,
     lon: -85.2569,
     built: 1904,
+    character: 'Fl R 6s',
     heightM: 18,
     status: 'Restored by volunteers; shown as a private aid to navigation.',
     story:
@@ -631,6 +651,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 44.4367,
     lon: -63.5636,
     built: 1758,
+    character: 'Fl W 5s',
     heightM: 24,
     story:
       'Sambro Island Light was built in 1758, and it is the oldest surviving lighthouse in the Americas. It stands on a bare granite islet at the mouth of Halifax Harbour. It was built by the colonial government of Nova Scotia to guide ships into the new naval base and town of Halifax.\n\nThe tower was raised in the 20th century and is still an active aid.',
@@ -644,6 +665,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 46.6589,
     lon: -53.0731,
     built: 1907,
+    character: 'Fl W 7.5s',
     heightM: 29,
     story:
       'Cape Race is the southeastern tip of Newfoundland, the landfall for ships on the great circle between Europe and North America. A light was first shown here in 1856. The present concrete tower of 1907 carries a hyperradiant lens, one of the largest lighthouse lenses ever made.\n\nIn April 1912 the Marconi wireless station at Cape Race heard Titanic’s distress calls and relayed the news of her sinking to the world.',
@@ -657,6 +679,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 37.8403,
     lon: 24.9408,
     built: 1994,
+    character: 'Fl W 5s',
     story:
       'Tourlitis stands on a sea-carved rock pillar just off the harbour of Chora on Andros, joined to the shore by an arched footbridge. The first lighthouse here was lit in 1897. It was destroyed during the Second World War, and the present tower is a replica, built in 1994 as a gift from a shipowning family of the island.\n\nIt is often said to be the only lighthouse in Greece built on a rock in the sea, and it is one of the most photographed lights in the Aegean.',
     wreckLore:
@@ -775,6 +798,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 44.4042,
     lon: 8.905,
     built: 1543,
+    character: 'Fl (2) W 20s',
     heightM: 77,
     story:
       'The Lanterna has been the symbol of Genoa for centuries. A tower has stood on this rock at the harbour entrance since the 12th century. The present tower was rebuilt in 1543, after the old one was damaged in fighting with the French. At 77 metres it is one of the tallest and oldest working lighthouses in the world.',
@@ -803,6 +827,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 47.5236,
     lon: -52.6194,
     built: 1836,
+    character: 'Fl (3) W 15s',
     story:
       'Cape Spear is the easternmost point of North America. Its first lighthouse, a square wooden tower rising through the keeper’s house, was lit in 1836. It is the oldest surviving lighthouse in Newfoundland and Labrador and has been restored to its 1839 appearance.\n\nThe light was moved to a concrete tower beside it in 1955.',
     keepers:
@@ -817,6 +842,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 46.2758,
     lon: -124.0519,
     built: 1856,
+    character: 'Alt Fl W R 15s',
     heightM: 16,
     story:
       'Cape Disappointment was named in 1788 by the fur trader John Meares, who failed to find the river behind it. Robert Gray crossed the bar four years later and named it the Columbia. Lewis and Clark reached the cape in 1805 at the end of their journey west.\n\nThe lighthouse, first lit in 1856, is the oldest working lighthouse in the Pacific Northwest.',
@@ -844,6 +870,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 35.7075,
     lon: 140.8686,
     built: 1874,
+    character: 'Fl W 15s',
     heightM: 31,
     story:
       'Inubōsaki was designed by the Scottish engineer Richard Henry Brunton, who built some thirty lighthouses for Meiji Japan and is remembered as the father of Japanese lighthouses. It was first lit in 1874.\n\nThe brick tower was built of Japanese-made bricks. It stands at the eastern tip of the Kantō plain, where the warm Kuroshio current meets the cold Oyashio, and it is one of the few Japanese lights whose gallery is open to visitors.',
@@ -871,10 +898,14 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lat: 21.3097,
     lon: -157.6497,
     built: 1909,
+    character: 'Oc W 7.5s',
     heightM: 14,
     story:
       'Makapuʻu Point marks the eastern tip of Oʻahu, the landfall for ships from the American west coast bound for Honolulu. Its small tower, first lit in 1909, holds a hyperradiant Fresnel lens about 12 feet tall, the largest lighthouse lens in the United States.\n\nA paved trail leads up to an overlook above the light, popular for watching humpback whales in winter.',
     wreckLore:
       'Before the light was built, ships making for Honolulu came on Oʻahu’s rocky east coast in the dark. The great lens made the light visible far out to sea.',
   },
+  // The southern and northern additions, kept in their own files.
+  ...LIGHTHOUSES_SOUTH,
+  ...LIGHTHOUSES_NORTH,
 ]

@@ -32,7 +32,8 @@ export interface HistoricChart {
   attribution: string
 }
 
-const allmaps = (id: string): HistoricChart => ({
+/** A chart from Allmaps by its map ID (also used for charts discovered near the view at runtime). */
+export const allmapsChart = (id: string): HistoricChart => ({
   id: `allmaps-${id}`,
   source: 'allmaps',
   allmapsId: id,
@@ -63,9 +64,9 @@ const usgs = (id: string, title: string, bounds: [number, number, number, number
 })
 
 export const HISTORIC_CHARTS: HistoricChart[] = [
-  allmaps('a38b4ed7ea01a36a'),
-  allmaps('135dfd2d58dc26ec'),
-  allmaps('25b0d49e1b659498'),
+  allmapsChart('a38b4ed7ea01a36a'),
+  allmapsChart('135dfd2d58dc26ec'),
+  allmapsChart('25b0d49e1b659498'),
   {
     id: 'usgs-ocracoke',
     source: 'usgs',

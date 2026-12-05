@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS } from '../data/maritimeLandmarks'
 import { LIVESTREAMS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
@@ -64,6 +65,15 @@ function staticIndex(): Result[] {
       }),
     )
   }
+  for (const m of MARITIME_LANDMARKS)
+    out.push({
+      key: `m:${m.id}`,
+      label: m.name,
+      sub: `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`,
+      tag: m.category === 'battle' ? 'Naval battle' : m.category === 'strait' ? 'Strait & cape' : m.category === 'island' ? 'Island' : 'Observatory',
+      haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]}`,
+      pick: { kind: 'selection', selection: { kind: 'maritime', id: m.id }, zoom: m.category === 'observatory' ? 11 : 6 },
+    })
   for (const c of LIVESTREAMS)
     out.push({ key: `s:${c.id}`, label: c.name, sub: `Livestream · ${c.place}`, tag: 'Livestream', haystack: `${c.name} ${c.place} ${c.provider} camera webcam`, pick: { kind: 'selection', selection: { kind: 'stream', id: c.id }, zoom: 7 } })
   return out

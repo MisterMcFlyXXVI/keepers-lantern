@@ -62,6 +62,31 @@ sw/sw.template.js      service worker, filled in with the build's file list
 
 ## Features
 
+### Controls
+- **Phones (under 768 px)**: the top bar always shows the lantern and the full title
+  (on two lines below 375 px) and four 44 px buttons: Search, Surprise Me,
+  **Explore & Layers** (its badge counts the layers switched on) and Saved Treasures.
+- **Explore & Layers** opens full height (`100dvh`) and clears the notch and the home
+  indicator (`env(safe-area-inset-*)`). It has a large close button (Escape also
+  closes it, and focus returns to the button that opened it), Guided Voyages and the
+  theme at the top, and four **Quick View Presets**: All Atlas, Golden Age Pirates,
+  Live Sea & Sky and Clean Globe. Below them are four sections that fold away:
+  **A. Base Globe & Atmosphere** (six base globes in a two-column grid, sepia, the
+  day/night line, clouds, rain radar and seamarks, with opacity sliders),
+  **B. Historical & Nautical Layers** (Show All / Hide All, each layer with its pin and
+  count, and the seven era pills), **C. Deep-Zoom Live Feeds** (the OpenStreetMap
+  layers and the Live Vessel Radar) and **D. Time-Travel Antique Charts & Spyglass**.
+- **Desktops** keep the same presets and sections in the panel under the layers
+  button.
+- **The camera keeps clear of the reading panel** (`lib/cameraPadding.ts`). Every move
+  to a place (voyage Next / Previous, Guided Voyages, search, Surprise Me, Saved
+  Treasures' Fly there, crossovers, the radar) is padded by the panel: on phones by the
+  sheet's height (peek about 116 px, half about 52% of the screen, full about 72%) and
+  the top bar, on desktops by the 452 px drawer. A pin tapped where the panel is about
+  to cover it slides into view. Stepping a voyage with the sheet at full eases it to
+  half, so the ship can be seen moving. Closing the drawer eases the globe back to the
+  centre of the screen.
+
 ### The globe
 - Starfield, atmosphere glow and a live solar terminator with civil, nautical and
   astronomical twilight bands.
@@ -75,8 +100,8 @@ sw/sw.template.js      service worker, filled in with the build's file list
 
 ### The atlas
 Two tiers. The brass **Featured** pins are hand-written and always shown;
-OpenStreetMap fills in the rest of the world as you zoom in (Map & Overlays → Atlas
-Layers & Filters).
+OpenStreetMap fills in the rest of the world as you zoom in (Explore & Layers →
+C. Deep-Zoom Live Feeds).
 
 - **All World Lighthouses** (`utils/globalLighthouses.ts`), from zoom 6: each light's
   `seamark:light:*` tags become its chart characteristic, and it blinks at that
@@ -92,10 +117,21 @@ Layers & Filters).
   brass-and-slate pin; names are labelled most important first, and a label that
   would overlap another is left out.
 - **Seafloor Graveyard Heatmap** over notorious ship traps.
-- **Pirate Era Filter** with one pill per chapter of the pirate encyclopedia: Elizabethan
-  Sea Dogs, 1650–1700 Buccaneers, 1700–1730 Golden Age, Indian Ocean Pirate Round,
-  Barbary Corsairs and 1790–1820 Eastern Seas.
-- **Historic voyages**: ten routes with numbered, dated stops.
+- **Pirate Era Filter** with one pill per chapter of the pirate encyclopedia: All Eras,
+  Elizabethan, Buccaneers, Golden Age, Pirate Round, Barbary and Eastern Seas (& Wokou). The pills
+  wrap onto a second row rather than scroll, so all seven show at 375 px; each pill's
+  full name and years are its accessible name and tooltip.
+- **Naval Battles (25)**, **Straits, Canals & Capes (25)**, **Remote & Historic Islands
+  (30)** and **Maritime Observatories (12)** (`data/maritimeLandmarks.ts`, with later
+  batches in `maritimeMore.ts` and `maritimeIslands.ts`), each layer with its own pin and
+  toggle. Battles carry the date, commanders, fleets, the course of the action and the
+  wind and weather; straits, canals and capes a dated crossing, rounding or opening;
+  islands a dated moment in their history; observatories their founding.
+  Each is in search, Surprise Me, Atlas Progress and crossovers (the nearby wrecks,
+  lights and other places), and the Historical Sky shows the night of the event.
+  Dates before 15 October 1582 are Julian, as recorded; Salamis uses the traditional
+  date (about 29 September 480 BC), which is not certain, and Actium 2 September 31 BC.
+- **Historic voyages**: sixteen routes with numbered, dated stops.
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
   Vessel Radar** (off by default): Baltic AIS from Digitraffic, an AIS stream for the
   area in view (OpenWaters, or AISStream.io with the reader's key), and a clearly
@@ -110,7 +146,9 @@ Layers & Filters).
   paste an AISStream.io key or an OpenWaters token. Keys are kept only in that
   browser's localStorage and override the site's built-in token.
 - **Time-Travel Charts**: antique and historical maps laid over the globe with an
-  opacity slider.
+  opacity slider and the Spyglass Lens. **Discover Period Charts Near View** asks
+  Allmaps (`annotations.allmaps.org/maps?intersects=lon,lat`) for maps georeferenced
+  over the centre of the view and adds the ones that load to the list for that visit.
 
 ### Readings
 Every reading (featured or OpenStreetMap entry, voyage stop, camera, ship or tapped
@@ -144,8 +182,12 @@ point) has:
   been filmed, such as Titanic, Endurance, Bismarck, Hood, Britannic, USS Monitor,
   Queen Anne’s Revenge, Whydah, Vasa, Mary Rose and HMS Terror: who filmed it, and a
   link to the footage on YouTube. A wreck's `expeditionVideo.youtubeId`, where set, adds
-  a player that loads from youtube-nocookie.com only when pressed. No IDs are set yet,
-  because none could be confirmed from the build environment.
+  a player that loads from youtube-nocookie.com only when pressed. Endurance, Titanic,
+  Bismarck and USS Monitor have IDs, supplied by the project owner; YouTube could not be
+  reached from the build environment, so they have not been checked there. The search
+  link stays on every card in case a video is taken down.
+- **Light characteristic** on every featured light: the chart abbreviation and its
+  three parts (Character, Period, Colour), e.g. Group flashing (6) · 30 s · White.
 
 **Tap anywhere**: the place card (`utils/placeContext.ts`, `components/PlaceCard.tsx`):
 - Land or sea, the nearest coast and whose it is, worked out on the device from the
@@ -178,9 +220,24 @@ islands and wrecks along the ray clear it, and which stars rise or set on it ton
 - Kept in this browser (`kl.treasures`). Entries from the old Keeper's Logbook
   (`kl.logbook`) were carried over automatically; the old key is left as a backup.
 
+### Surprise Me & Atlas Progress
+`lib/surprise.ts`, `lib/visited.ts`
+- **Surprise Me** (the brass compass die in the top bar) flies
+  to a random featured lighthouse, wreck or pirate site, or a loaded coastal landmark,
+  that you have not opened yet, and opens its reading. Once everything has been
+  explored, any place will do; it never repeats the place you are on.
+- Every featured lighthouse, wreck, pirate event, voyage stop, battle, strait,
+  observatory and landmark you open is logged with the date (`kl_visited_v1`). The
+  reading shows a brass stamp: **Newly explored** on a first visit, **Explored · date**
+  after.
+- **Atlas Progress** in Saved Treasures counts lighthouses, wrecks, pirate sites,
+  voyage stops and battles, straits & observatories explored out of the totals, plus landmarks. **Reset progress** asks to
+  confirm. The backup file includes progress unless you untick it; importing merges it
+  and keeps the earlier date.
+
 ### Search & jump
 `components/GlobalSearch.tsx`: the search button or `/`. Finds your treasures, the
-featured lights, wrecks, pirate events, voyages and their stops, cameras, and the
+featured lights, wrecks, pirate events, battles, straits, observatories, voyages and their stops, cameras, and the
 OpenStreetMap lighthouses, wrecks, islands and capes loaded so far; also accepts
 coordinates (`35.22, -75.52`, `35°13'N 75°31'W`, `N35.22 W75.52`; `lib/coords.ts`).
 
@@ -188,7 +245,9 @@ coordinates (`35.22, -75.52`, `35°13'N 75°31'W`, `N35.22 W75.52`; `lib/coords.
 `data/voyageOfTheWeek.ts`, `components/GuidedVoyage.tsx`: narrated tours with
 Previous and Next: The Outer Cape, Graveyard of the Atlantic, Pirate Republic of
 Nassau, Scottish Hebrides & Northern Lights, The Gales of November, Sea Dogs & Silver,
-and Found in the Deep. One is featured each
+Found in the Deep, The Middle Sea, The Spice & Monsoon Route, South China Sea &
+Malacca, The Roaring Forties & Cape Horn, and High Arctic Explorers (the last five in
+`data/toursMore.ts`). One is featured each
 ISO week; the picker in the card switches to any other. **Guided Voyages** is in the
 top bar on desktop and in the menu on phones.
 
@@ -208,13 +267,14 @@ top bar on desktop and in the menu on phones.
 
 | File | Contents |
 | --- | --- |
-| `lighthouses.ts` | 61 lights with year, height, focal plane, light characteristic (only where confirmed), history and, for some, keepers and rescues. |
-| `shipwrecks.ts` | 62 wrecks; `specs` (builder, tonnage, command, aboard, cargo, armament), `discovery`, `expeditionVideo`; `isPirate` marks pirate wrecks, `approx` generalised positions. |
-| `pirates.ts` | 67 havens, battles, treasures and routes in eight chapters (`pirateChapter`), with flagships where known. |
-| `voyages.ts` | Ten expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki, with paraphrased log précis. |
-| `voyageOfTheWeek.ts` | The seven Guided Voyages. |
-| `historicCharts.ts` | 18 Time-Travel Charts: three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes. Add a chart from anywhere with `allmaps('<map id>')` after georeferencing it on allmaps.org. |
-| `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player. `auditLivestreams()` checks the links in development. |
+| `lighthouses.ts` | 112 lights (with `lighthousesNorth.ts` and `lighthousesSouth.ts`) with year, height, focal plane, light characteristic, history and, for some, keepers and rescues. Retired or ruined lights (Roter Sand, Kīlauea Point, Cape Bruny, the Pharos of Alexandria and others) carry a `status` and no characteristic, and their readings say so. |
+| `shipwrecks.ts` | 113 wrecks (with `shipwrecksModern.ts` and `shipwrecksHistoric.ts`); `specs` (builder, tonnage, command, aboard, cargo, armament), `discovery`, `expeditionVideo`, `links` (curated museum and expedition pages); `isPirate` marks pirate wrecks, `approx` generalised positions. |
+| `pirates.ts` | 114 havens (with `piratesMore.ts`), battles, treasures and routes in eight chapters (`pirateChapter`), with flagships where known. |
+| `maritimeLandmarks.ts` | 92 places: 25 naval battles (Salamis and Actium to the Philippine Sea) with commanders, fleets, account and weather; 25 straits, canals and capes; 30 remote and historic islands; 12 observatories and meridians. Later batches in `maritimeMore.ts` and `maritimeIslands.ts`. |
+| `voyages.ts` | Sixteen expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki; and in `voyagesMore.ts` Pytheas, Zheng He, Vasco da Gama, Flinders' Investigator, Nansen's Fram and the Carpathia. All with paraphrased log précis. |
+| `voyageOfTheWeek.ts`, `toursMore.ts` | The twelve Guided Voyages. |
+| `historicCharts.ts` | 18 Time-Travel Charts: three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes. Add a chart from anywhere with `allmapsChart('<map id>')` after georeferencing it on allmaps.org. |
+| `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `highlightsYoutubeId` offers a recorded highlights video for when the channel is off the air (E/V Nautilus); `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |
 | `seaRegions.ts`, `continents.ts` | Approximate named-water boxes and ocean rules; country code to continent. |
 | `navStars.ts`, `shipTraps.ts` | The navigational stars; weighted points for the heatmap. |
 

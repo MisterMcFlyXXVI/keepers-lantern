@@ -2,12 +2,13 @@ import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
+import { MARITIME_LANDMARKS, type MaritimeCategory } from '../data/maritimeLandmarks'
 import { PIRATE_SITES, pirateChapter } from '../data/pirates'
 import type { PirateChapter } from '../data/types'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint, routeLine, smoothLine } from '../lib/curves'
-import { lighthousePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
+import { lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 
 interface Props {
@@ -23,7 +24,8 @@ interface PinEntry {
   marker: Marker
   lngLat: [number, number]
   el: HTMLElement
-  group: 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream'
+  group: 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream' | 'maritime'
+  category?: MaritimeCategory
   voyageId?: string
   isPirate?: boolean
   /** Years covered, for the Pirate Era filter. */
@@ -63,6 +65,9 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
     for (const p of PIRATE_SITES) {
       add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years, chapter: pirateChapter(p) }, [p.lon, p.lat])
+    }
+    for (const m of MARITIME_LANDMARKS) {
+      add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category }, [m.lon, m.lat])
     }
     for (const c of LIVESTREAMS) {
       add(`stream:${c.id}`, { el: streamPin(c.name, () => select({ kind: 'stream', id: c.id })), group: 'stream' }, [c.lon, c.lat])
@@ -197,6 +202,17 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           break
         case 'stream':
           visible = layers.livestreams
+          dim = pirateMode
+          break
+        case 'maritime':
+          visible =
+            p.category === 'battle'
+              ? layers.battles
+              : p.category === 'strait'
+                ? layers.straits
+                : p.category === 'island'
+                  ? layers.islands
+                  : layers.observatories
           dim = pirateMode
           break
       }

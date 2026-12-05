@@ -1,3 +1,5 @@
+import { SHIPWRECKS_HISTORIC } from './shipwrecksHistoric'
+import { SHIPWRECKS_MODERN } from './shipwrecksModern'
 import type { Shipwreck } from './types'
 
 /** A YouTube search for expedition footage, used where no single video ID has been confirmed. */
@@ -22,6 +24,20 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Foundered in a severe storm on Lake Superior',
     narrative:
       'At 729 feet, the “Mighty Fitz” was once the largest ship on the Great Lakes. Bound for Detroit with taconite pellets, she ran into a November gale with hurricane-force gusts and waves of 35 feet. Her last radio message to the Arthur M. Anderson was “We are holding our own.” Minutes later she vanished from radar about 17 miles from Whitefish Bay, with all 29 crew. Gordon Lightfoot’s ballad made her the most famous wreck on the Lakes.',
+    specs: {
+      launched: '7 Jun 1958',
+      builder: 'Great Lakes Engineering Works, River Rouge, Michigan',
+      tonnage: '13,632 GRT',
+      lengthM: 222,
+      captain: 'Capt. Ernest M. McSorley',
+      aboard: '29 crew',
+      cargo: '26,116 long tons of taconite pellets',
+    },
+    discovery:
+      'A US Navy aircraft fitted with a magnetic anomaly detector found the wreck days after the sinking, in 160 metres of water just inside Canadian waters. In May 1976 the Navy’s unmanned vehicle CURV-III filmed her lying in two pieces, the bow upright and the stern upside down.\n\nIn 1995, at the families’ request, divers raised her bronze bell and left a replica in its place. The original bell is now at the Great Lakes Shipwreck Museum at Whitefish Point.',
+    links: [
+      { label: 'Her bell and the Lake Superior wrecks', host: 'Great Lakes Shipwreck Museum', url: 'https://www.shipwreckmuseum.com' },
+    ],
   },
   {
     id: 'titanic',
@@ -44,7 +60,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'On 1 September 1985 a French–American expedition led by Jean-Louis Michel of IFREMER and Robert Ballard of the Woods Hole Oceanographic Institution found Titanic with Argo, a towed video sled. The first image was one of her boilers. Ballard returned in 1986 in the submersible Alvin.\n\nThe bow and stern lie about 600 metres apart in a wide debris field. In 2023 a project using deep-sea robots published the first complete 3D scan of the wreck, built from hundreds of thousands of images.',
-    expeditionVideo: { title: 'Titanic on the seabed', source: 'Woods Hole dives of 1986; later expeditions and the 2023 digital scan', searchUrl: yt('Titanic wreck footage 1986 Alvin dive') },
+    expeditionVideo: { title: 'Titanic in 4K: survey of the bow and telemotor', source: 'Submersible expedition footage', youtubeId: 'Vf-TuW3kwEY', searchUrl: yt('Titanic wreck footage 1986 Alvin dive') },
   },
   {
     id: 'hms-terror',
@@ -79,6 +95,13 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Abandoned in ice; drifted and sank',
     narrative:
       'Franklin’s flagship had earlier carried James Clark Ross to Antarctica, where he named Mount Erebus after her. She was found in 2014 in Wilmot and Crampton Bay, thanks again to Inuit testimony, notably that of the historian Louie Kamookak. Divers have since recovered the ship’s bell, officers’ epaulettes and sealed chests from her shallow, icy grave.',
+    specs: {
+      launched: '1826, Pembroke Dockyard',
+      captain: 'Cdr. James Fitzjames, with Sir John Franklin aboard',
+      aboard: 'Part of the 129 men of Franklin’s expedition',
+    },
+    discovery:
+      'In September 2014 the Parks Canada–led Victoria Strait Expedition found Erebus with side-scan sonar in only about 11 metres of water. Her bell was raised that same season.\n\nInuit oral history had placed a wrecked ship in this area for more than 150 years. Erebus and Terror are now protected together as a national historic site, managed jointly by Parks Canada and the Inuit.',
   },
   {
     id: 'vasa',
@@ -101,6 +124,9 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'Amateur researcher Anders Franzén found Vasa in 1956 after years of dragging the harbour with a core sampler. Navy divers dug tunnels under her hull for lifting cables, and on 24 April 1961 she broke the surface after 333 years. She is now the centrepiece of the Vasa Museum, the best-preserved 17th-century ship in the world.',
     expeditionVideo: { title: 'The raising of Vasa', source: 'Swedish Navy salvage, 1961; Vasa Museum', searchUrl: yt('Vasa ship salvage 1961 raising footage') },
+    links: [
+      { label: 'The ship and her museum', host: 'Vasa Museum, Stockholm', url: 'https://www.vasamuseet.se/en' },
+    ],
   },
   {
     id: 'atocha',
@@ -114,6 +140,15 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Hurricane in the Florida Straits',
     narrative:
       'Heavy with silver from Potosí, gold, emeralds and Colombian copper, the Atocha was the rearguard ship of the Tierra Firme fleet out of Havana. A hurricane drove her onto a reef near the Marquesas Keys and only five people survived. Treasure hunter Mel Fisher searched for sixteen years, and his team found the “mother lode” of silver bars and coins in 1985.',
+    specs: {
+      launched: '1620, Havana',
+      cargo: 'Silver from Potosí, gold, emeralds and copper',
+    },
+    discovery:
+      'Mel Fisher’s company, Treasure Salvors, searched the Florida Keys from 1969. The hunt cost lives: in 1975 his son Dirk, Dirk’s wife Angel and a diver died when a salvage boat capsized.\n\nOn 20 July 1985 his divers found the main pile of silver bars, coins and chests. The family sent Fisher a radio message: “Today’s the day.” Finds from the wreck are shown at the Mel Fisher Maritime Museum in Key West.',
+    links: [
+      { label: 'The treasure and the search', host: 'Mel Fisher Maritime Museum', url: 'https://www.melfisher.org' },
+    ],
   },
   {
     id: 'andrea-doria',
@@ -126,6 +161,16 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Collision in fog with MS Stockholm',
     narrative:
       'Italy’s elegant post-war flagship was rammed in thick fog off Nantucket by the Swedish liner Stockholm, after both crews misread their radar. She listed so far that half her lifeboats could not be launched, but rescue ships, led by the Île de France, saved more than 1,600 people. 46 died aboard the Andrea Doria. Divers call the wreck the Mount Everest of scuba diving.',
+    specs: {
+      launched: '16 Jun 1951',
+      builder: 'Ansaldo, Genoa',
+      tonnage: '29,083 GRT',
+      lengthM: 213,
+      captain: 'Capt. Piero Calamai',
+      aboard: '1,706 passengers and crew',
+    },
+    discovery:
+      'The wreck was never lost: she sank in sight of the rescue fleet, and divers reached her within a day. Peter Gimbel and Joseph Fox photographed her for Life magazine on the day after the sinking.\n\nIn 1981 Gimbel raised the first-class purser’s safe; when it was opened on live television in 1984 it held soggy paper money. Since then the hull has collapsed steadily, making an already dangerous dive harder still.',
   },
   {
     id: 'queen-annes-revenge',
@@ -148,6 +193,9 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'Intersal, a salvage company, found the wreck in Beaufort Inlet in 1996. North Carolina’s archaeologists have since raised hundreds of thousands of artifacts, including more than 30 cannons, and the state confirmed the identification in 2011. Many finds are on show at the North Carolina Maritime Museum in Beaufort.',
     expeditionVideo: { title: 'Queen Anne’s Revenge excavation', source: 'North Carolina Queen Anne’s Revenge Project', searchUrl: yt('Queen Anne\'s Revenge shipwreck excavation dive') },
+    links: [
+      { label: 'Excavation and conservation', host: 'Queen Anne’s Revenge Project', url: 'https://www.qaronline.org' },
+    ],
   },
   {
     id: 'whydah',
@@ -184,6 +232,14 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Broke loose under tow in a storm and ran aground',
     narrative:
       'Launched in 1939 by Eleanor Roosevelt, America served as the troopship USS West Point in the Second World War. Renamed many times, she was under tow to become a floating hotel in Thailand when her tow lines parted in a storm. She was driven onto the west coast of Fuerteventura and broke in two within days. For years her rusting bow stood eerily in the surf before collapsing into the sea.',
+    specs: {
+      launched: '31 Aug 1939',
+      builder: 'Newport News Shipbuilding, Virginia',
+      tonnage: '26,454 GRT',
+      lengthM: 220,
+    },
+    discovery:
+      'America never had to be found: she grounded on Playa de Garcey on the west coast of Fuerteventura, in full view of the shore. Within days the Atlantic broke her in two and the stern half sank.\n\nThe bow stood on the beach for years and became a sight for visitors. Storms wore it down, and by the late 2000s little of her still showed above the surf.',
   },
   {
     id: 'mary-rose',
@@ -205,6 +261,9 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'Alexander McKee located the wreck in 1971 after years of searching the Solent. On 11 October 1982 the hull was raised in a lifting cradle, watched live on television by an estimated 60 million people. She is now in the Mary Rose Museum in Portsmouth, with some 19,000 objects found aboard.',
     expeditionVideo: { title: 'The raising of the Mary Rose', source: 'Mary Rose Trust, 1982', searchUrl: yt('Mary Rose raising 1982 footage') },
+    links: [
+      { label: 'The ship, her crew and the raising', host: 'Mary Rose Museum, Portsmouth', url: 'https://maryrose.org' },
+    ],
   },
   {
     id: 'lusitania',
@@ -251,7 +310,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'Robert Ballard found Bismarck in 1989, about 4,700 metres down, sitting upright on the slope of an undersea volcano. Her four main gun turrets had fallen out as she capsized. James Cameron filmed her in 2002, and his surveys suggested that scuttling charges had hastened her end.',
-    expeditionVideo: { title: 'Bismarck on the seabed', source: 'Ballard expedition, 1989; James Cameron dives, 2002', searchUrl: yt('Bismarck wreck footage Ballard Cameron') },
+    expeditionVideo: { title: 'The search for the Bismarck and the ROV survey', source: 'Robert Ballard’s expedition, 1989', youtubeId: 'JIodvxM0bYc', searchUrl: yt('Bismarck wreck footage Ballard Cameron') },
   },
   {
     id: 'uss-arizona',
@@ -264,6 +323,19 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Destroyed in the attack on Pearl Harbor',
     narrative:
       'An armour-piercing bomb detonated Arizona’s forward magazine, killing 1,177 of her crew in a single moment. She rests where she sank beneath a white memorial that spans her hull. Oil still seeps from her bunkers; visitors call the drops the “black tears of the Arizona”.',
+    specs: {
+      launched: '19 Jun 1915',
+      builder: 'New York Navy Yard',
+      lengthM: 185,
+      captain: 'Capt. Franklin Van Valkenburgh, with RAdm. Isaac C. Kidd aboard',
+      aboard: 'About 1,512 crew, of whom 1,177 were killed',
+      armament: 'Twelve 14-inch guns',
+    },
+    discovery:
+      'The wreck was never lost. The Navy salvaged her guns and parts of her superstructure but left the hull, with most of the dead still inside, where she sank.\n\nThe USS Arizona Memorial over her hull was dedicated in 1962. National Park Service divers have mapped and studied the wreck since the 1980s, and survivors of the attack may choose to have their ashes placed inside her.',
+    links: [
+      { label: 'The memorial and the wreck', host: 'Pearl Harbor National Memorial (NPS)', url: 'https://www.nps.gov/perl' },
+    ],
   },
   {
     id: 'britannic',
@@ -300,6 +372,15 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Hurricane off the Carolinas',
     narrative:
       'The “Ship of Gold” was carrying passengers and tons of California gold from Panama to New York when a hurricane flooded her boilers. Women and children were transferred to a passing brig, but 425 people died. The loss of so much gold helped deepen the Panic of 1857. Recovery began in 1988, and her gold bars and coins remain famous among collectors.',
+    specs: {
+      launched: '1852, as SS George Law',
+      builder: 'William H. Webb, New York',
+      captain: 'Cdr. William Lewis Herndon',
+      aboard: 'About 578 passengers and crew',
+      cargo: 'California gold',
+    },
+    discovery:
+      'In 1988 the Columbus-America Discovery Group, led by the engineer Tommy Thompson, found the wreck about 2,200 metres down using sonar and a remotely operated vehicle. Its robotic arms lifted gold bars and coins from the seabed.\n\nYears of court battles over the gold followed, with insurers and investors. A second recovery took place in 2014.',
   },
   {
     id: 'batavia',
@@ -312,6 +393,17 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Struck Morning Reef, Houtman Abrolhos',
     narrative:
       'On her maiden voyage to Java, Batavia ran onto a reef off Western Australia. While the commander, Francisco Pelsaert, sailed an open boat to Java for help, the under-merchant Jeronimus Cornelisz seized control of the survivors and murdered more than a hundred of them. Pelsaert returned, and the mutineers were tried and executed on the islands. Part of her hull is now in the museum at Fremantle.',
+    specs: {
+      launched: '1628, Amsterdam',
+      captain: 'Skipper Ariaen Jacobsz, under Commander Francisco Pelsaert',
+      aboard: 'About 341 people',
+      cargo: 'Silver coin, trade goods and dressed sandstone blocks for a gateway at Batavia',
+    },
+    discovery:
+      'Divers found the wreck on Morning Reef in 1963. The Western Australian Museum excavated it in the 1970s and raised part of her port-side hull, together with the sandstone blocks of the gateway she was carrying.\n\nThe hull timbers and the reassembled gateway are now in the Shipwreck Galleries in Fremantle. Graves of murdered survivors have since been found on Beacon Island.',
+    links: [
+      { label: 'Her hull and the Shipwreck Galleries', host: 'Western Australian Museum', url: 'https://museum.wa.gov.au' },
+    ],
   },
   {
     id: 'endurance-wreck',
@@ -333,7 +425,10 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'In March 2022 the Endurance22 expedition of the Falklands Maritime Heritage Trust, working from the South African icebreaker S.A. Agulhas II, found Endurance 3,008 metres down in the Weddell Sea. She was about 6 km south of the position Frank Worsley had recorded in 1915.\n\nThe ship was upright and remarkably intact, with her name still clear across the stern above a five-pointed star. Unmanned submersibles filmed and scanned her but touched nothing: she is a protected monument under the Antarctic Treaty.',
-    expeditionVideo: { title: 'Endurance found at 3,008 metres', source: 'Falklands Maritime Heritage Trust, Endurance22, 2022', searchUrl: yt('Endurance22 Shackleton Endurance wreck footage Falklands Maritime Heritage Trust') },
+    expeditionVideo: { title: 'Endurance found at 3,008 metres', source: 'Falklands Maritime Heritage Trust, Endurance22, 2022', youtubeId: 'JSMn8LiFh9s', searchUrl: yt('Endurance22 Shackleton Endurance wreck footage Falklands Maritime Heritage Trust') },
+    links: [
+      { label: 'The expedition that found her', host: 'Endurance22', url: 'https://endurance22.org' },
+    ],
   },
   {
     id: 'yongala',
@@ -346,6 +441,15 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Lost in a cyclone off Cape Bowling Green',
     narrative:
       'Yongala sailed from Mackay into a cyclone. No warning could reach her because she had no wireless, and she disappeared with all 122 aboard. Her fate was unknown until 1958. The wreck is now one of the world’s great dive sites, covered in coral and visited by turtles, sea snakes and giant groupers.',
+    specs: {
+      launched: '1903',
+      builder: 'Armstrong Whitworth, Newcastle upon Tyne',
+      tonnage: '3,664 GRT',
+      captain: 'Capt. William Knight',
+      aboard: '122 passengers and crew',
+    },
+    discovery:
+      'For nearly fifty years nobody knew where Yongala lay. Divers identified the wreck in 1958 off Cape Bowling Green, south of Townsville.\n\nShe is now protected as a historic shipwreck. Divers need a permit, and may not go inside her or touch her.',
   },
   {
     id: 'uss-monitor',
@@ -369,7 +473,10 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'A Duke University team found the wreck in 1973, lying upside down about 70 metres down off Cape Hatteras. In 1975 the site became the first US National Marine Sanctuary. NOAA and the Navy raised her turret in 2002. Inside it were the remains of two sailors, and it is now conserved at the Mariners’ Museum in Newport News, Virginia.',
-    expeditionVideo: { title: 'USS Monitor and the raising of her turret', source: 'NOAA Monitor National Marine Sanctuary', searchUrl: yt('USS Monitor wreck NOAA turret recovery') },
+    expeditionVideo: { title: 'USS Monitor: ROV dive footage', source: 'NOAA Monitor National Marine Sanctuary', youtubeId: 'V2A4wTQF0ZQ', searchUrl: yt('USS Monitor wreck NOAA turret recovery') },
+    links: [
+      { label: 'The wreck and her turret', host: 'NOAA Monitor National Marine Sanctuary', url: 'https://monitor.noaa.gov' },
+    ],
   },
   {
     id: 'adventure-galley',
@@ -382,6 +489,13 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Rotting and leaking, stripped and burned in harbour',
     narrative:
       'William Kidd sailed in 1696 with a commission to hunt pirates and ended up branded one himself. By 1698 his galley was so worm-eaten that it was kept afloat only by wrapping its hull in cables. At the pirate haven of Île Sainte-Marie he stripped and burned her, then sailed on in his prize, the Quedagh Merchant. He was hanged in London in 1701.',
+    specs: {
+      tonnage: '287 tons burthen',
+      captain: 'Capt. William Kidd',
+      armament: '34 guns',
+    },
+    discovery:
+      'The wreck has not been confirmed. In 2000 the explorer Barry Clifford announced that he had found her remains in the harbour of Île Sainte-Marie, among other wrecks.\n\nIn 2015 he raised what he said was a bar of Kidd’s silver. A UNESCO team sent to examine it reported that the bar was mostly lead, and that the site was a broken part of the port’s structure, not a ship.',
     isPirate: true,
   },
   {
@@ -395,6 +509,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Driven ashore by a storm off Al Hallaniyah, Oman',
     narrative:
       'Commanded by da Gama’s uncle Vicente Sodré, the Esmeralda stayed in the Arabian Sea to raid shipping. The captains anchored in an exposed bay against local advice and were caught by a storm. Found in 1998 and excavated with Oman’s Ministry of Heritage, she is the oldest European wreck of the Age of Discovery yet found. Among the finds was a rare bronze ship’s bell and an astrolabe disc.',
+    specs: {
+      captain: 'Vicente Sodré',
+    },
+    discovery:
+      'Blue Water Recoveries, led by David Mearns, found the site in 1998 off Al Hallaniyah. With Oman’s Ministry of Heritage and Culture it excavated the wreck from 2013 to 2015.\n\nThe finds included a bronze bell, an Indio coin minted for King Manuel I, and a bronze disc. In 2016 laser scanning showed that the disc was an astrolabe. It is the oldest ship’s astrolabe yet found.',
   },
   {
     id: 'thistlegorm',
@@ -407,6 +526,17 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Bombed by German aircraft while at anchor',
     narrative:
       'Waiting at anchor in the Strait of Gubal with supplies for the Eighth Army, Thistlegorm was hit by bombs from two Heinkel He 111s, which set off ammunition in her hold. Jacques Cousteau rediscovered her in the 1950s. Her holds still carry motorbikes, trucks, rifles and boots, making her one of the most famous wreck dives in the Red Sea.',
+    specs: {
+      launched: '1940',
+      builder: 'Joseph L. Thompson & Sons, Sunderland',
+      tonnage: '4,898 GRT',
+      lengthM: 126,
+      captain: 'Capt. William Ellis',
+      cargo: 'Trucks, motorcycles, rifles, ammunition, boots and two railway locomotives',
+      armament: 'A 4.7-inch gun and an anti-aircraft gun at the stern',
+    },
+    discovery:
+      'Jacques Cousteau’s team found her in the 1950s and dived from the Calypso, raising items including a motorcycle and the captain’s safe.\n\nThe site was then largely forgotten until the early 1990s, when Red Sea dive boats began visiting it again. It quickly became one of the most-dived wrecks in the world.',
   },
   {
     id: 'antikythera',
@@ -420,6 +550,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Lost off the island of Antikythera, probably in a storm',
     narrative:
       'Sponge divers sheltering from a storm in 1900 found bronze and marble statues on the seabed. Among the finds was a corroded lump of bronze gears: the Antikythera Mechanism, an astronomical calculator that could predict eclipses and planetary positions. Nothing as complex is known again for over a thousand years.',
+    specs: {
+      cargo: 'Bronze and marble statues, glassware, amphorae and the Antikythera Mechanism',
+    },
+    discovery:
+      'In 1900 sponge divers from Symi, sheltering from a storm, found the wreck. The Greek government and navy then salvaged it until 1901, one of the first underwater archaeology projects. Jacques Cousteau returned in 1953 and again in 1976.\n\nSince 2012 the Return to Antikythera project, run with the Greek Ephorate of Underwater Antiquities, has mapped the site with modern diving and robotics. In 2016 it found a human skeleton among the wreckage.',
   },
   {
     id: 'golden-fleece',
@@ -432,6 +567,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     cause: 'Sunk in battle with two Royal Navy frigates in Samaná Bay',
     narrative:
       'Joseph Bannister was a respected merchant captain who turned pirate. He careened the Golden Fleece in Samaná Bay, Hispaniola, and mounted her guns ashore to fight off HMS Drake and HMS Falcon in a two-day battle. The ship was sunk, but Bannister escaped, only to be caught later and hanged from a yardarm off Port Royal. Archaeologists identified the wreck in 2009.',
+    specs: {
+      captain: 'Joseph Bannister',
+    },
+    discovery:
+      'In 2009 archaeologists identified the wreck in Samaná Bay, at the spot where the ship was careened and fought her last battle.',
     isPirate: true,
   },
   {
@@ -1182,4 +1322,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery: 'Sponge diver Andreas Cariolou found the wreck in 1965. Michael Katzev’s team excavated it in 1968–69 and reassembled the hull, which is now displayed in Kyrenia Castle. Full-size replicas, Kyrenia II and Kyrenia Liberty, have sailed the Aegean to test how she handled.',
   },
+  // The twentieth-century and age-of-sail additions, kept in their own files.
+  ...SHIPWRECKS_MODERN,
+  ...SHIPWRECKS_HISTORIC,
 ]
