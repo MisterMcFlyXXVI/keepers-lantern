@@ -44,7 +44,8 @@ export const PIRATE_ERAS: { id: PirateEra; label: string; short: string; years?:
   { id: 'golden', label: '1700–1730 Golden Age', short: 'Golden Age', years: [1700, 1730], chapter: 'golden-age' },
   { id: 'round', label: 'Indian Ocean Pirate Round', short: 'Pirate Round', years: [1690, 1730], chapter: 'pirate-round' },
   { id: 'barbary', label: 'Barbary Corsairs', short: 'Barbary', years: [1500, 1830], chapter: 'barbary' },
-  { id: 'eastern', label: '1790–1820 Eastern Seas', short: 'Eastern Seas', years: [1790, 1820], chapter: 'eastern-seas' },
+  // Matching wrecks by years keeps 1790–1820; the chapter now runs from the Wokou to the 1840s.
+  { id: 'eastern', label: 'Eastern Seas & Wokou', short: 'Eastern Seas', years: [1790, 1820], chapter: 'eastern-seas' },
 ]
 
 export function inPirateEra(years: [number, number] | undefined, era: PirateEra): boolean {

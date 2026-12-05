@@ -1,3 +1,5 @@
+import { SHIPWRECKS_HISTORIC } from './shipwrecksHistoric'
+import { SHIPWRECKS_MODERN } from './shipwrecksModern'
 import type { Shipwreck } from './types'
 
 /** A YouTube search for expedition footage, used where no single video ID has been confirmed. */
@@ -1320,4 +1322,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery: 'Sponge diver Andreas Cariolou found the wreck in 1965. Michael Katzev’s team excavated it in 1968–69 and reassembled the hull, which is now displayed in Kyrenia Castle. Full-size replicas, Kyrenia II and Kyrenia Liberty, have sailed the Aegean to test how she handled.',
   },
+  // The twentieth-century and age-of-sail additions, kept in their own files.
+  ...SHIPWRECKS_MODERN,
+  ...SHIPWRECKS_HISTORIC,
 ]

@@ -1,3 +1,4 @@
+import { PIRATE_SITES_MORE } from './piratesMore'
 import { SHIPWRECKS } from './shipwrecks'
 import type { PirateChapter, PirateSite } from './types'
 
@@ -110,6 +111,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 32.75,
     lon: -79.87,
     figures: 'Blackbeard, Stede Bonnet',
+    flagship: 'Queen Anne’s Revenge, about 40 guns',
     narrative:
       'For about a week Blackbeard’s squadron sealed off the harbour of Charleston, one of the richest ports in the colonies. He seized ships and hostages and demanded a ransom: not gold, but a chest of medicines.',
   },
@@ -123,6 +125,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 9.006,
     lon: -79.485,
     figures: 'Henry Morgan',
+    flagship: 'Satisfaction, lost on the reef at the mouth of the Chagres',
     narrative:
       'Morgan led some 1,400 buccaneers across the Isthmus. Half-starved, they routed the Spanish defenders outside the city, which then burned for weeks. Much of the treasure had already been shipped away. Because the raid broke a peace treaty, Morgan was arrested and sent to London, but he came home knighted as Lieutenant Governor of Jamaica.',
   },
@@ -136,6 +139,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 10.65,
     lon: -71.6,
     figures: 'Henry Morgan, Admiral Alonso del Campo',
+    flagship: 'The Spanish flagship Magdalena, destroyed by Morgan’s fireship',
     narrative:
       'Caught inside Lake Maracaibo by a Spanish squadron blocking the narrow exit, Morgan sent a fireship disguised as a warship among them, with logs dressed as crew. Then he faked a landing to draw the fort’s guns inland and slipped out past it by night with his plunder.',
   },
@@ -258,6 +262,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 18.27,
     lon: -78.35,
     figures: 'Jack Rackham, Anne Bonny, Mary Read, Capt. Jonathan Barnet',
+    flagship: 'William, a sloop Rackham stole from Nassau harbour',
     narrative:
       'Pirate hunter Jonathan Barnet surprised Rackham’s sloop off Negril Point while the crew were drinking. Accounts say only Bonny and Read stood and fought. Rackham was hanged at Port Royal. Both women avoided execution by declaring they were pregnant; Read died in prison.',
   },
@@ -272,6 +277,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lon: -72.1,
     figures: 'William Kidd, John Gardiner',
     chapter: 'pirate-round',
+    flagship: 'Antonio, a sloop bought in the Caribbean',
     narrative:
       'Sailing home to clear his name, Kidd buried a cache of gold, silver and jewels on Gardiners Island off Long Island, with the owner’s permission. It is the only confirmed buried pirate treasure. Lord Bellomont seized it as evidence for Kidd’s trial, which only fed the legend of treasure still hidden elsewhere.',
   },
@@ -314,6 +320,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lon: 144.79,
     figures: 'The Nao de China; Thomas Cavendish, Woodes Rogers and George Anson, who each took one',
     routeStyle: 'treasure',
+    flagship: 'Nuestra Señora de Covadonga, taken by Anson’s Centurion in 1743',
     narrative:
       'Once or twice a year a great galleon left Acapulco with Mexican silver and ran west on the trade winds, calling at Guam, to Manila, where Chinese junks waited with silk and porcelain. The westbound passage was the easy one, about three months. For 250 years this was the thread that tied the Americas to Asia, and only four galleons were ever taken by enemies, among them the Santa Ana by Cavendish in 1587.',
     path: [
@@ -382,6 +389,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 18.07,
     lon: -73.64,
     figures: 'Henry Morgan and his captains',
+    flagship: 'HMS Oxford, a 34-gun frigate lent to Morgan by the Jamaica government',
     narrative:
       'Morgan gathered his captains aboard his flagship, the frigate Oxford, to plan a raid on Cartagena. During the drinking that followed, sparks reached the powder magazine and the ship blew apart. More than 200 men died; Morgan, at the head of the table, was thrown clear and survived. He turned instead to Maracaibo.',
   },
@@ -475,6 +483,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: -33.64,
     lon: -78.83,
     figures: 'Alexander Selkirk, William Dampier, Woodes Rogers',
+    flagship: 'Cinque Ports, from which Selkirk was put ashore; Duke and Duchess, which took him off',
     narrative:
       'Buccaneers and privateers watered at this lonely Pacific island for decades. In 1704 the sailing master Alexander Selkirk, sure his leaky ship was doomed, asked to be left here. He was right: the Cinque Ports sank. Selkirk lived alone for four years and four months until Woodes Rogers’ privateers took him off in 1709. His story became Robinson Crusoe.',
   },
@@ -488,6 +497,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 35.47,
     lon: -76.81,
     figures: 'Edward Teach (Blackbeard), Governor Charles Eden',
+    flagship: 'Adventure, a sloop',
     narrative:
       'After losing the Queen Anne’s Revenge, Blackbeard sailed up Pamlico Sound to the colony’s small capital and accepted the King’s pardon from Governor Eden. He is said to have married there, and he was soon trading in stolen goods again. His presence so alarmed neighbouring Virginia that its governor sent the expedition that killed him at Ocracoke.',
   },
@@ -515,6 +525,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 1.64,
     lon: 7.42,
     figures: 'Howell Davis, Bartholomew Roberts',
+    flagship: 'Royal Rover',
     narrative:
       'The Welsh pirate Howell Davis talked his way into the Portuguese island’s harbour posing as a pirate hunter, planning to kidnap the governor. The Portuguese saw through it and ambushed his landing party; Davis was shot dead. The crew elected a recently captured mate, Bartholomew Roberts, as captain. He returned to avenge Davis and burn the town.',
   },
@@ -541,6 +552,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 6.33,
     lon: 2.08,
     figures: 'Bartholomew Roberts',
+    flagship: 'Royal Fortune, about 40 guns',
     narrative:
       'At the slaving port of Ouidah, Roberts found eleven ships at anchor and demanded ransom for each. One captain refused; the pirates set his ship, the Porcupine, on fire with some eighty enslaved Africans chained below, few of whom escaped. HMS Swallow, already hunting Roberts, followed his trail south to Cape Lopez.',
   },
@@ -554,6 +566,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 5.104,
     lon: -1.241,
     figures: 'Bartholomew Roberts’ crew; Capt. Chaloner Ogle',
+    flagship: 'HMS Swallow, Capt. Chaloner Ogle, which took Roberts’s ships',
     narrative:
       'After Cape Lopez, the 272 survivors of Roberts’ crews were tried at the Royal African Company’s castle in the largest pirate trial of the age. Fifty-two were hanged on the shore below the walls; others were sent to the mines or the plantations. Seventy-odd Black crewmen were sold into slavery.',
   },
@@ -584,6 +597,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 12.65,
     lon: 43.42,
     figures: 'Henry Every, Thomas Tew, William Want',
+    flagship: 'Fancy, about 46 guns',
     narrative:
       'The Round ended at the narrow mouth of the Red Sea, where every Mughal pilgrim ship returning from Mocha had to pass. In August 1695 six pirate ships gathered at Perim island to wait for the convoy. Tew was killed attacking the Fath Mahmamadi; Every’s Fancy went on to catch the Ganj-i-Sawai.',
   },
@@ -597,6 +611,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: -12.2,
     lon: 44.4,
     figures: 'Henry Every, East India Company captains',
+    flagship: 'Fancy, about 46 guns',
     narrative:
       'Company ships and pirates alike stopped at this Comoros island for water, fruit and cattle. Here, in early 1695, Every left a letter for English captains promising he had never harmed an English ship, and giving a signal by which they could recognise him. It did not save him from becoming the most wanted man in the world.',
   },
@@ -610,6 +625,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: -20.87,
     lon: 55.45,
     figures: 'Olivier Levasseur (La Buse), John Taylor, the Viceroy of Goa',
+    flagship: 'Victory (La Buse) and Cassandra (Taylor)',
     narrative:
       'Storm-damaged and at anchor off Réunion, the Portuguese great ship was taken almost without a fight, with the returning Viceroy of Goa aboard. The haul in diamonds, gold and church treasure was one of the richest of all time. Levasseur was hanged on Réunion in 1730; the legend says he threw a coded map of his hoard into the crowd.',
   },
@@ -812,6 +828,7 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 32.9,
     lon: 13.18,
     figures: 'Lt. Stephen Decatur, Pasha Yusuf Karamanli',
+    flagship: 'USS Philadelphia, burned in harbour by Decatur from the ketch Intrepid',
     narrative:
       'When the US refused tribute to Tripoli, war followed. The frigate Philadelphia ran aground and was captured with her crew. Decatur sailed a captured ketch into the harbour by night, boarded the frigate, set her on fire and escaped under the guns of the forts without losing a man. Nelson is said to have called it the most daring act of the age.',
   },
@@ -976,9 +993,12 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 22.2,
     lon: 113.55,
     figures: 'Richard Glasspoole, Zheng Yi Sao, Zhang Bao',
+    flagship: 'Marquis of Ely, East India Company ship',
     narrative:
       'In September 1809 Richard Glasspoole, an officer of the East India Company ship Marquis of Ely, was rowing to Macau when the boat was seized by the Red Flag Fleet. He spent eleven weeks as a prisoner while the fleet raided villages along the Pearl River delta.\n\nHis written account, published after the East India Company paid his ransom, is one of the few eyewitness descriptions of the fleet at the height of its power under Zheng Yi Sao and Zhang Bao.',
   },
+  // More of the encyclopedia, kept in its own file.
+  ...PIRATE_SITES_MORE,
 ]
 
 export const PIRATE_WRECK_IDS = new Set(SHIPWRECKS.filter((w) => w.isPirate).map((w) => w.id))
@@ -989,9 +1009,9 @@ export const PIRATE_CHAPTER_LABEL: Record<PirateChapter, string> = {
   'golden-age': '1700–1730 Golden Age',
   'pirate-round': 'Indian Ocean Pirate Round',
   barbary: 'Barbary Corsairs',
-  'eastern-seas': '1790–1820 Eastern Seas',
+  'eastern-seas': 'Eastern Seas & Wokou',
   'treasure-lanes': 'Treasure Lanes',
-  'gulf-privateers': 'Gulf Privateers',
+  'gulf-privateers': 'Last Privateers & Pirates',
 }
 
 /** The encyclopedia chapter an entry belongs to: its own, or one told from its sea and years. */

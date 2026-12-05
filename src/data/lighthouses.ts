@@ -1,3 +1,5 @@
+import { LIGHTHOUSES_NORTH } from './lighthousesNorth'
+import { LIGHTHOUSES_SOUTH } from './lighthousesSouth'
 import type { Lighthouse } from './types'
 
 /**
@@ -903,4 +905,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     wreckLore:
       'Before the light was built, ships making for Honolulu came on Oʻahu’s rocky east coast in the dark. The great lens made the light visible far out to sea.',
   },
+  // The southern and northern additions, kept in their own files.
+  ...LIGHTHOUSES_SOUTH,
+  ...LIGHTHOUSES_NORTH,
 ]

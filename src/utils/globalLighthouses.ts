@@ -4,7 +4,7 @@ import { haversineNm } from './crossovers'
 
 /**
  * All World Lighthouses: every lighthouse and major light OpenStreetMap knows,
- * fetched for the coast in view. The 61 hand-written Featured Historic Beacons
+ * fetched for the coast in view. The hand-written Featured Historic Beacons
  * stay as brass pins; OSM lights within a kilometre and a half of one are left
  * out so a famous light never appears twice.
  */
