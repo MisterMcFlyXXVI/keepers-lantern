@@ -282,6 +282,7 @@ function AtlasProgressCard() {
     ['Wrecks', p.wrecks],
     ['Pirate Sites', p.pirates],
     ['Voyage Legs', p.legs],
+    ['Battles, Straits & Observatories', p.maritime],
   ]
   return (
     <section aria-label="Atlas Progress" className="kl-plate-frame flex flex-col gap-2 px-3 py-2.5">
@@ -311,7 +312,7 @@ function AtlasProgressCard() {
           </>
         )}
       </p>
-      <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+      <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
         {rows.map(([label, [n, of]]) => (
           <span key={label} className="h-1.5 overflow-hidden rounded-full bg-accent-soft">
             <span className="block h-full rounded-full bg-[#B08A47]" style={{ width: `${of ? (100 * n) / of : 0}%` }} />

@@ -5,6 +5,8 @@ export type Selection =
   | { kind: 'lighthouse'; id: string }
   | { kind: 'wreck'; id: string }
   | { kind: 'pirate'; id: string }
+  /** A naval battle, strait or canal, or observatory (data/maritimeLandmarks). */
+  | { kind: 'maritime'; id: string }
   | { kind: 'waypoint'; voyageId: string; index: number }
   | { kind: 'stream'; id: string }
   /** A live (or simulated) vessel; lng/lat is the fix when it was selected. */
@@ -76,6 +78,10 @@ export interface AtlasLayerState {
   osmIslands: boolean
   /** Coastal forts, harbours, locks, lightships, reefs and straits from OpenStreetMap (zoom 7+). */
   landmarks: boolean
+  /** The curated maritime history layers. */
+  battles: boolean
+  straits: boolean
+  observatories: boolean
   /** Voyage id → shown on the globe. */
   voyages: Record<string, boolean>
 }

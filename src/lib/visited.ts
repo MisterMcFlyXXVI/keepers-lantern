@@ -1,4 +1,5 @@
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { MARITIME_LANDMARKS } from '../data/maritimeLandmarks'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
@@ -31,6 +32,7 @@ export function visitKey(s: Selection | null): string | null {
     case 'wreck':
     case 'pirate':
     case 'waypoint':
+    case 'maritime':
       return selectionKey(s)
     case 'osm':
       return s.layer === 'landmark' ? `osm:${s.id}` : null
@@ -77,6 +79,8 @@ export interface AtlasProgress {
   wrecks: [number, number]
   pirates: [number, number]
   legs: [number, number]
+  /** Naval battles, straits and canals, and observatories. */
+  maritime: [number, number]
   /** Landmarks have no fixed total: they are streamed from OpenStreetMap. */
   landmarks: number
 }
@@ -89,6 +93,7 @@ export function atlasProgress(log: VisitedLog): AtlasProgress {
     wrecks: [SHIPWRECKS.filter((w) => has(`wreck:${w.id}`)).length, SHIPWRECKS.length],
     pirates: [PIRATE_SITES.filter((p) => has(`pirate:${p.id}`)).length, PIRATE_SITES.length],
     legs: [keys.filter((k) => k.startsWith('waypoint:')).length, VOYAGE_LEGS],
+    maritime: [MARITIME_LANDMARKS.filter((m) => has(`maritime:${m.id}`)).length, MARITIME_LANDMARKS.length],
     landmarks: keys.filter((k) => k.startsWith('osm:')).length,
   }
 }

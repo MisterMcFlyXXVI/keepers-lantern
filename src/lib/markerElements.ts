@@ -106,3 +106,46 @@ export function streamPin(name: string, onActivate: () => void) {
   el.innerHTML = STREAM_SVG + '<span class="kl-stream-pulse"></span>'
   return el
 }
+
+/** Naval battle: a brass lozenge with crossed cannons' smoke and two crossed swords. */
+const BATTLE_SVG = `
+<svg class="kl-maritime-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M16 1.8 30.2 16 16 30.2 1.8 16z" fill="var(--kl-wreck-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.4" stroke-linejoin="round"/>
+  <g fill="none" stroke="var(--kl-maritime-ink)" stroke-width="1.6" stroke-linecap="round">
+    <path d="M10 22 21.5 10.5M22 22 10.5 10.5"/>
+    <path d="M9 19.6l3.4 3.4M23 19.6l-3.4 3.4"/>
+  </g>
+  <circle cx="16" cy="16" r="1.3" fill="var(--kl-pin-brass)"/>
+</svg>`
+
+/** Strait or canal: two shores with a channel and a ship's arrow through it. */
+const STRAIT_SVG = `
+<svg class="kl-maritime-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <rect x="2" y="2" width="28" height="28" rx="8" fill="var(--kl-wreck-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.4"/>
+  <g fill="none" stroke="var(--kl-maritime-ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 9.5c3 0 5 1.8 7 4.5M26 9.5c-3 0-5 1.8-7 4.5" opacity=".7"/>
+    <path d="M6 22.5c3 0 5-1.8 7-4.5M26 22.5c-3 0-5-1.8-7-4.5" opacity=".7"/>
+    <path d="M8.5 16h14M19 12.8l3.5 3.2-3.5 3.2"/>
+  </g>
+</svg>`
+
+/** Observatory: a domed building with its meridian slit open. */
+const OBSERVATORY_SVG = `
+<svg class="kl-maritime-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <circle cx="16" cy="16" r="14.2" fill="var(--kl-wreck-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.4"/>
+  <g fill="none" stroke="var(--kl-maritime-ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8.5 17.5a7.5 7.5 0 0 1 15 0z"/>
+    <path d="M16 10v7.5" stroke="var(--kl-pin-brass)" stroke-width="1.8"/>
+    <path d="M9.5 17.5v5h13v-5M7.5 22.5h17"/>
+  </g>
+  <circle cx="23.5" cy="8.5" r="1" fill="var(--kl-pin-brass)"/>
+</svg>`
+
+const MARITIME_PIN = { battle: ['Naval battle', BATTLE_SVG], strait: ['Strait or canal', STRAIT_SVG], observatory: ['Observatory', OBSERVATORY_SVG] } as const
+
+export function maritimePin(name: string, category: keyof typeof MARITIME_PIN, onActivate: () => void) {
+  const [what, svg] = MARITIME_PIN[category]
+  const el = baseButton(`kl-pin-maritime kl-pin-${category}`, `${what}: ${name}`, onActivate)
+  el.innerHTML = svg
+  return el
+}

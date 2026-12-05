@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { MARITIME_CATEGORY_LABEL, findMaritime } from '../data/maritimeLandmarks'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
@@ -7,7 +8,7 @@ import type { PirateKind, Waypoint, WreckSpecs } from '../data/types'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint } from '../lib/curves'
 import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '../lib/format'
-import { lightAnimation, parseCharacter } from '../lib/lightCharacter'
+import { lightAnimation, lightParts, parseCharacter } from '../lib/lightCharacter'
 import { describeLight, sunFrom } from '../lib/terminator'
 import { vesselStore, type Vessel } from '../lib/vessels'
 import { KeeperNote } from './ReaderTools'
@@ -115,22 +116,30 @@ function Position({ lat, lon, approx }: { lat: number; lon: number; approx?: boo
 /** A tiny lamp that flashes in the light's real rhythm. */
 function LiveLamp({ character }: { character: string }) {
   const pattern = parseCharacter(character)
+  const parts = lightParts(character)
   return (
-    <div className="flex items-center gap-4 rounded-lg border border-hairline px-3 py-3">
-      <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#05080E] ring-1 ring-line">
-        <span
-          className="absolute inset-1 rounded-full"
-          style={{
-            background: 'radial-gradient(circle, currentColor 0 22%, transparent 70%)',
-            animation: lightAnimation(character),
-            color: pattern.color,
-          }}
-        />
-      </span>
-      <span className="flex flex-col gap-0.5">
-        <span className="font-mono text-[1.05rem] font-medium text-ink">{character}</span>
-        <span className="font-serif text-[0.9rem] italic text-muted">{pattern.description}</span>
-      </span>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-4 rounded-lg border border-hairline px-3 py-3">
+        <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#05080E] ring-1 ring-line">
+          <span
+            className="absolute inset-1 rounded-full"
+            style={{
+              background: 'radial-gradient(circle, currentColor 0 22%, transparent 70%)',
+              animation: lightAnimation(character),
+              color: pattern.color,
+            }}
+          />
+        </span>
+        <span className="flex flex-col gap-0.5">
+          <span className="font-mono text-[1.05rem] font-medium text-ink">{character}</span>
+          <span className="font-serif text-[0.9rem] italic text-muted">{pattern.description}</span>
+        </span>
+      </div>
+      <div className="grid grid-cols-3 gap-2" aria-label="Light characteristic">
+        <Readout label="Character" value={parts.kind ?? '—'} />
+        <Readout label="Period" value={parts.period ?? '—'} />
+        <Readout label="Colour" value={parts.colour ?? '—'} />
+      </div>
     </div>
   )
 }
@@ -237,7 +246,7 @@ function WreckReading({ id }: { id: string }) {
       <MediaGallery query={galleryFor({ kind: 'wreck', id: w.id })} />
       <Chapter numeral="I." title="The Loss">{w.narrative}</Chapter>
       {w.discovery && <Chapter numeral="II." title="The Discovery">{w.discovery}</Chapter>}
-      {w.expeditionVideo && <WreckVideoCard video={w.expeditionVideo} name={w.name} />}
+      {w.expeditionVideo && <WreckVideoCard key={w.id} video={w.expeditionVideo} name={w.name} />}
       {w.links && <CuratedLinks links={w.links} />}
       <Position lat={w.lat} lon={w.lon} approx={w.approx} />
     </article>
@@ -269,9 +278,42 @@ function PirateReading({ id }: { id: string }) {
         </div>
       )}
       <Chapter numeral="I." title="The Account">{p.narrative}</Chapter>
-      {p.expeditionVideo && <WreckVideoCard video={p.expeditionVideo} name={p.name} />}
+      {p.expeditionVideo && <WreckVideoCard key={p.id} video={p.expeditionVideo} name={p.name} />}
       <MediaGallery query={galleryFor({ kind: 'pirate', id: p.id })} />
       <Position lat={p.lat} lon={p.lon} />
+    </article>
+  )
+}
+
+/** A naval battle, a strait or canal, or an observatory (data/maritimeLandmarks). */
+function MaritimeReading({ id }: { id: string }) {
+  const m = findMaritime(id)
+  if (!m) return null
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={`${MARITIME_CATEGORY_LABEL[m.category]} · ${m.place}`} title={m.name} lede={m.lede} />
+      <div className="rounded-lg border border-hairline px-3 py-2.5">
+        <span className="kl-eyebrow">{m.dateWhat}</span>
+        <p className="mt-1 font-mono text-[1rem] text-ink">{m.date}</p>
+      </div>
+      <dl className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
+        {m.facts.map((f) => (
+          <div key={f.label} className="flex flex-col gap-0.5 px-3 py-2.5">
+            <dt className="kl-eyebrow">{f.label}</dt>
+            <dd className="font-serif text-[1rem] leading-snug text-ink">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <MediaGallery query={galleryFor({ kind: 'maritime', id: m.id })} />
+      <Chapter numeral="I." title={m.category === 'battle' ? 'The Battle' : m.category === 'strait' ? 'The Passage' : 'The Observatory'}>
+        {m.story}
+      </Chapter>
+      {m.weather && (
+        <Chapter numeral="II." title="Wind & Weather">
+          {m.weather}
+        </Chapter>
+      )}
+      <Position lat={m.lat} lon={m.lon} approx={m.approx} />
     </article>
   )
 }
@@ -494,6 +536,7 @@ const KIND_GLYPH: Record<CrossoverKind, string> = {
   lighthouse: '✦',
   wreck: '⚓',
   pirate: '☠',
+  maritime: '⚔',
   waypoint: '◈',
   stream: '◉',
   ship: '▲',
@@ -847,6 +890,8 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
       return <WreckReading id={selection.id} />
     case 'pirate':
       return <PirateReading id={selection.id} />
+    case 'maritime':
+      return <MaritimeReading id={selection.id} />
     case 'waypoint':
       return <VoyageReading voyageId={selection.voyageId} index={selection.index} onSelect={onSelect} />
     case 'stream':
@@ -900,11 +945,11 @@ function ChartedStamp({ selection }: { selection: Selection }) {
     <div className="pointer-events-none flex justify-end">
       <span
         role="note"
-        aria-label={before ? `Charted: explored on ${date}` : 'Newly charted: added to your Atlas Progress'}
+        aria-label={before ? `Explored on ${date}` : 'Newly explored: added to your Atlas Progress'}
         className="kl-stamp inline-flex -rotate-3 items-center gap-1.5 rounded-md border-2 border-double px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.16em]"
       >
         <span aria-hidden="true">✦</span>
-        {before ? `Charted · ${date}` : 'Newly charted'}
+        {before ? `Explored · ${date}` : 'Newly explored'}
       </span>
     </div>
   )

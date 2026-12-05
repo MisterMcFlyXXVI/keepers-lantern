@@ -1,4 +1,5 @@
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { MARITIME_LANDMARKS } from '../data/maritimeLandmarks'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import type { Selection } from '../state'
@@ -7,7 +8,7 @@ import { visitKey, visited } from './visited'
 
 /**
  * "Surprise Me": a random place the reader has not yet explored. The pool is
- * every featured lighthouse, wreck and pirate site (sea routes excepted: they
+ * every featured lighthouse, wreck, pirate site, battle, strait and observatory (sea routes excepted: they
  * have no single place to land), plus any nautical landmarks already loaded
  * from OpenStreetMap. Once everything has been explored, any place will do.
  */
@@ -23,6 +24,7 @@ export function surprisePick(random: () => number = Math.random, avoid?: string 
     ...LIGHTHOUSES.map((l) => ({ selection: { kind: 'lighthouse', id: l.id } as Selection, zoom: 8 })),
     ...SHIPWRECKS.map((w) => ({ selection: { kind: 'wreck', id: w.id } as Selection, zoom: 7 })),
     ...PIRATE_SITES.filter((p) => !p.path).map((p) => ({ selection: { kind: 'pirate', id: p.id } as Selection, zoom: 7 })),
+    ...MARITIME_LANDMARKS.map((m) => ({ selection: { kind: 'maritime', id: m.id } as Selection, zoom: m.category === 'observatory' ? 11 : 7 })),
     ...worldLandmarks.features().map((f) => ({
       selection: { kind: 'osm', layer: 'landmark', id: f.id, lng: f.lon, lat: f.lat, name: f.name, tags: f.tags } as Selection,
       zoom: 11,

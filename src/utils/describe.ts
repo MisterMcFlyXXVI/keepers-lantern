@@ -1,6 +1,7 @@
 import { landmarkSubtitle } from './globalNauticalLandmarks'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream } from '../data/livestreams'
+import { MARITIME_CATEGORY_LABEL, findMaritime } from '../data/maritimeLandmarks'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
@@ -27,6 +28,10 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
     case 'pirate': {
       const p = PIRATE_SITES.find((x) => x.id === s.id)
       return { title: p?.name ?? 'Pirate history', subtitle: p ? `Pirate history · ${p.era}` : 'Pirate history' }
+    }
+    case 'maritime': {
+      const m = findMaritime(s.id)
+      return { title: m?.name ?? 'Maritime history', subtitle: m ? `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` : 'Maritime history' }
     }
     case 'waypoint': {
       const v = VOYAGES.find((x) => x.id === s.voyageId)

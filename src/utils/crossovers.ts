@@ -1,5 +1,6 @@
 import type { HistoricChart } from '../data/historicCharts'
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, findMaritime } from '../data/maritimeLandmarks'
 import { LIVESTREAMS } from '../data/livestreams'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
@@ -45,7 +46,7 @@ export function bearingDeg(a: GeoPoint, b: GeoPoint): number {
   return (deg(Math.atan2(y, x)) + 360) % 360
 }
 
-export type CrossoverKind = 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream' | 'ship' | 'landmark'
+export type CrossoverKind = 'lighthouse' | 'wreck' | 'pirate' | 'maritime' | 'waypoint' | 'stream' | 'ship' | 'landmark'
 
 export interface Crossover {
   key: string
@@ -93,6 +94,10 @@ export function selectionPosition(s: Selection, vessels?: (id: string) => Vessel
       const p = PIRATE_SITES.find((x) => x.id === s.id)
       return p ? { lat: p.lat, lon: p.lon } : null
     }
+    case 'maritime': {
+      const m = findMaritime(s.id)
+      return m ? { lat: m.lat, lon: m.lon } : null
+    }
     case 'waypoint': {
       const v = VOYAGES.find((x) => x.id === s.voyageId)
       const wp = v?.route.filter(isWaypoint)[s.index]
@@ -137,7 +142,7 @@ export function distanceToBoundsNm(p: GeoPoint, [w, s, e, n]: [number, number, n
   return haversineNm(p, { lat, lon })
 }
 
-const KIND_ORDER: CrossoverKind[] = ['lighthouse', 'wreck', 'pirate', 'waypoint', 'landmark', 'stream', 'ship']
+const KIND_ORDER: CrossoverKind[] = ['lighthouse', 'wreck', 'pirate', 'maritime', 'waypoint', 'landmark', 'stream', 'ship']
 const PIRATE_KIND: Record<string, string> = {
   haven: 'Pirate haven',
   battle: 'Pirate battle',
@@ -185,6 +190,9 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
     // A route crosses over wherever any part of its course passes close by.
     const at = p.path ? nearestOnPath(origin, p.path).point : { lat: p.lat, lon: p.lon }
     consider({ key, kind: 'pirate', selection: { kind: 'pirate', id: p.id }, title: p.name, subtitle: `${PIRATE_KIND[p.kind] ?? 'Pirate history'} · ${p.era}`, ...at })
+  }
+  for (const m of MARITIME_LANDMARKS) {
+    consider({ key: `maritime:${m.id}`, kind: 'maritime', selection: { kind: 'maritime', id: m.id }, title: m.name, subtitle: `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`, lat: m.lat, lon: m.lon })
   }
   for (const v of VOYAGES) {
     v.route.filter(isWaypoint).forEach((wp, i) => {

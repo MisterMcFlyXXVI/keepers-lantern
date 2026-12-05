@@ -79,6 +79,7 @@ function isSelection(v: unknown): v is Selection {
     case 'wreck':
     case 'pirate':
     case 'stream':
+    case 'maritime':
       return typeof s.id === 'string'
     default:
       return false
@@ -130,6 +131,8 @@ export function categoryFor(s: Selection): TreasureCategory {
       return 'voyage'
     case 'stream':
       return 'stream'
+    case 'maritime':
+      return 'landmark'
     case 'ship':
       return 'vessel'
     case 'osm':

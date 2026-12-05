@@ -11,7 +11,7 @@ import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { ChartSuggestion } from './components/ChartSuggestion'
 import { WelcomeCard } from './components/WelcomeCard'
-import { DesktopControlBar, MobileControlBar, type AtlasControls } from './components/ControlBar'
+import { DesktopControlBar, MobileControlBar, type AtlasControls, type DiscoverStatus } from './components/ControlBar'
 import { Globe, type LngLat } from './components/Globe'
 import { LiveShipsLayer, type ShipStatus } from './components/LiveShipsLayer'
 import { ReadingContent } from './components/ReadingContent'
@@ -23,10 +23,10 @@ import { SavedTreasures } from './components/SavedTreasures'
 import type { SearchPick } from './components/GlobalSearch'
 import { setViewGetter, type Treasure } from './lib/treasures'
 import { Spyglass } from './components/Spyglass'
-import { HISTORIC_CHARTS } from './data/historicCharts'
+import { HISTORIC_CHARTS, allmapsChart, type HistoricChart } from './data/historicCharts'
 import { VOYAGES } from './data/voyages'
 import { useMediaQuery } from './hooks/useMediaQuery'
-import { fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
+import { discoverAllmaps, fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
 import { checkChart, type ChartHealth } from './lib/chartHealth'
 import { dismissWelcome } from './lib/welcome'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
@@ -94,6 +94,9 @@ export default function App() {
     wreckHeatmap: false,
     osmIslands: false,
     landmarks: true,
+    battles: true,
+    straits: true,
+    observatories: true,
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
   const [pirateMode, setPirateModeRaw] = useState(false)
@@ -107,6 +110,10 @@ export default function App() {
   const [allmapsMeta, setAllmapsMeta] = useState<Record<string, AllmapsMeta>>({})
   const [chartHealth, setChartHealth] = useState<Record<string, ChartHealth>>({})
   const [chartTrouble, setChartTrouble] = useState<string | null>(null)
+  // Charts found near the view with "Discover Period Charts Near View", kept for the visit.
+  const [discovered, setDiscovered] = useState<HistoricChart[]>([])
+  const [discoverStatus, setDiscoverStatus] = useState<DiscoverStatus>({ state: 'idle' })
+  const allCharts = useMemo(() => [...HISTORIC_CHARTS, ...discovered], [discovered])
 
   const [selection, setSelection] = useState<Selection | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -146,11 +153,11 @@ export default function App() {
 
   const charts = useMemo(
     () =>
-      HISTORIC_CHARTS.filter((c) => chartHealth[c.id] !== 'failed').map((c) => {
+      allCharts.filter((c) => chartHealth[c.id] !== 'failed').map((c) => {
         const meta = c.allmapsId ? allmapsMeta[c.allmapsId] : undefined
         return { ...c, displayTitle: meta?.title ?? c.title, bounds: c.bounds ?? meta?.bounds }
       }),
-    [allmapsMeta, chartHealth],
+    [allCharts, allmapsMeta, chartHealth],
   )
   const activeChart = charts.find((c) => c.id === chartId) ?? null
 
@@ -187,7 +194,7 @@ export default function App() {
       setChartTrouble(null)
       setSuggestOpen(false)
       setChartOpacity((o) => (o < 0.15 ? 0.85 : o))
-      const chart = HISTORIC_CHARTS.find((c) => c.id === id)
+      const chart = allCharts.find((c) => c.id === id)
       if (!chart || !map) return
       const bounds = chart.bounds ?? (chart.allmapsId ? (await fetchAllmapsMeta(chart.allmapsId)).bounds : undefined)
       if (bounds) {
@@ -200,8 +207,32 @@ export default function App() {
         )
       }
     },
-    [map, isDesktop, drawerOpen],
+    [map, isDesktop, drawerOpen, allCharts],
   )
+
+  /** Asks Allmaps for period charts covering the centre of the view and adds the ones whose tiles load. */
+  const discoverCharts = useCallback(async () => {
+    if (!map) return
+    const { lng, lat } = map.getCenter()
+    setDiscoverStatus({ state: 'loading' })
+    try {
+      const ids = await discoverAllmaps(lng, lat)
+      const known = new Set(allCharts.map((c) => c.allmapsId).filter(Boolean))
+      const fresh = ids.filter((id) => !known.has(id)).map(allmapsChart)
+      const healthy: HistoricChart[] = []
+      await Promise.all(
+        fresh.map(async (c) => {
+          const [h, meta] = await Promise.all([checkChart(c), fetchAllmapsMeta(c.allmapsId!)])
+          setAllmapsMeta((m) => ({ ...m, [c.allmapsId!]: meta }))
+          if (h !== 'failed') healthy.push({ ...c, subtitle: 'Discovered near your view · Allmaps' })
+        }),
+      )
+      setDiscovered((d) => [...d, ...healthy])
+      setDiscoverStatus({ state: 'done', found: ids.length, added: healthy.length })
+    } catch {
+      setDiscoverStatus({ state: 'error' })
+    }
+  }, [map, allCharts])
 
   const setPirateMode = (v: boolean) => {
     setPirateModeRaw(v)
@@ -441,6 +472,8 @@ export default function App() {
     },
     chartOpacity,
     setChartOpacity,
+    onDiscoverCharts: discoverCharts,
+    discoverStatus,
     spyglass,
     setSpyglass,
     notice: isDesktop ? notice : (notice || tourCard) && (

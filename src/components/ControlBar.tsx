@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import type { HistoricChart } from '../data/historicCharts'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
+import { MARITIME_COUNTS } from '../data/maritimeLandmarks'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
@@ -19,7 +20,7 @@ import { worldIslands } from '../utils/globalIslands'
 import { worldLandmarks } from '../utils/globalNauticalLandmarks'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
-import { ChevronIcon, CloseIcon, CompassDieIcon, CompassIcon, LayersIcon, MenuIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
+import { ChevronIcon, CloseIcon, CompassDieIcon, CompassIcon, LayersIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
 import { Toggle } from './Toggle'
 import { TreasuresButton } from './ReaderTools'
 import { GlobalSearch, type SearchPick } from './GlobalSearch'
@@ -74,7 +75,16 @@ export interface AtlasControls {
   /** Starts (or ends) a narrated Guided Voyage. */
   onStartVoyage?: () => void
   voyageActive?: boolean
+  /** "Discover Period Charts Near View": asks Allmaps for charts at the map centre. */
+  onDiscoverCharts: () => void
+  discoverStatus: DiscoverStatus
 }
+
+export type DiscoverStatus =
+  | { state: 'idle' }
+  | { state: 'loading' }
+  | { state: 'done'; found: number; added: number }
+  | { state: 'error' }
 
 /* ---------------------------------------------------------------- pieces */
 
@@ -126,7 +136,7 @@ function PirateToggle({ pirateMode, setPirateMode, compact }: Pick<AtlasControls
   )
 }
 
-function Section({ title, count, defaultOpen = false, children }: { title: string; count?: string; defaultOpen?: boolean; children: ReactNode }) {
+function Section({ title, letter, count, defaultOpen = false, children }: { title: string; letter?: string; count?: string; defaultOpen?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
     <section className="border-t border-hairline first:border-t-0">
@@ -134,10 +144,11 @@ function Section({ title, count, defaultOpen = false, children }: { title: strin
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="kl-touch kl-focus flex w-full items-center justify-between gap-3 px-1 text-left"
+        className="kl-touch kl-focus flex min-h-[52px] w-full items-center justify-between gap-3 px-1 text-left"
       >
-        <span className="flex items-baseline gap-2">
-          <span className="font-display text-[1.15rem] font-semibold text-ink">{title}</span>
+        <span className="flex min-w-0 items-baseline gap-2">
+          {letter && <span className="font-mono text-[0.7rem] text-accent">{letter}.</span>}
+          <span className="font-display text-[1.15rem] font-semibold leading-tight text-ink">{title}</span>
           {count && <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-faint">{count}</span>}
         </span>
         <span className={`text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
@@ -283,53 +294,6 @@ function radarText(s: RadarStatus) {
   }
 }
 
-function WeatherSection(p: AtlasControls) {
-  const set = (key: keyof WeatherState) => (v: OverlaySetting) => p.setWeather((w) => ({ ...w, [key]: v }))
-  return (
-    <Section title="Weather & Sky Overlays">
-      <div className="flex flex-col">
-        <OverlayRow
-          label="Live Cloud Cover"
-          hint="Total cloud %, current hour · Open-Meteo"
-          setting={p.weather.clouds}
-          onChange={set('clouds')}
-        >
-          <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
-            {cloudText(p.cloudStatus)}
-          </span>
-        </OverlayRow>
-        <OverlayRow
-          label="Precipitation radar"
-          hint="RainViewer · past 2 hours, 10-min frames"
-          setting={p.weather.radar}
-          onChange={set('radar')}
-        >
-          <div className="flex items-center justify-between gap-2 pl-2">
-            <span className="font-mono text-[0.68rem] text-faint" aria-live="polite">
-              {radarText(p.radarStatus)}
-            </span>
-            <button
-              type="button"
-              onClick={() => p.setRadarPlaying(!p.radarPlaying)}
-              disabled={p.radarStatus.state !== 'ready'}
-              className="kl-touch kl-focus rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-40"
-            >
-              {p.radarPlaying ? 'Pause loop' : 'Play loop'}
-            </button>
-          </div>
-        </OverlayRow>
-        <OverlayRow
-          label="Nautical seamarks"
-          hint="OpenSeaMap · buoys, lanes, light sectors · zoom 5+"
-          setting={p.weather.seamarks}
-          onChange={set('seamarks')}
-        />
-        <Toggle label="Solar terminator" hint="Live day · night · twilight" checked={p.terminator} onChange={p.setTerminator} />
-      </div>
-    </Section>
-  )
-}
-
 function shipText(s: ShipStatus | null) {
   if (!s?.on) return ''
   const sim = s.counts.simulated
@@ -344,70 +308,13 @@ function shipText(s: ShipStatus | null) {
   return [parts.join(' · '), stream, baltic].filter(Boolean).join('\n')
 }
 
-function LiveAtSeaSection(p: AtlasControls) {
-  return (
-    <Section title="Live at Sea" count={`${LIVESTREAMS.length} cams`}>
-      <div className="flex flex-col">
-        <Toggle
-          label="Live Vessel Radar"
-          hint="Ships under way · AIS where available, plus a labelled simulated fleet"
-          checked={p.shipsOn}
-          onChange={p.setShipsOn}
-        />
-        {p.shipsOn && (
-          <p className="whitespace-pre-line pl-2 font-mono text-[0.68rem] leading-relaxed text-faint" aria-live="polite">
-            <span className="text-ink">{feedBadge(p.shipStatus)}</span>
-            {'\n'}
-            {shipText(p.shipStatus)}
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={p.onOpenRadar}
-          className="kl-touch kl-focus mb-1 ml-2 self-start rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
-        >
-          Radar console · search &amp; follow ships
-        </button>
-        <Toggle
-          label="Nautical Livestreams"
-          hint="Harbour, lighthouse & shipboard cameras on the globe"
-          checked={p.layers.livestreams}
-          onChange={(v) => p.setLayers((l) => ({ ...l, livestreams: v }))}
-        />
-        {STREAM_GROUPS.map((g) => (
-          <div key={g.id} className="mt-2">
-            <div className="kl-eyebrow mb-1 px-1">{g.title}</div>
-            <ul className="flex flex-col">
-              {LIVESTREAMS.filter((c) => c.group === g.id).map((c) => (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    onClick={() => p.onOpenStream(c.id)}
-                    className="kl-touch kl-focus flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left hover:bg-accent-soft"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#E5484D]" aria-hidden="true" />
-                    <span className="flex min-w-0 flex-col py-1">
-                      <span className="truncate font-serif text-[0.92rem] leading-tight text-ink">{c.name}</span>
-                      <span className="truncate font-mono text-[0.62rem] text-faint">{c.place}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </Section>
-  )
-}
-
 /** The Pirate Era pill bar, shown under the control bar while the filter is on. */
-function EraPills({ era, setEra }: { era: PirateEra; setEra: (e: PirateEra) => void }) {
+function EraPills({ era, setEra, inline }: { era: PirateEra; setEra: (e: PirateEra) => void; inline?: boolean }) {
   return (
     <div
       role="radiogroup"
       aria-label="Pirate era"
-      className="kl-glass mt-2 flex flex-wrap justify-center gap-1 rounded-2xl p-1"
+      className={`flex flex-wrap justify-center gap-1 rounded-2xl p-1 ${inline ? 'border border-hairline' : 'kl-glass mt-2'}`}
     >
       {PIRATE_ERAS.map((e) => {
         const on = e.id === era
@@ -434,12 +341,14 @@ function EraPills({ era, setEra }: { era: PirateEra; setEra: (e: PirateEra) => v
 
 /** A switch for a layer streamed from OpenStreetMap, with its loading state as the hint. */
 function OsmToggle({
+  icon,
   label,
   what,
   loader,
   checked,
   onChange,
 }: {
+  icon?: ReactNode
   label: string
   what: string
   loader: OverpassLoader
@@ -459,120 +368,389 @@ function OsmToggle({
           : st.state === 'ready'
             ? `${st.count.toLocaleString()} ${what} charted so far`
             : 'OpenStreetMap'
-  return <Toggle label={label} hint={hint} checked={checked} onChange={onChange} />
+  return <Toggle icon={icon} label={label} hint={hint} checked={checked} onChange={onChange} />
 }
 
-function AtlasLayersSection(p: AtlasControls) {
-  const setVoyage = (id: string, on: boolean) => p.setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: on } }))
+/* ------------------------------------------------------------ pin glyphs */
+
+const glyph = (d: ReactNode) => (
+  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {d}
+  </svg>
+)
+const G = {
+  light: glyph(<path d="M7 17h6M8 17l.8-9h2.4l.8 9M7.5 8h5l-1-3h-3zM3 6.5 6 7.2M17 6.5 14 7.2" />),
+  wreck: glyph(<path d="M3.5 11h13l-1.6 3.2H5.1zM8 11V5.5l4 3.3M3 16.5c1.2-.8 2.4-.8 3.6 0s2.4.8 3.6 0 2.4-.8 3.6 0" />),
+  battle: glyph(<path d="M5 15 14 6M15 15 6 6M4.2 12.8l3 3M15.8 12.8l-3 3" />),
+  strait: glyph(<path d="M3 5c2.5 0 4 1.5 5.5 3.5M17 5c-2.5 0-4 1.5-5.5 3.5M3 15c2.5 0 4-1.5 5.5-3.5M17 15c-2.5 0-4-1.5-5.5-3.5M5.5 10h9M12.2 7.8 14.5 10l-2.3 2.2" />),
+  observatory: glyph(<path d="M4.5 11.5a5.5 5.5 0 0 1 11 0zM10 6v5.5M5.5 11.5v4h9v-4M3.5 15.5h13" />),
+  voyage: glyph(<path d="M3 14c3-6 6 2 9-4s4-4 5-3" strokeDasharray="2 2" />),
+  pirate: <PirateIcon />,
+  landmark: glyph(<path d="M4 16V8l2-1.5L8 8v-3h4v3l2-1.5L16 8v8zM8.5 16v-3h3v3" />),
+  stream: glyph(<path d="M3.5 7h9v6.5h-9zM12.5 9l4-2v6l-4-2z" />),
+  heat: glyph(<path d="M10 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 0-7z" />),
+  osm: glyph(<path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c2 2 3 4.5 3 7s-1 5-3 7c-2-2-3-4.5-3-7s1-5 3-7z" />),
+  radar: glyph(<path d="M10 17a7 7 0 1 1 7-7M10 13a3 3 0 1 1 3-3M10 10l5-5" />),
+}
+
+/* ------------------------------------------------------------ presets */
+
+/** How many layers and overlays are switched on: the badge on Explore & Layers. */
+function activeLayerCount(p: AtlasControls): number {
+  const l = p.layers
+  const flags = [
+    l.lighthouses,
+    l.shipwrecks,
+    l.battles,
+    l.straits,
+    l.observatories,
+    Object.values(l.voyages).some(Boolean),
+    l.livestreams,
+    l.landmarks,
+    l.wreckHeatmap,
+    l.osmLighthouses,
+    l.osmWrecks,
+    l.osmIslands,
+    p.pirateMode,
+    p.terminator,
+    p.weather.clouds.on,
+    p.weather.radar.on,
+    p.weather.seamarks.on,
+    p.shipsOn,
+    !!p.chartId,
+  ]
+  return flags.filter(Boolean).length
+}
+
+type PresetId = 'atlas' | 'pirates' | 'live' | 'clean'
+
+const PRESETS: { id: PresetId; label: string; hint: string }[] = [
+  { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, observatories, voyages' },
+  { id: 'pirates', label: 'Golden Age Pirates', hint: 'Pirate filter, treasure fleet lanes, pirate wrecks' },
+  { id: 'live', label: 'Live Sea & Sky', hint: 'Day/night line, clouds, rain radar, seamarks, ships' },
+  { id: 'clean', label: 'Clean Globe', hint: 'Every pin and overlay hidden' },
+]
+
+function allVoyages(on: boolean) {
+  return Object.fromEntries(VOYAGES.map((v) => [v.id, on]))
+}
+
+function applyPreset(p: AtlasControls, id: PresetId) {
+  const weather = (on: boolean) => p.setWeather((w) => ({ clouds: { ...w.clouds, on }, radar: { ...w.radar, on }, seamarks: { ...w.seamarks, on } }))
+  switch (id) {
+    case 'atlas':
+      p.setPirateMode(false)
+      p.setLayers((l) => ({ ...l, lighthouses: true, shipwrecks: true, battles: true, straits: true, observatories: true, livestreams: true, landmarks: true, voyages: allVoyages(true) }))
+      break
+    case 'pirates':
+      p.setPirateMode(true)
+      p.setPirateEra('golden')
+      p.setLayers((l) => ({ ...l, shipwrecks: true }))
+      break
+    case 'live':
+      p.setTerminator(true)
+      weather(true)
+      p.setShipsOn(true)
+      break
+    case 'clean':
+      p.setPirateMode(false)
+      p.setTerminator(false)
+      weather(false)
+      p.setShipsOn(false)
+      p.clearChart()
+      p.setLayers((l) => ({
+        ...l,
+        lighthouses: false,
+        shipwrecks: false,
+        battles: false,
+        straits: false,
+        observatories: false,
+        livestreams: false,
+        landmarks: false,
+        wreckHeatmap: false,
+        osmLighthouses: false,
+        osmWrecks: false,
+        osmIslands: false,
+        voyages: allVoyages(false),
+      }))
+      break
+  }
+}
+
+/** Quick View Presets: one tap sets a whole view of the atlas. */
+function Presets({ p, compact }: { p: AtlasControls; compact?: boolean }) {
+  const [last, setLast] = useState<PresetId | null>(null)
   return (
-    <Section title="Atlas Layers & Filters" defaultOpen>
+    <div className="flex flex-col gap-1.5">
+      <div role="group" aria-label="Quick View Presets" className="grid grid-cols-2 gap-1.5">
+        {PRESETS.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            title={x.hint}
+            onClick={() => {
+              applyPreset(p, x.id)
+              setLast(x.id)
+            }}
+            aria-describedby={`kl-preset-${x.id}`}
+            className={`kl-focus flex min-h-[48px] flex-col justify-center rounded-xl border px-3 text-left transition-colors ${compact ? 'py-1' : 'py-1.5'} ${
+              last === x.id ? 'border-accent bg-accent-soft' : 'border-hairline hover:border-line hover:bg-accent-soft'
+            }`}
+          >
+            <span className={`font-serif text-[0.95rem] leading-tight ${last === x.id ? 'text-accent' : 'text-ink'}`}>{x.label}</span>
+            <span id={`kl-preset-${x.id}`} className={compact ? 'sr-only' : 'line-clamp-1 font-mono text-[0.55rem] uppercase tracking-[0.08em] text-faint'}>
+              {x.hint}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {last ? `${PRESETS.find((x) => x.id === last)!.label} view applied` : ''}
+      </p>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------ sections A–D */
+
+/** A. Base Globe & Atmosphere */
+function BaseGlobeSection(p: AtlasControls) {
+  const set = (key: keyof WeatherState) => (v: OverlaySetting) => p.setWeather((w) => ({ ...w, [key]: v }))
+  return (
+    <Section title="Base Globe & Atmosphere" letter="A" count={`${BASE_MAPS.length} globes`}>
+      <ImageryPicker {...p} />
+      <div className="mt-2 flex flex-col">
+        <Toggle label="Day/Night Line" hint="Live day · night · twilight" checked={p.terminator} onChange={p.setTerminator} />
+        <OverlayRow label="Live Cloud Cover" hint="Total cloud %, current hour · Open-Meteo" setting={p.weather.clouds} onChange={set('clouds')}>
+          <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
+            {cloudText(p.cloudStatus)}
+          </span>
+        </OverlayRow>
+        <OverlayRow label="Rain Radar" hint="RainViewer · past 2 hours, 10-min frames" setting={p.weather.radar} onChange={set('radar')}>
+          <div className="flex items-center justify-between gap-2 pl-2">
+            <span className="font-mono text-[0.68rem] text-faint" aria-live="polite">
+              {radarText(p.radarStatus)}
+            </span>
+            <button
+              type="button"
+              onClick={() => p.setRadarPlaying(!p.radarPlaying)}
+              disabled={p.radarStatus.state !== 'ready'}
+              className="kl-touch kl-focus rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-40"
+            >
+              {p.radarPlaying ? 'Pause loop' : 'Play loop'}
+            </button>
+          </div>
+        </OverlayRow>
+        <OverlayRow label="OpenSeaMap Seamarks" hint="Buoys, lanes, light sectors · zoom 5+" setting={p.weather.seamarks} onChange={set('seamarks')} />
+      </div>
+    </Section>
+  )
+}
+
+/** B. Historical & Nautical Layers */
+function HistoricalSection(p: AtlasControls) {
+  const [showVoyages, setShowVoyages] = useState(false)
+  const [showCams, setShowCams] = useState(false)
+  const set = (patch: Partial<AtlasLayerState>) => p.setLayers((l) => ({ ...l, ...patch }))
+  const voyagesOn = Object.values(p.layers.voyages).filter(Boolean).length
+  const all = (on: boolean) => {
+    if (!on) p.setPirateMode(false)
+    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
+  }
+  const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
+  const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
+  return (
+    <Section title="Historical & Nautical Layers" letter="B" defaultOpen>
+      <div className="mb-1 flex gap-1.5 px-1">
+        <button type="button" className={small} onClick={() => all(true)}>
+          Show All
+        </button>
+        <button type="button" className={small} onClick={() => all(false)}>
+          Hide All
+        </button>
+      </div>
       <div className="flex flex-col">
+        <Toggle icon={G.light} label={`Featured Lighthouses (${LIGHTHOUSES.length})`} hint="Brass lights flashing at their true cadence" checked={p.layers.lighthouses} onChange={(v) => set({ lighthouses: v })} />
+        <Toggle icon={G.wreck} label={`Featured Shipwrecks (${SHIPWRECKS.length})`} hint="Iconic wrecks, with vessel tables" checked={p.layers.shipwrecks} onChange={(v) => set({ shipwrecks: v })} />
+        <Toggle icon={G.battle} label={`Naval Battles (${MARITIME_COUNTS.battle})`} hint="Salamis to Leyte Gulf · sky on the day" checked={p.layers.battles} onChange={(v) => set({ battles: v })} />
+        <Toggle icon={G.strait} label={`Historic Straits & Canals (${MARITIME_COUNTS.strait})`} hint="Gibraltar, Magellan, Suez, Panama…" checked={p.layers.straits} onChange={(v) => set({ straits: v })} />
+        <Toggle icon={G.observatory} label={`Maritime Observatories (${MARITIME_COUNTS.observatory})`} hint="Greenwich, Paris, Pulkovo, Uraniborg…" checked={p.layers.observatories} onChange={(v) => set({ observatories: v })} />
         <Toggle
-          label="Pirate Era Filter"
-          hint={`${PIRATE_SITES.length} havens, battles & routes · pirate wrecks`}
-          checked={p.pirateMode}
-          onChange={p.setPirateMode}
+          icon={G.voyage}
+          label={`Historic Voyages (${VOYAGES.length})`}
+          hint={`${voyagesOn} shown · numbered, dated stops`}
+          checked={voyagesOn > 0}
+          onChange={(v) => set({ voyages: allVoyages(v) })}
         />
-        <Toggle
-          label="Featured Historic Beacons"
-          hint={`${LIGHTHOUSES.length} brass lights · flashing at their true cadence`}
-          checked={p.layers.lighthouses}
-          onChange={(v) => p.setLayers((l) => ({ ...l, lighthouses: v }))}
-        />
-        <OsmToggle
-          label="All World Lighthouses (OSM Seamarks)"
-          what="lights"
-          loader={worldLighthouses}
-          checked={p.layers.osmLighthouses}
-          onChange={(v) => p.setLayers((l) => ({ ...l, osmLighthouses: v }))}
-        />
-        <Toggle
-          label="Featured Historic Wrecks"
-          hint={`${SHIPWRECKS.length} iconic wrecks in brass`}
-          checked={p.layers.shipwrecks}
-          onChange={(v) => p.setLayers((l) => ({ ...l, shipwrecks: v }))}
-        />
-        <OsmToggle
-          label="All Charted Shipwrecks"
-          what={p.layers.osmWrecksNamedOnly ? 'named wrecks' : 'wrecks'}
-          loader={worldWrecks}
-          checked={p.layers.osmWrecks}
-          onChange={(v) => p.setLayers((l) => ({ ...l, osmWrecks: v }))}
-        />
-        {p.layers.osmWrecks && (
-          <div className="pl-5">
-            <Toggle
-              label="Named Wrecks Only"
-              hint="Hides unnamed charted obstructions"
-              checked={p.layers.osmWrecksNamedOnly}
-              onChange={(v) => p.setLayers((l) => ({ ...l, osmWrecksNamedOnly: v }))}
-            />
+        <button type="button" aria-expanded={showVoyages} onClick={() => setShowVoyages((o) => !o)} className={disclose}>
+          Choose voyages <span className={`transition-transform ${showVoyages ? 'rotate-180' : ''}`}><ChevronIcon /></span>
+        </button>
+        {showVoyages && <VoyageList p={p} />}
+        <Toggle icon={G.pirate} label={`Pirate Lore & Routes (${PIRATE_SITES.length})`} hint="Havens, battles, treasure lanes · pirate wrecks" checked={p.pirateMode} onChange={p.setPirateMode} />
+        {p.pirateMode && (
+          <div className="mb-1 px-1">
+            <EraPills era={p.pirateEra} setEra={p.setPirateEra} inline />
           </div>
         )}
         <OsmToggle
-          label="Nautical Landmarks & Ports"
+          icon={G.landmark}
+          label="Coastal Landmarks & Forts"
           what="forts, harbours, locks & reefs"
           loader={worldLandmarks}
           checked={p.layers.landmarks}
-          onChange={(v) => p.setLayers((l) => ({ ...l, landmarks: v }))}
+          onChange={(v) => set({ landmarks: v })}
         />
-        <Toggle
-          label="Seafloor Graveyard Heatmap"
-          hint="Outer Banks, Goodwin Sands, Cape Horn, the Great Lakes…"
-          checked={p.layers.wreckHeatmap}
-          onChange={(v) => p.setLayers((l) => ({ ...l, wreckHeatmap: v }))}
-        />
-        <OsmToggle
-          label="Islands & Historic Capes"
-          what="islands & capes"
-          loader={worldIslands}
-          checked={p.layers.osmIslands}
-          onChange={(v) => p.setLayers((l) => ({ ...l, osmIslands: v }))}
-        />
-        <div className="kl-eyebrow mt-3 mb-1 px-1">Historic voyages</div>
-        {VOYAGES.map((v) => {
-          const on = !!p.layers.voyages[v.id]
-          return (
-            <div key={v.id} className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => p.onShowVoyage(v.id)}
-                className="kl-touch kl-focus flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left hover:bg-accent-soft"
-                title={`Open ${v.name}`}
-              >
-                <span className="h-0.5 w-5 shrink-0 rounded-full" style={{ background: v.color }} aria-hidden="true" />
-                <span className="flex min-w-0 flex-col py-1">
-                  <span className="truncate font-serif text-[0.92rem] leading-tight text-ink">{v.name}</span>
-                  <span className="truncate font-mono text-[0.62rem] text-faint">{v.years}</span>
-                </span>
-              </button>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-label={`Show ${v.name} on the globe`}
-                onClick={() => setVoyage(v.id, !on)}
-                className="kl-touch kl-focus inline-flex items-center justify-center"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${on ? 'border-accent bg-accent' : 'border-line'}`}
-                >
-                  <span className={`absolute h-4 w-4 rounded-full transition-transform ${on ? 'translate-x-[22px] bg-on-accent' : 'translate-x-[3px] bg-muted'}`} />
-                </span>
-              </button>
-            </div>
-          )
-        })}
+        <Toggle icon={G.stream} label={`Livestreams (${LIVESTREAMS.length})`} hint="Harbour, lighthouse & shipboard cameras" checked={p.layers.livestreams} onChange={(v) => set({ livestreams: v })} />
+        <button type="button" aria-expanded={showCams} onClick={() => setShowCams((o) => !o)} className={disclose}>
+          Open a camera <span className={`transition-transform ${showCams ? 'rotate-180' : ''}`}><ChevronIcon /></span>
+        </button>
+        {showCams && <CameraList p={p} />}
+        <Toggle icon={G.heat} label="Seafloor Graveyard Heatmap" hint="Outer Banks, Goodwin Sands, Cape Horn…" checked={p.layers.wreckHeatmap} onChange={(v) => set({ wreckHeatmap: v })} />
       </div>
     </Section>
+  )
+}
+
+function VoyageList({ p }: { p: AtlasControls }) {
+  const setVoyage = (id: string, on: boolean) => p.setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: on } }))
+  return (
+    <div className="mb-1 flex flex-col pl-3">
+      {VOYAGES.map((v) => {
+        const on = !!p.layers.voyages[v.id]
+        return (
+          <div key={v.id} className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => p.onShowVoyage(v.id)}
+              className="kl-touch kl-focus flex min-h-[48px] min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left hover:bg-accent-soft"
+              title={`Open ${v.name}`}
+            >
+              <span className="h-0.5 w-5 shrink-0 rounded-full" style={{ background: v.color }} aria-hidden="true" />
+              <span className="flex min-w-0 flex-col py-1">
+                <span className="truncate font-serif text-[0.92rem] leading-tight text-ink">{v.name}</span>
+                <span className="truncate font-mono text-[0.62rem] text-faint">{v.years}</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={on}
+              aria-label={`Show ${v.name} on the globe`}
+              onClick={() => setVoyage(v.id, !on)}
+              className="kl-touch kl-focus inline-flex min-h-[48px] items-center justify-center"
+            >
+              <span aria-hidden="true" className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${on ? 'border-accent bg-accent' : 'border-line'}`}>
+                <span className={`absolute h-4 w-4 rounded-full transition-transform ${on ? 'translate-x-[22px] bg-on-accent' : 'translate-x-[3px] bg-muted'}`} />
+              </span>
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function CameraList({ p }: { p: AtlasControls }) {
+  return (
+    <div className="mb-1 pl-3">
+      {STREAM_GROUPS.map((g) => (
+        <div key={g.id} className="mt-1">
+          <div className="kl-eyebrow mb-1 px-1">{g.title}</div>
+          <ul className="flex flex-col">
+            {LIVESTREAMS.filter((c) => c.group === g.id).map((c) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => p.onOpenStream(c.id)}
+                  className="kl-touch kl-focus flex min-h-[48px] w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left hover:bg-accent-soft"
+                >
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#E5484D]" aria-hidden="true" />
+                  <span className="flex min-w-0 flex-col py-1">
+                    <span className="truncate font-serif text-[0.92rem] leading-tight text-ink">{c.name}</span>
+                    <span className="truncate font-mono text-[0.62rem] text-faint">{c.place}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** C. Deep-Zoom Live Feeds */
+function DeepZoomSection(p: AtlasControls) {
+  const set = (patch: Partial<AtlasLayerState>) => p.setLayers((l) => ({ ...l, ...patch }))
+  return (
+    <Section title="Deep-Zoom Live Feeds" letter="C">
+      <div className="flex flex-col">
+        <OsmToggle icon={G.osm} label="All World Lighthouses (OSM)" what="lights" loader={worldLighthouses} checked={p.layers.osmLighthouses} onChange={(v) => set({ osmLighthouses: v })} />
+        <OsmToggle
+          icon={G.osm}
+          label="All Charted Shipwrecks (OSM)"
+          what={p.layers.osmWrecksNamedOnly ? 'named wrecks' : 'wrecks'}
+          loader={worldWrecks}
+          checked={p.layers.osmWrecks}
+          onChange={(v) => set({ osmWrecks: v })}
+        />
+        {p.layers.osmWrecks && (
+          <div className="pl-9">
+            <Toggle label="Named Only" hint="Hides unnamed charted obstructions" checked={p.layers.osmWrecksNamedOnly} onChange={(v) => set({ osmWrecksNamedOnly: v })} />
+          </div>
+        )}
+        <OsmToggle icon={G.osm} label="Islands & Capes (OSM)" what="islands & capes" loader={worldIslands} checked={p.layers.osmIslands} onChange={(v) => set({ osmIslands: v })} />
+        <Toggle icon={G.radar} label="Live Vessel Radar" hint="AIS where available, plus a labelled simulated fleet" checked={p.shipsOn} onChange={p.setShipsOn} />
+        {p.shipsOn && (
+          <p className="whitespace-pre-line pl-11 font-mono text-[0.68rem] leading-relaxed text-faint" aria-live="polite">
+            <span className="text-ink">{feedBadge(p.shipStatus)}</span>
+            {'\n'}
+            {shipText(p.shipStatus)}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={p.onOpenRadar}
+          className="kl-focus ml-11 mt-1 min-h-[44px] self-start rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          Radar Console · search &amp; follow ships
+        </button>
+      </div>
+    </Section>
+  )
+}
+
+function discoverText(s: DiscoverStatus) {
+  switch (s.state) {
+    case 'loading':
+      return 'Asking Allmaps for charts that cover the centre of your view…'
+    case 'done':
+      if (!s.found) return 'Allmaps has no georeferenced charts covering this spot yet. Try a busy coast or port.'
+      if (!s.added) return `Allmaps found ${s.found}, but they are already listed or their tiles would not load.`
+      return `Added ${s.added} period ${s.added === 1 ? 'chart' : 'charts'} to the list above.`
+    case 'error':
+      return 'Allmaps could not be reached just now. Try again later.'
+    default:
+      return 'Finds antique charts that Allmaps users have georeferenced over the centre of the view.'
+  }
+}
+
+/** Every chart, A to D: the content of Explore & Layers. */
+function LayerSections(p: AtlasControls) {
+  return (
+    <div className="flex flex-col gap-1">
+      <BaseGlobeSection {...p} />
+      <HistoricalSection {...p} />
+      <DeepZoomSection {...p} />
+      <ChartsSection {...p} />
+    </div>
   )
 }
 
 function ChartsSection(p: AtlasControls) {
   const pct = Math.round(p.chartOpacity * 100)
   return (
-    <Section title="Time-Travel Charts" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'}`}>
+    <Section title="Time-Travel Antique Charts & Spyglass" letter="D" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'}`}>
       {p.charts.length === 0 && (
         <p className="rounded-lg border border-hairline px-3 py-2 font-serif text-[0.92rem] italic text-muted">
           The chart room’s archives can’t be reached just now. The old charts will return when they can be read again.
@@ -635,21 +813,20 @@ function ChartsSection(p: AtlasControls) {
           Put the chart away
         </button>
       </div>
+      <div className="mt-2 flex flex-col gap-1.5 border-t border-hairline px-1 pt-3">
+        <button
+          type="button"
+          onClick={p.onDiscoverCharts}
+          disabled={p.discoverStatus.state === 'loading'}
+          className="kl-focus min-h-[48px] rounded-full border border-accent px-4 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-50"
+        >
+          {p.discoverStatus.state === 'loading' ? 'Searching the archives…' : 'Discover Period Charts Near View'}
+        </button>
+        <p className="font-serif text-[0.88rem] italic leading-snug text-muted" aria-live="polite">
+          {discoverText(p.discoverStatus)}
+        </p>
+      </div>
     </Section>
-  )
-}
-
-function LayerPanel(p: AtlasControls) {
-  return (
-    <div className="flex flex-col gap-1">
-      <Section title="Chart & Imagery">
-        <ImageryPicker {...p} />
-      </Section>
-      <WeatherSection {...p} />
-      <LiveAtSeaSection {...p} />
-      <AtlasLayersSection {...p} />
-      <ChartsSection {...p} />
-    </div>
   )
 }
 
@@ -658,8 +835,13 @@ function Brand({ compact = false }: { compact?: boolean }) {
     <div className={`flex min-w-0 shrink-0 items-center ${compact ? 'gap-1.5 min-[360px]:gap-2.5' : 'gap-2.5'}`}>
       <LanternIcon size={compact ? 26 : 32} />
       <div className="flex min-w-0 flex-col leading-none">
-        <h1 className={`whitespace-nowrap font-display font-bold tracking-[0.01em] text-ink ${compact ? 'text-[0.95rem] min-[360px]:text-[1.05rem] min-[400px]:text-[1.2rem]' : 'text-[1.4rem] xl:text-[1.65rem]'}`}>
-          Keeper’s Lantern
+        <h1
+          className={`whitespace-nowrap font-display font-bold tracking-[0.01em] text-ink ${
+            compact ? 'text-[1rem] leading-[1.02] min-[375px]:text-[1.05rem] min-[375px]:leading-none min-[400px]:text-[1.2rem]' : 'text-[1.4rem] xl:text-[1.65rem]'
+          }`}
+        >
+          {/* On the narrowest phones the title takes two lines rather than lose a letter to the four buttons. */}
+          Keeper’s{compact && <br className="min-[375px]:hidden" />} Lantern
         </h1>
         {!compact && (
           <p className="mt-1 hidden whitespace-nowrap font-serif text-[0.78rem] italic text-muted xl:block">A Maritime, Celestial &amp; Historical Atlas</p>
@@ -706,7 +888,7 @@ function SearchButton({ open, onToggle, compact }: { open: boolean; onToggle: ()
 }
 
 /** "Surprise Me": a brass compass die that spins as it rolls the globe to an unexplored place. */
-function SurpriseButton({ onSurprise }: { onSurprise: () => void }) {
+function SurpriseButton({ onSurprise, compact }: { onSurprise: () => void; compact?: boolean }) {
   const [rolling, setRolling] = useState(0)
   return (
     <button
@@ -718,7 +900,7 @@ function SurpriseButton({ onSurprise }: { onSurprise: () => void }) {
       }}
       aria-label="Surprise Me: fly to a place you have not explored yet"
       title="Surprise Me"
-      className="kl-touch kl-focus kl-brass-die inline-flex items-center justify-center rounded-full border border-[#B08A47] text-[#E9C46A] transition-colors hover:bg-accent-soft"
+      className={`kl-touch kl-focus kl-brass-die inline-flex items-center justify-center rounded-full text-[#E9C46A] transition-colors hover:bg-accent-soft ${compact ? '' : 'border border-[#B08A47]'}`}
     >
       <span key={rolling} className={rolling ? 'kl-die-roll inline-flex' : 'inline-flex'}>
         <CompassDieIcon />
@@ -727,27 +909,12 @@ function SurpriseButton({ onSurprise }: { onSurprise: () => void }) {
   )
 }
 
-/** Controls that leave the bar when it is narrow, gathered at the top of the menu panel. */
+/** Guided Voyages and the theme (and, if asked, the Pirate Era switch): the top of Explore & Layers when the bar is narrow. */
 function QuickRow({ p, voyage, pirate, theme, onDone }: { p: AtlasControls; voyage?: boolean; pirate?: boolean; theme?: boolean; onDone: () => void }) {
   const chip =
     'kl-touch kl-focus inline-flex items-center gap-2 rounded-full border px-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors'
   return (
     <div className="flex flex-wrap gap-1.5 border-b border-hairline pb-2.5 pt-1.5">
-      {voyage && (
-        <button
-          type="button"
-          onClick={() => {
-            dismissWelcome()
-            onDone()
-            p.onSurprise()
-          }}
-          aria-label="Surprise Me: fly to a place you have not explored yet"
-          className={`${chip} border-[#B08A47] text-[#E9C46A] hover:bg-accent-soft`}
-        >
-          <CompassDieIcon />
-          Surprise Me
-        </button>
-      )}
       {voyage && p.onStartVoyage && (
         <button
           type="button"
@@ -847,19 +1014,30 @@ function VoyageButton({ p, compact }: { p: AtlasControls; compact?: boolean }) {
   )
 }
 
-function OverlaysButton({ open, onToggle, compact }: { open: boolean; onToggle: () => void; compact?: boolean }) {
+/** Explore & Layers, with a badge counting the layers and overlays switched on. */
+function ExploreButton({ p, open, onToggle, compact }: { p: AtlasControls; open: boolean; onToggle: () => void; compact?: boolean }) {
+  const count = activeLayerCount(p)
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      aria-label="Map & Overlays"
-      title="Map & Overlays"
-      className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full transition-colors ${compact ? '' : 'border'} ${
+      aria-haspopup="dialog"
+      aria-label={`Explore & Layers (${count} active)`}
+      title="Explore & Layers"
+      className={`kl-touch kl-focus relative inline-flex items-center justify-center rounded-full transition-colors ${compact ? '' : 'border'} ${
         open ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'
       }`}
     >
-      {compact && open ? <CloseIcon /> : <LayersIcon />}
+      <LayersIcon />
+      {count > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 font-mono text-[0.58rem] font-medium text-on-accent ring-2 ring-[var(--kl-bg,#0B131E)]"
+        >
+          {count}
+        </span>
+      )}
     </button>
   )
 }
@@ -898,7 +1076,7 @@ export function DesktopControlBar(props: AtlasControls) {
             />
             <SearchButton open={open === 'search'} onToggle={() => toggle('search')} />
             <TreasuresButton open={props.treasuresOpen} onToggle={props.onToggleTreasures} bordered />
-            <OverlaysButton open={open === 'overlays'} onToggle={() => toggle('overlays')} />
+            <ExploreButton p={props} open={open === 'overlays'} onToggle={() => toggle('overlays')} />
           </div>
         </div>
         {open === 'search' && (
@@ -923,7 +1101,11 @@ export function DesktopControlBar(props: AtlasControls) {
             <div className="xl:hidden">
               <QuickRow p={props} theme onDone={() => setOpen('none')} />
             </div>
-            <LayerPanel
+            <div className="pb-1 pt-2.5">
+              <div className="kl-eyebrow mb-1.5 px-1">Quick View Presets</div>
+              <Presets p={props} />
+            </div>
+            <LayerSections
               {...props}
               onOpenRadar={() => {
                 setOpen('none')
@@ -939,7 +1121,12 @@ export function DesktopControlBar(props: AtlasControls) {
   )
 }
 
-/** Mobile: compact floating pill with drop-down cards. */
+/**
+ * Mobile: a compact floating bar with the title and four 44px buttons (Search,
+ * Surprise Me, Explore & Layers, Saved Treasures). Search drops down under the
+ * bar; Explore & Layers opens as a full-height sheet with a sticky close button
+ * and the Quick View Presets pinned at the top.
+ */
 export function MobileControlBar(props: AtlasControls) {
   const [open, setOpen] = useState<OpenPanel>('none')
   const { onPanelOpen } = props
@@ -949,67 +1136,120 @@ export function MobileControlBar(props: AtlasControls) {
     setOpen((o) => (o === panel ? 'none' : panel))
   }
   const ref = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (open === 'none') return
     const onDown = (e: PointerEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen('none')
     }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen('none')
+    }
     window.addEventListener('pointerdown', onDown)
-    return () => window.removeEventListener('pointerdown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  // The sheet takes focus when it opens and gives it back to its button when it closes.
+  const wasExplore = useRef(false)
+  useEffect(() => {
+    if (open === 'overlays') closeRef.current?.focus()
+    else if (wasExplore.current) ref.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')?.focus()
+    wasExplore.current = open === 'overlays'
   }, [open])
 
   const openSearch = useCallback(() => setOpen('search'), [])
   useSlashToSearch(openSearch)
+  const close = () => setOpen('none')
 
   return (
     <header ref={ref} className="kl-safe-top kl-safe-left kl-safe-right absolute z-30">
-      <div className="kl-glass flex items-center justify-between gap-1 rounded-full py-1 pl-2.5 pr-1 min-[360px]:pl-3.5">
+      <div className="kl-glass flex items-center justify-between gap-1 rounded-full py-1 pl-2.5 pr-1 min-[360px]:pl-3">
         <Brand compact />
         <div className="flex shrink-0 items-center">
           <SearchButton open={open === 'search'} onToggle={() => toggle('search')} compact />
+          <SurpriseButton
+            compact
+            onSurprise={() => {
+              setOpen('none')
+              props.onSurprise()
+            }}
+          />
+          <ExploreButton p={props} open={open === 'overlays'} onToggle={() => toggle('overlays')} compact />
           <TreasuresButton open={props.treasuresOpen} onToggle={props.onToggleTreasures} />
-          <button
-            type="button"
-            onClick={() => toggle('overlays')}
-            aria-expanded={open === 'overlays'}
-            aria-label="Menu: guided voyages, pirate era, theme, chart & imagery, map & overlays"
-            title="Menu"
-            className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full transition-colors ${
-              open === 'overlays' ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-accent-soft'
-            }`}
-          >
-            {open === 'overlays' ? <CloseIcon /> : <MenuIcon />}
-          </button>
         </div>
       </div>
-      {open !== 'none' && (
-        <div className={`kl-glass mt-2 overflow-y-auto overscroll-contain rounded-2xl px-3 py-2 ${props.notice ? 'max-h-[58dvh]' : props.pirateMode ? 'max-h-[64dvh]' : 'max-h-[72dvh]'}`}>
-          {open === 'search' ? (
-            <div className="py-1.5">
-              <GlobalSearch
-                onClose={() => setOpen('none')}
-                onPick={(pick) => {
-                  setOpen('none')
-                  props.onSearchPick(pick)
-                }}
-              />
-            </div>
-          ) : (
-            <>
-              <QuickRow p={props} voyage pirate theme onDone={() => setOpen('none')} />
-              <LayerPanel
-                {...props}
-                onOpenRadar={() => {
-                  setOpen('none')
-                  props.onOpenRadar()
-                }}
-              />
-            </>
-          )}
+      {open === 'search' && (
+        <div className={`kl-glass mt-2 overflow-y-auto overscroll-contain rounded-2xl px-3 py-2 ${props.notice ? 'max-h-[58dvh]' : 'max-h-[72dvh]'}`}>
+          <div className="py-1.5">
+            <GlobalSearch
+              onClose={close}
+              onPick={(pick) => {
+                close()
+                props.onSearchPick(pick)
+              }}
+            />
+          </div>
         </div>
       )}
-      {props.pirateMode && <EraPills era={props.pirateEra} setEra={props.setPirateEra} />}
+      {open === 'overlays' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Explore & Layers"
+          className="kl-explore-sheet fixed inset-x-0 top-0 z-40 flex flex-col"
+          style={{
+            height: '100dvh',
+            paddingTop: 'env(safe-area-inset-top, 0px)',
+            paddingLeft: 'env(safe-area-inset-left, 0px)',
+            paddingRight: 'env(safe-area-inset-right, 0px)',
+          }}
+        >
+          <div className="shrink-0 border-b border-hairline px-4 pb-3 pt-2">
+            <div className="flex min-h-[52px] items-center justify-between gap-3">
+              <h2 className="font-display text-[1.45rem] font-bold leading-tight text-ink">Explore &amp; Layers</h2>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={close}
+                aria-label="Close Explore & Layers"
+                className="kl-focus grid h-12 w-12 shrink-0 place-items-center rounded-full border border-line text-ink hover:bg-accent-soft"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+            <div className="kl-eyebrow mb-1.5 mt-1">Quick View Presets</div>
+            <Presets p={props} compact />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}>
+            <QuickRow p={props} voyage theme onDone={close} />
+            <LayerSections
+              {...props}
+              onOpenRadar={() => {
+                close()
+                props.onOpenRadar()
+              }}
+              onShowVoyage={(id) => {
+                close()
+                props.onShowVoyage(id)
+              }}
+              onOpenStream={(id) => {
+                close()
+                props.onOpenStream(id)
+              }}
+              flyToChart={(id) => {
+                close()
+                props.flyToChart(id)
+              }}
+            />
+          </div>
+        </div>
+      )}
+      {props.pirateMode && open !== 'overlays' && <EraPills era={props.pirateEra} setEra={props.setPirateEra} />}
       {props.notice}
     </header>
   )

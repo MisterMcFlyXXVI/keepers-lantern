@@ -58,7 +58,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'On 1 September 1985 a French–American expedition led by Jean-Louis Michel of IFREMER and Robert Ballard of the Woods Hole Oceanographic Institution found Titanic with Argo, a towed video sled. The first image was one of her boilers. Ballard returned in 1986 in the submersible Alvin.\n\nThe bow and stern lie about 600 metres apart in a wide debris field. In 2023 a project using deep-sea robots published the first complete 3D scan of the wreck, built from hundreds of thousands of images.',
-    expeditionVideo: { title: 'Titanic on the seabed', source: 'Woods Hole dives of 1986; later expeditions and the 2023 digital scan', searchUrl: yt('Titanic wreck footage 1986 Alvin dive') },
+    expeditionVideo: { title: 'Titanic in 4K: survey of the bow and telemotor', source: 'Submersible expedition footage', youtubeId: 'Vf-TuW3kwEY', searchUrl: yt('Titanic wreck footage 1986 Alvin dive') },
   },
   {
     id: 'hms-terror',
@@ -308,7 +308,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'Robert Ballard found Bismarck in 1989, about 4,700 metres down, sitting upright on the slope of an undersea volcano. Her four main gun turrets had fallen out as she capsized. James Cameron filmed her in 2002, and his surveys suggested that scuttling charges had hastened her end.',
-    expeditionVideo: { title: 'Bismarck on the seabed', source: 'Ballard expedition, 1989; James Cameron dives, 2002', searchUrl: yt('Bismarck wreck footage Ballard Cameron') },
+    expeditionVideo: { title: 'The search for the Bismarck and the ROV survey', source: 'Robert Ballard’s expedition, 1989', youtubeId: 'JIodvxM0bYc', searchUrl: yt('Bismarck wreck footage Ballard Cameron') },
   },
   {
     id: 'uss-arizona',
@@ -423,7 +423,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'In March 2022 the Endurance22 expedition of the Falklands Maritime Heritage Trust, working from the South African icebreaker S.A. Agulhas II, found Endurance 3,008 metres down in the Weddell Sea. She was about 6 km south of the position Frank Worsley had recorded in 1915.\n\nThe ship was upright and remarkably intact, with her name still clear across the stern above a five-pointed star. Unmanned submersibles filmed and scanned her but touched nothing: she is a protected monument under the Antarctic Treaty.',
-    expeditionVideo: { title: 'Endurance found at 3,008 metres', source: 'Falklands Maritime Heritage Trust, Endurance22, 2022', searchUrl: yt('Endurance22 Shackleton Endurance wreck footage Falklands Maritime Heritage Trust') },
+    expeditionVideo: { title: 'Endurance found at 3,008 metres', source: 'Falklands Maritime Heritage Trust, Endurance22, 2022', youtubeId: 'JSMn8LiFh9s', searchUrl: yt('Endurance22 Shackleton Endurance wreck footage Falklands Maritime Heritage Trust') },
     links: [
       { label: 'The expedition that found her', host: 'Endurance22', url: 'https://endurance22.org' },
     ],
@@ -471,7 +471,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'A Duke University team found the wreck in 1973, lying upside down about 70 metres down off Cape Hatteras. In 1975 the site became the first US National Marine Sanctuary. NOAA and the Navy raised her turret in 2002. Inside it were the remains of two sailors, and it is now conserved at the Mariners’ Museum in Newport News, Virginia.',
-    expeditionVideo: { title: 'USS Monitor and the raising of her turret', source: 'NOAA Monitor National Marine Sanctuary', searchUrl: yt('USS Monitor wreck NOAA turret recovery') },
+    expeditionVideo: { title: 'USS Monitor: ROV dive footage', source: 'NOAA Monitor National Marine Sanctuary', youtubeId: 'V2A4wTQF0ZQ', searchUrl: yt('USS Monitor wreck NOAA turret recovery') },
     links: [
       { label: 'The wreck and her turret', host: 'NOAA Monitor National Marine Sanctuary', url: 'https://monitor.noaa.gov' },
     ],

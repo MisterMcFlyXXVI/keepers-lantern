@@ -73,7 +73,11 @@ export interface ExpeditionVideo {
   title: string
   /** Who filmed it and when, e.g. "Falklands Maritime Heritage Trust, 2022". */
   source: string
-  /** A YouTube video ID confirmed to show this footage; played only on click, from youtube-nocookie.com. */
+  /**
+   * A YouTube video ID for this footage, played only on click from youtube-nocookie.com.
+   * The four IDs set so far were supplied by the project owner; they could not be
+   * checked from the build environment, so the search link always stays beside the player.
+   */
   youtubeId?: string
   /** A YouTube search or archive page for the footage. */
   searchUrl: string

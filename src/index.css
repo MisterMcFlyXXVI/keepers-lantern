@@ -115,6 +115,26 @@ body {
 }
 
 /* Elevated glass panel used by every floating surface. */
+/* Explore & Layers on phones: a full-height, solid sheet. It covers the whole
+   screen, so there is no partly-blurred edge hovering over the globe. */
+.kl-explore-sheet {
+  background: var(--kl-bg);
+  color: var(--kl-text);
+  overscroll-behavior: contain;
+  animation: kl-sheet-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes kl-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kl-explore-sheet {
+    animation: none;
+  }
+}
+
 .kl-glass {
   background: var(--kl-panel);
   border: 1px solid var(--kl-border);
@@ -287,6 +307,7 @@ body {
   --kl-pin-stem: rgba(200, 162, 82, 0.55);
   --kl-pin-glass: rgba(11, 19, 30, 0.85);
   --kl-wreck-fill: rgba(11, 19, 30, 0.88);
+  --kl-maritime-ink: #e8dcc0;
   --kl-wreck-ring: rgba(234, 227, 210, 0.55);
   --kl-wreck-ink: #eae3d2;
   --kl-pirate-fill: #1a1410;
@@ -300,6 +321,7 @@ body {
   --kl-pin-stem: rgba(138, 106, 44, 0.6);
   --kl-pin-glass: rgba(28, 35, 43, 0.85);
   --kl-wreck-fill: rgba(244, 239, 230, 0.95);
+  --kl-maritime-ink: #2a3440;
   --kl-wreck-ring: rgba(158, 42, 43, 0.7);
   --kl-wreck-ink: #9e2a2b;
   --kl-pirate-fill: #1c232b;
@@ -410,6 +432,20 @@ body {
   width: 34px;
   height: 34px;
   filter: drop-shadow(0 0 6px rgba(217, 176, 98, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+/* Naval battles, straits & canals, observatories */
+.kl-pin-maritime {
+  width: 34px;
+  height: 34px;
+}
+.kl-maritime-svg {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+.kl-pin-maritime.is-selected .kl-maritime-svg {
+  filter: drop-shadow(0 0 6px var(--kl-flame)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
 
 /* Livestream cameras */
