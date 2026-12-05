@@ -88,3 +88,20 @@ export function waypointPin(n: number, label: string, color: string, onActivate:
   el.appendChild(disc)
   return el
 }
+
+const STREAM_SVG = `
+<svg class="kl-stream-svg" viewBox="0 0 30 30" aria-hidden="true">
+  <circle cx="15" cy="15" r="13.4" fill="var(--kl-stream-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.5"/>
+  <circle cx="15" cy="15" r="10.6" fill="none" stroke="var(--kl-pin-brass)" stroke-width=".6" opacity=".7"/>
+  <g fill="none" stroke="var(--kl-stream-ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="7.6" y="11" width="10.6" height="8" rx="1.4"/>
+    <path d="M18.2 13.6l4.2-2.3v7.4l-4.2-2.3z"/>
+  </g>
+  <circle cx="10.4" cy="13.6" r="1" fill="#E5484D"/>
+</svg>`
+
+export function streamPin(name: string, onActivate: () => void) {
+  const el = baseButton('kl-pin-stream', `Livestream: ${name}`, onActivate)
+  el.innerHTML = STREAM_SVG + '<span class="kl-stream-pulse"></span>'
+  return el
+}

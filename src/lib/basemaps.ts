@@ -1,6 +1,5 @@
 import type { StyleSpecification } from 'maplibre-gl'
 import { WORLD_POLYGON, graticule, specialParallels } from './wireframe'
-import { gibsDate, gibsTrueColorTiles } from './weather'
 
 export type BaseMapId = 'satellite' | 'archive' | 'dark' | 'voyager' | 'wireframe' | 'ocean'
 
@@ -65,7 +64,8 @@ export const SEAMARK_LAYER_ID = 'seamarks'
 export const RADAR_ANCHOR = 'anchor-radar'
 /** Solar terminator bands are inserted directly beneath this layer. */
 export const TERMINATOR_ANCHOR = 'anchor-terminator'
-export const CLOUD_LAYER_ID = 'gibs-clouds'
+/** Live cloud cover is inserted directly beneath this layer; historic charts go beneath the clouds. */
+export const CLOUD_ANCHOR = 'anchor-clouds'
 export const WAYBACK_RELEASE = 10
 
 export const WIREFRAME_SOURCES = { land: 'wire-land', coast: 'wire-coast', borders: 'wire-borders' } as const
@@ -140,14 +140,6 @@ export function buildAtlasStyle(initial: BaseMapId): StyleSpecification {
       'wire-graticule': { type: 'geojson', data: graticule(15) },
       'wire-parallels': { type: 'geojson', data: specialParallels() },
       'base-tint': { type: 'geojson', data: WORLD_POLYGON },
-      clouds: {
-        type: 'raster',
-        tiles: [gibsTrueColorTiles(gibsDate())],
-        tileSize: 256,
-        maxzoom: 9,
-        attribution:
-          'Clouds: <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA EOSDIS GIBS</a> (MODIS Terra)',
-      },
       seamarks: {
         type: 'raster',
         tiles: ['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'],
@@ -217,8 +209,8 @@ export function buildAtlasStyle(initial: BaseMapId): StyleSpecification {
         paint: { 'line-color': BRASS, 'line-width': 0.5, 'line-opacity': 0.3 },
       },
 
-      // Historic charts are inserted here (before clouds) at runtime.
-      { id: CLOUD_LAYER_ID, type: 'raster', source: 'clouds', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.6 } },
+      // Historic charts, then live clouds, are inserted beneath this anchor at runtime.
+      { id: CLOUD_ANCHOR, type: 'background', layout: { visibility: 'none' } },
       // Solar terminator bands go beneath this anchor; radar goes above them.
       { id: TERMINATOR_ANCHOR, type: 'background', layout: { visibility: 'none' } },
       { id: RADAR_ANCHOR, type: 'background', layout: { visibility: 'none' } },

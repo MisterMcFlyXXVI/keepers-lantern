@@ -3,7 +3,6 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
   BASE_MAPS,
-  CLOUD_LAYER_ID,
   SEAMARK_LAYER_ID,
   TERMINATOR_ANCHOR,
   WIREFRAME_ONLY_LAYERS,
@@ -13,6 +12,7 @@ import {
 } from '../lib/basemaps'
 import { TWILIGHT_BANDS, terminatorBands } from '../lib/terminator'
 import { loadWireframe } from '../lib/wireframe'
+import { shipAt } from '../lib/vessels'
 import type { WeatherState } from '../state'
 import type { Theme } from '../App'
 
@@ -124,7 +124,11 @@ export function Globe(props: Props) {
       if (e.sourceId === `src-${health.current.base}` && e.tile) health.current.loads++
     })
 
-    map.on('click', (e) => latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat }))
+    map.on('click', (e) => {
+      // Ships are drawn on the map canvas; their own click handler opens them.
+      if (shipAt(map, e.point)) return
+      latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat })
+    })
 
     // Refresh the solar terminator once a minute.
     const timer = window.setInterval(() => {
@@ -178,8 +182,6 @@ export function Globe(props: Props) {
       map.setPaintProperty('base-tint', 'fill-opacity', tint.o)
     }
 
-    map.setLayoutProperty(CLOUD_LAYER_ID, 'visibility', weather.clouds.on ? 'visible' : 'none')
-    map.setPaintProperty(CLOUD_LAYER_ID, 'raster-opacity', weather.clouds.opacity)
     map.setLayoutProperty(SEAMARK_LAYER_ID, 'visibility', weather.seamarks.on ? 'visible' : 'none')
     map.setPaintProperty(SEAMARK_LAYER_ID, 'raster-opacity', weather.seamarks.opacity)
 

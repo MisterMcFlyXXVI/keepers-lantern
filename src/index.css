@@ -255,6 +255,8 @@ body {
   --kl-pirate-fill: #1a1410;
   --kl-pirate-brass: #d9b062;
   --kl-pirate-steel: #e8e6e1;
+  --kl-stream-fill: rgba(11, 19, 30, 0.9);
+  --kl-stream-ink: #eae3d2;
 }
 [data-theme='vellum'] {
   --kl-pin-brass: #8a6a2c;
@@ -266,6 +268,8 @@ body {
   --kl-pirate-fill: #1c232b;
   --kl-pirate-brass: #d9b062;
   --kl-pirate-steel: #f4efe6;
+  --kl-stream-fill: rgba(244, 239, 230, 0.95);
+  --kl-stream-ink: #1c232b;
 }
 
 .kl-pin {
@@ -369,6 +373,51 @@ body {
   width: 34px;
   height: 34px;
   filter: drop-shadow(0 0 6px rgba(217, 176, 98, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+/* Livestream cameras */
+.kl-pin-stream {
+  width: 34px;
+  height: 34px;
+}
+.kl-stream-svg {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+.kl-stream-pulse {
+  position: absolute;
+  inset: 3px;
+  border-radius: 999px;
+  border: 1.5px solid var(--kl-pin-brass);
+  opacity: 0;
+  pointer-events: none;
+  animation: kl-stream-pulse 2.8s ease-out infinite;
+}
+@keyframes kl-stream-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kl-stream-pulse {
+    animation: none;
+  }
+}
+
+/* Crossover cards */
+.kl-crossover {
+  border: 1px solid var(--kl-brass);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kl-brass) 25%, transparent);
+  background: color-mix(in srgb, var(--kl-brass) 6%, transparent);
+}
+.kl-crossover:hover {
+  background: color-mix(in srgb, var(--kl-brass) 14%, transparent);
 }
 
 /* Voyage waypoints */

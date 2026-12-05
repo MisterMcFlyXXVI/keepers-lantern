@@ -72,3 +72,27 @@ export interface PirateSite {
   /** For routes: the course as [lon, lat] pairs. */
   path?: [number, number][]
 }
+
+export type StreamGroup = 'fixed' | 'shipboard'
+
+export interface Livestream {
+  id: string
+  name: string
+  group: StreamGroup
+  place: string
+  lat: number
+  lon: number
+  /** Shipboard cams move: the pin marks the vessel's home waters or current season, not a live fix. */
+  roaming?: boolean
+  provider: string
+  /** The broadcaster's own page, opened in a new tab. */
+  pageUrl: string
+  /**
+   * An iframe-embeddable player URL, only where the broadcaster allows framing
+   * (for YouTube: https://www.youtube.com/embed/<VIDEO_ID> or
+   * https://www.youtube.com/embed/live_stream?channel=<CHANNEL_ID>).
+   */
+  embedUrl?: string
+  view: string
+  note: string
+}

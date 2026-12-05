@@ -1,10 +1,11 @@
 import type { Map as MLMap } from 'maplibre-gl'
 import { useEffect } from 'react'
 import type { HistoricChart } from '../data/historicCharts'
+import { CLOUD_ANCHOR } from '../lib/basemaps'
+import { CLOUD_LAYER } from './CloudLayer'
 
 const SOURCE = 'historic-chart'
 const LAYER = 'historic-chart'
-const BEFORE = 'gibs-clouds'
 
 interface Props {
   map: MLMap
@@ -27,7 +28,7 @@ export function ChartLayer({ map, chart, bounds, opacity, hidden }: Props) {
     })
     map.addLayer(
       { id: LAYER, type: 'raster', source: SOURCE, paint: { 'raster-fade-duration': 250 } },
-      map.getLayer(BEFORE) ? BEFORE : undefined,
+      map.getLayer(CLOUD_LAYER) ? CLOUD_LAYER : CLOUD_ANCHOR,
     )
     return () => {
       if (map.getLayer(LAYER)) map.removeLayer(LAYER)

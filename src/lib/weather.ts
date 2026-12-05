@@ -1,8 +1,9 @@
 /**
  * Free, key-less weather sources.
  *
- * NASA GIBS: daily MODIS Terra true-colour imagery. We use yesterday's UTC date,
- * because today's swaths are still arriving. Tiles exist to zoom 9.
+ * NASA GIBS: near-real-time VIIRS (NOAA-20) true-colour passes. Today's UTC date
+ * fills in swath by swath through the day, so unflown areas are blank. Tiles
+ * exist to zoom 9. Used only as the last fallback for live clouds.
  *
  * RainViewer: the public weather-maps.json lists radar frames from the past two
  * hours at 10-minute steps. It is free for personal and educational use with
@@ -11,12 +12,11 @@
  */
 
 export function gibsDate(now = new Date()): string {
-  const d = new Date(now.getTime() - 24 * 3600 * 1000)
-  return d.toISOString().slice(0, 10)
+  return now.toISOString().slice(0, 10)
 }
 
 export function gibsTrueColorTiles(date: string): string {
-  return `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/${date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`
+  return `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`
 }
 
 export interface RadarFrame {

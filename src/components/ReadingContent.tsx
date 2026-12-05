@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { findStream, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import type { PirateKind, Waypoint } from '../data/types'
@@ -8,11 +9,24 @@ import { isWaypoint } from '../lib/curves'
 import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '../lib/format'
 import { lightAnimation, parseCharacter } from '../lib/lightCharacter'
 import { describeLight, sunFrom } from '../lib/terminator'
+import { vesselStore, type Vessel } from '../lib/vessels'
 import type { Selection } from '../state'
+import {
+  CROSSOVER_RADIUS_NM,
+  findCrossovers,
+  selectionPosition,
+  type ChartFootprint,
+  type CrossoverKind,
+} from '../utils/crossovers'
 
 interface Props {
   selection: Selection | null
   onSelect: (s: Selection) => void
+  /** Opens a crossover: flies the globe in and opens the entry. */
+  onCrossover: (s: Selection) => void
+  charts: ChartFootprint[]
+  onFlyToChart: (id: string) => void
+  shipsOn: boolean
 }
 
 /* ------------------------------------------------------------ shared bits */
@@ -259,19 +273,193 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
   )
 }
 
-/* ------------------------------------------------------------ dispatcher */
-
-export function ReadingContent({ selection, onSelect }: Props) {
-  if (!selection) {
-    return (
-      <div className="flex flex-col gap-2 py-1">
-        <span className="kl-eyebrow">The atlas awaits</span>
-        <p className="font-serif text-[1.02rem] italic leading-relaxed text-muted">
-          Touch a lantern, a wreck, a voyage stop — or any sea, shore or summit — to open its reading.
-        </p>
+function StreamReading({ id }: { id: string }) {
+  const c = findStream(id)
+  if (!c) return null
+  const group = STREAM_GROUPS.find((g) => g.id === c.group)?.title
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={`Livestream · ${group}`} title={c.name} lede={c.view} />
+      <div className="relative w-full overflow-hidden rounded-xl border border-line bg-[#05080E]" style={{ aspectRatio: '16 / 9' }}>
+        {c.embedUrl ? (
+          <iframe
+            src={c.embedUrl}
+            title={`${c.name} live stream`}
+            className="absolute inset-0 h-full w-full"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
+            <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-brass/80 text-brass">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
+                <rect x="3" y="7" width="12" height="10" rx="1.6" />
+                <path d="M15 10.5l5-2.8v8.6l-5-2.8z" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <p className="max-w-[22rem] font-serif text-[0.95rem] italic leading-snug text-[#C9C2B3]">
+              {c.provider} plays this camera on its own page, so it opens there with its own controls.
+            </p>
+          </div>
+        )}
       </div>
+      <a
+        href={c.pageUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="kl-touch kl-focus -mt-2 flex items-center justify-center gap-2 rounded-full border border-brass bg-brass px-5 font-mono text-[0.72rem] font-medium uppercase tracking-[0.14em] text-[#0B131E] hover:brightness-110"
+      >
+        Open Direct Stream in New Tab
+        <span aria-hidden="true">↗</span>
+      </a>
+      <div className="grid grid-cols-2 gap-2">
+        <Readout label="Broadcaster" value={c.provider.split(' (')[0]} />
+        <Readout label="Station" value={c.place} />
+      </div>
+      <Chapter numeral="I." title="On Watch">{c.note}</Chapter>
+      <Position lat={c.lat} lon={c.lon} approx={c.roaming} />
+      {c.roaming && (
+        <p className="-mt-4 font-serif text-[0.85rem] italic text-faint">This camera sails with its ship; the pin marks its usual waters.</p>
+      )}
+    </article>
+  )
+}
+
+const SOURCE_LABEL: Record<Vessel['source'], string> = {
+  openwaters: 'Live AIS · OpenWaters',
+  digitraffic: 'Live AIS · Digitraffic (Finland)',
+  simulated: 'Simulated · not a real ship',
+}
+
+function ShipReading({ id, lat, lng, shipsOn }: { id: string; lat: number; lng: number; shipsOn: boolean }) {
+  const now = useNow()
+  const live = useSyncExternalStore(vesselStore.subscribe, () => vesselStore.get(id))
+  const [last, setLast] = useState<Vessel | undefined>(live)
+  if (live && live !== last) setLast(live)
+  const v = live ?? last
+  if (!v) {
+    return (
+      <article className="flex flex-col gap-6 pb-6">
+        <Header eyebrow="Vessel" title="Signal lost" lede="This vessel has dropped out of the radar picture." />
+        <Position lat={lat} lon={lng} />
+      </article>
     )
   }
+  const age = Math.max(0, Math.round((now.getTime() - v.time) / 60000))
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={SOURCE_LABEL[v.source]} title={v.name} lede={[v.shipType, v.destination && `bound ${v.destination}`].filter(Boolean).join(' · ') || undefined} />
+      {v.source === 'simulated' && (
+        <p className="-mt-3 rounded-lg border border-hairline px-3 py-2 font-serif text-[0.9rem] italic text-muted">
+          A stand-in that sails a real shipping lane at a plausible speed, so the radar is never empty. Zoom in to 4.5 or closer for live AIS where it is available.
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <Readout label="Speed over ground" value={v.sog !== undefined ? `${v.sog.toFixed(1)} kn` : '—'} sub={v.sog !== undefined ? `${(v.sog * 1.852).toFixed(1)} km/h` : undefined} />
+        <Readout label="Course over ground" value={v.cog !== undefined ? formatAzimuth(v.cog) : '—'} sub={v.cog !== undefined ? compassPoint(v.cog) : undefined} />
+        <Readout label="Heading" value={v.heading !== undefined ? formatAzimuth(v.heading) : '—'} />
+        <Readout label="MMSI" value={v.mmsi ? String(v.mmsi) : '—'} sub={v.mmsi ? undefined : 'none: simulated'} />
+      </div>
+      <div className="rounded-lg border border-hairline px-3 py-2.5">
+        <span className="kl-eyebrow">Navigational status</span>
+        <p className="mt-1 font-serif text-[1rem] italic text-ink">{v.navStatus ?? 'Not reported'}</p>
+        <p className="mt-1 font-mono text-[0.68rem] text-faint" aria-live="polite">
+          {live ? (age < 1 ? 'Fix under a minute old' : `Fix ${age} min old`) : shipsOn ? 'Out of range: showing the last fix' : 'Radar off: showing the last fix'}
+        </p>
+      </div>
+      <Position lat={v.lat} lon={v.lon} />
+    </article>
+  )
+}
+
+/* ------------------------------------------------------------ crossovers */
+
+const KIND_GLYPH: Record<CrossoverKind, string> = {
+  lighthouse: '✦',
+  wreck: '⚓',
+  pirate: '☠',
+  waypoint: '◈',
+  stream: '◉',
+  ship: '▲',
+}
+
+function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: Omit<Props, 'onSelect'> & { selection: Selection }) {
+  const version = useSyncExternalStore(vesselStore.subscribe, vesselStore.version)
+  const origin = selectionPosition(selection, vesselStore.get)
+  const lat = origin?.lat
+  const lon = origin?.lon
+  const result = useMemo(
+    () =>
+      lat === undefined || lon === undefined
+        ? null
+        : findCrossovers({ lat, lon }, { exclude: selection, vessels: shipsOn ? vesselStore.all() : [], charts }),
+    // `version` refreshes the live ships; positions are read from the store.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lat, lon, selection, charts, shipsOn, version],
+  )
+  if (!result) return null
+  const { items, charts: chartHits } = result
+  return (
+    <section className="flex flex-col gap-3 border-t border-hairline pt-5" aria-label="Crossovers">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">Crossovers</h3>
+        <span className="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-faint">within {CROSSOVER_RADIUS_NM} nm</span>
+      </div>
+      {items.length === 0 && chartHits.length === 0 && (
+        <p className="font-serif text-[0.95rem] italic text-muted">No other entry of the atlas lies within {CROSSOVER_RADIUS_NM} nautical miles. Open water.</p>
+      )}
+      <ul className="flex flex-col gap-2">
+        {chartHits.map(({ chart, distanceNm }) => (
+          <li key={`chart:${chart.id}`}>
+            <button
+              type="button"
+              onClick={() => onFlyToChart(chart.id)}
+              className="kl-crossover kl-focus flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-brass text-[1rem] text-brass" aria-hidden="true">
+                ⌘
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="kl-eyebrow">Antique chart {distanceNm === 0 ? 'covers this place' : `· edge ${distanceNm.toFixed(1)} nm away`}</span>
+                <span className="truncate font-serif text-[1rem] text-ink">{chart.displayTitle ?? chart.title}</span>
+              </span>
+              <span className="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-accent">Fly to chart →</span>
+            </button>
+          </li>
+        ))}
+        {items.map((c) => (
+          <li key={c.key}>
+            <button
+              type="button"
+              onClick={() => onCrossover(c.selection)}
+              className="kl-crossover kl-focus flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-brass text-[1rem] text-brass" aria-hidden="true">
+                {KIND_GLYPH[c.kind]}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-serif text-[1rem] text-ink">{c.title}</span>
+                <span className="truncate font-mono text-[0.66rem] text-faint">{c.subtitle}</span>
+              </span>
+              <span className="flex shrink-0 flex-col items-end">
+                <span className="font-mono text-[0.82rem] tabular-nums text-ink">{c.distanceNm < 0.1 ? '< 0.1' : c.distanceNm.toFixed(1)} nm</span>
+                <span className="font-mono text-[0.62rem] tabular-nums text-faint">
+                  {compassPoint(c.bearing)} · {String(Math.round(c.bearing) % 360).padStart(3, '0')}°
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------ dispatcher */
+
+function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSelect: Props['onSelect']; shipsOn: boolean }) {
   switch (selection.kind) {
     case 'point':
       return <PointReading lat={selection.lat} lng={selection.lng} />
@@ -283,5 +471,29 @@ export function ReadingContent({ selection, onSelect }: Props) {
       return <PirateReading id={selection.id} />
     case 'waypoint':
       return <VoyageReading voyageId={selection.voyageId} index={selection.index} onSelect={onSelect} />
+    case 'stream':
+      return <StreamReading id={selection.id} />
+    case 'ship':
+      return <ShipReading id={selection.id} lat={selection.lat} lng={selection.lng} shipsOn={shipsOn} />
   }
+}
+
+export function ReadingContent(props: Props) {
+  const { selection, onSelect, shipsOn } = props
+  if (!selection) {
+    return (
+      <div className="flex flex-col gap-2 py-1">
+        <span className="kl-eyebrow">The atlas awaits</span>
+        <p className="font-serif text-[1.02rem] italic leading-relaxed text-muted">
+          Touch a lantern, a wreck, a voyage stop, a camera — or any sea, shore or summit — to open its reading.
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="flex flex-col pb-6">
+      <Reading key={selection.kind === 'ship' ? `ship:${selection.id}` : undefined} selection={selection} onSelect={onSelect} shipsOn={shipsOn} />
+      <Crossovers {...props} selection={selection} />
+    </div>
+  )
 }

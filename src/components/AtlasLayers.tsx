@@ -1,11 +1,12 @@
 import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { LIVESTREAMS } from '../data/livestreams'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint, routeLine, smoothLine } from '../lib/curves'
-import { lighthousePin, pirateSitePin, waypointPin, wreckPin } from '../lib/markerElements'
+import { lighthousePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { selectionKey, type AtlasLayerState, type Selection } from '../state'
 
 interface Props {
@@ -20,7 +21,7 @@ interface PinEntry {
   marker: Marker
   lngLat: [number, number]
   el: HTMLElement
-  group: 'lighthouse' | 'wreck' | 'pirate' | 'waypoint'
+  group: 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream'
   voyageId?: string
   isPirate?: boolean
 }
@@ -52,6 +53,9 @@ export function AtlasLayers({ map, layers, pirateMode, selection, onSelect }: Pr
     }
     for (const p of PIRATE_SITES) {
       add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate' }, [p.lon, p.lat])
+    }
+    for (const c of LIVESTREAMS) {
+      add(`stream:${c.id}`, { el: streamPin(c.name, () => select({ kind: 'stream', id: c.id })), group: 'stream' }, [c.lon, c.lat])
     }
     for (const v of VOYAGES) {
       v.route.filter(isWaypoint).forEach((wp, i) => {
@@ -175,6 +179,10 @@ export function AtlasLayers({ map, layers, pirateMode, selection, onSelect }: Pr
           break
         case 'waypoint':
           visible = !!layers.voyages[p.voyageId!]
+          dim = pirateMode
+          break
+        case 'stream':
+          visible = layers.livestreams
           dim = pirateMode
           break
       }

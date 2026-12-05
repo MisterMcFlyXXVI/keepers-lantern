@@ -3,23 +3,23 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AtlasLayers } from './components/AtlasLayers'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
+import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { ChartSuggestion } from './components/ChartSuggestion'
 import { DesktopControlBar, MobileControlBar, type AtlasControls } from './components/ControlBar'
 import { Globe, type LngLat } from './components/Globe'
+import { LiveShipsLayer, type ShipStatus } from './components/LiveShipsLayer'
 import { ReadingContent } from './components/ReadingContent'
 import { RadarLayer, type RadarStatus } from './components/RadarLayer'
 import { ReadingDrawer } from './components/ReadingDrawer'
 import { Spyglass } from './components/Spyglass'
 import { HISTORIC_CHARTS } from './data/historicCharts'
-import { LIGHTHOUSES } from './data/lighthouses'
-import { PIRATE_SITES } from './data/pirates'
-import { SHIPWRECKS } from './data/shipwrecks'
 import { VOYAGES } from './data/voyages'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
-import { isWaypoint } from './lib/curves'
+import { vesselStore } from './lib/vessels'
+import { selectionPosition } from './utils/crossovers'
 import type { AtlasLayerState, Selection, WeatherState } from './state'
 
 export type Theme = 'night' | 'vellum'
@@ -33,30 +33,6 @@ function useStoredState<T extends string>(key: string, fallback: T, allowed: rea
   })
   useEffect(() => localStorage.setItem(key, value), [key, value])
   return [value, setValue] as const
-}
-
-function selectionLngLat(s: Selection): [number, number] | null {
-  switch (s.kind) {
-    case 'point':
-      return null
-    case 'lighthouse': {
-      const l = LIGHTHOUSES.find((x) => x.id === s.id)
-      return l ? [l.lon, l.lat] : null
-    }
-    case 'wreck': {
-      const w = SHIPWRECKS.find((x) => x.id === s.id)
-      return w ? [w.lon, w.lat] : null
-    }
-    case 'pirate': {
-      const p = PIRATE_SITES.find((x) => x.id === s.id)
-      return p ? [p.lon, p.lat] : null
-    }
-    case 'waypoint': {
-      const v = VOYAGES.find((x) => x.id === s.voyageId)
-      const wp = v?.route.filter(isWaypoint)[s.index]
-      return wp ? [wp.lon, wp.lat] : null
-    }
-  }
 }
 
 export default function App() {
@@ -77,13 +53,17 @@ export default function App() {
     seamarks: { on: false, opacity: 1 },
   })
   const [radarStatus, setRadarStatus] = useState<RadarStatus>({ state: 'off' })
+  const [cloudStatus, setCloudStatus] = useState<CloudStatus>({ state: 'off' })
   const [radarPlaying, setRadarPlaying] = useState(false)
   const [terminator, setTerminator] = useState(true)
+  const [shipsOn, setShipsOn] = useState(false)
+  const [shipStatus, setShipStatus] = useState<ShipStatus | null>(null)
 
   const [map, setMap] = useState<MLMap | null>(null)
   const [layers, setLayers] = useState<AtlasLayerState>(() => ({
     lighthouses: true,
     shipwrecks: true,
+    livestreams: true,
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
   const [pirateMode, setPirateModeRaw] = useState(false)
@@ -129,12 +109,18 @@ export default function App() {
   const activeChart = charts.find((c) => c.id === chartId) ?? null
 
   const select = useCallback(
-    (s: Selection, fly = false) => {
+    (s: Selection, fly = false, zoom?: number) => {
       setSelection(s)
       setDrawerOpen(true)
       setSnap((cur) => (cur === 'peek' ? 'half' : cur))
-      const target = selectionLngLat(s)
-      if (fly && map && target) map.easeTo({ center: target, duration: 900 })
+      const target = selectionPosition(s, vesselStore.get)
+      if (fly && map && target) {
+        map.easeTo({
+          center: [target.lon, target.lat],
+          duration: zoom ? 1600 : 900,
+          ...(zoom ? { zoom: Math.max(map.getZoom(), zoom) } : {}),
+        })
+      }
     },
     [map],
   )
@@ -182,10 +168,18 @@ export default function App() {
     weather,
     setWeather,
     radarStatus,
+    cloudStatus,
     radarPlaying,
     setRadarPlaying,
     terminator,
     setTerminator,
+    shipsOn,
+    setShipsOn,
+    shipStatus,
+    onOpenStream: (id) => {
+      setLayers((l) => ({ ...l, livestreams: true }))
+      select({ kind: 'stream', id }, true, 4)
+    },
     layers,
     setLayers,
     onShowVoyage: (id) => {
@@ -207,7 +201,16 @@ export default function App() {
     setSpyglass,
   }
 
-  const reading = <ReadingContent selection={selection} onSelect={(s) => select(s, true)} />
+  const reading = (
+    <ReadingContent
+      selection={selection}
+      onSelect={(s) => select(s, true)}
+      onCrossover={(s) => select(s, true, 6)}
+      charts={charts}
+      onFlyToChart={flyToChart}
+      shipsOn={shipsOn}
+    />
+  )
   const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
 
   return (
@@ -226,7 +229,15 @@ export default function App() {
 
       {map && (
         <>
+          <CloudLayer map={map} setting={weather.clouds} onStatus={setCloudStatus} />
           <RadarLayer map={map} setting={weather.radar} playing={radarPlaying} onStatus={setRadarStatus} />
+          <LiveShipsLayer
+            map={map}
+            on={shipsOn}
+            selectedId={selection?.kind === 'ship' ? selection.id : null}
+            onSelect={select}
+            onStatus={setShipStatus}
+          />
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} selection={selection} onSelect={select} />
           <ChartLayer
             map={map}

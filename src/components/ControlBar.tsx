@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { HistoricChart } from '../data/historicCharts'
 import { LIGHTHOUSES } from '../data/lighthouses'
+import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from '../lib/basemaps'
 import type { AtlasLayerState, OverlaySetting, WeatherState } from '../state'
 import type { RadarStatus } from './RadarLayer'
+import type { CloudStatus } from './CloudLayer'
+import type { ShipStatus } from './LiveShipsLayer'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
 import { ChevronIcon, CloseIcon, LayersIcon, MoonIcon, PirateIcon, SunIcon } from './icons'
@@ -23,10 +26,15 @@ export interface AtlasControls {
   weather: WeatherState
   setWeather: (fn: (w: WeatherState) => WeatherState) => void
   radarStatus: RadarStatus
+  cloudStatus: CloudStatus
   radarPlaying: boolean
   setRadarPlaying: (v: boolean) => void
   terminator: boolean
   setTerminator: (v: boolean) => void
+  shipsOn: boolean
+  setShipsOn: (v: boolean) => void
+  shipStatus: ShipStatus | null
+  onOpenStream: (id: string) => void
   layers: AtlasLayerState
   setLayers: (fn: (l: AtlasLayerState) => AtlasLayerState) => void
   onShowVoyage: (voyageId: string) => void
@@ -223,6 +231,19 @@ function OverlayRow({
   )
 }
 
+function cloudText(s: CloudStatus) {
+  switch (s.state) {
+    case 'loading':
+      return s.provider === 'open-meteo' ? 'Reading the latest model run…' : 'Switching to a backup cloud source…'
+    case 'ready':
+      return s.detail
+    case 'unavailable':
+      return 'No cloud source is answering right now. Try again later.'
+    default:
+      return ''
+  }
+}
+
 function radarText(s: RadarStatus) {
   switch (s.state) {
     case 'loading':
@@ -242,11 +263,15 @@ function WeatherSection(p: AtlasControls) {
     <Section title="Weather & Sky Overlays">
       <div className="flex flex-col">
         <OverlayRow
-          label="Global cloud cover"
-          hint="NASA GIBS · MODIS Terra true colour, yesterday"
+          label="Live Cloud Cover"
+          hint="Total cloud %, current hour · Open-Meteo"
           setting={p.weather.clouds}
           onChange={set('clouds')}
-        />
+        >
+          <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
+            {cloudText(p.cloudStatus)}
+          </span>
+        </OverlayRow>
         <OverlayRow
           label="Precipitation radar"
           hint="RainViewer · past 2 hours, 10-min frames"
@@ -274,6 +299,69 @@ function WeatherSection(p: AtlasControls) {
           onChange={set('seamarks')}
         />
         <Toggle label="Solar terminator" hint="Live day · night · twilight" checked={p.terminator} onChange={p.setTerminator} />
+      </div>
+    </Section>
+  )
+}
+
+function shipText(s: ShipStatus | null) {
+  if (!s?.on) return ''
+  const sim = s.counts.simulated
+  const real = s.counts.openwaters + s.counts.digitraffic
+  const parts = [`${real.toLocaleString()} live`, `${sim} simulated`]
+  let stream: string
+  if (!s.zoomedIn) stream = 'Zoom in to 4.5+ for the live AIS stream'
+  else if (s.stream === 'connecting') stream = `Opening the ${s.windowDeg}° AIS window…`
+  else if (s.stream === 'live') stream = `Live AIS · ${s.windowDeg}° × ${s.windowDeg}° window`
+  else if (s.stream === 'unavailable') stream = 'AIS stream not answering: showing Baltic AIS and the simulated fleet'
+  else stream = ''
+  const baltic = s.digitraffic === 'unavailable' ? 'Baltic feed offline' : ''
+  return [parts.join(' · '), stream, baltic].filter(Boolean).join('\n')
+}
+
+function LiveAtSeaSection(p: AtlasControls) {
+  return (
+    <Section title="Live at Sea" count={`${LIVESTREAMS.length} cams`}>
+      <div className="flex flex-col">
+        <Toggle
+          label="Live Vessel Radar"
+          hint="Ships under way · AIS where available, plus a labelled simulated fleet"
+          checked={p.shipsOn}
+          onChange={p.setShipsOn}
+        />
+        {p.shipsOn && (
+          <p className="whitespace-pre-line pl-2 font-mono text-[0.68rem] leading-relaxed text-faint" aria-live="polite">
+            {shipText(p.shipStatus)}
+          </p>
+        )}
+        <Toggle
+          label="Nautical Livestreams"
+          hint="Harbour, lighthouse & shipboard cameras on the globe"
+          checked={p.layers.livestreams}
+          onChange={(v) => p.setLayers((l) => ({ ...l, livestreams: v }))}
+        />
+        {STREAM_GROUPS.map((g) => (
+          <div key={g.id} className="mt-2">
+            <div className="kl-eyebrow mb-1 px-1">{g.title}</div>
+            <ul className="flex flex-col">
+              {LIVESTREAMS.filter((c) => c.group === g.id).map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    onClick={() => p.onOpenStream(c.id)}
+                    className="kl-touch kl-focus flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left hover:bg-accent-soft"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#E5484D]" aria-hidden="true" />
+                    <span className="flex min-w-0 flex-col py-1">
+                      <span className="truncate font-serif text-[0.92rem] leading-tight text-ink">{c.name}</span>
+                      <span className="truncate font-mono text-[0.62rem] text-faint">{c.place}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </Section>
   )
@@ -414,6 +502,7 @@ function LayerPanel(p: AtlasControls) {
         <ImageryPicker {...p} />
       </Section>
       <WeatherSection {...p} />
+      <LiveAtSeaSection {...p} />
       <AtlasLayersSection {...p} />
       <ChartsSection {...p} />
     </div>

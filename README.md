@@ -20,8 +20,17 @@ npm run build    # production build into dist/
   Brass & Slate (offline Natural Earth wireframe) and Ocean Floor (ESRI Ocean bathymetry)
 - Bundled coastlines always draw beneath the imagery, so the globe is never blank if a
   tile server is down; a notice offers the offline Brass & Slate mode
-- Weather & Sky Overlays with opacity sliders: NASA GIBS cloud imagery (yesterday),
+- Weather & Sky Overlays with opacity sliders: **Live Cloud Cover** (total cloud %, current
+  hour of the latest ECMWF IFS run, drawn on the client by `@openmeteo/weather-map-layer`;
+  falls back to OpenWeatherMap if `VITE_OWM_KEY` is set, then to NASA VIIRS passes),
   RainViewer precipitation radar (latest frame or a short loop), OpenSeaMap seamarks
+- **Spatial Crossover Engine** (`src/utils/crossovers.ts`): every reading lists the atlas
+  entries, cameras, live ships and antique charts within 60 nautical miles (Haversine);
+  each brass card flies the globe there and opens it
+- **Live at Sea**: 14 nautical livestreams (harbour, lighthouse and shipboard cameras) and
+  the **Live Vessel Radar** (off by default): Baltic AIS from Digitraffic, a clearly
+  labelled simulated fleet on the main shipping lanes, and an OpenWaters AIS stream when
+  zoomed to 4.5+
 - Live solar terminator with civil, nautical and astronomical twilight bands
 - Night Watch (default) and Vellum Chart themes
 - Desktop reading drawer (440 px) and a three-stop mobile bottom sheet
@@ -34,4 +43,27 @@ npm run build    # production build into dist/
 | `voyages.ts` | Beagle, Endurance, Cutty Sark (1872 tea race), Magellan–Elcano and Mayflower, with numbered stops and paraphrased log précis. |
 | `shipwrecks.ts` | 25 wrecks; `isPirate: true` marks pirate wrecks, `approx: true` marks generalised positions. |
 | `pirates.ts` | 18 havens, battles, treasure sites and two sea routes, shown by the Pirate Era filter. |
+| `livestreams.ts` | 14 cameras in two groups (fixed harbour & lighthouse; shipboard & expedition). Each links to the broadcaster's own page; add an `embedUrl` to play one inside the drawer. |
 | `historicCharts.ts` | Time-Travel Charts: three Allmaps maps (title and extent read live from Allmaps) and two USGS historical topographic views. |
+
+## Optional keys (environment variables)
+
+Nothing is required: every layer works without a key. Two optional keys widen what
+the atlas can show. They are read at build time and never shown or asked for in the app.
+
+| Variable | What it does |
+| --- | --- |
+| `VITE_OPENWATERS_TOKEN` | Widens the live AIS window from 4° × 4° to 18° × 18°. |
+| `VITE_OWM_KEY` | OpenWeatherMap key, used only if Open-Meteo's clouds cannot load. |
+
+Locally, put them in `.env.local` at the project root (it is git-ignored):
+
+```
+VITE_OPENWATERS_TOKEN=your-token
+VITE_OWM_KEY=your-key
+```
+
+On Vercel: Project → Settings → Environment Variables, add each name and value, then
+redeploy. Anything prefixed `VITE_` is compiled into the JavaScript the browser
+downloads, so anyone can read it: use only keys that are meant for browsers, and set
+limits on them with the provider where you can.

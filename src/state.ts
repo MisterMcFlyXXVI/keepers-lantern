@@ -4,10 +4,14 @@ export type Selection =
   | { kind: 'wreck'; id: string }
   | { kind: 'pirate'; id: string }
   | { kind: 'waypoint'; voyageId: string; index: number }
+  | { kind: 'stream'; id: string }
+  /** A live (or simulated) vessel; lng/lat is the fix when it was selected. */
+  | { kind: 'ship'; id: string; lng: number; lat: number }
 
 export interface AtlasLayerState {
   lighthouses: boolean
   shipwrecks: boolean
+  livestreams: boolean
   /** Voyage id → shown on the globe. */
   voyages: Record<string, boolean>
 }
