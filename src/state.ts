@@ -9,7 +9,7 @@ export type Selection =
   | { kind: 'ship'; id: string; lng: number; lat: number }
   /**
    * A feature streamed from OpenStreetMap. It carries its own name and tags so a
-   * logbook entry can be reopened on a later visit without fetching it again.
+   * Saved Treasure can be reopened on a later visit without fetching it again.
    */
   | OsmSelection
 

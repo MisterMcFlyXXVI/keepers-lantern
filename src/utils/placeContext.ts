@@ -1,5 +1,6 @@
 import { fetchWithTimeout } from '../lib/net'
-import { OVERPASS_URL, elementPosition, type OsmElement } from '../lib/overpass'
+import { elementPosition } from '../lib/overpass'
+import { overpassQuery } from './overpassQueue'
 import { fetchWikiSummary, type WikiSummary } from '../lib/wikipedia'
 import { bearingDeg, haversineNm } from './crossovers'
 
@@ -164,7 +165,7 @@ export async function fetchNearbyFeatures(lat: number, lon: number, signal?: Abo
   const r = Math.round(NEARBY_RADIUS_NM * 1852)
   const at = `around:${r},${lat.toFixed(4)},${lng.toFixed(4)}`
   const linked = '[~"^(wikipedia|wikidata)$"~"."]'
-  const query = `[out:json][timeout:20];
+  const query = `[out:json][timeout:10];
 (
   nwr["natural"="mountain_range"]["name"](${at});
   nwr["natural"="ridge"]["name"]${linked}(${at});
@@ -173,15 +174,8 @@ export async function fetchNearbyFeatures(lat: number, lon: number, signal?: Abo
   nwr["seamark:type"="sea_area"]["seamark:name"](${at});
 );
 out center tags 60;`
-  const res = await fetchWithTimeout(OVERPASS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: `data=${encodeURIComponent(query)}`,
-    timeout: 25_000,
-    signal,
-  })
-  if (!res.ok) throw new Error(`Overpass ${res.status}`)
-  const json = (await res.json()) as { elements?: OsmElement[] }
+  // A reader's own tap goes ahead of background map loading.
+  const json = await overpassQuery(query, { signal, priority: 10 })
   const origin = { lat, lon: lng }
   const out: NearbyFeature[] = []
   const seen = new Set<string>()
@@ -243,7 +237,8 @@ export async function fetchSovereignty(qid: string, signal?: AbortSignal): Promi
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 } LIMIT 30`
   const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`
-  const res = await fetchWithTimeout(url, { timeout: 15_000, signal, headers: { Accept: 'application/sparql-results+json' } })
+  // Wikidata's query service can be slow; the card never waits on it for more than 6 s.
+  const res = await fetchWithTimeout(url, { timeout: 6_000, signal, headers: { Accept: 'application/sparql-results+json' } })
   if (!res.ok) return []
   const j = (await res.json()) as { results?: { bindings?: Record<string, { value: string }>[] } }
   const year = (v?: { value: string }) => {

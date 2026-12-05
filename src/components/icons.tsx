@@ -89,3 +89,27 @@ export const WavesIcon = () => (
     <path d="M2.5 19c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5" opacity="0.45" />
   </svg>
 )
+
+/** A brass-bound treasure chest. */
+export const ChestIcon = () => (
+  <svg {...base}>
+    <path d="M3.5 10.5V8a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4v2.5" />
+    <rect x="3.5" y="10.5" width="17" height="9" rx="1.2" />
+    <path d="M3.5 13.5h17" opacity="0.6" />
+    <path d="M8 4.4v15M16 4.4v15" opacity="0.45" />
+    <rect x="10.4" y="12" width="3.2" height="3.6" rx="0.6" />
+  </svg>
+)
+
+export const SearchIcon = () => (
+  <svg {...base}>
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m15.5 15.5 5 5" />
+  </svg>
+)
+
+export const MenuIcon = () => (
+  <svg {...base}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+)

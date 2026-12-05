@@ -8,6 +8,8 @@ import {
   Observer,
   RotateVector,
   Rotation_EQJ_HOR,
+  SearchAltitude,
+  SearchRiseSet,
   Spherical,
   VectorFromSphere,
 } from 'astronomy-engine'
@@ -118,4 +120,47 @@ export function localSolar(day: Date, lon: number, hour: number, notBefore = fal
   let t = midnightLocal + hour * 3600_000 - offsetH * 3600_000
   if (notBefore && t < day.getTime()) t += 86_400_000
   return new Date(t)
+}
+
+/* ------------------------------------------------------------ twilight */
+
+/** The sun's altitude in degrees at a moment and place. */
+export function sunAltitude(lat: number, lon: number, date: Date): number {
+  return bodyPlace(Body.Sun, date, new Observer(lat, lon, 0)).alt
+}
+
+/** One evening's fall of darkness. A null time means the sun never reaches that depth that evening. */
+export interface Dusk {
+  sunset: Date | null
+  civil: Date | null
+  nautical: Date | null
+  astronomical: Date | null
+}
+
+/**
+ * Sunset and the ends of civil (−6°), nautical (−12°) and astronomical (−18°)
+ * twilight for each evening that begins within `hours` of `from`.
+ */
+export function dusks(lat: number, lon: number, from: Date, hours = 48): Dusk[] {
+  const observer = new Observer(lat, lon, 0)
+  const end = from.getTime() + hours * 3600_000
+  const out: Dusk[] = []
+  // Start a little early, so an evening already under way (sun down, twilight not yet over) is included.
+  let start = new Date(from.getTime() - 6 * 3600_000)
+  for (let i = 0; i < 4 && start.getTime() < end; i++) {
+    const set = SearchRiseSet(Body.Sun, observer, -1, start, 1)
+    const anchor = set?.date ?? start
+    const below = (alt: number) => {
+      const t = SearchAltitude(Body.Sun, observer, -1, anchor, 1, alt)?.date ?? null
+      return t && t.getTime() - anchor.getTime() < 20 * 3600_000 ? t : null
+    }
+    const d: Dusk = { sunset: set?.date ?? null, civil: below(-6), nautical: below(-12), astronomical: below(-18) }
+    const times = [d.sunset, d.civil, d.nautical, d.astronomical].filter((t): t is Date => !!t)
+    const first = times[0]
+    const last = times[times.length - 1]
+    if (first && last && first.getTime() < end && last.getTime() >= from.getTime()) out.push(d)
+    // On to the next evening.
+    start = new Date((first ?? start).getTime() + 14 * 3600_000)
+  }
+  return out
 }

@@ -43,8 +43,25 @@ npm run build    # production build into dist/
     local mean time; pre-1582 dates read as Julian)
 - Reader comfort: text size (Standard, Large, Extra Large) and serif or sans-serif,
   remembered in this browser
-- **Keeper's Logbook**: star any place to bookmark it and keep your own notes on it
-  (stored only in this browser's localStorage)
+- **Saved Treasures** (`src/lib/treasures.ts`, `src/components/SavedTreasures.tsx`):
+  every reading has a **Save Treasure** button in its header (featured and OSM
+  lighthouses, wrecks, pirate events, voyage stops, islands, cameras, live ships and
+  any tapped point). Each treasure keeps a title, a category, your reading notes, the
+  date, the camera position and zoom, and any historic chart that was laid over the
+  globe. The brass chest in the control bar opens the collection, with category
+  filters, search across titles and notes, **Fly there**, and **Export / Import
+  Treasures (.json)** backups. Stored in this browser's localStorage; old Keeper's
+  Logbook entries are carried over automatically (the old storage key is kept as a
+  backup).
+- **Search & jump** (`src/components/GlobalSearch.tsx`): the search button or the
+  `/` key searches your treasures, the featured lights, voyages and their stops,
+  wrecks, pirate events, loaded islands and cameras, and accepts coordinates
+  (`35.22, -75.52`, `35°13'N 75°31'W`, `N35.22 W75.52`; parser in `src/lib/coords.ts`).
+- **48-hour sky forecast** (`src/components/SkyForecast.tsx`): in the Sky & Sea
+  section, an hour-by-hour strip of low, mid and high cloud, wind and visibility from
+  Open-Meteo, under a band showing daylight fading to darkness. Drag across it or use
+  the slider; an hour-by-hour table is included. Evening sunset and civil, nautical
+  and astronomical twilight times are computed locally with `astronomy-engine`.
 - Live solar terminator with civil, nautical and astronomical twilight bands
 - Night Watch (default) and Vellum Chart themes
 - Desktop reading drawer (440 px) and a three-stop mobile bottom sheet
@@ -69,15 +86,20 @@ it is switched on in Map & Overlays → Atlas Layers & Filters.
 - **Seafloor Graveyard Heatmap**: a glow over notorious ship traps.
 - **Islands & Historic Capes** (`src/utils/globalIslands.ts`): islands,
   archipelagos and capes that carry a Wikipedia or Wikidata link, from zoom 5.5.
-- Queries go to the Overpass API (`src/lib/overpass.ts`). The view is split into
-  fixed grid cells; only unseen cells are asked for (debounced, one request at a
-  time, backing off when Overpass is busy), and loaded cells are kept for the visit.
+- Queries go to the Overpass API through one shared queue
+  (`src/utils/overpassQueue.ts`), used by the map layers and the place card alike:
+  one request at a time, at least 1.2 s apart, each abandoned after 10 s; a refused
+  (HTTP 429), failed or timed-out request moves to the backup mirror
+  (`overpass.kumi.systems`) and the failing mirror is rested for a minute; answers
+  are kept in a small least-recently-used cache, and a reader's own tap goes ahead
+  of background map loading. The view is split into fixed grid cells
+  (`src/lib/overpass.ts`); only unseen cells are asked for.
 - Clicking a streamed feature opens its reading: the charted particulars, a
   history and photo from Wikipedia's REST summary API (`src/lib/wikipedia.ts`:
   the feature's `wikipedia` tag, then `wikidata`, then a name match checked against
   the topic) with a plain fallback, the Sky & Sea inspector and crossovers.
-- OpenStreetMap entries can be starred into the Logbook. Each one keeps its own
-  name and tags, so it reopens on a later visit.
+- OpenStreetMap entries can be saved as treasures. Each one keeps its own name and
+  tags, so it reopens on a later visit.
 - The **Pirate Era Filter** adds an era pill bar under the control bar: All Eras,
   1650–1700 Buccaneers, 1700–1730 Golden Age, 1790–1820 Eastern Seas.
 
@@ -109,18 +131,18 @@ Place names by BigDataCloud.
   - Shows which navigational stars, planets, the Moon and the Sun rise or set within
     5° of the bearing tonight (`astronomy-engine`).
 - **Voyage of the Week** (`src/data/voyageOfTheWeek.ts`, `src/components/GuidedVoyage.tsx`):
-  **Start Guided Voyage** in the control bar runs a narrated five-chapter tour with
-  Previous and Next. The current tour, "The Outer Cape", goes from the Mayflower's
-  landfall to Boston Light, the Whydah Gally, an old survey laid faintly over the
-  coast, and tonight's sky. Add more tours to `TOURS`; one is picked by ISO week
-  number.
+  **Start Guided Voyage** (in the control bar on desktop, in the menu on phones)
+  runs a narrated five-chapter tour with Previous and Next. Four tours: The Outer
+  Cape, Graveyard of the Atlantic, Pirate Republic of Nassau, and Scottish Hebrides &
+  Northern Lights. One is featured each ISO week; the picker in the tour card
+  switches to any other. Add more to `TOURS`.
 - **Coastal Ambience** (`src/lib/ambience.ts`): a switch in the reading-comfort (Aa)
   menu. Surf and a distant foghorn are synthesised with the Web Audio API from
   brown and pink noise and low oscillators. No sound files are downloaded. It starts
   only when tapped and goes quiet while the tab is hidden.
 - **Offline**: a service worker (`sw/sw.template.js`) is emitted at build time with
   the hashed app files listed for precaching. Once the atlas has been opened online,
-  it reopens offline with the Logbook and its saved readings; the globe falls back
+  it reopens offline with your Saved Treasures and their readings; the globe falls back
   to the built-in brass coastlines. Wikipedia summaries and fonts are cached as
   they are used. Map tiles, weather and live feeds are never cached. The worker is
   only registered in production builds.
@@ -130,6 +152,9 @@ Place names by BigDataCloud.
 - Every live feed (Open-Meteo, RainViewer, Wayback catalogue, Digitraffic, Allmaps) goes
   through `fetchWithTimeout` (`src/lib/net.ts`) and ends in a quiet status note.
 - A cloud provider that draws nothing within 25 s is passed over for the next one.
+- The place card renders from BigDataCloud (ocean, sea, country, continent) and the
+  Wikipedia summary even when Wikidata's SPARQL service is slow (6 s limit) or has
+  nothing for open ocean; parts that failed are asked for again on the next tap.
 - Each Time-Travel Chart is checked on load (`src/lib/chartHealth.ts`): its Allmaps
   annotation must give an extent and a real tile from the middle of the chart must come
   back as an image. A chart that fails is left off the list; a chart whose tiles stop
@@ -140,12 +165,12 @@ Place names by BigDataCloud.
 | File | Contents |
 | --- | --- |
 | `lighthouses.ts` | 25 lights with built year, height, focal plane, chart light characteristic, story and wreck lore. Pins flash at each light's real rhythm (`src/lib/lightCharacter.ts`). |
-| `voyages.ts` | Beagle, Endurance, Cutty Sark (1872 tea race), Magellan–Elcano and Mayflower, with numbered stops and paraphrased log précis. |
+| `voyages.ts` | Ten expeditions: Beagle, Endurance, Cutty Sark (1872 tea race), Magellan–Elcano, Mayflower, Cook's Endeavour (1768–71), HMS Challenger (1872–76), Drake's Golden Hind (1577–80), Amundsen's Gjøa (1903–06) and Kon-Tiki (1947), with numbered stops and paraphrased log précis. |
 | `shipwrecks.ts` | 25 wrecks; `isPirate: true` marks pirate wrecks, `approx: true` marks generalised positions. |
 | `pirates.ts` | 55 entries: Caribbean buccaneers and the golden age, the Barbary corsairs, the Indian Ocean Pirate Round and the Red Flag Fleet, plus the Flota de Indias and Manila Galleon lanes (silver). Each has a year span for the era pills. |
 | `shipTraps.ts` | Weighted points for the Seafloor Graveyard heatmap (Outer Banks, Goodwin Sands, Cape Horn, the Great Lakes and others). |
-| `livestreams.ts` | 14 cameras in two groups (fixed harbour & lighthouse; shipboard & expedition). Each links to the broadcaster's own page; add an `embedUrl` to play one inside the drawer. |
-| `historicCharts.ts` | Time-Travel Charts: three Allmaps maps (title and extent read live from Allmaps) and two USGS historical topographic views. Any that cannot be reached are hidden for that visit. |
+| `livestreams.ts` | 14 cameras in two groups (fixed harbour & lighthouse; shipboard & expedition). Each links to the broadcaster's own page. Add an `embedUrl`, or a `youtubeChannelId` for YouTube's channel-level live player, to offer playback inside the drawer (loaded only when the reader presses play). `auditLivestreams()` checks every entry has an https direct link; it runs in development. |
+| `historicCharts.ts` | Eighteen Time-Travel Charts: three Allmaps maps (title and extent read live from Allmaps) and fifteen USGS historical topographic views of U.S. Atlantic, Gulf and Pacific harbours and the Great Lakes. Any that cannot be reached are hidden for that visit. To add a chart from anywhere in the world, georeference it on allmaps.org and add `allmaps('<map id>')`. |
 
 ## Optional keys (environment variables)
 

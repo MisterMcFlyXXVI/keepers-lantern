@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { HistoricChart } from '../data/historicCharts'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
@@ -17,9 +17,10 @@ import { worldWrecks } from '../utils/globalShipwrecks'
 import { worldIslands } from '../utils/globalIslands'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
-import { ChevronIcon, CloseIcon, CompassIcon, LayersIcon, MoonIcon, PirateIcon, SunIcon } from './icons'
+import { ChevronIcon, CloseIcon, CompassIcon, LayersIcon, MenuIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
 import { Toggle } from './Toggle'
-import { LogbookButton } from './ReaderTools'
+import { TreasuresButton } from './ReaderTools'
+import { GlobalSearch, type SearchPick } from './GlobalSearch'
 
 export interface AtlasControls {
   theme: Theme
@@ -37,8 +38,10 @@ export interface AtlasControls {
   setRadarPlaying: (v: boolean) => void
   terminator: boolean
   setTerminator: (v: boolean) => void
-  logbookOpen: boolean
-  onToggleLogbook: () => void
+  treasuresOpen: boolean
+  onToggleTreasures: () => void
+  /** A result chosen in the search & jump bar. */
+  onSearchPick: (p: SearchPick) => void
   shipsOn: boolean
   setShipsOn: (v: boolean) => void
   shipStatus: ShipStatus | null
@@ -552,13 +555,13 @@ function ChartsSection(p: AtlasControls) {
           The chart room’s archives can’t be reached just now. The old charts will return when they can be read again.
         </p>
       )}
-      <ul className="flex flex-col gap-1.5">
+      <ul tabIndex={0} aria-label="Historic charts" className="kl-focus -mx-1 flex max-h-[min(300px,40vh)] flex-col gap-1.5 overflow-y-auto overscroll-contain px-1">
         {p.charts.map((c) => {
           const active = c.id === p.chartId
           return (
             <li
               key={c.id}
-              className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${active ? 'border-accent bg-accent-soft' : 'border-hairline'}`}
+              className={`flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 ${active ? 'border-accent bg-accent-soft' : 'border-hairline'}`}
             >
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className={`truncate font-serif text-[0.92rem] leading-tight ${active ? 'text-accent' : 'text-ink'}`}>
@@ -629,10 +632,10 @@ function LayerPanel(p: AtlasControls) {
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex min-w-0 shrink-0 items-center gap-2.5">
+    <div className={`flex min-w-0 shrink-0 items-center ${compact ? 'gap-1.5 min-[360px]:gap-2.5' : 'gap-2.5'}`}>
       <LanternIcon size={compact ? 26 : 32} />
       <div className="flex min-w-0 flex-col leading-none">
-        <h1 className={`whitespace-nowrap font-display font-bold tracking-[0.01em] text-ink ${compact ? 'text-[1.05rem] max-[459px]:sr-only min-[400px]:text-[1.2rem]' : 'text-[1.4rem] xl:text-[1.65rem]'}`}>
+        <h1 className={`whitespace-nowrap font-display font-bold tracking-[0.01em] text-ink ${compact ? 'text-[0.95rem] min-[360px]:text-[1.05rem] min-[400px]:text-[1.2rem]' : 'text-[1.4rem] xl:text-[1.65rem]'}`}>
           Keeper’s Lantern
         </h1>
         {!compact && (
@@ -645,7 +648,90 @@ function Brand({ compact = false }: { compact?: boolean }) {
 
 /* ---------------------------------------------------------------- bars */
 
-type OpenPanel = 'none' | 'imagery' | 'overlays'
+type OpenPanel = 'none' | 'imagery' | 'overlays' | 'search'
+
+/** "/" opens the search bar from anywhere that is not a text field. */
+function useSlashToSearch(open: () => void) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t && t.closest('input, textarea, select, [contenteditable="true"]')) return
+      e.preventDefault()
+      open()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+}
+
+function SearchButton({ open, onToggle, compact }: { open: boolean; onToggle: () => void; compact?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-label="Search the atlas (press /)"
+      title="Search & jump (/)"
+      className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full transition-colors ${compact ? '' : 'border'} ${
+        open ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'
+      }`}
+    >
+      <SearchIcon />
+    </button>
+  )
+}
+
+/** Controls that leave the bar when it is narrow, gathered at the top of the menu panel. */
+function QuickRow({ p, voyage, pirate, theme, onDone }: { p: AtlasControls; voyage?: boolean; pirate?: boolean; theme?: boolean; onDone: () => void }) {
+  const chip =
+    'kl-touch kl-focus inline-flex items-center gap-2 rounded-full border px-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors'
+  return (
+    <div className="flex flex-wrap gap-1.5 border-b border-hairline pb-2.5 pt-1.5">
+      {voyage && p.onStartVoyage && (
+        <button
+          type="button"
+          onClick={() => {
+            dismissWelcome()
+            p.onStartVoyage?.()
+            onDone()
+          }}
+          aria-pressed={p.voyageActive}
+          className={`${chip} ${p.voyageActive ? 'border-accent bg-accent-soft text-accent' : 'border-accent text-ink hover:bg-accent-soft'}`}
+        >
+          <span className="text-accent">
+            <CompassIcon />
+          </span>
+          {p.voyageActive ? 'End Guided Voyage' : 'Start Guided Voyage'}
+        </button>
+      )}
+      {pirate && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={p.pirateMode}
+          aria-label="Pirate Era Filter"
+          onClick={() => p.setPirateMode(!p.pirateMode)}
+          className={`${chip} ${p.pirateMode ? 'border-[#D9B062] bg-[#1A140C] text-[#D9B062]' : 'border-line text-ink hover:bg-accent-soft'}`}
+        >
+          <PirateIcon />
+          Pirate Era
+        </button>
+      )}
+      {theme && (
+        <button
+          type="button"
+          onClick={() => p.setTheme(p.theme === 'night' ? 'vellum' : 'night')}
+          aria-label={p.theme === 'night' ? 'Switch to Vellum Chart (day) theme' : 'Switch to Night Watch theme'}
+          className={`${chip} border-line text-ink hover:bg-accent-soft`}
+        >
+          <span className="text-accent">{p.theme === 'night' ? <MoonIcon /> : <SunIcon />}</span>
+          {p.theme === 'night' ? 'Night Watch' : 'Vellum Chart'}
+        </button>
+      )}
+    </div>
+  )
+}
 
 function ImageryButton({ p, open, onToggle, compact }: { p: AtlasControls; open: boolean; onToggle: () => void; compact?: boolean }) {
   const active = BASE_MAPS.find((b) => b.id === p.baseMap)!
@@ -657,7 +743,7 @@ function ImageryButton({ p, open, onToggle, compact }: { p: AtlasControls; open:
       aria-label={`Chart & Imagery: ${active.label}`}
       title="Chart & Imagery"
       className={`kl-touch kl-focus inline-flex items-center justify-center gap-2 rounded-full transition-colors ${
-        compact ? '' : 'border xl:pl-1.5 xl:pr-3'
+        compact ? '' : 'border 2xl:pl-1.5 2xl:pr-3'
       } ${open ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'}`}
     >
       <span
@@ -666,7 +752,7 @@ function ImageryButton({ p, open, onToggle, compact }: { p: AtlasControls; open:
         style={{ background: active.swatch }}
       />
       {!compact && (
-        <span className="hidden flex-col items-start leading-none xl:flex">
+        <span className="hidden flex-col items-start leading-none 2xl:flex">
           <span className="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">Chart &amp; Imagery</span>
           <span className="mt-0.5 whitespace-nowrap font-serif text-[0.85rem] text-ink">{active.label}</span>
         </span>
@@ -728,8 +814,10 @@ export function DesktopControlBar(props: AtlasControls) {
     dismissWelcome() // the visitor has set out; the welcome note would sit under the panel
     setOpen((o) => (o === panel ? 'none' : panel))
   }
+  const openSearch = useCallback(() => setOpen('search'), [])
+  useSlashToSearch(openSearch)
   return (
-    <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[790px] 2xl:w-[980px]">
+    <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[790px] 2xl:w-[1030px]">
       <div
         className="kl-glass flex flex-col rounded-2xl"
         style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 52 : 0) + (props.notice ? 116 : 0)}px)` }}
@@ -740,11 +828,25 @@ export function DesktopControlBar(props: AtlasControls) {
             <VoyageButton p={props} />
             <PirateToggle pirateMode={props.pirateMode} setPirateMode={props.setPirateMode} />
             <ImageryButton p={props} open={open === 'imagery'} onToggle={() => toggle('imagery')} />
-            <ThemeToggle theme={props.theme} setTheme={props.setTheme} withLabel />
-            <LogbookButton open={props.logbookOpen} onToggle={props.onToggleLogbook} />
+            <span className="hidden xl:contents">
+              <ThemeToggle theme={props.theme} setTheme={props.setTheme} withLabel />
+            </span>
+            <SearchButton open={open === 'search'} onToggle={() => toggle('search')} />
+            <TreasuresButton open={props.treasuresOpen} onToggle={props.onToggleTreasures} bordered />
             <OverlaysButton open={open === 'overlays'} onToggle={() => toggle('overlays')} />
           </div>
         </div>
+        {open === 'search' && (
+          <div className="overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-3 pt-3">
+            <GlobalSearch
+              onClose={() => setOpen('none')}
+              onPick={(pick) => {
+                setOpen('none')
+                props.onSearchPick(pick)
+              }}
+            />
+          </div>
+        )}
         {open === 'imagery' && (
           <div className="border-t border-hairline px-3 pb-3 pt-3">
             <ImageryPicker {...props} />
@@ -752,6 +854,10 @@ export function DesktopControlBar(props: AtlasControls) {
         )}
         {open === 'overlays' && (
           <div id="kl-layer-panel" className="overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-2 pt-1">
+            {/* Below 1280px the theme switch lives here rather than in the bar. */}
+            <div className="xl:hidden">
+              <QuickRow p={props} theme onDone={() => setOpen('none')} />
+            </div>
             <LayerPanel {...props} />
           </div>
         )}
@@ -782,21 +888,48 @@ export function MobileControlBar(props: AtlasControls) {
     return () => window.removeEventListener('pointerdown', onDown)
   }, [open])
 
+  const openSearch = useCallback(() => setOpen('search'), [])
+  useSlashToSearch(openSearch)
+
   return (
     <header ref={ref} className="kl-safe-top kl-safe-left kl-safe-right absolute z-30">
-      <div className="kl-glass flex items-center justify-between gap-1 rounded-full py-1 pl-3.5 pr-1">
+      <div className="kl-glass flex items-center justify-between gap-1 rounded-full py-1 pl-2.5 pr-1 min-[360px]:pl-3.5">
         <Brand compact />
-        <div className="flex items-center">
-          <VoyageButton p={props} compact />
-          <PirateToggle pirateMode={props.pirateMode} setPirateMode={props.setPirateMode} compact />
-          <ImageryButton p={props} open={open === 'imagery'} onToggle={() => toggle('imagery')} compact />
-          <ThemeToggle theme={props.theme} setTheme={props.setTheme} />
-          <OverlaysButton open={open === 'overlays'} onToggle={() => toggle('overlays')} compact />
+        <div className="flex shrink-0 items-center">
+          <SearchButton open={open === 'search'} onToggle={() => toggle('search')} compact />
+          <TreasuresButton open={props.treasuresOpen} onToggle={props.onToggleTreasures} />
+          <button
+            type="button"
+            onClick={() => toggle('overlays')}
+            aria-expanded={open === 'overlays'}
+            aria-label="Menu: guided voyage, pirate era, theme, chart & imagery, map & overlays"
+            title="Menu"
+            className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full transition-colors ${
+              open === 'overlays' ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-accent-soft'
+            }`}
+          >
+            {open === 'overlays' ? <CloseIcon /> : <MenuIcon />}
+          </button>
         </div>
       </div>
       {open !== 'none' && (
         <div className={`kl-glass mt-2 overflow-y-auto overscroll-contain rounded-2xl px-3 py-2 ${props.notice ? 'max-h-[58dvh]' : props.pirateMode ? 'max-h-[64dvh]' : 'max-h-[72dvh]'}`}>
-          {open === 'imagery' ? <ImageryPicker {...props} /> : <LayerPanel {...props} />}
+          {open === 'search' ? (
+            <div className="py-1.5">
+              <GlobalSearch
+                onClose={() => setOpen('none')}
+                onPick={(pick) => {
+                  setOpen('none')
+                  props.onSearchPick(pick)
+                }}
+              />
+            </div>
+          ) : (
+            <>
+              <QuickRow p={props} voyage pirate theme onDone={() => setOpen('none')} />
+              <LayerPanel {...props} />
+            </>
+          )}
         </div>
       )}
       {props.pirateMode && <EraPills era={props.pirateEra} setEra={props.setPirateEra} />}

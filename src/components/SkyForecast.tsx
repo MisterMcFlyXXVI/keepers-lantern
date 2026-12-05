@@ -1,0 +1,238 @@
+import { useMemo, useRef, useState } from 'react'
+import { FORECAST_HOURS, type HourlyPoint } from '../lib/marineWeather'
+import { dusks, sunAltitude, type Dusk } from '../lib/sky'
+
+/**
+ * The next 48 hours at a position: three cloud decks, wind and visibility from
+ * Open-Meteo's hourly forecast, under a band showing how dark the sky gets
+ * (worked out here with astronomy-engine). Drag across it, or use the slider,
+ * to read any hour. Evening twilight times are listed underneath.
+ */
+
+const LABEL_W = 60
+const COL = 10
+const PLOT_W = FORECAST_HOURS * COL
+const W = LABEL_W + PLOT_W
+const ROW = 13
+const GAP = 4
+
+/** Local mean time: the clock the sky inspector uses everywhere (UTC + longitude / 15 h). */
+function lmt(ms: number, lon: number) {
+  return new Date(ms + (lon / 15) * 3600_000)
+}
+const hhmm = (ms: number, lon: number) => lmt(ms, lon).toISOString().slice(11, 16)
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const dayName = (ms: number, lon: number) => DAYS[lmt(ms, lon).getUTCDay()]
+
+function darkness(alt: number): { label: string; shade: number } {
+  if (alt > -0.833) return { label: 'daylight', shade: 0 }
+  if (alt > -6) return { label: 'civil twilight', shade: 0.22 }
+  if (alt > -12) return { label: 'nautical twilight', shade: 0.45 }
+  if (alt > -18) return { label: 'astronomical twilight', shade: 0.68 }
+  return { label: 'full darkness', shade: 0.9 }
+}
+
+const pct = (v: number) => (Number.isFinite(v) ? `${Math.round(v)}%` : '—')
+const visText = (m: number | null) => (m === null ? '—' : m / 1852 >= 10 ? '10+ nm' : `${(m / 1852).toFixed(1)} nm`)
+const windText = (kn: number) => (Number.isFinite(kn) ? `${Math.round(kn)} kn` : '—')
+
+function DuskTable({ evenings, lon }: { evenings: Dusk[]; lon: number }) {
+  const cell = (d: Date | null) => (d ? `${hhmm(d.getTime(), lon)}` : '—')
+  if (!evenings.length)
+    return (
+      <p className="font-serif text-[0.92rem] italic text-muted">The sun neither sets nor reaches twilight here in the next two days.</p>
+    )
+  return (
+    <table className="w-full table-fixed border-collapse font-mono text-[0.68rem] tabular-nums">
+      <caption className="sr-only">Evening twilight, local mean time</caption>
+      <thead>
+        <tr className="text-left text-faint">
+          <th scope="col" className="pb-1 font-normal">Evening</th>
+          <th scope="col" className="pb-1 font-normal">Sunset</th>
+          <th scope="col" className="pb-1 font-normal">Civil</th>
+          <th scope="col" className="pb-1 font-normal">Nautical</th>
+          <th scope="col" className="pb-1 font-normal">Astro.</th>
+        </tr>
+      </thead>
+      <tbody className="text-ink">
+        {evenings.map((e, i) => {
+          const at = e.sunset ?? e.civil ?? e.nautical ?? e.astronomical
+          return (
+            <tr key={i} className="border-t border-hairline">
+              <th scope="row" className="py-1 text-left font-normal text-muted">
+                {at ? dayName(at.getTime(), lon) : '—'}
+              </th>
+              <td className="py-1">{cell(e.sunset)}</td>
+              <td className="py-1">{cell(e.civil)}</td>
+              <td className="py-1">{cell(e.nautical)}</td>
+              <td className="py-1">{cell(e.astronomical)}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+
+interface Props {
+  hourly: HourlyPoint[] | null
+  lat: number
+  lon: number
+}
+
+export function SkyForecast({ hourly, lat, lon }: Props) {
+  const [now] = useState(() => new Date())
+  const evenings = useMemo(() => dusks(lat, lon, now, FORECAST_HOURS), [lat, lon, now])
+  const hours = useMemo(() => {
+    const list = hourly ?? []
+    return list.map((h) => ({ ...h, sun: darkness(sunAltitude(lat, lon, new Date(h.time + 30 * 60_000))) }))
+  }, [hourly, lat, lon])
+  const [picked, setPicked] = useState(0)
+  const svg = useRef<SVGSVGElement>(null)
+  const i = Math.min(picked, Math.max(0, hours.length - 1))
+  const h = hours[i]
+
+  const windMax = Math.max(30, ...hours.map((x) => (Number.isFinite(x.windKn) ? x.windKn : 0)))
+  const rows = [
+    { key: 'sky', label: 'Light', y: 0, h: 10 },
+    { key: 'high', label: 'High', y: 10 + GAP, h: ROW },
+    { key: 'mid', label: 'Mid', y: 10 + GAP + ROW + 2, h: ROW },
+    { key: 'low', label: 'Low', y: 10 + GAP + 2 * (ROW + 2), h: ROW },
+    { key: 'wind', label: 'Wind', y: 10 + 2 * GAP + 3 * (ROW + 2), h: 26 },
+    { key: 'vis', label: 'Vis.', y: 10 + 3 * GAP + 3 * (ROW + 2) + 26, h: 18 },
+  ] as const
+  const axisY = rows[5].y + rows[5].h + 4
+  const H = axisY + 16
+
+  const fromPointer = (clientX: number) => {
+    const el = svg.current
+    if (!el || !hours.length) return
+    const r = el.getBoundingClientRect()
+    const x = ((clientX - r.left) / r.width) * W - LABEL_W
+    setPicked(Math.max(0, Math.min(hours.length - 1, Math.floor(x / COL))))
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {hours.length === 0 ? (
+        <p className="rounded-lg border border-hairline px-3 py-2.5 font-serif text-[0.95rem] italic text-muted">
+          {hourly === null ? 'Reading the 48-hour forecast…' : 'The hourly forecast can’t be read just now. Twilight times below are worked out here and need no connection.'}
+        </p>
+      ) : (
+        <>
+          <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 font-mono text-[0.7rem] tabular-nums text-ink">
+            <span className="font-medium">
+              {dayName(h.time, lon)} {hhmm(h.time, lon)} LMT
+            </span>
+            <span className="text-muted">{h.sun.label}</span>
+            <span>
+              cloud {pct(h.cloudLow)} low · {pct(h.cloudMid)} mid · {pct(h.cloudHigh)} high
+            </span>
+            <span>wind {windText(h.windKn)}</span>
+            <span>vis. {visText(h.visibilityM)}</span>
+          </p>
+          <svg
+            ref={svg}
+            viewBox={`0 0 ${W} ${H}`}
+            className="w-full touch-none select-none text-ink"
+            role="img"
+            aria-label="48-hour forecast of cloud, wind and visibility, with the darkness of the sky. Use the slider below to read each hour."
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId)
+              fromPointer(e.clientX)
+            }}
+            onPointerMove={(e) => {
+              if (e.buttons || e.pointerType === 'mouse') fromPointer(e.clientX)
+            }}
+          >
+            {rows.map((r) => (
+              <text key={r.key} x={0} y={r.y + r.h / 2 + 3} className="fill-current font-mono text-faint" fontSize={12}>
+                {r.label}
+              </text>
+            ))}
+            <g transform={`translate(${LABEL_W},0)`}>
+              {hours.map((x, k) => {
+                const cx = k * COL
+                const deck = (v: number, y: number) => (
+                  <rect x={cx} y={y} width={COL - 1} height={ROW} rx={1.5} className="fill-current" opacity={Number.isFinite(v) ? 0.06 + (v / 100) * 0.8 : 0.03} />
+                )
+                const wh = Number.isFinite(x.windKn) ? Math.max(1, (x.windKn / windMax) * rows[4].h) : 0
+                const vh = x.visibilityM === null ? 0 : Math.max(1, (Math.min(x.visibilityM, 20_000) / 20_000) * rows[5].h)
+                return (
+                  <g key={x.time}>
+                    <rect x={cx} y={rows[0].y} width={COL} height={rows[0].h} className="fill-accent" opacity={0.9 - x.sun.shade * 0.95} />
+                    {deck(x.cloudHigh, rows[1].y)}
+                    {deck(x.cloudMid, rows[2].y)}
+                    {deck(x.cloudLow, rows[3].y)}
+                    <rect x={cx + 1} y={rows[4].y + rows[4].h - wh} width={COL - 3} height={wh} rx={1.5} className="fill-accent" />
+                    <rect x={cx + 1} y={rows[5].y + rows[5].h - vh} width={COL - 3} height={vh} rx={1.5} className="fill-current" opacity={0.45} />
+                    {lmt(x.time, lon).getUTCHours() % 6 === 0 && (
+                      <>
+                        <line x1={cx} x2={cx} y1={rows[1].y} y2={axisY} className="stroke-current" strokeOpacity={0.12} strokeWidth={0.5} />
+                        <text x={cx + 1} y={axisY + 9} className="fill-current font-mono text-faint" fontSize={11}>
+                          {lmt(x.time, lon).getUTCHours() === 0 ? dayName(x.time, lon) : hhmm(x.time, lon)}
+                        </text>
+                      </>
+                    )}
+                  </g>
+                )
+              })}
+              <rect x={i * COL - 0.75} y={-0.5} width={COL + 0.5} height={axisY + 0.5} rx={2} fill="none" className="stroke-accent" strokeWidth={1.5} />
+            </g>
+          </svg>
+          <input
+            type="range"
+            min={0}
+            max={hours.length - 1}
+            value={i}
+            onChange={(e) => setPicked(Number(e.target.value))}
+            aria-label="Forecast hour"
+            aria-valuetext={`${dayName(h.time, lon)} ${hhmm(h.time, lon)}: ${h.sun.label}, cloud ${pct(h.cloudLow)} low, ${pct(h.cloudMid)} mid, ${pct(h.cloudHigh)} high, wind ${windText(h.windKn)}, visibility ${visText(h.visibilityM)}`}
+            className="kl-focus w-full accent-[var(--color-accent)]"
+          />
+          <p className="font-mono text-[0.6rem] leading-relaxed text-faint">
+            Darker squares mean more cloud. Wind bars scale to {Math.round(windMax)} kn; visibility bars fill at 20 km or more. Top band: daylight, fading through each twilight to full darkness. Times are local mean time (LMT).
+          </p>
+          <details className="font-mono text-[0.66rem] text-muted">
+            <summary className="kl-focus cursor-pointer uppercase tracking-[0.12em]">Hour-by-hour table</summary>
+            <div className="mt-2 max-h-64 overflow-y-auto">
+              <table className="w-full border-collapse tabular-nums">
+                <thead>
+                  <tr className="text-left text-faint">
+                    <th scope="col" className="font-normal">Time</th>
+                    <th scope="col" className="font-normal">Low</th>
+                    <th scope="col" className="font-normal">Mid</th>
+                    <th scope="col" className="font-normal">High</th>
+                    <th scope="col" className="font-normal">Wind</th>
+                    <th scope="col" className="font-normal">Vis.</th>
+                  </tr>
+                </thead>
+                <tbody className="text-ink">
+                  {hours.map((x) => (
+                    <tr key={x.time} className="border-t border-hairline">
+                      <th scope="row" className="py-0.5 text-left font-normal">
+                        {dayName(x.time, lon)} {hhmm(x.time, lon)}
+                      </th>
+                      <td>{pct(x.cloudLow)}</td>
+                      <td>{pct(x.cloudMid)}</td>
+                      <td>{pct(x.cloudHigh)}</td>
+                      <td>{windText(x.windKn)}</td>
+                      <td>{visText(x.visibilityM)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </>
+      )}
+      <div className="flex flex-col gap-1.5 rounded-lg border border-hairline px-3 py-2.5">
+        <span className="kl-eyebrow">Evening twilight · local mean time</span>
+        <DuskTable evenings={evenings} lon={lon} />
+        <p className="font-mono text-[0.58rem] leading-relaxed text-faint">
+          Each column is when the sun sinks below the horizon (sunset), 6° (end of civil twilight), 12° (nautical) and 18° (astronomical: full darkness). Computed with astronomy-engine.
+        </p>
+      </div>
+    </div>
+  )
+}

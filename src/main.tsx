@@ -10,11 +10,19 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Offline support: the shell, the code and saved Logbook readings (production builds only).
+// Offline support: the shell, the code and Saved Treasures (production builds only).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {
       /* Offline mode is a bonus; the atlas works without it. */
     })
+  })
+}
+
+// While developing, flag any livestream entry without a working direct link.
+if (import.meta.env.DEV) {
+  void import('./data/livestreams').then(({ auditLivestreams }) => {
+    const problems = auditLivestreams()
+    if (problems.length) console.warn('Livestream list problems:', problems)
   })
 }

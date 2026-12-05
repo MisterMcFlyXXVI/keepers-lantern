@@ -37,7 +37,8 @@ export function usePlace(lat: number, lon: number): PlaceContext {
   useEffect(() => {
     const done = cache.get(key)
     // Already read in full on an earlier tap: the render below serves it from the cache.
-    if (done && done.place.state !== 'loading' && done.nearby.state !== 'loading' && done.history.state !== 'loading' && done.sovereignty.state !== 'loading') return
+    // Anything that failed (a busy server) is asked for again.
+    if (done && [done.place, done.nearby, done.history, done.sovereignty].every((p) => p.state === 'ready')) return
     const ctrl = new AbortController()
     let value: PlaceContext = { ...LOADING }
     const set = (patch: Partial<PlaceContext>) => {

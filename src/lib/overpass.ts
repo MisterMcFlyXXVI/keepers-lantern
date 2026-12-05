@@ -1,4 +1,4 @@
-import { fetchWithTimeout } from './net'
+import { overpassQuery } from '../utils/overpassQueue'
 
 /**
  * A viewport loader for OpenStreetMap's Overpass API, shared by the world
@@ -10,10 +10,9 @@ import { fetchWithTimeout } from './net'
  * for the rest of the visit, so panning back costs nothing.
  *
  * No key is needed. Overpass is a shared volunteer service, so requests are
- * debounced, never run in parallel, and back off when the server is busy.
+ * debounced and go through the shared queue in `src/utils/overpassQueue.ts`
+ * (spacing, 10 s timeouts, mirror failover and a response cache).
  */
-
-export const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
 
 export type Bbox = [south: number, west: number, north: number, east: number]
 
@@ -80,7 +79,7 @@ export function pickTags(tags: Record<string, string> | undefined, keep: (k: str
 }
 
 export function createOverpassLoader(spec: LoaderSpec) {
-  const maxCells = spec.maxCells ?? 6
+  const maxCells = spec.maxCells ?? 4
   /** variant → loaded cell keys */
   const loaded = new Map<string, Set<string>>()
   const features = new Map<string, Map<string, OsmFeature>>()
@@ -167,18 +166,9 @@ export function createOverpassLoader(spec: LoaderSpec) {
         return spec.statements(`${s},${w},${Math.min(85, s + size)},${w + size}`, variant)
       })
       .join('\n')
-    const query = `[out:json][timeout:25];\n(\n${body}\n);\nout center tags 3000;`
+    const query = `[out:json][timeout:10];\n(\n${body}\n);\nout center tags 3000;`
     try {
-      const res = await fetchWithTimeout(OVERPASS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `data=${encodeURIComponent(query)}`,
-        timeout: 30_000,
-      })
-      if (!res.ok) throw new Error(`Overpass ${res.status}`)
-      const json = (await res.json()) as { elements?: OsmElement[]; remark?: string }
-      // A server-side timeout comes back as 200 with a remark and partial data.
-      if (json.remark && /timed out|out of memory/i.test(json.remark)) throw new Error(json.remark)
+      const json = await overpassQuery(query)
       const b = bucket(variant)
       for (const el of json.elements ?? []) {
         const f = spec.parse(el)
@@ -195,10 +185,11 @@ export function createOverpassLoader(spec: LoaderSpec) {
       }
     } catch {
       inFlight = false
-      backoffUntil = Date.now() + 20_000
+      // Every mirror refused or timed out: rest, then try again.
+      backoffUntil = Date.now() + 15_000
       setStatus({ state: 'busy', count: count() })
       if (enabled && !pending) {
-        window.setTimeout(() => enabled && !pending && !inFlight && request(view, variantNow), 21_000)
+        window.setTimeout(() => enabled && !pending && !inFlight && request(view, variantNow), 16_000)
       }
     }
     if (pending) {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
-import { findStream, STREAM_GROUPS } from '../data/livestreams'
+import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import type { PirateKind, Waypoint } from '../data/types'
@@ -288,16 +288,19 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
 }
 
 function StreamReading({ id }: { id: string }) {
+  // The player loads only when asked: a channel that is off the air shows YouTube's "unavailable" screen.
+  const [playing, setPlaying] = useState<string | null>(null)
   const c = findStream(id)
   if (!c) return null
   const group = STREAM_GROUPS.find((g) => g.id === c.group)?.title
+  const embed = liveEmbedUrl(c)
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Livestream · ${group}`} title={c.name} lede={c.view} />
       <div className="relative w-full overflow-hidden rounded-xl border border-line bg-[#05080E]" style={{ aspectRatio: '16 / 9' }}>
-        {c.embedUrl ? (
+        {embed && playing === c.id ? (
           <iframe
-            src={c.embedUrl}
+            src={embed}
             title={`${c.name} live stream`}
             className="absolute inset-0 h-full w-full"
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
@@ -314,8 +317,19 @@ function StreamReading({ id }: { id: string }) {
               </svg>
             </span>
             <p className="max-w-[22rem] font-serif text-[0.95rem] italic leading-snug text-[#C9C2B3]">
-              {c.provider} plays this camera on its own page, so it opens there with its own controls.
+              {embed
+                ? `${c.provider} broadcasts on YouTube when it is live. Play the channel’s live feed here, or open the direct page below.`
+                : `${c.provider} plays this camera on its own page, so it opens there with its own controls.`}
             </p>
+            {embed && (
+              <button
+                type="button"
+                onClick={() => setPlaying(c.id)}
+                className="kl-touch kl-focus rounded-full border border-brass px-4 font-mono text-[0.66rem] uppercase tracking-[0.14em] text-brass hover:bg-brass/15"
+              >
+                ▶ Play live feed here
+              </button>
+            )}
           </div>
         )}
       </div>

@@ -8,6 +8,10 @@
  * Esri's USA_Historical_Topo_Maps image service. MapLibre fills in each tile's
  * Web-Mercator bounding box. NOAA's historical chart collection has no public tile
  * service (its raster chart tile service was retired in 2021), so it is not offered.
+ *
+ * Every chart is checked at runtime (lib/chartHealth.ts) and silently left out if its
+ * tiles do not load. To add a chart from anywhere in the world, georeference it on
+ * allmaps.org and add one line, allmaps('<map id>'), to the list below.
  */
 
 export type ChartSource = 'allmaps' | 'usgs'
@@ -45,6 +49,19 @@ const USGS_TOPO =
 
 const USGS_ATTRIBUTION = 'Historical topographic maps courtesy of the U.S. Geological Survey · Esri'
 
+
+const usgs = (id: string, title: string, bounds: [number, number, number, number], pirateNote?: string): HistoricChart => ({
+  id: `usgs-${id}`,
+  source: 'usgs',
+  title,
+  subtitle: 'USGS Historical Topographic Maps',
+  tiles: USGS_TOPO,
+  tileSize: 256,
+  bounds,
+  ...(pirateNote ? { pirateNote } : {}),
+  attribution: USGS_ATTRIBUTION,
+})
+
 export const HISTORIC_CHARTS: HistoricChart[] = [
   allmaps('a38b4ed7ea01a36a'),
   allmaps('135dfd2d58dc26ec'),
@@ -71,4 +88,20 @@ export const HISTORIC_CHARTS: HistoricChart[] = [
     pirateNote: 'The bars where the pirate ship Whydah Gally broke apart in 1717.',
     attribution: USGS_ATTRIBUTION,
   },
+  // U.S. Atlantic and Gulf coasts
+  usgs('portland-casco', 'Casco Bay & Portland Head', [-70.35, 43.55, -70.1, 43.72]),
+  usgs('boston-harbor', 'Boston Harbor & the Brewsters', [-71.1, 42.25, -70.85, 42.42]),
+  usgs('chesapeake-capes', 'Chesapeake Capes — Cape Henry', [-76.45, 36.8, -75.9, 37.2]),
+  usgs('cape-hatteras', 'Cape Hatteras & Diamond Shoals', [-75.75, 35.1, -75.4, 35.35]),
+  usgs('charleston', 'Charleston Harbor', [-80.05, 32.65, -79.8, 32.85], 'The harbour bar Blackbeard blockaded in May 1718.'),
+  usgs('key-west', 'Key West & the Florida Reef', [-81.9, 24.5, -81.65, 24.65]),
+  usgs('barataria', 'Barataria Bay & Grand Terre', [-90.1, 29.2, -89.8, 29.45], 'Jean Lafitte’s smugglers’ base before 1815.'),
+  usgs('galveston', 'Galveston Island', [-94.95, 29.2, -94.7, 29.4], 'Lafitte’s Campeche settlement, 1817–1821.'),
+  // U.S. Pacific coast
+  usgs('golden-gate', 'The Golden Gate & San Francisco Bay', [-122.6, 37.7, -122.3, 37.9]),
+  usgs('columbia-bar', 'Columbia River Bar', [-124.15, 46.15, -123.85, 46.35]),
+  // The Great Lakes
+  usgs('split-rock', 'Lake Superior — the North Shore at Split Rock', [-91.6, 47.1, -91.3, 47.3]),
+  usgs('whitefish-point', 'Lake Superior — Whitefish Point', [-85.1, 46.65, -84.85, 46.85]),
+  usgs('mackinac', 'Straits of Mackinac', [-84.95, 45.7, -84.55, 45.92]),
 ]

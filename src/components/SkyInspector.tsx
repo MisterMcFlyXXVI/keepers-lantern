@@ -5,6 +5,7 @@ import { compassPoint, formatAzimuth } from '../lib/format'
 import { fetchConditions, type Conditions } from '../lib/marineWeather'
 import { readSky, tonight, type SkyPlace, type SkyReading } from '../lib/sky'
 import type { Selection } from '../state'
+import { SkyForecast } from './SkyForecast'
 
 /* ================================================================ weather */
 
@@ -115,8 +116,7 @@ function Readout({ label, value, sub }: { label: string; value: string; sub?: st
   )
 }
 
-function Telemetry({ lat, lon }: { lat: number; lon: number }) {
-  const w = useConditions(lat, lon)
+function Telemetry({ w }: { w: WeatherState }) {
   if (w.state === 'loading') {
     return <div className="h-40 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Reading the weather…" />
   }
@@ -434,6 +434,7 @@ export function SkyInspector({ selection, lat, lon }: Props) {
   const historical = mode === 'historical' && !!event
   const date = useMemo(() => (historical ? event!.date : tonight(lat, lng, now)), [historical, event, lat, lng, now])
   const sky = useMemo(() => readSky(lat, lng, date), [lat, lng, date])
+  const weather = useConditions(lat, lng)
 
   return (
     <section className="flex flex-col gap-5 border-t border-hairline pt-5" aria-label="Sky and sea inspector">
@@ -444,7 +445,12 @@ export function SkyInspector({ selection, lat, lon }: Props) {
 
       <div className="flex flex-col gap-3">
         <span className="kl-eyebrow">Cloud decks &amp; sea state · now</span>
-        <Telemetry lat={lat} lon={lng} />
+        <Telemetry w={weather} />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <span className="kl-eyebrow">Next 48 hours · cloud, wind, visibility &amp; darkness</span>
+        <SkyForecast hourly={weather.state === 'ok' ? weather.c.hourly : weather.state === 'error' ? [] : null} lat={lat} lon={lng} />
       </div>
 
       <div className="flex flex-col gap-3">

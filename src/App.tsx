@@ -15,8 +15,10 @@ import { ReadingContent } from './components/ReadingContent'
 import { RadarLayer, type RadarStatus } from './components/RadarLayer'
 import { ReadingDrawer } from './components/ReadingDrawer'
 import { ReadingFrame } from './components/ReadingFrame'
-import { BookmarkButton, LogbookButton, ReaderSettings } from './components/ReaderTools'
-import { Logbook } from './components/Logbook'
+import { ReaderSettings, SaveTreasureButton } from './components/ReaderTools'
+import { SavedTreasures } from './components/SavedTreasures'
+import type { SearchPick } from './components/GlobalSearch'
+import { setViewGetter, type Treasure } from './lib/treasures'
 import { Spyglass } from './components/Spyglass'
 import { HISTORIC_CHARTS } from './data/historicCharts'
 import { VOYAGES } from './data/voyages'
@@ -28,7 +30,7 @@ import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
 import { vesselStore } from './lib/vessels'
 import { selectionPosition } from './utils/crossovers'
-import { tourOfTheWeek } from './data/voyageOfTheWeek'
+import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
 import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
 
@@ -95,7 +97,7 @@ export default function App() {
 
   const [selection, setSelection] = useState<Selection | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [view, setView] = useState<'reading' | 'logbook'>('reading')
+  const [view, setView] = useState<'reading' | 'treasures'>('reading')
   const [snap, setSnap] = useState<SheetSnap>('peek')
 
   useEffect(() => {
@@ -117,12 +119,16 @@ export default function App() {
       fetchAllmapsMeta(id).then((meta) => setAllmapsMeta((m) => ({ ...m, [id]: meta })))
     }
     // Check every chart once; any that cannot be reached is left off the list.
-    for (const c of HISTORIC_CHARTS) {
-      checkChart(c).then((h) => {
-        setChartHealth((m) => ({ ...m, [c.id]: h }))
-        if (h === 'failed') setChartId((cur) => (cur === c.id ? null : cur))
-      })
-    }
+    // Staggered, so the tile servers are not asked for a dozen images at once.
+    const timers = HISTORIC_CHARTS.map((c, i) =>
+      window.setTimeout(() => {
+        checkChart(c).then((h) => {
+          setChartHealth((m) => ({ ...m, [c.id]: h }))
+          if (h === 'failed') setChartId((cur) => (cur === c.id ? null : cur))
+        })
+      }, i * 250),
+    )
+    return () => timers.forEach((t) => window.clearTimeout(t))
   }, [])
 
   const charts = useMemo(
@@ -196,12 +202,16 @@ export default function App() {
   }, [suggestOpen])
 
   // ---- Voyage of the Week: a narrated tour across the globe ----------------------
-  const tour = useMemo(() => tourOfTheWeek(), [])
+  const weekTour = useMemo(() => tourOfTheWeek(), [])
+  const [tourId, setTourId] = useState(weekTour.id)
+  const tour = tourById(tourId) ?? weekTour
   const [tourStop, setTourStop] = useState<number | null>(null)
   const goTour = useCallback(
-    (i: number) => {
-      const stop = tour.stops[i]
+    (i: number, which?: Tour) => {
+      const t = which ?? tour
+      const stop = t.stops[i]
       if (!stop) return
+      if (which) setTourId(which.id)
       setTourStop(i)
       setSuggestOpen(false)
       if (stop.voyageId) setLayers((l) => ({ ...l, voyages: { ...l.voyages, [stop.voyageId!]: true } }))
@@ -243,19 +253,78 @@ export default function App() {
   )
   const endTour = useCallback(() => setTourStop(null), [])
   const tourCard =
-    tourStop !== null ? <GuidedVoyage tour={tour} index={tourStop} onGo={goTour} onClose={endTour} compact={!isDesktop} /> : null
+    tourStop !== null ? (
+      <GuidedVoyage
+        tour={tour}
+        tours={TOURS}
+        weekTourId={weekTour.id}
+        index={tourStop}
+        onGo={goTour}
+        onPickTour={(id) => {
+          const t = tourById(id)
+          if (t) goTour(0, t)
+        }}
+        onClose={endTour}
+        compact={!isDesktop}
+      />
+    ) : null
 
-  const logbookOpen = drawerOpen && view === 'logbook'
-  const toggleLogbook = () => {
-    if (logbookOpen) {
+  // ---- Saved Treasures ----------------------------------------------------------
+  const treasuresOpen = drawerOpen && view === 'treasures'
+  const toggleTreasures = () => {
+    if (treasuresOpen) {
       setView('reading')
       if (!selection) setDrawerOpen(false)
       return
     }
-    setView('logbook')
+    dismissWelcome()
+    setView('treasures')
     setDrawerOpen(true)
     setSnap((cur) => (cur === 'peek' ? 'half' : cur))
   }
+
+  // A treasure is saved with the camera and any chart laid over the globe.
+  useEffect(() => {
+    setViewGetter(() =>
+      map ? { zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), chartId } : { zoom: 6, chartId },
+    )
+  }, [map, chartId])
+
+  /** Flies to a saved treasure's camera, restores its chart and opens its reading. */
+  const openTreasure = useCallback(
+    (t: Treasure) => {
+      select(t.selection)
+      if (t.chartId && charts.some((c) => c.id === t.chartId)) {
+        setChartId(t.chartId)
+        setChartOpacity((o) => (o < 0.15 ? 0.85 : o))
+      }
+      map?.flyTo({
+        center: [t.camera.lng, t.camera.lat],
+        zoom: t.camera.zoom,
+        bearing: t.camera.bearing ?? map.getBearing(),
+        pitch: t.camera.pitch ?? map.getPitch(),
+        duration: 2400,
+        essential: true,
+      })
+    },
+    [select, charts, map],
+  )
+
+  const onSearchPick = useCallback(
+    (p: SearchPick) => {
+      if (p.kind === 'treasure') return openTreasure(p.treasure)
+      if (p.selection.kind === 'waypoint') {
+        const id = p.selection.voyageId
+        setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: true } }))
+      }
+      if (p.selection.kind === 'stream') setLayers((l) => ({ ...l, livestreams: true }))
+      select(p.selection)
+      const at = selectionPosition(p.selection, vesselStore.get)
+      if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: p.zoom, duration: 2400, essential: true })
+    },
+    [openTreasure, select, map, setLayers],
+  )
+
   // Passing notes ride under the control bar, so they never sit beneath an open panel.
   const noteClass = 'kl-glass mt-2 flex items-center gap-3 rounded-2xl px-4 py-3'
   const dismissButton = (onClick: () => void) => (
@@ -311,8 +380,9 @@ export default function App() {
     setTerminator,
     shipsOn,
     setShipsOn,
-    logbookOpen,
-    onToggleLogbook: toggleLogbook,
+    treasuresOpen,
+    onToggleTreasures: toggleTreasures,
+    onSearchPick,
     shipStatus,
     onOpenStream: (id) => {
       setLayers((l) => ({ ...l, livestreams: true }))
@@ -362,12 +432,11 @@ export default function App() {
   )
   const tools = (
     <>
-      {selection && view === 'reading' && <BookmarkButton selection={selection} />}
+      {selection && view === 'reading' && <SaveTreasureButton selection={selection} compact={!isDesktop} />}
       <ReaderSettings />
-      <LogbookButton open={logbookOpen} onToggle={toggleLogbook} />
     </>
   )
-  const drawerBody = <ReadingFrame>{view === 'logbook' ? <Logbook onOpen={(s) => select(s, true, 5)} /> : reading}</ReadingFrame>
+  const drawerBody = <ReadingFrame>{view === 'treasures' ? <SavedTreasures onOpen={openTreasure} /> : reading}</ReadingFrame>
   const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
 
   return (
@@ -429,7 +498,7 @@ export default function App() {
           {!panelOpen && tourCard}
           <ReadingDrawer
             open={drawerOpen}
-            title={view === 'logbook' ? 'The Keeper’s Logbook' : 'The Reading Room'}
+            title={view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}
             tools={tools}
             onClose={() => {
               setDrawerOpen(false)
@@ -445,7 +514,7 @@ export default function App() {
           <MobileControlBar {...controls} />
           <BottomSheet snap={snap} onSnapChange={setSnap}>
             <div className="-mx-2 mb-1 flex items-center justify-between gap-1">
-              <span className="kl-eyebrow pl-2">{view === 'logbook' ? 'The Keeper’s Logbook' : 'The Reading Room'}</span>
+              <span className="kl-eyebrow pl-2">{view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}</span>
               <div className="flex items-center">{tools}</div>
             </div>
             {drawerBody}

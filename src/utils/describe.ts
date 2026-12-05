@@ -8,7 +8,7 @@ import { formatDM } from '../lib/format'
 import { vesselStore } from '../lib/vessels'
 import type { Selection } from '../state'
 
-/** A one-line title and subtitle for any selection, for logbook entries. */
+/** A one-line title and subtitle for any selection, for Saved Treasures. */
 export function describeSelection(s: Selection): { title: string; subtitle: string } {
   switch (s.kind) {
     case 'point': {

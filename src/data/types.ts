@@ -101,6 +101,13 @@ export interface Livestream {
    * https://www.youtube.com/embed/live_stream?channel=<CHANNEL_ID>).
    */
   embedUrl?: string
+  /**
+   * The broadcaster's YouTube channel ID (starts with UC). When set, the drawer
+   * offers YouTube's channel-level live player, which always shows whatever the
+   * channel is broadcasting now, so it survives a stream being restarted under a
+   * new video ID. See liveEmbedUrl().
+   */
+  youtubeChannelId?: string
   view: string
   note: string
 }

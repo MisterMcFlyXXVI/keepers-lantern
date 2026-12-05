@@ -1,4 +1,4 @@
-/* Keeper's Lantern service worker: the atlas shell, its code and the Logbook's
+/* Keeper's Lantern service worker: the atlas shell, its code and Saved Treasures'
  * readings keep working when the sea takes the signal away.
  *
  * Built by vite.config.ts, which fills in the hashed asset list below.

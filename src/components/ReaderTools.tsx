@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ambience } from '../lib/ambience'
 import { Toggle } from './Toggle'
-import { entryKey, logbook, setNote, toggleBookmark } from '../lib/logbook'
+import { saveTreasure, toggleTreasure, treasureKey, treasures } from '../lib/treasures'
 import { useStore } from '../lib/persisted'
 import { readerPrefs, TEXT_SIZES } from '../lib/readerPrefs'
 import type { Selection } from '../state'
-import { describeSelection } from '../utils/describe'
-import { BookIcon, StarIcon, TextSizeIcon } from './icons'
+import { ChestIcon, StarIcon, TextSizeIcon } from './icons'
 
 const iconButton =
   'kl-touch kl-focus inline-flex items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink'
@@ -89,78 +88,80 @@ export function ReaderSettings() {
   )
 }
 
-export function LogbookButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  const count = Object.keys(useStore(logbook)).length
+/** The brass chest in the control bar: opens Saved Treasures, with a count badge. */
+export function TreasuresButton({ open, onToggle, bordered }: { open: boolean; onToggle: () => void; bordered?: boolean }) {
+  const count = Object.keys(useStore(treasures)).length
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-pressed={open}
-      aria-label={`Keeper’s Logbook (${count} ${count === 1 ? 'entry' : 'entries'})`}
-      title="Keeper’s Logbook"
-      className={`${iconButton} relative ${open ? 'bg-accent-soft text-accent' : ''}`}
+      aria-label={`Saved Treasures (${count} ${count === 1 ? 'treasure' : 'treasures'})`}
+      title="Saved Treasures"
+      className={`kl-touch kl-focus relative inline-flex items-center justify-center rounded-full transition-colors ${
+        bordered ? 'border' : ''
+      } ${open ? 'border-accent bg-accent-soft text-accent' : 'border-[#C8A252]/60 text-[#D9B062] hover:bg-accent-soft'}`}
     >
-      <BookIcon />
+      <ChestIcon />
       {count > 0 && (
-        <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 font-mono text-[0.55rem] text-on-accent">{count}</span>
+        <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 font-mono text-[0.58rem] font-medium text-on-accent ring-2 ring-[var(--kl-bg,#0B131E)]">
+          {count > 99 ? '99+' : count}
+        </span>
       )}
     </button>
   )
 }
 
-export function BookmarkButton({ selection }: { selection: Selection }) {
-  const book = useStore(logbook)
-  const saved = !!book[entryKey(selection)]
+/** "Save Treasure" / "Saved in Treasures": in the header of every reading. */
+export function SaveTreasureButton({ selection, compact }: { selection: Selection; compact?: boolean }) {
+  const saved = !!useStore(treasures)[treasureKey(selection)]
   return (
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? 'Remove from the Keeper’s Logbook' : 'Bookmark in the Keeper’s Logbook'}
-      title={saved ? 'In your logbook' : 'Bookmark'}
-      onClick={() => {
-        const d = describeSelection(selection)
-        toggleBookmark(selection, d.title, d.subtitle)
-      }}
-      className={`${iconButton} ${saved ? 'text-accent' : ''}`}
+      onClick={() => toggleTreasure(selection)}
+      title={saved ? 'Saved in Treasures (press to remove)' : 'Save this place to your Treasures'}
+      className={`kl-touch kl-focus inline-flex items-center gap-1.5 rounded-full border px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
+        saved ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'
+      }`}
     >
       <StarIcon filled={saved} />
+      <span className="whitespace-nowrap">{saved ? (compact ? 'Saved' : 'Saved in Treasures') : compact ? 'Save' : 'Save Treasure'}</span>
     </button>
   )
 }
 
-/** The reader's own note on this place, kept in the logbook. */
+/** The reader's own note on this place, kept with its Saved Treasure. */
 export function KeeperNote({ selection }: { selection: Selection }) {
-  const key = entryKey(selection)
-  const saved = useStore(logbook)[key]
-  const [draft, setDraft] = useState(saved?.note ?? '')
+  const key = treasureKey(selection)
+  const saved = useStore(treasures)[key]
+  const [draft, setDraft] = useState(saved?.notes ?? '')
   const [shownKey, setShownKey] = useState(key)
   if (shownKey !== key) {
     setShownKey(key)
-    setDraft(saved?.note ?? '')
+    setDraft(saved?.notes ?? '')
   }
-  const dirty = draft !== (saved?.note ?? '')
-  const save = () => {
-    const d = describeSelection(selection)
-    setNote(selection, d.title, d.subtitle, draft.trim())
-  }
+  const dirty = draft !== (saved?.notes ?? '')
+  // Writing a note keeps the place in your Treasures.
+  const save = () => saveTreasure(selection, { notes: draft.trim() })
   return (
     <section className="flex flex-col gap-2 border-t border-hairline pt-5" aria-label="Keeper’s note">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">Keeper’s Note</h3>
-        <BookmarkButton selection={selection} />
+        <SaveTreasureButton selection={selection} compact />
       </div>
       <textarea
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => dirty && save()}
         rows={3}
-        placeholder="Your own reading notes on this place. Kept only in this browser."
+        placeholder="Your own reading notes on this place. Saved with it in your Treasures."
         aria-label="Your note on this place"
         className="kl-focus w-full resize-y rounded-lg border border-line bg-transparent px-3 py-2 font-serif text-[1rem] leading-relaxed text-ink placeholder:italic placeholder:text-faint"
       />
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[0.62rem] text-faint" aria-live="polite">
-          {dirty ? 'Unsaved' : saved?.note ? 'Saved to your logbook' : saved ? 'Bookmarked' : ''}
+          {dirty ? 'Unsaved' : saved?.notes ? 'Saved with your Treasure' : saved ? 'Saved in Treasures' : ''}
         </span>
         <button
           type="button"

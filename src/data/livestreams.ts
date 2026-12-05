@@ -5,11 +5,41 @@ import type { Livestream, StreamGroup } from './types'
  *
  * Every link points at a broadcaster's or a long-running host's own page, as
  * found in December 2026. Webcams come and go, and most hosts forbid framing
- * their players, so no embed address is invented here: a stream shows inside
- * the reading drawer only once its `embedUrl` is filled in with an address the
- * broadcaster publishes for embedding. Otherwise the drawer offers the direct
- * page in a new tab.
+ * their players, so no embed address is invented here. A stream can play inside
+ * the reading drawer when it has an `embedUrl` the broadcaster publishes for
+ * embedding, or a `youtubeChannelId`, which gives YouTube's channel-level live
+ * player (it follows the channel's current broadcast, so it does not break when
+ * a stream is restarted under a new video). The player loads only when the
+ * reader asks for it, and every entry keeps its direct page link (checked by
+ * auditLivestreams below).
  */
+
+/** The most resilient player for a stream: its own embed, else the channel's live feed. */
+export function liveEmbedUrl(c: Livestream): string | null {
+  if (c.embedUrl) return c.embedUrl
+  if (c.youtubeChannelId && /^UC[\w-]{22}$/.test(c.youtubeChannelId))
+    return `https://www.youtube.com/embed/live_stream?channel=${c.youtubeChannelId}`
+  return null
+}
+
+/** Problems with the list: every stream needs an https page link and a sane embed. Empty means all is well. */
+export function auditLivestreams(list: Livestream[] = LIVESTREAMS): string[] {
+  const problems: string[] = []
+  const ids = new Set<string>()
+  for (const c of list) {
+    if (ids.has(c.id)) problems.push(`${c.id}: duplicate id`)
+    ids.add(c.id)
+    try {
+      if (new URL(c.pageUrl).protocol !== 'https:') problems.push(`${c.id}: page link is not https`)
+    } catch {
+      problems.push(`${c.id}: page link is not a URL`)
+    }
+    if (c.embedUrl && !c.embedUrl.startsWith('https://')) problems.push(`${c.id}: embed is not https`)
+    if (c.youtubeChannelId && !/^UC[\w-]{22}$/.test(c.youtubeChannelId)) problems.push(`${c.id}: channel ID is not a YouTube channel ID`)
+    if (!Number.isFinite(c.lat) || !Number.isFinite(c.lon) || Math.abs(c.lat) > 90) problems.push(`${c.id}: bad position`)
+  }
+  return problems
+}
 export const STREAM_GROUPS: { id: StreamGroup; title: string }[] = [
   { id: 'fixed', title: 'Fixed Harbor & Lighthouse Cams' },
   { id: 'shipboard', title: 'Active Shipboard & Expedition Cams' },
@@ -137,6 +167,11 @@ export const LIVESTREAMS: Livestream[] = [
     roaming: true,
     provider: 'Ocean Exploration Trust · Nautilus Live',
     pageUrl: 'https://nautiluslive.org',
+    // EVNautilus on YouTube (@evnautilus). The ID was found through a public mirror of
+    // the channel and could not be opened from the build machine: confirm it at
+    // youtube.com/@evnautilus/about before relying on it. A wrong ID only shows
+    // YouTube's "unavailable" player; the direct link below it always works.
+    youtubeChannelId: 'UC1KOOWHthbQVXH2kZue3_xA',
     view: 'ROV dives on the deep seafloor, narrated live by the science team aboard.',
     note: 'Streams run during expeditions, around the clock. Between seasons the ship is in port and the page shows highlights.',
   },
