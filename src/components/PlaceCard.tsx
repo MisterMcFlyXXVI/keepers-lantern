@@ -53,7 +53,7 @@ function Facts({ p }: { p: PlaceFacts }) {
 }
 
 /** "Place, Physiography & Historic Sovereignty": the top of every tap-anywhere reading. */
-export function PlaceCard({ ctx }: { ctx: PlaceContext }) {
+export function PlaceCard({ ctx, onRetry }: { ctx: PlaceContext; onRetry?: () => void }) {
   const { place, nearby, history, sovereignty } = ctx
   return (
     <section aria-label="Place, physiography and historic sovereignty" className="flex flex-col gap-4 rounded-2xl border border-line px-4 py-4">
@@ -62,6 +62,7 @@ export function PlaceCard({ ctx }: { ctx: PlaceContext }) {
       {place.state === 'loading' && <Waiting>Taking a fix on this position…</Waiting>}
       {place.state === 'failed' && <Waiting>The gazetteer could not be reached just now. The position and sky below are still exact.</Waiting>}
       {place.state === 'ready' && <Facts p={place.value} />}
+      {place.state === 'ready' && place.value.partial && <Waiting>Town and region names could not be read just now; the country and waters are worked out here.</Waiting>}
 
       <div className="flex flex-col gap-1.5">
         <span className="kl-eyebrow">Within {NEARBY_RADIUS_NM} nautical miles</span>
@@ -128,8 +129,20 @@ export function PlaceCard({ ctx }: { ctx: PlaceContext }) {
         </div>
       )}
       {history.state === 'loading' && place.state !== 'failed' && <Waiting>Opening the history books…</Waiting>}
+      {history.state === 'failed' && place.state === 'ready' && <Waiting>Wikipedia could not be reached for this place’s history just now.</Waiting>}
+      {onRetry && ([place, nearby, history, sovereignty].some((p) => p.state === 'failed') || (place.state === 'ready' && place.value.partial)) && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="kl-touch kl-focus self-start rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          ↻ Retry what failed
+        </button>
+      )}
 
-      <p className="font-mono text-[0.6rem] text-faint">Place names: BigDataCloud · Features: © OpenStreetMap contributors</p>
+      <p className="font-mono text-[0.6rem] leading-relaxed text-faint">
+        Place names: Nominatim · © OpenStreetMap contributors (ODbL) · Seas, coasts and maritime zones are approximate, worked out here from Natural Earth
+      </p>
     </section>
   )
 }

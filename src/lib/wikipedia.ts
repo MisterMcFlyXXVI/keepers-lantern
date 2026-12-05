@@ -8,7 +8,16 @@ import { fetchWithTimeout } from './net'
  *   3. its name (and, for lights, "<name> Lighthouse"), accepted only if the
  *      article reads as being about the right kind of thing.
  * Anything else ends in `null` and the reading says so plainly.
+ *
+ * "No article" (`null`) is remembered for the visit; a failure to reach
+ * Wikipedia or Wikidata (network error, timeout, 429 or 5xx) is not: the
+ * promise rejects, nothing is cached, and the next tap or a Retry asks again.
  */
+
+/** Thrown when Wikipedia or Wikidata could not be reached (as opposed to having no article). */
+export class WikiUnreachable extends Error {}
+
+const unreachable = (status: number) => status === 429 || status >= 500
 
 export interface WikiSummary {
   title: string
@@ -32,7 +41,10 @@ const cache = new Map<string, Promise<WikiSummary | null>>()
 async function summary(lang: string, title: string): Promise<WikiSummary | null> {
   const safeLang = /^[a-z-]{2,12}$/.test(lang) ? lang : 'en'
   const url = `https://${safeLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}?redirect=true`
-  const res = await fetchWithTimeout(url, { timeout: 10_000, headers: { Accept: 'application/json' } })
+  const res = await fetchWithTimeout(url, { timeout: 10_000, headers: { Accept: 'application/json' } }).catch((e: unknown) => {
+    throw new WikiUnreachable(String(e))
+  })
+  if (unreachable(res.status)) throw new WikiUnreachable(`Wikipedia ${res.status}`)
   if (!res.ok) return null
   const j = (await res.json()) as {
     type?: string
@@ -56,14 +68,17 @@ async function summary(lang: string, title: string): Promise<WikiSummary | null>
 async function enTitleFromWikidata(qid: string): Promise<string | null> {
   if (!/^Q\d+$/.test(qid)) return null
   const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=sitelinks&sitefilter=enwiki&format=json&origin=*`
-  const res = await fetchWithTimeout(url, { timeout: 10_000 })
+  const res = await fetchWithTimeout(url, { timeout: 10_000 }).catch((e: unknown) => {
+    throw new WikiUnreachable(String(e))
+  })
+  if (unreachable(res.status)) throw new WikiUnreachable(`Wikidata ${res.status}`)
   if (!res.ok) return null
   const j = (await res.json()) as { entities?: Record<string, { sitelinks?: { enwiki?: { title?: string } } }> }
   return j.entities?.[qid]?.sitelinks?.enwiki?.title ?? null
 }
 
 async function lookup(tags: Record<string, string>, name: string | undefined, topic: WikiTopic): Promise<WikiSummary | null> {
-  try {
+  {
     const tag = tags.wikipedia
     if (tag) {
       const m = tag.match(/^([a-z-]{2,12}):(.+)$/)
@@ -85,16 +100,19 @@ async function lookup(tags: Record<string, string>, name: string | undefined, to
       if (hit && TOPIC_WORDS[topic].test(`${hit.description ?? ''} ${hit.extract.slice(0, 400)}`)) return hit
     }
     return null
-  } catch {
-    return null
   }
 }
 
 export function fetchWikiSummary(key: string, tags: Record<string, string>, name: string | undefined, topic: WikiTopic) {
   let hit = cache.get(key)
   if (!hit) {
-    hit = lookup(tags, name, topic)
-    cache.set(key, hit)
+    const p = lookup(tags, name, topic)
+    hit = p
+    cache.set(key, p)
+    // Forget a failure, so the next request tries again.
+    p.catch(() => {
+      if (cache.get(key) === p) cache.delete(key)
+    })
   }
   return hit
 }
