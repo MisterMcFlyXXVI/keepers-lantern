@@ -118,18 +118,20 @@ C. Deep-Zoom Live Feeds).
   would overlap another is left out.
 - **Seafloor Graveyard Heatmap** over notorious ship traps.
 - **Pirate Era Filter** with one pill per chapter of the pirate encyclopedia: All Eras,
-  Elizabethan, Buccaneers, Golden Age, Pirate Round, Barbary and Eastern Seas. The pills
+  Elizabethan, Buccaneers, Golden Age, Pirate Round, Barbary and Eastern Seas (& Wokou). The pills
   wrap onto a second row rather than scroll, so all seven show at 375 px; each pill's
   full name and years are its accessible name and tooltip.
-- **Naval Battles (10)**, **Historic Straits & Canals (10)** and **Maritime
-  Observatories (6)** (`data/maritimeLandmarks.ts`), each with its own pin. Battles carry
-  the date, commanders, fleets, the course of the action and the wind and weather;
-  straits and canals their first crossing or opening; observatories their founding.
+- **Naval Battles (25)**, **Straits, Canals & Capes (25)**, **Remote & Historic Islands
+  (30)** and **Maritime Observatories (12)** (`data/maritimeLandmarks.ts`, with later
+  batches in `maritimeMore.ts` and `maritimeIslands.ts`), each layer with its own pin and
+  toggle. Battles carry the date, commanders, fleets, the course of the action and the
+  wind and weather; straits, canals and capes a dated crossing, rounding or opening;
+  islands a dated moment in their history; observatories their founding.
   Each is in search, Surprise Me, Atlas Progress and crossovers (the nearby wrecks,
   lights and other places), and the Historical Sky shows the night of the event.
   Dates before 15 October 1582 are Julian, as recorded; Salamis uses the traditional
-  date (about 29 September 480 BC), which is not certain.
-- **Historic voyages**: ten routes with numbered, dated stops.
+  date (about 29 September 480 BC), which is not certain, and Actium 2 September 31 BC.
+- **Historic voyages**: sixteen routes with numbered, dated stops.
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
   Vessel Radar** (off by default): Baltic AIS from Digitraffic, an AIS stream for the
   area in view (OpenWaters, or AISStream.io with the reader's key), and a clearly
@@ -243,7 +245,9 @@ coordinates (`35.22, -75.52`, `35°13'N 75°31'W`, `N35.22 W75.52`; `lib/coords.
 `data/voyageOfTheWeek.ts`, `components/GuidedVoyage.tsx`: narrated tours with
 Previous and Next: The Outer Cape, Graveyard of the Atlantic, Pirate Republic of
 Nassau, Scottish Hebrides & Northern Lights, The Gales of November, Sea Dogs & Silver,
-and Found in the Deep. One is featured each
+Found in the Deep, The Middle Sea, The Spice & Monsoon Route, South China Sea &
+Malacca, The Roaring Forties & Cape Horn, and High Arctic Explorers (the last five in
+`data/toursMore.ts`). One is featured each
 ISO week; the picker in the card switches to any other. **Guided Voyages** is in the
 top bar on desktop and in the menu on phones.
 
@@ -263,14 +267,14 @@ top bar on desktop and in the menu on phones.
 
 | File | Contents |
 | --- | --- |
-| `lighthouses.ts` | 61 lights with year, height, focal plane, light characteristic, history and, for some, keepers and rescues. The three retired lights (Roter Sand, Kīlauea Point, Cape Bruny) carry a `status` and no characteristic, and their readings say so. |
-| `shipwrecks.ts` | 62 wrecks; `specs` (builder, tonnage, command, aboard, cargo, armament), `discovery`, `expeditionVideo`, `links` (curated museum and expedition pages); `isPirate` marks pirate wrecks, `approx` generalised positions. |
-| `pirates.ts` | 67 havens, battles, treasures and routes in eight chapters (`pirateChapter`), with flagships where known. |
-| `maritimeLandmarks.ts` | 26 places: 10 naval battles (Salamis to Leyte Gulf) with commanders, fleets, account and weather; 10 straits and canals; 6 observatories. |
-| `voyages.ts` | Ten expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki, with paraphrased log précis. |
-| `voyageOfTheWeek.ts` | The seven Guided Voyages. |
+| `lighthouses.ts` | 112 lights (with `lighthousesNorth.ts` and `lighthousesSouth.ts`) with year, height, focal plane, light characteristic, history and, for some, keepers and rescues. Retired or ruined lights (Roter Sand, Kīlauea Point, Cape Bruny, the Pharos of Alexandria and others) carry a `status` and no characteristic, and their readings say so. |
+| `shipwrecks.ts` | 113 wrecks (with `shipwrecksModern.ts` and `shipwrecksHistoric.ts`); `specs` (builder, tonnage, command, aboard, cargo, armament), `discovery`, `expeditionVideo`, `links` (curated museum and expedition pages); `isPirate` marks pirate wrecks, `approx` generalised positions. |
+| `pirates.ts` | 114 havens (with `piratesMore.ts`), battles, treasures and routes in eight chapters (`pirateChapter`), with flagships where known. |
+| `maritimeLandmarks.ts` | 92 places: 25 naval battles (Salamis and Actium to the Philippine Sea) with commanders, fleets, account and weather; 25 straits, canals and capes; 30 remote and historic islands; 12 observatories and meridians. Later batches in `maritimeMore.ts` and `maritimeIslands.ts`. |
+| `voyages.ts` | Sixteen expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki; and in `voyagesMore.ts` Pytheas, Zheng He, Vasco da Gama, Flinders' Investigator, Nansen's Fram and the Carpathia. All with paraphrased log précis. |
+| `voyageOfTheWeek.ts`, `toursMore.ts` | The twelve Guided Voyages. |
 | `historicCharts.ts` | 18 Time-Travel Charts: three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes. Add a chart from anywhere with `allmapsChart('<map id>')` after georeferencing it on allmaps.org. |
-| `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |
+| `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `highlightsYoutubeId` offers a recorded highlights video for when the channel is off the air (E/V Nautilus); `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |
 | `seaRegions.ts`, `continents.ts` | Approximate named-water boxes and ocean rules; country code to continent. |
 | `navStars.ts`, `shipTraps.ts` | The navigational stars; weighted points for the heatmap. |
 
