@@ -11,6 +11,9 @@ import { LiveShipsLayer, type ShipStatus } from './components/LiveShipsLayer'
 import { ReadingContent } from './components/ReadingContent'
 import { RadarLayer, type RadarStatus } from './components/RadarLayer'
 import { ReadingDrawer } from './components/ReadingDrawer'
+import { ReadingFrame } from './components/ReadingFrame'
+import { BookmarkButton, LogbookButton, ReaderSettings } from './components/ReaderTools'
+import { Logbook } from './components/Logbook'
 import { Spyglass } from './components/Spyglass'
 import { HISTORIC_CHARTS } from './data/historicCharts'
 import { VOYAGES } from './data/voyages'
@@ -76,6 +79,7 @@ export default function App() {
 
   const [selection, setSelection] = useState<Selection | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [view, setView] = useState<'reading' | 'logbook'>('reading')
   const [snap, setSnap] = useState<SheetSnap>('peek')
 
   useEffect(() => {
@@ -111,6 +115,7 @@ export default function App() {
   const select = useCallback(
     (s: Selection, fly = false, zoom?: number) => {
       setSelection(s)
+      setView('reading')
       setDrawerOpen(true)
       setSnap((cur) => (cur === 'peek' ? 'half' : cur))
       const target = selectionPosition(s, vesselStore.get)
@@ -157,6 +162,17 @@ export default function App() {
     return () => window.clearTimeout(t)
   }, [suggestOpen])
 
+  const logbookOpen = drawerOpen && view === 'logbook'
+  const toggleLogbook = () => {
+    if (logbookOpen) {
+      setView('reading')
+      if (!selection) setDrawerOpen(false)
+      return
+    }
+    setView('logbook')
+    setDrawerOpen(true)
+    setSnap((cur) => (cur === 'peek' ? 'half' : cur))
+  }
   const controls: AtlasControls = {
     theme,
     setTheme,
@@ -175,6 +191,8 @@ export default function App() {
     setTerminator,
     shipsOn,
     setShipsOn,
+    logbookOpen,
+    onToggleLogbook: toggleLogbook,
     shipStatus,
     onOpenStream: (id) => {
       setLayers((l) => ({ ...l, livestreams: true }))
@@ -211,6 +229,14 @@ export default function App() {
       shipsOn={shipsOn}
     />
   )
+  const tools = (
+    <>
+      {selection && view === 'reading' && <BookmarkButton selection={selection} />}
+      <ReaderSettings />
+      <LogbookButton open={logbookOpen} onToggle={toggleLogbook} />
+    </>
+  )
+  const drawerBody = <ReadingFrame>{view === 'logbook' ? <Logbook onOpen={(s) => select(s, true, 5)} /> : reading}</ReadingFrame>
   const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
 
   return (
@@ -295,19 +321,26 @@ export default function App() {
           <DesktopControlBar {...controls} />
           <ReadingDrawer
             open={drawerOpen}
+            title={view === 'logbook' ? 'The Keeper’s Logbook' : 'The Reading Room'}
+            tools={tools}
             onClose={() => {
               setDrawerOpen(false)
               setSelection(null)
+              setView('reading')
             }}
           >
-            {reading}
+            {drawerBody}
           </ReadingDrawer>
         </>
       ) : (
         <>
           <MobileControlBar {...controls} />
           <BottomSheet snap={snap} onSnapChange={setSnap}>
-            {reading}
+            <div className="-mx-2 mb-1 flex items-center justify-between gap-1">
+              <span className="kl-eyebrow pl-2">{view === 'logbook' ? 'The Keeper’s Logbook' : 'The Reading Room'}</span>
+              <div className="flex items-center">{tools}</div>
+            </div>
+            {drawerBody}
           </BottomSheet>
         </>
       )}

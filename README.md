@@ -31,6 +31,20 @@ npm run build    # production build into dist/
   the **Live Vessel Radar** (off by default): Baltic AIS from Digitraffic, a clearly
   labelled simulated fleet on the main shipping lanes, and an OpenWaters AIS stream when
   zoomed to 4.5+
+- **Sky & Sea inspector** in every reading, including any point clicked on the globe:
+  - Open-Meteo current conditions (no key): a cloud-deck diagram (high cirrus, mid
+    altocumulus, low marine stratus), wind in knots, barometer in hPa/mb, visibility,
+    and the Beaufort force with its sea-state wording and the man-of-war's canvas
+  - a Polar Star Dome drawn with astronomy-engine: the 57 Nautical Almanac stars plus
+    Polaris (`src/data/navStars.ts`), the planets, and the Moon's phase and illumination;
+    tap or hover for altitude and bearing
+  - Time-Travel Sky: switches between tonight's sky and the night of the event for
+    wrecks, lighthouse first-lightings, pirate battles and voyage stops (shown at 9 pm
+    local mean time; pre-1582 dates read as Julian)
+- Reader comfort: text size (Standard, Large, Extra Large) and serif or sans-serif,
+  remembered in this browser
+- **Keeper's Logbook**: star any place to bookmark it and keep your own notes on it
+  (stored only in this browser's localStorage)
 - Live solar terminator with civil, nautical and astronomical twilight bands
 - Night Watch (default) and Vellum Chart themes
 - Desktop reading drawer (440 px) and a three-stop mobile bottom sheet

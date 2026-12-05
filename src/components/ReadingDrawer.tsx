@@ -4,11 +4,13 @@ import { CloseIcon } from './icons'
 interface Props {
   open: boolean
   onClose: () => void
+  title: string
+  tools?: ReactNode
   children: ReactNode
 }
 
 /** Desktop: 440px editorial reading drawer on the right. */
-export function ReadingDrawer({ open, onClose, children }: Props) {
+export function ReadingDrawer({ open, onClose, title, tools, children }: Props) {
   return (
     <aside
       aria-label="Reading drawer"
@@ -24,15 +26,18 @@ export function ReadingDrawer({ open, onClose, children }: Props) {
       }}
     >
       <div className="flex items-center justify-between border-b border-hairline py-2 pl-6 pr-2">
-        <span className="kl-eyebrow">The Reading Room</span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close reading drawer"
-          className="kl-touch kl-focus inline-flex items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink"
-        >
-          <CloseIcon />
-        </button>
+        <span className="kl-eyebrow">{title}</span>
+        <div className="flex items-center gap-0.5">
+          {tools}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close reading drawer"
+            className="kl-touch kl-focus inline-flex items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink"
+          >
+            <CloseIcon />
+          </button>
+        </div>
       </div>
       <div className="flex-1 overflow-y-auto overscroll-contain px-6 pt-5">{children}</div>
     </aside>

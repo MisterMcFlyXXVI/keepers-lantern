@@ -10,6 +10,8 @@ import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '
 import { lightAnimation, parseCharacter } from '../lib/lightCharacter'
 import { describeLight, sunFrom } from '../lib/terminator'
 import { vesselStore, type Vessel } from '../lib/vessels'
+import { KeeperNote } from './ReaderTools'
+import { SkyInspector } from './SkyInspector'
 import type { Selection } from '../state'
 import {
   CROSSOVER_RADIUS_NM,
@@ -490,9 +492,14 @@ export function ReadingContent(props: Props) {
       </div>
     )
   }
+  const at = selectionPosition(selection, vesselStore.get)
   return (
-    <div className="flex flex-col pb-6">
+    <div className="flex flex-col gap-1 pb-6">
       <Reading key={selection.kind === 'ship' ? `ship:${selection.id}` : undefined} selection={selection} onSelect={onSelect} shipsOn={shipsOn} />
+      {at && <SkyInspector key={JSON.stringify(selection)} selection={selection} lat={at.lat} lon={at.lon} />}
+      <div className="h-5" />
+      <KeeperNote selection={selection} />
+      <div className="h-5" />
       <Crossovers {...props} selection={selection} />
     </div>
   )

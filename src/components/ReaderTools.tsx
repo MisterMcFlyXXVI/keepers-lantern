@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState } from 'react'
+import { entryKey, logbook, setNote, toggleBookmark } from '../lib/logbook'
+import { useStore } from '../lib/persisted'
+import { readerPrefs, TEXT_SIZES } from '../lib/readerPrefs'
+import type { Selection } from '../state'
+import { describeSelection } from '../utils/describe'
+import { BookIcon, StarIcon, TextSizeIcon } from './icons'
+
+const iconButton =
+  'kl-touch kl-focus inline-flex items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink'
+
+/** Text size and typeface for the reading drawer, remembered in this browser. */
+export function ReaderSettings() {
+  const prefs = useStore(readerPrefs)
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('pointerdown', close)
+    window.addEventListener('keydown', esc)
+    return () => {
+      window.removeEventListener('pointerdown', close)
+      window.removeEventListener('keydown', esc)
+    }
+  }, [open])
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" aria-label="Reading comfort: text size and typeface" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`${iconButton} ${open ? 'bg-accent-soft text-ink' : ''}`}>
+        <TextSizeIcon />
+      </button>
+      {open && (
+        <div className="kl-glass absolute right-0 top-[calc(100%+6px)] z-40 flex w-[260px] flex-col gap-3 rounded-xl p-3 shadow-xl">
+          <div role="radiogroup" aria-label="Text size" className="flex flex-col gap-1">
+            <span className="kl-eyebrow px-1">Text size</span>
+            {TEXT_SIZES.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                role="radio"
+                aria-checked={prefs.size === s.id}
+                onClick={() => readerPrefs.set((p) => ({ ...p, size: s.id }))}
+                className={`kl-touch kl-focus flex items-center justify-between rounded-lg px-3 text-left ${prefs.size === s.id ? 'bg-accent-soft text-ink' : 'text-muted hover:bg-accent-soft'}`}
+              >
+                <span className="font-serif" style={{ fontSize: `${s.scale}rem` }}>
+                  {s.label}
+                </span>
+                {prefs.size === s.id && <span className="font-mono text-[0.7rem] text-accent">●</span>}
+              </button>
+            ))}
+          </div>
+          <div role="radiogroup" aria-label="Typeface" className="flex flex-col gap-1">
+            <span className="kl-eyebrow px-1">Typeface</span>
+            <div className="grid grid-cols-2 gap-1 rounded-full border border-line p-1">
+              {(
+                [
+                  ['serif', 'Serif'],
+                  ['sans', 'Sans-serif'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={prefs.font === id}
+                  onClick={() => readerPrefs.set((p) => ({ ...p, font: id }))}
+                  className={`kl-touch kl-focus rounded-full px-2 text-[0.95rem] ${id === 'serif' ? 'font-serif' : 'font-sans'} ${
+                    prefs.font === id ? 'bg-accent text-on-accent' : 'text-ink hover:bg-accent-soft'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function LogbookButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const count = Object.keys(useStore(logbook)).length
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={open}
+      aria-label={`Keeper’s Logbook (${count} ${count === 1 ? 'entry' : 'entries'})`}
+      title="Keeper’s Logbook"
+      className={`${iconButton} relative ${open ? 'bg-accent-soft text-accent' : ''}`}
+    >
+      <BookIcon />
+      {count > 0 && (
+        <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 font-mono text-[0.55rem] text-on-accent">{count}</span>
+      )}
+    </button>
+  )
+}
+
+export function BookmarkButton({ selection }: { selection: Selection }) {
+  const book = useStore(logbook)
+  const saved = !!book[entryKey(selection)]
+  return (
+    <button
+      type="button"
+      aria-pressed={saved}
+      aria-label={saved ? 'Remove from the Keeper’s Logbook' : 'Bookmark in the Keeper’s Logbook'}
+      title={saved ? 'In your logbook' : 'Bookmark'}
+      onClick={() => {
+        const d = describeSelection(selection)
+        toggleBookmark(selection, d.title, d.subtitle)
+      }}
+      className={`${iconButton} ${saved ? 'text-accent' : ''}`}
+    >
+      <StarIcon filled={saved} />
+    </button>
+  )
+}
+
+/** The reader's own note on this place, kept in the logbook. */
+export function KeeperNote({ selection }: { selection: Selection }) {
+  const key = entryKey(selection)
+  const saved = useStore(logbook)[key]
+  const [draft, setDraft] = useState(saved?.note ?? '')
+  const [shownKey, setShownKey] = useState(key)
+  if (shownKey !== key) {
+    setShownKey(key)
+    setDraft(saved?.note ?? '')
+  }
+  const dirty = draft !== (saved?.note ?? '')
+  const save = () => {
+    const d = describeSelection(selection)
+    setNote(selection, d.title, d.subtitle, draft.trim())
+  }
+  return (
+    <section className="flex flex-col gap-2 border-t border-hairline pt-5" aria-label="Keeper’s note">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">Keeper’s Note</h3>
+        <BookmarkButton selection={selection} />
+      </div>
+      <textarea
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => dirty && save()}
+        rows={3}
+        placeholder="Your own reading notes on this place. Kept only in this browser."
+        aria-label="Your note on this place"
+        className="kl-focus w-full resize-y rounded-lg border border-line bg-transparent px-3 py-2 font-serif text-[1rem] leading-relaxed text-ink placeholder:italic placeholder:text-faint"
+      />
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-[0.62rem] text-faint" aria-live="polite">
+          {dirty ? 'Unsaved' : saved?.note ? 'Saved to your logbook' : saved ? 'Bookmarked' : ''}
+        </span>
+        <button
+          type="button"
+          onClick={save}
+          disabled={!dirty}
+          className="kl-touch kl-focus rounded-full border border-line px-4 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-35"
+        >
+          Save note
+        </button>
+      </div>
+    </section>
+  )
+}

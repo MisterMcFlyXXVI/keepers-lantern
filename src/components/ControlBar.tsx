@@ -14,6 +14,7 @@ import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
 import { ChevronIcon, CloseIcon, LayersIcon, MoonIcon, PirateIcon, SunIcon } from './icons'
 import { Toggle } from './Toggle'
+import { LogbookButton } from './ReaderTools'
 
 export interface AtlasControls {
   theme: Theme
@@ -31,6 +32,8 @@ export interface AtlasControls {
   setRadarPlaying: (v: boolean) => void
   terminator: boolean
   setTerminator: (v: boolean) => void
+  logbookOpen: boolean
+  onToggleLogbook: () => void
   shipsOn: boolean
   setShipsOn: (v: boolean) => void
   shipStatus: ShipStatus | null
@@ -579,7 +582,7 @@ export function DesktopControlBar(props: AtlasControls) {
   const [open, setOpen] = useState<OpenPanel>('none')
   const toggle = (panel: OpenPanel) => setOpen((o) => (o === panel ? 'none' : panel))
   return (
-    <header className="kl-safe-top kl-safe-left absolute z-20 w-[500px] max-w-[calc(100vw-24px)] xl:w-[700px]">
+    <header className="kl-safe-top kl-safe-left absolute z-20 w-[540px] max-w-[calc(100vw-24px)] xl:w-[750px]">
       <div className="kl-glass flex max-h-[calc(100dvh-24px)] flex-col rounded-2xl">
         <div className="flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
           <Brand />
@@ -587,6 +590,7 @@ export function DesktopControlBar(props: AtlasControls) {
             <PirateToggle pirateMode={props.pirateMode} setPirateMode={props.setPirateMode} />
             <ImageryButton p={props} open={open === 'imagery'} onToggle={() => toggle('imagery')} />
             <ThemeToggle theme={props.theme} setTheme={props.setTheme} withLabel />
+            <LogbookButton open={props.logbookOpen} onToggle={props.onToggleLogbook} />
             <OverlaysButton open={open === 'overlays'} onToggle={() => toggle('overlays')} />
           </div>
         </div>

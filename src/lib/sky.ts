@@ -1,0 +1,121 @@
+import {
+  Body,
+  Equator,
+  HorizonFromVector,
+  Horizon,
+  Illumination,
+  MoonPhase,
+  Observer,
+  RotateVector,
+  Rotation_EQJ_HOR,
+  Spherical,
+  VectorFromSphere,
+} from 'astronomy-engine'
+import { NAV_STARS, type NavStar } from '../data/navStars'
+
+/** A body's place in the local sky: altitude above the horizon, azimuth east of true north. */
+export interface SkyPlace {
+  alt: number
+  az: number
+}
+
+export interface SkyStar extends NavStar, SkyPlace {}
+
+export interface SkyPlanet extends SkyPlace {
+  name: string
+  mag: number
+}
+
+export interface SkyReading {
+  date: Date
+  sun: SkyPlace
+  moon: SkyPlace & {
+    /** Ecliptic longitude difference Moon − Sun, 0–360°: 0 new, 90 first quarter, 180 full. */
+    phaseAngle: number
+    /** Illuminated fraction, 0–1. */
+    illumination: number
+    phaseName: string
+  }
+  stars: SkyStar[]
+  planets: SkyPlanet[]
+}
+
+const PLANETS: [Body, string][] = [
+  [Body.Mercury, 'Mercury'],
+  [Body.Venus, 'Venus'],
+  [Body.Mars, 'Mars'],
+  [Body.Jupiter, 'Jupiter'],
+  [Body.Saturn, 'Saturn'],
+]
+
+export function moonPhaseName(angle: number): string {
+  const a = ((angle % 360) + 360) % 360
+  if (a < 11.25 || a >= 348.75) return 'New Moon'
+  if (a < 78.75) return 'Waxing Crescent'
+  if (a < 101.25) return 'First Quarter'
+  if (a < 168.75) return 'Waxing Gibbous'
+  if (a < 191.25) return 'Full Moon'
+  if (a < 258.75) return 'Waning Gibbous'
+  if (a < 281.25) return 'Last Quarter'
+  return 'Waning Crescent'
+}
+
+function bodyPlace(body: Body, date: Date, observer: Observer): SkyPlace {
+  const eq = Equator(body, date, observer, true, true)
+  const h = Horizon(date, observer, eq.ra, eq.dec, 'normal')
+  return { alt: h.altitude, az: h.azimuth }
+}
+
+/** Everything the Polar Star Dome draws, for one place and moment. */
+export function readSky(lat: number, lon: number, date: Date): SkyReading {
+  const observer = new Observer(lat, lon, 0)
+  // J2000 (EQJ) → local horizon, including precession and nutation to this date.
+  const rot = Rotation_EQJ_HOR(date, observer)
+  const stars = NAV_STARS.map((s) => {
+    const v = VectorFromSphere(new Spherical(s.dec, s.ra * 15, 1), date)
+    const h = HorizonFromVector(RotateVector(rot, v), 'normal')
+    return { ...s, alt: h.lat, az: h.lon }
+  })
+
+  const planets = PLANETS.map(([body, name]) => ({
+    name,
+    ...bodyPlace(body, date, observer),
+    mag: Illumination(body, date).mag,
+  }))
+
+  const phaseAngle = MoonPhase(date)
+  const moonIllum = Illumination(Body.Moon, date)
+  return {
+    date,
+    sun: bodyPlace(Body.Sun, date, observer),
+    moon: {
+      ...bodyPlace(Body.Moon, date, observer),
+      phaseAngle,
+      illumination: moonIllum.phase_fraction,
+      phaseName: moonPhaseName(phaseAngle),
+    },
+    stars,
+    planets,
+  }
+}
+
+/**
+ * The next good look at tonight's sky: now, if the Sun is already 12° or more
+ * below the horizon; otherwise 9 pm local mean solar time today (or tomorrow,
+ * if that has passed).
+ */
+export function tonight(lat: number, lon: number, now = new Date()): Date {
+  const observer = new Observer(lat, lon, 0)
+  if (bodyPlace(Body.Sun, now, observer).alt <= -12) return now
+  return localSolar(now, lon, 21, true)
+}
+
+/** A clock time in local mean solar time (longitude / 15 hours from UTC) on the given UTC day. */
+export function localSolar(day: Date, lon: number, hour: number, notBefore = false): Date {
+  const offsetH = lon / 15
+  const localNow = new Date(day.getTime() + offsetH * 3600_000)
+  const midnightLocal = Date.UTC(localNow.getUTCFullYear(), localNow.getUTCMonth(), localNow.getUTCDate())
+  let t = midnightLocal + hour * 3600_000 - offsetH * 3600_000
+  if (notBefore && t < day.getTime()) t += 86_400_000
+  return new Date(t)
+}

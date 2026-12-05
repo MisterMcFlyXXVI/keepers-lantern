@@ -52,3 +52,24 @@ export const PirateIcon = () => (
     <path d="m4.6 17.6 2 2M5.3 20l-1.2 1.2" strokeWidth={1.8} />
   </svg>
 )
+
+export const BookIcon = () => (
+  <svg {...base}>
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+    <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+    <path d="M8.5 7.5h7M8.5 11h5" opacity="0.7" />
+  </svg>
+)
+
+export const StarIcon = ({ filled }: { filled?: boolean }) => (
+  <svg {...base} fill={filled ? 'currentColor' : 'none'}>
+    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+  </svg>
+)
+
+export const TextSizeIcon = () => (
+  <svg {...base}>
+    <path d="M3.5 19 8 7l4.5 12M5.2 14.8h5.6" />
+    <path d="M14.5 19l3-8 3 8M15.5 16.4h4" opacity="0.8" />
+  </svg>
+)
