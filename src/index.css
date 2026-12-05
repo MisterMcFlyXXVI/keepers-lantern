@@ -1,0 +1,242 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Keeper’s Lantern — theme tokens
+   "Night Watch" is the default; "Vellum Chart" is the day theme.
+   ------------------------------------------------------------------ */
+:root,
+[data-theme='night'] {
+  color-scheme: dark;
+  --kl-bg: #0b131e;
+  --kl-space: #05080e;
+  --kl-panel: rgba(15, 25, 38, 0.9);
+  --kl-panel-solid: #0f1926;
+  --kl-border: rgba(200, 162, 82, 0.3);
+  --kl-hairline: rgba(200, 162, 82, 0.16);
+  --kl-text: #eae3d2;
+  --kl-muted: rgba(234, 227, 210, 0.64);
+  --kl-faint: rgba(234, 227, 210, 0.4);
+  --kl-accent: #c8a252;
+  --kl-accent-soft: rgba(200, 162, 82, 0.14);
+  --kl-on-accent: #0b131e;
+  --kl-brass: #c8a252;
+  --kl-flame: #e9b95a;
+  --kl-shadow: 0 18px 48px -18px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme='vellum'] {
+  color-scheme: light;
+  --kl-bg: #f4efe6;
+  --kl-space: #05080e;
+  --kl-panel: rgba(244, 239, 230, 0.94);
+  --kl-panel-solid: #f4efe6;
+  --kl-border: rgba(158, 42, 43, 0.28);
+  --kl-hairline: rgba(28, 35, 43, 0.14);
+  --kl-text: #1c232b;
+  --kl-muted: rgba(28, 35, 43, 0.68);
+  --kl-faint: rgba(28, 35, 43, 0.45);
+  --kl-accent: #9e2a2b;
+  --kl-accent-soft: rgba(158, 42, 43, 0.1);
+  --kl-on-accent: #f4efe6;
+  --kl-brass: #9a7631;
+  --kl-flame: #c8862a;
+  --kl-shadow: 0 18px 44px -20px rgba(28, 35, 43, 0.55);
+}
+
+@theme inline {
+  --color-bg: var(--kl-bg);
+  --color-space: var(--kl-space);
+  --color-panel: var(--kl-panel);
+  --color-line: var(--kl-border);
+  --color-hairline: var(--kl-hairline);
+  --color-ink: var(--kl-text);
+  --color-muted: var(--kl-muted);
+  --color-faint: var(--kl-faint);
+  --color-accent: var(--kl-accent);
+  --color-accent-soft: var(--kl-accent-soft);
+  --color-on-accent: var(--kl-on-accent);
+  --color-brass: var(--kl-brass);
+
+  --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+/* ------------------------------------------------------------------ */
+
+html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--kl-space);
+  color: var(--kl-text);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Elevated glass panel used by every floating surface. */
+.kl-glass {
+  background: var(--kl-panel);
+  border: 1px solid var(--kl-border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--kl-shadow);
+  color: var(--kl-text);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease;
+}
+
+/* Minimum 44×44 touch target. */
+.kl-touch {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.kl-focus:focus-visible {
+  outline: 2px solid var(--kl-accent);
+  outline-offset: 2px;
+}
+
+/* Small caps eyebrow labels. */
+.kl-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kl-muted);
+}
+
+/* Safe-area helpers. */
+.kl-safe-top {
+  top: max(12px, env(safe-area-inset-top));
+}
+.kl-safe-left {
+  left: max(12px, env(safe-area-inset-left));
+}
+.kl-safe-right {
+  right: max(12px, env(safe-area-inset-right));
+}
+.kl-safe-bottom-pad {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+/* ------------------------------------------------------------------
+   Starfield behind the globe (pure CSS, no images).
+   ------------------------------------------------------------------ */
+.kl-starfield {
+  background-color: var(--kl-space);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 248, 230, 0.85), transparent 60%),
+    radial-gradient(1px 1px at 27% 72%, rgba(255, 248, 230, 0.6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 41% 33%, rgba(255, 240, 210, 0.75), transparent 60%),
+    radial-gradient(1px 1px at 58% 84%, rgba(255, 248, 230, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 66% 12%, rgba(220, 230, 255, 0.7), transparent 60%),
+    radial-gradient(1.6px 1.6px at 79% 46%, rgba(255, 248, 230, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 88% 78%, rgba(220, 230, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 6% 58%, rgba(255, 248, 230, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 93% 22%, rgba(255, 248, 230, 0.6), transparent 60%),
+    radial-gradient(1.2px 1.2px at 34% 92%, rgba(255, 240, 210, 0.6), transparent 60%),
+    radial-gradient(ellipse at 50% 50%, rgba(30, 58, 92, 0.28), transparent 62%);
+  background-repeat: repeat;
+  background-size:
+    280px 280px,
+    340px 340px,
+    410px 410px,
+    300px 300px,
+    370px 370px,
+    460px 460px,
+    330px 330px,
+    390px 390px,
+    520px 520px,
+    440px 440px,
+    100% 100%;
+}
+
+/* ------------------------------------------------------------------
+   MapLibre chrome — restyled so it never looks like stock SaaS.
+   ------------------------------------------------------------------ */
+.maplibregl-map {
+  font-family: var(--font-serif);
+}
+.maplibregl-canvas {
+  outline: none;
+}
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib {
+  background: var(--kl-panel) !important;
+  color: var(--kl-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  border: 1px solid var(--kl-hairline);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--kl-muted);
+}
+.maplibregl-ctrl-attrib-button {
+  filter: var(--kl-attrib-filter, none);
+}
+[data-theme='night'] {
+  --kl-attrib-filter: invert(0.85) sepia(0.4);
+}
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Clicked-point marker */
+.kl-marker {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--kl-brass);
+  box-shadow:
+    0 0 0 4px rgba(200, 162, 82, 0.18),
+    0 0 18px 2px rgba(233, 185, 90, 0.45);
+  position: relative;
+  pointer-events: none;
+}
+.kl-marker::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 9999px;
+  background: var(--kl-flame);
+}
+.kl-marker::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  border: 1px solid var(--kl-brass);
+  opacity: 0;
+  animation: kl-pulse 2.6s ease-out infinite;
+}
+@keyframes kl-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kl-marker::before {
+    animation: none;
+  }
+  * {
+    transition-duration: 0ms !important;
+  }
+}

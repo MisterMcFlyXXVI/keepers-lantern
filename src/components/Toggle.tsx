@@ -1,0 +1,36 @@
+interface Props {
+  label: string
+  hint?: string
+  checked: boolean
+  onChange: (next: boolean) => void
+}
+
+/** Brass-railed switch with a full-width 44px touch row. */
+export function Toggle({ label, hint, checked, onChange }: Props) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="kl-touch kl-focus flex w-full items-center justify-between gap-4 rounded-lg px-2 text-left transition-colors hover:bg-accent-soft"
+    >
+      <span className="flex flex-col py-1.5">
+        <span className="font-serif text-[0.95rem] leading-tight text-ink">{label}</span>
+        {hint && <span className="font-mono text-[0.68rem] tracking-wide text-faint">{hint}</span>}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200 ${
+          checked ? 'border-accent bg-accent' : 'border-line bg-transparent'
+        }`}
+      >
+        <span
+          className={`absolute h-4 w-4 rounded-full transition-transform duration-200 ${
+            checked ? 'translate-x-[22px] bg-on-accent' : 'translate-x-[3px] bg-muted'
+          }`}
+        />
+      </span>
+    </button>
+  )
+}
