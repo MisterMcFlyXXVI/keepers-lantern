@@ -15,8 +15,13 @@ npm run build    # production build into dist/
 ## What is in the first cut
 
 - 3D globe on a starfield with an atmospheric horizon glow
-- Base charts: ESRI World Imagery, CartoDB Dark Matter, CartoDB Voyager
-- Optional OpenSeaMap seamark overlay (from zoom 5)
+- Chart & Imagery: Satellite (ESRI), Archive Imagery (ESRI Wayback, optional sepia plate),
+  Night Watch (CartoDB Dark Matter), Vellum Chart (CartoDB Voyager with a parchment wash),
+  Brass & Slate (offline Natural Earth wireframe) and Ocean Floor (ESRI Ocean bathymetry)
+- Bundled coastlines always draw beneath the imagery, so the globe is never blank if a
+  tile server is down; a notice offers the offline Brass & Slate mode
+- Weather & Sky Overlays with opacity sliders: NASA GIBS cloud imagery (yesterday),
+  RainViewer precipitation radar (latest frame or a short loop), OpenSeaMap seamarks
 - Live solar terminator with civil, nautical and astronomical twilight bands
 - Night Watch (default) and Vellum Chart themes
 - Desktop reading drawer (440 px) and a three-stop mobile bottom sheet

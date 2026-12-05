@@ -7,6 +7,7 @@ import { ChartSuggestion } from './components/ChartSuggestion'
 import { DesktopControlBar, MobileControlBar, type AtlasControls } from './components/ControlBar'
 import { Globe, type LngLat } from './components/Globe'
 import { ReadingContent } from './components/ReadingContent'
+import { RadarLayer, type RadarStatus } from './components/RadarLayer'
 import { ReadingDrawer } from './components/ReadingDrawer'
 import { Spyglass } from './components/Spyglass'
 import { HISTORIC_CHARTS } from './data/historicCharts'
@@ -16,9 +17,10 @@ import { SHIPWRECKS } from './data/shipwrecks'
 import { VOYAGES } from './data/voyages'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
-import type { BaseMapId } from './lib/basemaps'
+import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
+import { fetchWaybackReleaseDate } from './lib/weather'
 import { isWaypoint } from './lib/curves'
-import type { AtlasLayerState, Selection } from './state'
+import type { AtlasLayerState, Selection, WeatherState } from './state'
 
 export type Theme = 'night' | 'vellum'
 
@@ -61,8 +63,21 @@ export default function App() {
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
   const [theme, setTheme] = useStoredState<Theme>('kl.theme', 'night', ['night', 'vellum'])
-  const [baseMap, setBaseMap] = useStoredState<BaseMapId>('kl.basemap', 'satellite', ['satellite', 'dark', 'voyager'])
-  const [seamarks, setSeamarks] = useState(false)
+  const [baseMap, setBaseMap] = useStoredState<BaseMapId>(
+    'kl.basemap',
+    'satellite',
+    BASE_MAPS.map((b) => b.id),
+  )
+  const [sepia, setSepia] = useState(false)
+  const [waybackDate, setWaybackDate] = useState<string | null>(null)
+  const [baseTrouble, setBaseTrouble] = useState<BaseMapId | null>(null)
+  const [weather, setWeather] = useState<WeatherState>({
+    clouds: { on: false, opacity: 0.55 },
+    radar: { on: false, opacity: 0.8 },
+    seamarks: { on: false, opacity: 1 },
+  })
+  const [radarStatus, setRadarStatus] = useState<RadarStatus>({ state: 'off' })
+  const [radarPlaying, setRadarPlaying] = useState(false)
   const [terminator, setTerminator] = useState(true)
 
   const [map, setMap] = useState<MLMap | null>(null)
@@ -87,6 +102,12 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme])
   }, [theme])
+
+  // Exact date of the Wayback archive plate, once someone opens it.
+  useEffect(() => {
+    if (baseMap !== 'archive' || waybackDate) return
+    fetchWaybackReleaseDate(WAYBACK_RELEASE).then((d) => d && setWaybackDate(d))
+  }, [baseMap, waybackDate])
 
   // Learn titles and extents of the Allmaps charts from their annotations.
   useEffect(() => {
@@ -155,8 +176,14 @@ export default function App() {
     setTheme,
     baseMap,
     setBaseMap,
-    seamarks,
-    setSeamarks,
+    sepia,
+    setSepia,
+    waybackDate,
+    weather,
+    setWeather,
+    radarStatus,
+    radarPlaying,
+    setRadarPlaying,
     terminator,
     setTerminator,
     layers,
@@ -187,16 +214,19 @@ export default function App() {
     <main className="relative h-dvh w-full overflow-hidden bg-space">
       <Globe
         baseMap={baseMap}
-        seamarks={seamarks}
+        sepia={sepia}
+        weather={weather}
         terminator={terminator}
         theme={theme}
         selected={pointSelected}
         onSelect={(p: LngLat) => select({ kind: 'point', ...p })}
         onReady={setMap}
+        onBaseTrouble={setBaseTrouble}
       />
 
       {map && (
         <>
+          <RadarLayer map={map} setting={weather.radar} playing={radarPlaying} onStatus={setRadarStatus} />
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} selection={selection} onSelect={select} />
           <ChartLayer
             map={map}
@@ -209,6 +239,35 @@ export default function App() {
             <Spyglass map={map} chart={activeChart} bounds={activeChart.bounds} opacity={chartOpacity} compact={!isDesktop} />
           )}
         </>
+      )}
+
+      {baseTrouble && baseTrouble === baseMap && (
+        <aside
+          role="alert"
+          className={`kl-glass absolute z-20 flex items-center gap-3 rounded-2xl px-4 py-3 ${
+            isDesktop ? 'left-1/2 top-24 w-[460px] -translate-x-1/2' : 'inset-x-3 top-20'
+          }`}
+        >
+          <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+            The {BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles aren’t reaching this browser. The brass
+            coastlines underneath are drawn offline.
+          </p>
+          <button
+            type="button"
+            onClick={() => setBaseMap('wireframe')}
+            className="kl-touch kl-focus shrink-0 rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+          >
+            Use Brass &amp; Slate
+          </button>
+          <button
+            type="button"
+            onClick={() => setBaseTrouble(null)}
+            aria-label="Dismiss"
+            className="kl-touch kl-focus -mr-2 inline-flex items-center justify-center rounded-full text-muted hover:text-ink"
+          >
+            ×
+          </button>
+        </aside>
       )}
 
       {suggestOpen && (

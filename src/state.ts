@@ -23,3 +23,15 @@ export function selectionKey(s: Selection | null): string | null {
       return `${s.kind}:${s.id}`
   }
 }
+
+export interface OverlaySetting {
+  on: boolean
+  /** 0–1 */
+  opacity: number
+}
+
+export interface WeatherState {
+  clouds: OverlaySetting
+  radar: OverlaySetting
+  seamarks: OverlaySetting
+}

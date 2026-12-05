@@ -4,7 +4,7 @@ import type { HistoricChart } from '../data/historicCharts'
 
 const SOURCE = 'historic-chart'
 const LAYER = 'historic-chart'
-const BEFORE = 'terminator-sunset'
+const BEFORE = 'gibs-clouds'
 
 interface Props {
   map: MLMap

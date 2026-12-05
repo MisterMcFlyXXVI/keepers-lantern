@@ -4,8 +4,9 @@ import { LIGHTHOUSES } from '../data/lighthouses'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
-import { BASE_MAPS, type BaseMapId } from '../lib/basemaps'
-import type { AtlasLayerState } from '../state'
+import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from '../lib/basemaps'
+import type { AtlasLayerState, OverlaySetting, WeatherState } from '../state'
+import type { RadarStatus } from './RadarLayer'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
 import { ChevronIcon, CloseIcon, LayersIcon, MoonIcon, PirateIcon, SunIcon } from './icons'
@@ -16,8 +17,14 @@ export interface AtlasControls {
   setTheme: (t: Theme) => void
   baseMap: BaseMapId
   setBaseMap: (b: BaseMapId) => void
-  seamarks: boolean
-  setSeamarks: (v: boolean) => void
+  sepia: boolean
+  setSepia: (v: boolean) => void
+  waybackDate: string | null
+  weather: WeatherState
+  setWeather: (fn: (w: WeatherState) => WeatherState) => void
+  radarStatus: RadarStatus
+  radarPlaying: boolean
+  setRadarPlaying: (v: boolean) => void
   terminator: boolean
   setTerminator: (v: boolean) => void
   layers: AtlasLayerState
@@ -44,14 +51,14 @@ function ThemeToggle({ theme, setTheme, withLabel }: Pick<AtlasControls, 'theme'
       type="button"
       onClick={() => setTheme(next)}
       className={`kl-touch kl-focus inline-flex items-center justify-center gap-2 rounded-full text-ink transition-colors hover:bg-accent-soft ${
-        withLabel ? 'border border-line px-3' : ''
+        withLabel ? 'border border-line 2xl:px-3' : ''
       }`}
       aria-label={theme === 'night' ? 'Switch to Vellum Chart (day) theme' : 'Switch to Night Watch theme'}
       title={theme === 'night' ? 'Vellum Chart' : 'Night Watch'}
     >
       <span className="text-accent">{theme === 'night' ? <MoonIcon /> : <SunIcon />}</span>
       {withLabel && (
-        <span className="hidden whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.14em] xl:inline">
+        <span className="hidden whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.14em] 2xl:inline">
           {theme === 'night' ? 'Night Watch' : 'Vellum Chart'}
         </span>
       )}
@@ -70,7 +77,7 @@ function PirateToggle({ pirateMode, setPirateMode, compact }: Pick<AtlasControls
       aria-label="Pirate Era Filter"
       title="Pirate Era Filter"
       className={`kl-touch kl-focus inline-flex items-center justify-center gap-2 rounded-full border transition-colors ${
-        compact ? 'px-0' : 'px-3'
+        compact ? 'px-0' : 'xl:px-3'
       } ${
         pirateMode
           ? 'border-[#D9B062] bg-[#1A140C] text-[#D9B062] shadow-[0_0_14px_rgba(217,176,98,0.45)]'
@@ -79,7 +86,7 @@ function PirateToggle({ pirateMode, setPirateMode, compact }: Pick<AtlasControls
     >
       <PirateIcon />
       {!compact && (
-        <span className="whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.14em]">Pirate Era</span>
+        <span className="hidden whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.14em] xl:inline">Pirate Era</span>
       )}
     </button>
   )
@@ -108,28 +115,167 @@ function Section({ title, count, defaultOpen = false, children }: { title: strin
   )
 }
 
-function BaseMapPicker({ baseMap, setBaseMap }: Pick<AtlasControls, 'baseMap' | 'setBaseMap'>) {
+function ImageryPicker(p: AtlasControls) {
+  const active = BASE_MAPS.find((b) => b.id === p.baseMap)!
   return (
-    <div role="radiogroup" aria-label="Base map" className="grid grid-cols-3 gap-1.5">
-      {BASE_MAPS.map((option) => {
-        const active = option.id === baseMap
-        return (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => setBaseMap(option.id)}
-            className={`kl-touch kl-focus flex flex-col items-start justify-center rounded-lg border px-2.5 py-1.5 text-left transition-colors ${
-              active ? 'border-accent bg-accent-soft' : 'border-hairline hover:border-line hover:bg-accent-soft'
-            }`}
-          >
-            <span className={`font-serif text-[0.9rem] leading-tight ${active ? 'text-accent' : 'text-ink'}`}>{option.label}</span>
-            <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-faint">{option.caption}</span>
-          </button>
-        )
-      })}
+    <div className="flex flex-col gap-2">
+      <div role="radiogroup" aria-label="Chart & Imagery" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {BASE_MAPS.map((option) => {
+          const on = option.id === p.baseMap
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => p.setBaseMap(option.id)}
+              className={`kl-touch kl-focus group flex items-center gap-2.5 rounded-xl border p-2 text-left transition-all active:scale-[0.98] ${
+                on ? 'border-accent bg-accent-soft shadow-[inset_0_0_0_1px_var(--kl-accent)]' : 'border-hairline hover:border-line hover:bg-accent-soft'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="h-9 w-9 shrink-0 rounded-full ring-1 ring-black/30 shadow-[inset_-4px_-5px_8px_rgba(0,0,0,0.45),0_1px_3px_rgba(0,0,0,0.4)]"
+                style={{ background: option.swatch }}
+              />
+              <span className="flex min-w-0 flex-col">
+                <span className={`truncate font-serif text-[0.9rem] leading-tight ${on ? 'text-accent' : 'text-ink'}`}>{option.label}</span>
+                <span className="truncate font-mono text-[0.56rem] uppercase tracking-[0.1em] text-faint">{option.caption}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {p.baseMap === 'archive' && (
+        <p className="rounded-lg border border-hairline px-3 py-2 font-serif text-[0.88rem] italic leading-snug text-muted">
+          Archive plate: Esri Wayback release {WAYBACK_RELEASE}
+          {p.waybackDate ? (
+            <>
+              , captured <span className="font-mono not-italic text-ink">{p.waybackDate}</span>
+            </>
+          ) : (
+            ', an early archive release'
+          )}
+          . Switch to{' '}
+          <button type="button" className="kl-focus underline decoration-dotted underline-offset-2" onClick={() => p.setBaseMap('satellite')}>
+            Satellite
+          </button>{' '}
+          to compare with today’s imagery: harbours, coastlines and new building since.
+        </p>
+      )}
+      {p.baseMap === 'wireframe' && (
+        <p className="px-1 font-serif text-[0.88rem] italic text-muted">
+          Natural Earth coastlines, a 15° graticule, the tropics and polar circles: bundled with the app, so it draws without any tile server.
+        </p>
+      )}
+      {p.baseMap === 'ocean' && (
+        <p className="px-1 font-serif text-[0.88rem] italic text-muted">
+          Trenches, shelves and ridges from GEBCO-based bathymetry. Detail stops at zoom 13.
+        </p>
+      )}
+      {active.raster && (
+        <Toggle
+          label="Archival sepia plate"
+          hint="Drain the colour and wash the chart in sepia"
+          checked={p.sepia}
+          onChange={p.setSepia}
+        />
+      )}
     </div>
+  )
+}
+
+function OverlayRow({
+  label,
+  hint,
+  setting,
+  onChange,
+  children,
+}: {
+  label: string
+  hint: string
+  setting: OverlaySetting
+  onChange: (s: OverlaySetting) => void
+  children?: ReactNode
+}) {
+  const pct = Math.round(setting.opacity * 100)
+  return (
+    <div className="flex flex-col">
+      <Toggle label={label} hint={hint} checked={setting.on} onChange={(on) => onChange({ ...setting, on })} />
+      {setting.on && (
+        <div className="flex items-center gap-3 pl-2 pr-1">
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={pct}
+            onChange={(e) => onChange({ ...setting, opacity: Number(e.target.value) / 100 })}
+            aria-label={`${label} opacity`}
+            className="kl-range flex-1"
+            style={{ '--kl-fill': `${pct}%` } as React.CSSProperties}
+          />
+          <span className="w-10 text-right font-mono text-[0.72rem] tabular-nums text-ink">{pct}%</span>
+        </div>
+      )}
+      {setting.on && children}
+    </div>
+  )
+}
+
+function radarText(s: RadarStatus) {
+  switch (s.state) {
+    case 'loading':
+      return 'Fetching the latest radar…'
+    case 'ready':
+      return `Frame ${new Date(s.time * 1000).toISOString().slice(11, 16)} UTC`
+    case 'unavailable':
+      return 'RainViewer is not answering right now. Try again later.'
+    default:
+      return ''
+  }
+}
+
+function WeatherSection(p: AtlasControls) {
+  const set = (key: keyof WeatherState) => (v: OverlaySetting) => p.setWeather((w) => ({ ...w, [key]: v }))
+  return (
+    <Section title="Weather & Sky Overlays">
+      <div className="flex flex-col">
+        <OverlayRow
+          label="Global cloud cover"
+          hint="NASA GIBS · MODIS Terra true colour, yesterday"
+          setting={p.weather.clouds}
+          onChange={set('clouds')}
+        />
+        <OverlayRow
+          label="Precipitation radar"
+          hint="RainViewer · past 2 hours, 10-min frames"
+          setting={p.weather.radar}
+          onChange={set('radar')}
+        >
+          <div className="flex items-center justify-between gap-2 pl-2">
+            <span className="font-mono text-[0.68rem] text-faint" aria-live="polite">
+              {radarText(p.radarStatus)}
+            </span>
+            <button
+              type="button"
+              onClick={() => p.setRadarPlaying(!p.radarPlaying)}
+              disabled={p.radarStatus.state !== 'ready'}
+              className="kl-touch kl-focus rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-40"
+            >
+              {p.radarPlaying ? 'Pause loop' : 'Play loop'}
+            </button>
+          </div>
+        </OverlayRow>
+        <OverlayRow
+          label="Nautical seamarks"
+          hint="OpenSeaMap · buoys, lanes, light sectors · zoom 5+"
+          setting={p.weather.seamarks}
+          onChange={set('seamarks')}
+        />
+        <Toggle label="Solar terminator" hint="Live day · night · twilight" checked={p.terminator} onChange={p.setTerminator} />
+      </div>
+    </Section>
   )
 }
 
@@ -264,13 +410,10 @@ function ChartsSection(p: AtlasControls) {
 function LayerPanel(p: AtlasControls) {
   return (
     <div className="flex flex-col gap-1">
-      <Section title="Base Chart & Sky">
-        <BaseMapPicker baseMap={p.baseMap} setBaseMap={p.setBaseMap} />
-        <div className="mt-2 flex flex-col">
-          <Toggle label="Solar terminator" hint="Live day · night · twilight" checked={p.terminator} onChange={p.setTerminator} />
-          <Toggle label="Nautical seamarks" hint="OpenSeaMap · visible from zoom 5" checked={p.seamarks} onChange={p.setSeamarks} />
-        </div>
+      <Section title="Chart & Imagery">
+        <ImageryPicker {...p} />
       </Section>
+      <WeatherSection {...p} />
       <AtlasLayersSection {...p} />
       <ChartsSection {...p} />
     </div>
@@ -282,7 +425,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
     <div className="flex min-w-0 items-center gap-2.5">
       <LanternIcon size={compact ? 26 : 32} />
       <div className="flex min-w-0 flex-col leading-none">
-        <h1 className={`whitespace-nowrap font-display font-bold tracking-[0.01em] text-ink ${compact ? 'text-[1.2rem]' : 'text-[1.65rem]'}`}>
+        <h1 className={`whitespace-nowrap font-display font-bold tracking-[0.01em] text-ink ${compact ? 'text-[1.05rem] min-[400px]:text-[1.2rem]' : 'text-[1.65rem]'}`}>
           Keeper’s Lantern
         </h1>
         {!compact && (
@@ -295,33 +438,75 @@ function Brand({ compact = false }: { compact?: boolean }) {
 
 /* ---------------------------------------------------------------- bars */
 
+type OpenPanel = 'none' | 'imagery' | 'overlays'
+
+function ImageryButton({ p, open, onToggle, compact }: { p: AtlasControls; open: boolean; onToggle: () => void; compact?: boolean }) {
+  const active = BASE_MAPS.find((b) => b.id === p.baseMap)!
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-label={`Chart & Imagery: ${active.label}`}
+      title="Chart & Imagery"
+      className={`kl-touch kl-focus inline-flex items-center justify-center gap-2 rounded-full transition-colors ${
+        compact ? '' : 'border xl:pl-1.5 xl:pr-3'
+      } ${open ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'}`}
+    >
+      <span
+        aria-hidden="true"
+        className="h-7 w-7 rounded-full ring-1 ring-[var(--kl-border)] shadow-[inset_-3px_-4px_6px_rgba(0,0,0,0.45)]"
+        style={{ background: active.swatch }}
+      />
+      {!compact && (
+        <span className="hidden flex-col items-start leading-none xl:flex">
+          <span className="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">Chart &amp; Imagery</span>
+          <span className="mt-0.5 whitespace-nowrap font-serif text-[0.85rem] text-ink">{active.label}</span>
+        </span>
+      )}
+    </button>
+  )
+}
+
+function OverlaysButton({ open, onToggle, compact }: { open: boolean; onToggle: () => void; compact?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-label="Map & Overlays"
+      title="Map & Overlays"
+      className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full transition-colors ${compact ? '' : 'border'} ${
+        open ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'
+      }`}
+    >
+      {compact && open ? <CloseIcon /> : <LayersIcon />}
+    </button>
+  )
+}
+
 /** Desktop: floating translucent bar anchored top-left. */
 export function DesktopControlBar(props: AtlasControls) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<OpenPanel>('none')
+  const toggle = (panel: OpenPanel) => setOpen((o) => (o === panel ? 'none' : panel))
   return (
-    <header className="kl-safe-top kl-safe-left absolute z-20 w-[480px] max-w-[calc(100vw-24px)] xl:w-[580px]">
+    <header className="kl-safe-top kl-safe-left absolute z-20 w-[500px] max-w-[calc(100vw-24px)] xl:w-[700px]">
       <div className="kl-glass flex max-h-[calc(100dvh-24px)] flex-col rounded-2xl">
         <div className="flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
           <Brand />
           <div className="flex items-center gap-1.5">
             <PirateToggle pirateMode={props.pirateMode} setPirateMode={props.setPirateMode} />
+            <ImageryButton p={props} open={open === 'imagery'} onToggle={() => toggle('imagery')} />
             <ThemeToggle theme={props.theme} setTheme={props.setTheme} withLabel />
-            <button
-              type="button"
-              onClick={() => setOpen((o) => !o)}
-              aria-expanded={open}
-              aria-controls="kl-layer-panel"
-              aria-label="Atlas Layers & Filters"
-              title="Atlas Layers & Filters"
-              className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full border transition-colors ${
-                open ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'
-              }`}
-            >
-              <LayersIcon />
-            </button>
+            <OverlaysButton open={open === 'overlays'} onToggle={() => toggle('overlays')} />
           </div>
         </div>
-        {open && (
+        {open === 'imagery' && (
+          <div className="border-t border-hairline px-3 pb-3 pt-3">
+            <ImageryPicker {...props} />
+          </div>
+        )}
+        {open === 'overlays' && (
           <div id="kl-layer-panel" className="overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-2 pt-1">
             <LayerPanel {...props} />
           </div>
@@ -331,15 +516,16 @@ export function DesktopControlBar(props: AtlasControls) {
   )
 }
 
-/** Mobile: compact floating pill with a drop-down layer card. */
+/** Mobile: compact floating pill with drop-down cards. */
 export function MobileControlBar(props: AtlasControls) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<OpenPanel>('none')
+  const toggle = (panel: OpenPanel) => setOpen((o) => (o === panel ? 'none' : panel))
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!open) return
+    if (open === 'none') return
     const onDown = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen('none')
     }
     window.addEventListener('pointerdown', onDown)
     return () => window.removeEventListener('pointerdown', onDown)
@@ -351,21 +537,14 @@ export function MobileControlBar(props: AtlasControls) {
         <Brand compact />
         <div className="flex items-center">
           <PirateToggle pirateMode={props.pirateMode} setPirateMode={props.setPirateMode} compact />
+          <ImageryButton p={props} open={open === 'imagery'} onToggle={() => toggle('imagery')} compact />
           <ThemeToggle theme={props.theme} setTheme={props.setTheme} />
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-label="Atlas Layers & Filters"
-            className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full ${open ? 'bg-accent-soft text-accent' : 'text-ink'}`}
-          >
-            {open ? <CloseIcon /> : <LayersIcon />}
-          </button>
+          <OverlaysButton open={open === 'overlays'} onToggle={() => toggle('overlays')} compact />
         </div>
       </div>
-      {open && (
-        <div className="kl-glass mt-2 max-h-[72dvh] overflow-y-auto overscroll-contain rounded-2xl px-3 py-1">
-          <LayerPanel {...props} />
+      {open !== 'none' && (
+        <div className="kl-glass mt-2 max-h-[72dvh] overflow-y-auto overscroll-contain rounded-2xl px-3 py-2">
+          {open === 'imagery' ? <ImageryPicker {...props} /> : <LayerPanel {...props} />}
         </div>
       )}
     </header>
