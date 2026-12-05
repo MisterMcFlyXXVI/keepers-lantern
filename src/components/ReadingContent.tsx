@@ -305,7 +305,7 @@ function MaritimeReading({ id }: { id: string }) {
         ))}
       </dl>
       <MediaGallery query={galleryFor({ kind: 'maritime', id: m.id })} />
-      <Chapter numeral="I." title={m.category === 'battle' ? 'The Battle' : m.category === 'strait' ? 'The Passage' : 'The Observatory'}>
+      <Chapter numeral="I." title={m.category === 'battle' ? 'The Battle' : m.category === 'strait' ? 'The Passage' : m.category === 'island' ? 'The Island' : 'The Observatory'}>
         {m.story}
       </Chapter>
       {m.weather && (

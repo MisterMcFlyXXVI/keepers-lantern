@@ -205,7 +205,14 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           dim = pirateMode
           break
         case 'maritime':
-          visible = p.category === 'battle' ? layers.battles : p.category === 'strait' ? layers.straits : layers.observatories
+          visible =
+            p.category === 'battle'
+              ? layers.battles
+              : p.category === 'strait'
+                ? layers.straits
+                : p.category === 'island'
+                  ? layers.islands
+                  : layers.observatories
           dim = pirateMode
           break
       }

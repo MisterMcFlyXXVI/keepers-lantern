@@ -282,7 +282,7 @@ function AtlasProgressCard() {
     ['Wrecks', p.wrecks],
     ['Pirate Sites', p.pirates],
     ['Voyage Legs', p.legs],
-    ['Battles, Straits & Observatories', p.maritime],
+    ['Battles, Straits, Islands & Observatories', p.maritime],
   ]
   return (
     <section aria-label="Atlas Progress" className="kl-plate-frame flex flex-col gap-2 px-3 py-2.5">

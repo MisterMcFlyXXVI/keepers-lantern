@@ -70,7 +70,7 @@ function staticIndex(): Result[] {
       key: `m:${m.id}`,
       label: m.name,
       sub: `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`,
-      tag: m.category === 'battle' ? 'Naval battle' : m.category === 'strait' ? 'Strait' : 'Observatory',
+      tag: m.category === 'battle' ? 'Naval battle' : m.category === 'strait' ? 'Strait & cape' : m.category === 'island' ? 'Island' : 'Observatory',
       haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]}`,
       pick: { kind: 'selection', selection: { kind: 'maritime', id: m.id }, zoom: m.category === 'observatory' ? 11 : 6 },
     })

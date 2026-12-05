@@ -141,7 +141,18 @@ const OBSERVATORY_SVG = `
   <circle cx="23.5" cy="8.5" r="1" fill="var(--kl-pin-brass)"/>
 </svg>`
 
-const MARITIME_PIN = { battle: ['Naval battle', BATTLE_SVG], strait: ['Strait or canal', STRAIT_SVG], observatory: ['Observatory', OBSERVATORY_SVG] } as const
+/** Remote or historic island: a hexagon with a peak rising from the waves. */
+const ISLAND_SVG = `
+<svg class="kl-maritime-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M16 1.8 28.3 8.9v14.2L16 30.2 3.7 23.1V8.9z" fill="var(--kl-wreck-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.4" stroke-linejoin="round"/>
+  <g fill="none" stroke="var(--kl-maritime-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 19.5 14.2 11l2.6 4 2-2.6 4.2 7.1"/>
+    <path d="M7.5 23c1.4-1 2.8-1 4.2 0s2.8 1 4.2 0 2.8-1 4.2 0 2.8 1 4.2 0" opacity=".8"/>
+  </g>
+  <circle cx="21.5" cy="9.5" r="1.1" fill="var(--kl-pin-brass)"/>
+</svg>`
+
+const MARITIME_PIN = { island: ['Island', ISLAND_SVG], battle: ['Naval battle', BATTLE_SVG], strait: ['Strait or canal', STRAIT_SVG], observatory: ['Observatory', OBSERVATORY_SVG] } as const
 
 export function maritimePin(name: string, category: keyof typeof MARITIME_PIN, onActivate: () => void) {
   const [what, svg] = MARITIME_PIN[category]

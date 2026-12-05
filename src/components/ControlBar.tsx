@@ -383,6 +383,7 @@ const G = {
   wreck: glyph(<path d="M3.5 11h13l-1.6 3.2H5.1zM8 11V5.5l4 3.3M3 16.5c1.2-.8 2.4-.8 3.6 0s2.4.8 3.6 0 2.4-.8 3.6 0" />),
   battle: glyph(<path d="M5 15 14 6M15 15 6 6M4.2 12.8l3 3M15.8 12.8l-3 3" />),
   strait: glyph(<path d="M3 5c2.5 0 4 1.5 5.5 3.5M17 5c-2.5 0-4 1.5-5.5 3.5M3 15c2.5 0 4-1.5 5.5-3.5M17 15c-2.5 0-4-1.5-5.5-3.5M5.5 10h9M12.2 7.8 14.5 10l-2.3 2.2" />),
+  island: glyph(<path d="M4 13.5 8.5 6l2.2 3.4 1.6-2 3.7 6.1M3 16.5c1.2-.8 2.4-.8 3.6 0s2.4.8 3.6 0 2.4-.8 3.6 0" />),
   observatory: glyph(<path d="M4.5 11.5a5.5 5.5 0 0 1 11 0zM10 6v5.5M5.5 11.5v4h9v-4M3.5 15.5h13" />),
   voyage: glyph(<path d="M3 14c3-6 6 2 9-4s4-4 5-3" strokeDasharray="2 2" />),
   pirate: <PirateIcon />,
@@ -404,6 +405,7 @@ function activeLayerCount(p: AtlasControls): number {
     l.battles,
     l.straits,
     l.observatories,
+    l.islands,
     Object.values(l.voyages).some(Boolean),
     l.livestreams,
     l.landmarks,
@@ -425,7 +427,7 @@ function activeLayerCount(p: AtlasControls): number {
 type PresetId = 'atlas' | 'pirates' | 'live' | 'clean'
 
 const PRESETS: { id: PresetId; label: string; hint: string }[] = [
-  { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, observatories, voyages' },
+  { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, islands, observatories, voyages' },
   { id: 'pirates', label: 'Golden Age Pirates', hint: 'Pirate filter, treasure fleet lanes, pirate wrecks' },
   { id: 'live', label: 'Live Sea & Sky', hint: 'Day/night line, clouds, rain radar, seamarks, ships' },
   { id: 'clean', label: 'Clean Globe', hint: 'Every pin and overlay hidden' },
@@ -440,7 +442,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
   switch (id) {
     case 'atlas':
       p.setPirateMode(false)
-      p.setLayers((l) => ({ ...l, lighthouses: true, shipwrecks: true, battles: true, straits: true, observatories: true, livestreams: true, landmarks: true, voyages: allVoyages(true) }))
+      p.setLayers((l) => ({ ...l, lighthouses: true, shipwrecks: true, battles: true, straits: true, observatories: true, islands: true, livestreams: true, landmarks: true, voyages: allVoyages(true) }))
       break
     case 'pirates':
       p.setPirateMode(true)
@@ -465,6 +467,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
         battles: false,
         straits: false,
         observatories: false,
+        islands: false,
         livestreams: false,
         landmarks: false,
         wreckHeatmap: false,
@@ -555,7 +558,7 @@ function HistoricalSection(p: AtlasControls) {
   const voyagesOn = Object.values(p.layers.voyages).filter(Boolean).length
   const all = (on: boolean) => {
     if (!on) p.setPirateMode(false)
-    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
+    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
   }
   const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
   const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
@@ -572,9 +575,10 @@ function HistoricalSection(p: AtlasControls) {
       <div className="flex flex-col">
         <Toggle icon={G.light} label={`Featured Lighthouses (${LIGHTHOUSES.length})`} hint="Brass lights flashing at their true cadence" checked={p.layers.lighthouses} onChange={(v) => set({ lighthouses: v })} />
         <Toggle icon={G.wreck} label={`Featured Shipwrecks (${SHIPWRECKS.length})`} hint="Iconic wrecks, with vessel tables" checked={p.layers.shipwrecks} onChange={(v) => set({ shipwrecks: v })} />
-        <Toggle icon={G.battle} label={`Naval Battles (${MARITIME_COUNTS.battle})`} hint="Salamis to Leyte Gulf · sky on the day" checked={p.layers.battles} onChange={(v) => set({ battles: v })} />
-        <Toggle icon={G.strait} label={`Historic Straits & Canals (${MARITIME_COUNTS.strait})`} hint="Gibraltar, Magellan, Suez, Panama…" checked={p.layers.straits} onChange={(v) => set({ straits: v })} />
-        <Toggle icon={G.observatory} label={`Maritime Observatories (${MARITIME_COUNTS.observatory})`} hint="Greenwich, Paris, Pulkovo, Uraniborg…" checked={p.layers.observatories} onChange={(v) => set({ observatories: v })} />
+        <Toggle icon={G.battle} label={`Naval Battles (${MARITIME_COUNTS.battle})`} hint="Salamis and Actium to the Philippine Sea · sky on the day" checked={p.layers.battles} onChange={(v) => set({ battles: v })} />
+        <Toggle icon={G.strait} label={`Straits, Canals & Capes (${MARITIME_COUNTS.strait})`} hint="Gibraltar, Bosporus, Suez, Cape Horn…" checked={p.layers.straits} onChange={(v) => set({ straits: v })} />
+        <Toggle icon={G.island} label={`Remote & Historic Islands (${MARITIME_COUNTS.island})`} hint="Tristan da Cunha, Pitcairn, South Georgia…" checked={p.layers.islands} onChange={(v) => set({ islands: v })} />
+        <Toggle icon={G.observatory} label={`Maritime Observatories (${MARITIME_COUNTS.observatory})`} hint="Greenwich, Paris, San Fernando, Sydney…" checked={p.layers.observatories} onChange={(v) => set({ observatories: v })} />
         <Toggle
           icon={G.voyage}
           label={`Historic Voyages (${VOYAGES.length})`}

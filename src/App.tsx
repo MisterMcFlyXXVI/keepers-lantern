@@ -104,6 +104,7 @@ export default function App() {
     battles: true,
     straits: true,
     observatories: true,
+    islands: true,
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
   const [pirateMode, setPirateModeRaw] = useState(false)

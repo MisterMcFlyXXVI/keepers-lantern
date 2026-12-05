@@ -83,6 +83,7 @@ export interface AtlasLayerState {
   battles: boolean
   straits: boolean
   observatories: boolean
+  islands: boolean
   /** Voyage id → shown on the globe. */
   voyages: Record<string, boolean>
 }

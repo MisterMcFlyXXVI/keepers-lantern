@@ -1,6 +1,11 @@
+import { MARITIME_ISLANDS } from './maritimeIslands'
+import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
+
 /**
- * Three curated layers of maritime history: ten naval battles, ten straits and
- * canals, and six observatories that gave sailors their time and longitude.
+ * Four curated layers of maritime history: 25 naval battles; 25 straits, canals
+ * and great capes; 12 observatories that gave sailors their time and longitude;
+ * and 30 remote and historic islands. The later batches live in
+ * maritimeMore.ts and maritimeIslands.ts.
  *
  * Positions are generalised (`approx`) where a battle ranged over open sea or a
  * strait runs for hundreds of kilometres: the pin marks the heart of it. Each
@@ -8,7 +13,7 @@
  * is not well recorded, the entry says so rather than guess.
  */
 
-export type MaritimeCategory = 'battle' | 'strait' | 'observatory'
+export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory'
 
 export interface MaritimeFact {
   label: string
@@ -44,8 +49,9 @@ export interface MaritimePoi {
 }
 
 export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
+  island: 'Remote & historic island',
   battle: 'Naval battle',
-  strait: 'Strait & canal',
+  strait: 'Strait, canal & cape',
   observatory: 'Observatory & meridian',
 }
 
@@ -269,7 +275,9 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
     wiki: 'Battle of Leyte Gulf',
   },
 
-  // --- Historic Straits & Canals ---------------------------------------------
+  ...MARITIME_BATTLES_MORE,
+
+  // --- Historic Straits, Canals & Capes --------------------------------------
   {
     id: 'strait-of-gibraltar',
     category: 'strait',
@@ -295,15 +303,15 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
     place: 'Between England and France',
     lat: 51.0,
     lon: 1.45,
-    date: '8 Aug 1588',
-    dateWhat: 'Battle of Gravelines',
+    date: '25 Jul 1909',
+    dateWhat: 'Louis Blériot flies across',
     lede: 'The narrowest part of the English Channel, and its busiest.',
     facts: [
       { label: 'Connects', value: 'The English Channel and the North Sea' },
       { label: 'Narrowest', value: 'About 33 km (18 nmi), Dover to Cap Gris-Nez' },
     ],
     story:
-      'In 1588 English fireships broke up the Spanish Armada at anchor off Calais. The fleets fought off Gravelines, and the wind then drove the Armada north into the North Sea. (By the English calendar of the day, the battle fell on 29 July.)\n\nToday the strait is one of the busiest shipping lanes in the world, divided into separate lanes for traffic in each direction. The white cliffs of Dover can be seen from France on a clear day.',
+      'The strait has been England’s moat and its doorway. In 1588 the Spanish Armada anchored off Calais at its southern end before English fireships broke it up (see the Battle of Gravelines). On 25 July 1909 Louis Blériot flew across it from Calais to Dover in about 37 minutes, the first crossing of the Channel by aeroplane.\n\nToday the strait is one of the busiest shipping lanes in the world, divided into separate lanes for traffic in each direction. The white cliffs of Dover can be seen from France on a clear day.',
     wiki: 'Strait of Dover',
   },
   {
@@ -456,6 +464,8 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
     wiki: 'Panama Canal',
   },
 
+  ...MARITIME_STRAITS_MORE,
+
   // --- Maritime Observatories & Meridians -------------------------------------
   {
     id: 'uraniborg',
@@ -567,11 +577,14 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
       'Struve made Pulkovo the finest observatory of its day, with a 15-inch refractor that was the largest in the world when it opened. Its star catalogues set the standard for precision.\n\nStruve also led the survey of the Struve Geodetic Arc, from Norway to the Black Sea, to measure the shape of the earth. The observatory was badly damaged in the Siege of Leningrad and rebuilt after the war.',
     wiki: 'Pulkovo Observatory',
   },
+  ...MARITIME_OBSERVATORIES_MORE,
+  ...MARITIME_ISLANDS,
 ]
 
 export const findMaritime = (id: string) => MARITIME_LANDMARKS.find((m) => m.id === id)
 
 export const MARITIME_COUNTS: Record<MaritimeCategory, number> = {
+  island: MARITIME_LANDMARKS.filter((m) => m.category === 'island').length,
   battle: MARITIME_LANDMARKS.filter((m) => m.category === 'battle').length,
   strait: MARITIME_LANDMARKS.filter((m) => m.category === 'strait').length,
   observatory: MARITIME_LANDMARKS.filter((m) => m.category === 'observatory').length,

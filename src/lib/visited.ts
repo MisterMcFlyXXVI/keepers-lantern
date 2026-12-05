@@ -79,7 +79,7 @@ export interface AtlasProgress {
   wrecks: [number, number]
   pirates: [number, number]
   legs: [number, number]
-  /** Naval battles, straits and canals, and observatories. */
+  /** Naval battles, straits and capes, islands, and observatories. */
   maritime: [number, number]
   /** Landmarks have no fixed total: they are streamed from OpenStreetMap. */
   landmarks: number
