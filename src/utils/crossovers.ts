@@ -1,0 +1,263 @@
+import type { HistoricChart } from '../data/historicCharts'
+import { LIGHTHOUSES } from '../data/lighthouses'
+import { LIVESTREAMS } from '../data/livestreams'
+import { PIRATE_SITES } from '../data/pirates'
+import { SHIPWRECKS } from '../data/shipwrecks'
+import { VOYAGES } from '../data/voyages'
+import { isWaypoint } from '../lib/curves'
+import type { OsmFeature } from '../lib/overpass'
+import type { Vessel } from '../lib/vessels'
+import { selectionKey, type Selection } from '../state'
+
+/**
+ * The Spatial Crossover Engine: given any selected place, find every other atlas
+ * entry within a radius (60 nautical miles by default) and any antique chart
+ * whose footprint reaches it. Distances are great-circle (Haversine) on a
+ * sphere of mean Earth radius.
+ */
+
+export const EARTH_RADIUS_NM = 3440.065
+export const CROSSOVER_RADIUS_NM = 60
+
+export interface GeoPoint {
+  lat: number
+  lon: number
+}
+
+const rad = (d: number) => (d * Math.PI) / 180
+const deg = (r: number) => (r * 180) / Math.PI
+
+export function haversineNm(a: GeoPoint, b: GeoPoint): number {
+  const dφ = rad(b.lat - a.lat)
+  const dλ = rad(b.lon - a.lon)
+  const h = Math.sin(dφ / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dλ / 2) ** 2
+  return 2 * EARTH_RADIUS_NM * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+
+/** Initial great-circle bearing from a to b, degrees true. */
+export function bearingDeg(a: GeoPoint, b: GeoPoint): number {
+  const φ1 = rad(a.lat)
+  const φ2 = rad(b.lat)
+  const dλ = rad(b.lon - a.lon)
+  const y = Math.sin(dλ) * Math.cos(φ2)
+  const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(dλ)
+  return (deg(Math.atan2(y, x)) + 360) % 360
+}
+
+export type CrossoverKind = 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream' | 'ship'
+
+export interface Crossover {
+  key: string
+  kind: CrossoverKind
+  selection: Selection
+  title: string
+  subtitle: string
+  /** Where to fly: the item's own position (for a route, its nearest point). */
+  lat: number
+  lon: number
+  distanceNm: number
+  bearing: number
+}
+
+export type ChartFootprint = Pick<HistoricChart, 'id' | 'title' | 'subtitle' | 'source'> & {
+  displayTitle?: string
+  bounds?: [number, number, number, number]
+}
+
+export interface ChartCrossover {
+  chart: ChartFootprint
+  /** 0 when the place lies on the chart. */
+  distanceNm: number
+}
+
+export interface CrossoverResult {
+  items: Crossover[]
+  charts: ChartCrossover[]
+}
+
+/** Position of any selection, using the live vessel list for ships. */
+export function selectionPosition(s: Selection, vessels?: (id: string) => Vessel | undefined): GeoPoint | null {
+  switch (s.kind) {
+    case 'point':
+      return { lat: s.lat, lon: s.lng }
+    case 'lighthouse': {
+      const l = LIGHTHOUSES.find((x) => x.id === s.id)
+      return l ? { lat: l.lat, lon: l.lon } : null
+    }
+    case 'wreck': {
+      const w = SHIPWRECKS.find((x) => x.id === s.id)
+      return w ? { lat: w.lat, lon: w.lon } : null
+    }
+    case 'pirate': {
+      const p = PIRATE_SITES.find((x) => x.id === s.id)
+      return p ? { lat: p.lat, lon: p.lon } : null
+    }
+    case 'waypoint': {
+      const v = VOYAGES.find((x) => x.id === s.voyageId)
+      const wp = v?.route.filter(isWaypoint)[s.index]
+      return wp ? { lat: wp.lat, lon: wp.lon } : null
+    }
+    case 'stream': {
+      const c = LIVESTREAMS.find((x) => x.id === s.id)
+      return c ? { lat: c.lat, lon: c.lon } : null
+    }
+    case 'ship': {
+      const v = vessels?.(s.id)
+      return v ? { lat: v.lat, lon: v.lon } : { lat: s.lat, lon: s.lng }
+    }
+    case 'osm':
+      return { lat: s.lat, lon: s.lng }
+  }
+}
+
+/** Nearest point of a route, sampling each leg about every 10 nm. */
+function nearestOnPath(origin: GeoPoint, path: [number, number][]): { point: GeoPoint; nm: number } {
+  let best = { point: { lon: path[0][0], lat: path[0][1] }, nm: Infinity }
+  for (let i = 0; i < path.length; i++) {
+    const a = path[i]
+    const b = path[i + 1] ?? a
+    const legNm = haversineNm({ lon: a[0], lat: a[1] }, { lon: b[0], lat: b[1] })
+    const steps = Math.max(1, Math.ceil(legNm / 10))
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps
+      const p = { lon: a[0] + (b[0] - a[0]) * t, lat: a[1] + (b[1] - a[1]) * t }
+      const nm = haversineNm(origin, p)
+      if (nm < best.nm) best = { point: p, nm }
+    }
+  }
+  return best
+}
+
+/** Great-circle distance from a point to a [w, s, e, n] box: 0 inside. */
+export function distanceToBoundsNm(p: GeoPoint, [w, s, e, n]: [number, number, number, number]): number {
+  const lat = Math.min(n, Math.max(s, p.lat))
+  const lon = Math.min(e, Math.max(w, p.lon))
+  if (lat === p.lat && lon === p.lon) return 0
+  return haversineNm(p, { lat, lon })
+}
+
+const KIND_ORDER: CrossoverKind[] = ['lighthouse', 'wreck', 'pirate', 'waypoint', 'stream', 'ship']
+const PIRATE_KIND: Record<string, string> = {
+  haven: 'Pirate haven',
+  battle: 'Pirate battle',
+  treasure: 'Pirate treasure',
+  route: 'Sea route',
+  justice: 'Trial & pardon',
+}
+
+interface Options {
+  radiusNm?: number
+  /** Selection to leave out (the one being read). */
+  exclude?: Selection | null
+  vessels?: Vessel[]
+  charts?: ChartFootprint[]
+  /** At most this many live ships, nearest first, so a busy port does not drown the rest. */
+  maxShips?: number
+  /** Lights and wrecks streamed from OpenStreetMap for the coast in view. */
+  osmLighthouses?: OsmFeature[]
+  osmWrecks?: OsmFeature[]
+}
+
+export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverResult {
+  const radius = opts.radiusNm ?? CROSSOVER_RADIUS_NM
+  const skip = opts.exclude ? (selectionKey(opts.exclude) ?? (opts.exclude.kind === 'ship' ? `ship:${opts.exclude.id}` : null)) : null
+  const items: Crossover[] = []
+
+  const consider = (c: Omit<Crossover, 'distanceNm' | 'bearing'>) => {
+    if (c.key === skip) return
+    const distanceNm = haversineNm(origin, c)
+    if (distanceNm > radius) return
+    items.push({ ...c, distanceNm, bearing: bearingDeg(origin, c) })
+  }
+
+  for (const l of LIGHTHOUSES) {
+    consider({ key: `lighthouse:${l.id}`, kind: 'lighthouse', selection: { kind: 'lighthouse', id: l.id }, title: l.name, subtitle: `Lighthouse · ${l.character}`, lat: l.lat, lon: l.lon })
+  }
+  for (const w of SHIPWRECKS) {
+    consider({ key: `wreck:${w.id}`, kind: 'wreck', selection: { kind: 'wreck', id: w.id }, title: w.name, subtitle: `Shipwreck · ${w.date}`, lat: w.lat, lon: w.lon })
+  }
+  for (const p of PIRATE_SITES) {
+    const key = `pirate:${p.id}`
+    if (key === skip) continue
+    // A route crosses over wherever any part of its course passes close by.
+    const at = p.path ? nearestOnPath(origin, p.path).point : { lat: p.lat, lon: p.lon }
+    consider({ key, kind: 'pirate', selection: { kind: 'pirate', id: p.id }, title: p.name, subtitle: `${PIRATE_KIND[p.kind] ?? 'Pirate history'} · ${p.era}`, ...at })
+  }
+  for (const v of VOYAGES) {
+    v.route.filter(isWaypoint).forEach((wp, i) => {
+      consider({
+        key: `waypoint:${v.id}:${i}`,
+        kind: 'waypoint',
+        selection: { kind: 'waypoint', voyageId: v.id, index: i },
+        title: `${wp.name}`,
+        subtitle: `${v.ship} · stop ${i + 1} · ${wp.date}`,
+        lat: wp.lat,
+        lon: wp.lon,
+      })
+    })
+  }
+  for (const c of LIVESTREAMS) {
+    consider({ key: `stream:${c.id}`, kind: 'stream', selection: { kind: 'stream', id: c.id }, title: c.name, subtitle: `Livestream · ${c.provider}`, lat: c.lat, lon: c.lon })
+  }
+
+  const ships: Crossover[] = []
+  for (const v of opts.vessels ?? []) {
+    const key = `ship:${v.id}`
+    if (key === skip) continue
+    const distanceNm = haversineNm(origin, v)
+    if (distanceNm > radius) continue
+    const label = v.source === 'simulated' ? 'Simulated ship' : 'Live ship'
+    ships.push({
+      key,
+      kind: 'ship',
+      selection: { kind: 'ship', id: v.id, lng: v.lon, lat: v.lat },
+      title: v.name,
+      subtitle: `${label}${v.sog !== undefined ? ` · ${v.sog.toFixed(1)} kn` : ''}`,
+      lat: v.lat,
+      lon: v.lon,
+      distanceNm,
+      bearing: bearingDeg(origin, v),
+    })
+  }
+  ships.sort((a, b) => a.distanceNm - b.distanceNm)
+  items.push(...ships.slice(0, opts.maxShips ?? 6))
+
+  // OpenStreetMap lights and wrecks: the nearest few of each, so a charted coast
+  // does not bury the featured entries.
+  const osm = (list: OsmFeature[] | undefined, layer: 'lighthouse' | 'wreck', label: string, fallback: string) => {
+    const near: Crossover[] = []
+    for (const f of list ?? []) {
+      const key = `osm:${f.id}`
+      if (key === skip) continue
+      const distanceNm = haversineNm(origin, f)
+      if (distanceNm > radius) continue
+      near.push({
+        key,
+        kind: layer,
+        selection: { kind: 'osm', layer, id: f.id, lng: f.lon, lat: f.lat, name: f.name, tags: f.tags },
+        title: f.name ?? fallback,
+        subtitle: label,
+        lat: f.lat,
+        lon: f.lon,
+        distanceNm,
+        bearing: bearingDeg(origin, f),
+      })
+    }
+    near.sort((a, b) => a.distanceNm - b.distanceNm)
+    items.push(...near.slice(0, 8))
+  }
+  osm(opts.osmLighthouses, 'lighthouse', 'Lighthouse · OpenStreetMap', 'Unnamed light')
+  osm(opts.osmWrecks, 'wreck', 'Charted wreck · OpenStreetMap', 'Unnamed wreck')
+
+  items.sort((a, b) => a.distanceNm - b.distanceNm || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
+
+  const charts: ChartCrossover[] = []
+  for (const chart of opts.charts ?? []) {
+    if (!chart.bounds) continue
+    const d = distanceToBoundsNm(origin, chart.bounds)
+    if (d <= radius) charts.push({ chart, distanceNm: d })
+  }
+  charts.sort((a, b) => a.distanceNm - b.distanceNm)
+
+  return { items, charts }
+}

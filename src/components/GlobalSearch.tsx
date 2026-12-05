@@ -1,0 +1,216 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { LIGHTHOUSES } from '../data/lighthouses'
+import { LIVESTREAMS } from '../data/livestreams'
+import { PIRATE_SITES } from '../data/pirates'
+import { SHIPWRECKS } from '../data/shipwrecks'
+import { VOYAGES } from '../data/voyages'
+import { parseCoordinates } from '../lib/coords'
+import { isWaypoint } from '../lib/curves'
+import { formatDM } from '../lib/format'
+import { useStore } from '../lib/persisted'
+import { CATEGORY_LABEL, treasures, type Treasure } from '../lib/treasures'
+import type { Selection } from '../state'
+import { islandKind, worldIslands } from '../utils/globalIslands'
+
+export type SearchPick = { kind: 'selection'; selection: Selection; zoom: number } | { kind: 'treasure'; treasure: Treasure }
+
+interface Result {
+  key: string
+  label: string
+  sub: string
+  tag: string
+  haystack: string
+  pick: SearchPick
+}
+
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[’']/g, '')
+    .toLowerCase()
+
+/** Everything the bar can find, built once (plus the reader's treasures and loaded islands). */
+function staticIndex(): Result[] {
+  const out: Result[] = []
+  for (const l of LIGHTHOUSES)
+    out.push({ key: `l:${l.id}`, label: l.name, sub: l.place, tag: 'Lighthouse', haystack: `${l.name} ${l.place}`, pick: { kind: 'selection', selection: { kind: 'lighthouse', id: l.id }, zoom: 8 } })
+  for (const w of SHIPWRECKS)
+    out.push({ key: `w:${w.id}`, label: w.name, sub: `Shipwreck · ${w.date}`, tag: 'Shipwreck', haystack: `${w.name} ${w.date} wreck`, pick: { kind: 'selection', selection: { kind: 'wreck', id: w.id }, zoom: 7 } })
+  for (const p of PIRATE_SITES)
+    out.push({ key: `p:${p.id}`, label: p.name, sub: `Pirate lore · ${p.era}`, tag: 'Pirates', haystack: `${p.name} ${p.era} pirate`, pick: { kind: 'selection', selection: { kind: 'pirate', id: p.id }, zoom: 6 } })
+  for (const v of VOYAGES) {
+    const stops = v.route.filter(isWaypoint)
+    out.push({
+      key: `v:${v.id}`,
+      label: v.name,
+      sub: `${v.ship} · ${v.years}`,
+      tag: 'Voyage',
+      haystack: `${v.name} ${v.ship} ${v.commander} ${v.years} voyage`,
+      pick: { kind: 'selection', selection: { kind: 'waypoint', voyageId: v.id, index: 0 }, zoom: 4 },
+    })
+    stops.forEach((wp, i) =>
+      out.push({
+        key: `v:${v.id}:${i}`,
+        label: wp.name,
+        sub: `${v.ship} · ${wp.date}`,
+        tag: 'Voyage stop',
+        haystack: `${wp.name} ${v.ship}`,
+        pick: { kind: 'selection', selection: { kind: 'waypoint', voyageId: v.id, index: i }, zoom: 6 },
+      }),
+    )
+  }
+  for (const c of LIVESTREAMS)
+    out.push({ key: `s:${c.id}`, label: c.name, sub: `Livestream · ${c.place}`, tag: 'Livestream', haystack: `${c.name} ${c.place} ${c.provider} camera webcam`, pick: { kind: 'selection', selection: { kind: 'stream', id: c.id }, zoom: 7 } })
+  return out
+}
+
+function score(r: Result, q: string): number {
+  const label = fold(r.label)
+  if (label === q) return 0
+  if (label.startsWith(q)) return 1
+  if (label.split(/[\s—–-]+/).some((w) => w.startsWith(q))) return 2
+  if (label.includes(q)) return 3
+  const words = q.split(/\s+/).filter(Boolean)
+  const hay = fold(`${r.label} ${r.haystack}`)
+  if (words.every((w) => hay.includes(w))) return 4
+  return -1
+}
+
+interface Props {
+  onPick: (p: SearchPick) => void
+  onClose: () => void
+}
+
+/** The search & jump bar: treasures, the atlas's own entries, loaded islands, and raw coordinates. */
+export function GlobalSearch({ onPick, onClose }: Props) {
+  const [q, setQ] = useState('')
+  const [active, setActive] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
+  const chest = useStore(treasures)
+  const base = useMemo(() => staticIndex(), [])
+
+  useEffect(() => {
+    input.current?.focus()
+  }, [])
+
+  const results = useMemo((): Result[] => {
+    const query = fold(q.trim())
+    if (!query) return []
+    const out: Result[] = []
+    const at = parseCoordinates(q)
+    if (at) {
+      out.push({
+        key: 'coords',
+        label: `${formatDM(at.lat, 'lat')}  ${formatDM(at.lon, 'lon')}`,
+        sub: 'Fly to this position and read it',
+        tag: 'Coordinates',
+        haystack: '',
+        pick: { kind: 'selection', selection: { kind: 'point', lat: at.lat, lng: at.lon }, zoom: 8 },
+      })
+    }
+    const treasureResults: Result[] = Object.values(chest).map((t) => ({
+      key: `t:${t.key}`,
+      label: t.title,
+      sub: `${CATEGORY_LABEL[t.category]} · ${t.subtitle}`,
+      tag: 'Treasure',
+      haystack: `${t.notes} ${t.subtitle}`,
+      pick: { kind: 'treasure', treasure: t },
+    }))
+    const islands: Result[] = worldIslands.features().flatMap((f) =>
+      f.name
+        ? [
+            {
+              key: `i:${f.id}`,
+              label: f.name,
+              sub: `${islandKind(f.tags) === 'cape' ? 'Cape' : 'Island'} · OpenStreetMap`,
+              tag: 'Island',
+              haystack: `${f.name} island cape`,
+              pick: { kind: 'selection' as const, selection: { kind: 'osm' as const, layer: 'island' as const, id: f.id, lng: f.lon, lat: f.lat, name: f.name, tags: f.tags }, zoom: 8 },
+            },
+          ]
+        : [],
+    )
+    const ranked = [...treasureResults, ...base, ...islands]
+      .map((r, i) => ({ r, s: score(r, query), i }))
+      .filter((x) => x.s >= 0)
+      // Treasures first among equals: they are the reader's own.
+      .sort((a, b) => a.s - b.s || Number(b.r.tag === 'Treasure') - Number(a.r.tag === 'Treasure') || a.i - b.i)
+      .slice(0, 12)
+      .map((x) => x.r)
+    return [...out, ...ranked]
+  }, [q, chest, base])
+
+  const choose = (r: Result | undefined) => {
+    if (!r) return
+    onPick(r.pick)
+  }
+
+  const shown = Math.min(active, Math.max(0, results.length - 1))
+  return (
+    <div className="flex flex-col gap-2" role="search">
+      <div className="flex items-center gap-2 rounded-full border border-line px-3 focus-within:border-accent">
+        <span aria-hidden="true" className="font-mono text-[0.7rem] text-faint">
+          /
+        </span>
+        <input
+          ref={input}
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value)
+            setActive(0)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault()
+              setActive((a) => Math.min(a + 1, results.length - 1))
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault()
+              setActive((a) => Math.max(a - 1, 0))
+            } else if (e.key === 'Enter') {
+              e.preventDefault()
+              choose(results[shown])
+            } else if (e.key === 'Escape') {
+              e.preventDefault()
+              onClose()
+            }
+          }}
+          type="search"
+          role="combobox"
+          aria-expanded={results.length > 0}
+          aria-controls="kl-search-results"
+          aria-activedescendant={results[shown] ? `kl-sr-${shown}` : undefined}
+          aria-label="Search the atlas or type coordinates"
+          placeholder="Lighthouse, wreck, voyage, pirate, island… or 35.22, -75.52"
+          className="min-h-[44px] w-full bg-transparent font-serif text-[1.02rem] text-ink outline-none placeholder:italic placeholder:text-faint"
+        />
+      </div>
+      {q.trim() && results.length === 0 && (
+        <p className="px-2 font-serif text-[0.92rem] italic text-muted">
+          Nothing by that name. Try a lighthouse, a wreck, a ship, a pirate, or a position such as 41.93, -69.98.
+        </p>
+      )}
+      {results.length > 0 && (
+        <ul id="kl-search-results" role="listbox" aria-label="Search results" className="flex flex-col">
+          {results.map((r, i) => (
+            <li key={r.key} id={`kl-sr-${i}`} role="option" aria-selected={i === shown}>
+              <button
+                type="button"
+                onMouseEnter={() => setActive(i)}
+                onClick={() => choose(r)}
+                className={`kl-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left ${i === shown ? 'bg-accent-soft' : ''}`}
+              >
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate font-serif text-[1rem] text-ink">{r.label}</span>
+                  <span className="truncate font-serif text-[0.82rem] italic text-muted">{r.sub}</span>
+                </span>
+                <span className={`shrink-0 font-mono text-[0.56rem] uppercase tracking-[0.12em] ${r.tag === 'Treasure' ? 'text-accent' : 'text-faint'}`}>{r.tag}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="px-2 font-mono text-[0.58rem] text-faint">↑ ↓ to choose · Enter to fly there · Esc to close</p>
+    </div>
+  )
+}

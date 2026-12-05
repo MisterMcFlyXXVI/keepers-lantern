@@ -1,0 +1,526 @@
+import type { Map as MLMap } from 'maplibre-gl'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AtlasLayers } from './components/AtlasLayers'
+import { BottomSheet, type SheetSnap } from './components/BottomSheet'
+import { ChartLayer } from './components/ChartLayer'
+import { SightlineLayer } from './components/SightlineLayer'
+import { OsmLayers } from './components/OsmLayers'
+import { CloudLayer, type CloudStatus } from './components/CloudLayer'
+import { ChartSuggestion } from './components/ChartSuggestion'
+import { WelcomeCard } from './components/WelcomeCard'
+import { DesktopControlBar, MobileControlBar, type AtlasControls } from './components/ControlBar'
+import { Globe, type LngLat } from './components/Globe'
+import { LiveShipsLayer, type ShipStatus } from './components/LiveShipsLayer'
+import { ReadingContent } from './components/ReadingContent'
+import { RadarLayer, type RadarStatus } from './components/RadarLayer'
+import { ReadingDrawer } from './components/ReadingDrawer'
+import { ReadingFrame } from './components/ReadingFrame'
+import { ReaderSettings, SaveTreasureButton } from './components/ReaderTools'
+import { SavedTreasures } from './components/SavedTreasures'
+import type { SearchPick } from './components/GlobalSearch'
+import { setViewGetter, type Treasure } from './lib/treasures'
+import { Spyglass } from './components/Spyglass'
+import { HISTORIC_CHARTS } from './data/historicCharts'
+import { VOYAGES } from './data/voyages'
+import { useMediaQuery } from './hooks/useMediaQuery'
+import { fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
+import { checkChart, type ChartHealth } from './lib/chartHealth'
+import { dismissWelcome } from './lib/welcome'
+import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
+import { fetchWaybackReleaseDate } from './lib/weather'
+import { vesselStore } from './lib/vessels'
+import { selectionPosition } from './utils/crossovers'
+import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
+import { GuidedVoyage } from './components/GuidedVoyage'
+import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
+
+export type Theme = 'night' | 'vellum'
+
+const THEME_COLOR: Record<Theme, string> = { night: '#0B131E', vellum: '#F4EFE6' }
+
+function useStoredState<T extends string>(key: string, fallback: T, allowed: readonly T[]) {
+  const [value, setValue] = useState<T>(() => {
+    const stored = localStorage.getItem(key) as T | null
+    return stored && allowed.includes(stored) ? stored : fallback
+  })
+  useEffect(() => localStorage.setItem(key, value), [key, value])
+  return [value, setValue] as const
+}
+
+export default function App() {
+  const isDesktop = useMediaQuery('(min-width: 768px)')
+
+  const [theme, setTheme] = useStoredState<Theme>('kl.theme', 'night', ['night', 'vellum'])
+  const [baseMap, setBaseMap] = useStoredState<BaseMapId>(
+    'kl.basemap',
+    'satellite',
+    BASE_MAPS.map((b) => b.id),
+  )
+  const [sepia, setSepia] = useState(false)
+  const [waybackDate, setWaybackDate] = useState<string | null>(null)
+  const [baseTrouble, setBaseTrouble] = useState<BaseMapId | null>(null)
+  const [weather, setWeather] = useState<WeatherState>({
+    clouds: { on: false, opacity: 0.55 },
+    radar: { on: false, opacity: 0.8 },
+    seamarks: { on: false, opacity: 1 },
+  })
+  const [radarStatus, setRadarStatus] = useState<RadarStatus>({ state: 'off' })
+  const [cloudStatus, setCloudStatus] = useState<CloudStatus>({ state: 'off' })
+  const [radarPlaying, setRadarPlaying] = useState(false)
+  const [terminator, setTerminator] = useState(true)
+  const [shipsOn, setShipsOn] = useState(false)
+  const [shipStatus, setShipStatus] = useState<ShipStatus | null>(null)
+
+  const [map, setMap] = useState<MLMap | null>(null)
+  const [layers, setLayers] = useState<AtlasLayerState>(() => ({
+    lighthouses: true,
+    shipwrecks: true,
+    livestreams: true,
+    osmLighthouses: false,
+    osmWrecks: false,
+    osmWrecksNamedOnly: true,
+    wreckHeatmap: false,
+    osmIslands: false,
+    voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
+  }))
+  const [pirateMode, setPirateModeRaw] = useState(false)
+  const [pirateEra, setPirateEra] = useState<PirateEra>('all')
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [suggestOpen, setSuggestOpen] = useState(false)
+
+  const [chartId, setChartId] = useState<string | null>(null)
+  const [chartOpacity, setChartOpacity] = useState(0.85)
+  const [spyglass, setSpyglass] = useState(false)
+  const [allmapsMeta, setAllmapsMeta] = useState<Record<string, AllmapsMeta>>({})
+  const [chartHealth, setChartHealth] = useState<Record<string, ChartHealth>>({})
+  const [chartTrouble, setChartTrouble] = useState<string | null>(null)
+
+  const [selection, setSelection] = useState<Selection | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [view, setView] = useState<'reading' | 'treasures'>('reading')
+  const [snap, setSnap] = useState<SheetSnap>('peek')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme])
+  }, [theme])
+
+  // Exact date of the Wayback archive plate, once someone opens it.
+  useEffect(() => {
+    if (baseMap !== 'archive' || waybackDate) return
+    fetchWaybackReleaseDate(WAYBACK_RELEASE).then((d) => d && setWaybackDate(d))
+  }, [baseMap, waybackDate])
+
+  // Learn titles and extents of the Allmaps charts from their annotations.
+  useEffect(() => {
+    for (const c of HISTORIC_CHARTS) {
+      if (!c.allmapsId) continue
+      const id = c.allmapsId
+      fetchAllmapsMeta(id).then((meta) => setAllmapsMeta((m) => ({ ...m, [id]: meta })))
+    }
+    // Check every chart once; any that cannot be reached is left off the list.
+    // Staggered, so the tile servers are not asked for a dozen images at once.
+    const timers = HISTORIC_CHARTS.map((c, i) =>
+      window.setTimeout(() => {
+        checkChart(c).then((h) => {
+          setChartHealth((m) => ({ ...m, [c.id]: h }))
+          if (h === 'failed') setChartId((cur) => (cur === c.id ? null : cur))
+        })
+      }, i * 250),
+    )
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [])
+
+  const charts = useMemo(
+    () =>
+      HISTORIC_CHARTS.filter((c) => chartHealth[c.id] !== 'failed').map((c) => {
+        const meta = c.allmapsId ? allmapsMeta[c.allmapsId] : undefined
+        return { ...c, displayTitle: meta?.title ?? c.title, bounds: c.bounds ?? meta?.bounds }
+      }),
+    [allmapsMeta, chartHealth],
+  )
+  const activeChart = charts.find((c) => c.id === chartId) ?? null
+
+  // A chart whose tiles stop arriving is put away with a note, never left broken on the globe.
+  const onChartFail = useCallback((id: string, title: string) => {
+    setChartHealth((m) => ({ ...m, [id]: 'failed' }))
+    setChartId((cur) => (cur === id ? null : cur))
+    setSpyglass(false)
+    setChartTrouble(title)
+  }, [])
+
+  const select = useCallback(
+    (s: Selection, fly = false, zoom?: number) => {
+      setSelection(s)
+      setView('reading')
+      setDrawerOpen(true)
+      dismissWelcome()
+      setSnap((cur) => (cur === 'peek' ? 'half' : cur))
+      const target = selectionPosition(s, vesselStore.get)
+      if (fly && map && target) {
+        map.easeTo({
+          center: [target.lon, target.lat],
+          duration: zoom ? 1600 : 900,
+          ...(zoom ? { zoom: Math.max(map.getZoom(), zoom) } : {}),
+        })
+      }
+    },
+    [map],
+  )
+
+  const flyToChart = useCallback(
+    async (id: string) => {
+      setChartId(id)
+      setChartTrouble(null)
+      setSuggestOpen(false)
+      setChartOpacity((o) => (o < 0.15 ? 0.85 : o))
+      const chart = HISTORIC_CHARTS.find((c) => c.id === id)
+      if (!chart || !map) return
+      const bounds = chart.bounds ?? (chart.allmapsId ? (await fetchAllmapsMeta(chart.allmapsId)).bounds : undefined)
+      if (bounds) {
+        map.fitBounds(
+          [
+            [bounds[0], bounds[1]],
+            [bounds[2], bounds[3]],
+          ],
+          { padding: isDesktop ? { top: 90, bottom: 60, left: 60, right: drawerOpen ? 500 : 60 } : 40, duration: 2200, maxZoom: 13 },
+        )
+      }
+    },
+    [map, isDesktop, drawerOpen],
+  )
+
+  const setPirateMode = (v: boolean) => {
+    setPirateModeRaw(v)
+    setSuggestOpen(v && !chartId)
+  }
+
+  useEffect(() => {
+    if (!suggestOpen) return
+    const t = window.setTimeout(() => setSuggestOpen(false), 20_000)
+    return () => window.clearTimeout(t)
+  }, [suggestOpen])
+
+  // ---- Voyage of the Week: a narrated tour across the globe ----------------------
+  const weekTour = useMemo(() => tourOfTheWeek(), [])
+  const [tourId, setTourId] = useState(weekTour.id)
+  const tour = tourById(tourId) ?? weekTour
+  const [tourStop, setTourStop] = useState<number | null>(null)
+  const goTour = useCallback(
+    (i: number, which?: Tour) => {
+      const t = which ?? tour
+      const stop = t.stops[i]
+      if (!stop) return
+      if (which) setTourId(which.id)
+      setTourStop(i)
+      setSuggestOpen(false)
+      if (stop.voyageId) setLayers((l) => ({ ...l, voyages: { ...l.voyages, [stop.voyageId!]: true } }))
+      select(stop.selection)
+      if (!isDesktop) setSnap('half')
+      const chartReady = stop.chart && charts.some((c) => c.id === stop.chart!.id)
+      if (stop.chart && chartReady) {
+        flyToChart(stop.chart.id)
+        setChartOpacity(stop.chart.opacity)
+      } else {
+        const at = selectionPosition(stop.selection, vesselStore.get)
+        if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: stop.zoom, duration: 2600, essential: true })
+      }
+      if (stop.showSky) {
+        // Scroll only the reading pane (scrollIntoView would also shift the page under the globe),
+        // and keep the chart near the top for a few seconds while the place card above it fills in.
+        let tries = 0
+        let lastTop = -1
+        const started = Date.now()
+        const toSky = () => {
+          const el = document.querySelector('svg[aria-label^="Sky chart"]')
+          let pane = el?.parentElement ?? null
+          while (pane && !/(auto|scroll)/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement
+          if (!el || !pane) {
+            if (++tries < 20) window.setTimeout(toSky, 200)
+            return
+          }
+          // The reader has scrolled away: leave the pane alone.
+          if (lastTop >= 0 && Math.abs(pane.scrollTop - lastTop) > 4) return
+          const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop
+          lastTop = Math.min(pane.scrollHeight - pane.clientHeight, Math.max(0, Math.round(top - 64)))
+          pane.scrollTo({ top: lastTop })
+          if (Date.now() - started < 5000) window.setTimeout(toSky, 400)
+        }
+        window.setTimeout(toSky, 900)
+      }
+    },
+    [tour, select, isDesktop, charts, flyToChart, map, setLayers],
+  )
+  const endTour = useCallback(() => setTourStop(null), [])
+  const tourCard =
+    tourStop !== null ? (
+      <GuidedVoyage
+        tour={tour}
+        tours={TOURS}
+        weekTourId={weekTour.id}
+        index={tourStop}
+        onGo={goTour}
+        onPickTour={(id) => {
+          const t = tourById(id)
+          if (t) goTour(0, t)
+        }}
+        onClose={endTour}
+        compact={!isDesktop}
+      />
+    ) : null
+
+  // ---- Saved Treasures ----------------------------------------------------------
+  const treasuresOpen = drawerOpen && view === 'treasures'
+  const toggleTreasures = () => {
+    if (treasuresOpen) {
+      setView('reading')
+      if (!selection) setDrawerOpen(false)
+      return
+    }
+    dismissWelcome()
+    setView('treasures')
+    setDrawerOpen(true)
+    setSnap((cur) => (cur === 'peek' ? 'half' : cur))
+  }
+
+  // A treasure is saved with the camera and any chart laid over the globe.
+  useEffect(() => {
+    setViewGetter(() =>
+      map ? { zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), chartId } : { zoom: 6, chartId },
+    )
+  }, [map, chartId])
+
+  /** Flies to a saved treasure's camera, restores its chart and opens its reading. */
+  const openTreasure = useCallback(
+    (t: Treasure) => {
+      select(t.selection)
+      if (t.chartId && charts.some((c) => c.id === t.chartId)) {
+        setChartId(t.chartId)
+        setChartOpacity((o) => (o < 0.15 ? 0.85 : o))
+      }
+      map?.flyTo({
+        center: [t.camera.lng, t.camera.lat],
+        zoom: t.camera.zoom,
+        bearing: t.camera.bearing ?? map.getBearing(),
+        pitch: t.camera.pitch ?? map.getPitch(),
+        duration: 2400,
+        essential: true,
+      })
+    },
+    [select, charts, map],
+  )
+
+  const onSearchPick = useCallback(
+    (p: SearchPick) => {
+      if (p.kind === 'treasure') return openTreasure(p.treasure)
+      if (p.selection.kind === 'waypoint') {
+        const id = p.selection.voyageId
+        setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: true } }))
+      }
+      if (p.selection.kind === 'stream') setLayers((l) => ({ ...l, livestreams: true }))
+      select(p.selection)
+      const at = selectionPosition(p.selection, vesselStore.get)
+      if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: p.zoom, duration: 2400, essential: true })
+    },
+    [openTreasure, select, map, setLayers],
+  )
+
+  // Passing notes ride under the control bar, so they never sit beneath an open panel.
+  const noteClass = 'kl-glass mt-2 flex items-center gap-3 rounded-2xl px-4 py-3'
+  const dismissButton = (onClick: () => void) => (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Dismiss"
+      className="kl-touch kl-focus -mr-2 inline-flex shrink-0 items-center justify-center rounded-full text-muted hover:text-ink"
+    >
+      ×
+    </button>
+  )
+  const notice =
+    baseTrouble && baseTrouble === baseMap ? (
+      <aside role="alert" className={noteClass}>
+        <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+          The {BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles aren’t reaching this browser. The brass coastlines
+          underneath are drawn offline.
+        </p>
+        <button
+          type="button"
+          onClick={() => setBaseMap('wireframe')}
+          className="kl-touch kl-focus shrink-0 rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          Use Brass &amp; Slate
+        </button>
+        {dismissButton(() => setBaseTrouble(null))}
+      </aside>
+    ) : chartTrouble ? (
+      <aside role="status" className={noteClass}>
+        <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+          The chart “{chartTrouble}” isn’t reaching this browser just now, so the keeper has put it back in the drawer.
+        </p>
+        {dismissButton(() => setChartTrouble(null))}
+      </aside>
+    ) : null
+
+  const controls: AtlasControls = {
+    theme,
+    setTheme,
+    baseMap,
+    setBaseMap,
+    sepia,
+    setSepia,
+    waybackDate,
+    weather,
+    setWeather,
+    radarStatus,
+    cloudStatus,
+    radarPlaying,
+    setRadarPlaying,
+    terminator,
+    setTerminator,
+    shipsOn,
+    setShipsOn,
+    treasuresOpen,
+    onToggleTreasures: toggleTreasures,
+    onSearchPick,
+    shipStatus,
+    onOpenStream: (id) => {
+      setLayers((l) => ({ ...l, livestreams: true }))
+      select({ kind: 'stream', id }, true, 4)
+    },
+    layers,
+    setLayers,
+    onShowVoyage: (id) => {
+      setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: true } }))
+      select({ kind: 'waypoint', voyageId: id, index: 0 }, true)
+    },
+    pirateMode,
+    setPirateMode,
+    pirateEra,
+    setPirateEra,
+    onPanelOpen: setPanelOpen,
+    onStartVoyage: () => (tourStop === null ? goTour(0) : endTour()),
+    voyageActive: tourStop !== null,
+    charts,
+    chartId,
+    flyToChart,
+    clearChart: () => {
+      setChartId(null)
+      setSpyglass(false)
+    },
+    chartOpacity,
+    setChartOpacity,
+    spyglass,
+    setSpyglass,
+    notice: isDesktop ? notice : (notice || tourCard) && (
+      <>
+        {notice}
+        {tourCard}
+      </>
+    ),
+  }
+
+  const reading = (
+    <ReadingContent
+      selection={selection}
+      onSelect={(s) => select(s, true)}
+      onCrossover={(s) => select(s, true, 6)}
+      charts={charts}
+      onFlyToChart={flyToChart}
+      shipsOn={shipsOn}
+    />
+  )
+  const tools = (
+    <>
+      {selection && view === 'reading' && <SaveTreasureButton selection={selection} compact={!isDesktop} />}
+      <ReaderSettings />
+    </>
+  )
+  const drawerBody = <ReadingFrame>{view === 'treasures' ? <SavedTreasures onOpen={openTreasure} /> : reading}</ReadingFrame>
+  const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
+
+  return (
+    <main className="relative h-dvh w-full overflow-hidden bg-space">
+      <Globe
+        baseMap={baseMap}
+        sepia={sepia}
+        weather={weather}
+        terminator={terminator}
+        theme={theme}
+        selected={pointSelected}
+        onSelect={(p: LngLat) => select({ kind: 'point', ...p })}
+        onReady={setMap}
+        onBaseTrouble={setBaseTrouble}
+      />
+
+      {map && (
+        <>
+          <CloudLayer map={map} setting={weather.clouds} onStatus={setCloudStatus} />
+          <RadarLayer map={map} setting={weather.radar} playing={radarPlaying} onStatus={setRadarStatus} />
+          <LiveShipsLayer
+            map={map}
+            on={shipsOn}
+            selectedId={selection?.kind === 'ship' ? selection.id : null}
+            onSelect={select}
+            onStatus={setShipStatus}
+          />
+          <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
+          <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
+          <SightlineLayer map={map} />
+          <ChartLayer
+            map={map}
+            chart={activeChart}
+            bounds={activeChart?.bounds}
+            opacity={chartOpacity}
+            hidden={spyglass}
+            onFail={onChartFail}
+          />
+          {spyglass && activeChart && (
+            <Spyglass map={map} chart={activeChart} bounds={activeChart.bounds} opacity={chartOpacity} compact={!isDesktop} />
+          )}
+        </>
+      )}
+
+      {!suggestOpen && !drawerOpen && tourStop === null && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
+
+      {suggestOpen && !panelOpen && tourStop === null && charts.some((c) => c.pirateNote) && (
+        <ChartSuggestion
+          charts={charts.filter((c) => c.pirateNote)}
+          onFly={flyToChart}
+          onDismiss={() => setSuggestOpen(false)}
+          compact={!isDesktop}
+        />
+      )}
+
+      {isDesktop ? (
+        <>
+          <DesktopControlBar {...controls} />
+          {!panelOpen && tourCard}
+          <ReadingDrawer
+            open={drawerOpen}
+            title={view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}
+            tools={tools}
+            onClose={() => {
+              setDrawerOpen(false)
+              setSelection(null)
+              setView('reading')
+            }}
+          >
+            {drawerBody}
+          </ReadingDrawer>
+        </>
+      ) : (
+        <>
+          <MobileControlBar {...controls} />
+          <BottomSheet snap={snap} onSnapChange={setSnap}>
+            <div className="-mx-2 mb-1 flex items-center justify-between gap-1">
+              <span className="kl-eyebrow pl-2">{view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}</span>
+              <div className="flex items-center">{tools}</div>
+            </div>
+            {drawerBody}
+          </BottomSheet>
+        </>
+      )}
+    </main>
+  )
+}
