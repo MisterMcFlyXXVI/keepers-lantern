@@ -15,6 +15,7 @@ import type { LayerSpecification, Map as MLMap, SourceSpecification } from 'mapl
 // The Natural Earth sources defined in basemaps.ts (WIREFRAME_SOURCES), filled once at load.
 const LAND = 'wire-land'
 const COAST = 'wire-coast'
+const BORDERS = 'wire-borders'
 
 const SEA = '#E8DEC8'
 const VELLUM_LAND = '#DAC69C'
@@ -238,6 +239,8 @@ export function antiqueLayers(visibility: 'visible' | 'none'): LayerSpecificatio
       },
     },
     { id: 'antique-land', type: 'fill', source: LAND, layout, paint: { 'fill-color': VELLUM_LAND, 'fill-opacity': 0.9, 'fill-antialias': true } },
+    // Country borders: hidden on the engraved globe, drawn by the atlas skins.
+    { id: 'antique-borders', type: 'line', source: BORDERS, layout: { ...layout, 'line-join': 'round' }, paint: { 'line-color': SEPIA, 'line-width': 0.6, 'line-opacity': 0 } },
     // Two stippled engraving rules either side of the shore (line-gap-width draws a pair, so
     // the coastline's direction does not matter), then the inked coastline itself.
     {
@@ -296,19 +299,102 @@ export function antiqueLayers(visibility: 'visible' | 'none'): LayerSpecificatio
 /** Layer ids of the skin, for switching it on and off. */
 export const ANTIQUE_LAYERS = antiqueLayers('none').map((l) => l.id)
 
-/** The engraved globe's own colours, restored when no era tint is set. */
-const ANTIQUE_DEFAULT = { sea: SEA, land: VELLUM_LAND, ink: INK }
-
 /**
- * Recolours the engraved globe to an era's palette (null restores its own):
- * the sea, the land, and the ink of its coasts, rules and compass roses.
+ * A Vintage Globe Skin drawn from the bundled data: the colours and weights of
+ * every layer of the engraved globe. A layer a skin does without is faded to
+ * nothing (visibility stays with the base-map switch in Globe.tsx).
  */
-export function tintAntique(map: MLMap, palette: { sea: string; land: string; ink: string } | null) {
-  const p = palette ?? ANTIQUE_DEFAULT
-  const set = (id: string, prop: 'background-color' | 'fill-color' | 'line-color', v: string) => {
+export interface VectorStyle {
+  sea: string
+  /** One land colour, or three washes that alternate country by country. */
+  land: string | [string, string, string]
+  landOpacity: number
+  /** Coastline ink and width at zoom 1 and 6. */
+  coast: string
+  coastWidth: [number, number]
+  /** Engraved rules along the shore: 'stipple' dots, 'hachure' short strokes, or none. */
+  shore: 'stipple' | 'hachure' | null
+  shoreInk: string
+  /** Graticule ink and opacity; the prime meridian may be picked out in its own colour. */
+  graticule: string
+  graticuleOpacity: number
+  prime: string
+  /** Rhumb lines by wind: eight winds, half winds, quarter winds; null hides them. */
+  rhumbs: { wind: string; half: string; quarter: string; opacity: number } | null
+  /** Double-ruled equator and tropics. */
+  rules: string
+  rulesOpacity: number
+  /** Country borders; null hides them. */
+  borders: string | null
+  /** Compass roses: ring ink and star fill; null hides them. */
+  rose: { ring: string; star: string } | null
+  /** The Latin sea-name cartouches. */
+  names: boolean
+}
+
+/** The 17th-century Antiquarian Engraved Globe's own style. */
+export const ENGRAVED_STYLE: VectorStyle = {
+  sea: SEA,
+  land: VELLUM_LAND,
+  landOpacity: 0.9,
+  coast: INK,
+  coastWidth: [0.9, 1.6],
+  shore: 'stipple',
+  shoreInk: SEPIA,
+  graticule: SEPIA,
+  graticuleOpacity: 0.4,
+  prime: SEPIA,
+  rhumbs: { wind: INK, half: GREEN_INK, quarter: RED_INK, opacity: 0.55 },
+  rules: INK,
+  rulesOpacity: 0.7,
+  borders: null,
+  rose: { ring: INK, star: '#B08A4E' },
+  names: true,
+}
+
+/** Recolours the engraved globe's layers to a skin's style (null restores its own). */
+export function styleAntique(map: MLMap, style: VectorStyle | null) {
+  const st = style ?? ENGRAVED_STYLE
+  const set = (id: string, prop: Parameters<MLMap['setPaintProperty']>[1], v: Parameters<MLMap['setPaintProperty']>[2]) => {
     if (map.getLayer(id)) map.setPaintProperty(id, prop, v)
   }
-  set('antique-sea', 'background-color', p.sea)
-  set('antique-land', 'fill-color', p.land)
-  for (const id of ['antique-coast', 'antique-rules', 'antique-polar', 'antique-rose-rings']) set(id, 'line-color', p.ink)
+  set('antique-sea', 'background-color', st.sea)
+  set(
+    'antique-land',
+    'fill-color',
+    typeof st.land === 'string' ? st.land : ['match', ['get', 'wash'], 0, st.land[0], 1, st.land[1], st.land[2]],
+  )
+  set('antique-land', 'fill-opacity', st.landOpacity)
+  set('antique-coast', 'line-color', st.coast)
+  set('antique-coast', 'line-width', ['interpolate', ['linear'], ['zoom'], 1, st.coastWidth[0], 6, st.coastWidth[1]])
+  // Shore rules: dots for the engraved and portolan styles, short dense strokes for hachures.
+  const hachure = st.shore === 'hachure'
+  set('antique-coast-stipple', 'line-color', st.shoreInk)
+  set('antique-coast-stipple', 'line-opacity', st.shore ? (hachure ? 0.6 : 0.55) : 0)
+  set('antique-coast-stipple', 'line-width', hachure ? 2.6 : 1.3)
+  set('antique-coast-stipple', 'line-dasharray', hachure ? [0.25, 0.9] : [0.1, 2.2])
+  set('antique-coast-stipple', 'line-gap-width', hachure ? 1.5 : 3.5)
+  set('antique-coast-stipple-outer', 'line-color', st.shoreInk)
+  set('antique-coast-stipple-outer', 'line-opacity', st.shore ? (hachure ? 0.32 : 0.28) : 0)
+  set('antique-coast-stipple-outer', 'line-width', hachure ? 1.8 : 1)
+  set('antique-coast-stipple-outer', 'line-dasharray', hachure ? [0.25, 1.4] : [0.1, 3.2])
+  set('antique-coast-stipple-outer', 'line-gap-width', hachure ? 6 : 8)
+  set('antique-graticule', 'line-color', ['case', ['==', ['get', 'kind'], 'prime'], st.prime, st.graticule])
+  set('antique-graticule', 'line-opacity', st.graticuleOpacity)
+  set('antique-graticule', 'line-width', ['case', ['==', ['get', 'kind'], 'prime'], st.prime === st.graticule ? 0.9 : 1.4, 0.5])
+  if (st.rhumbs) {
+    set('antique-rhumbs', 'line-color', ['match', ['get', 'kind'], 'wind', st.rhumbs.wind, 'half', st.rhumbs.half, st.rhumbs.quarter])
+    set('antique-rhumbs', 'line-opacity', ['match', ['get', 'kind'], 'wind', st.rhumbs.opacity, st.rhumbs.opacity * 0.78])
+  } else set('antique-rhumbs', 'line-opacity', 0)
+  set('antique-rules', 'line-color', st.rules)
+  set('antique-rules', 'line-opacity', st.rulesOpacity)
+  set('antique-polar', 'line-color', st.rules)
+  set('antique-borders', 'line-color', st.borders ?? st.coast)
+  set('antique-borders', 'line-opacity', st.borders ? 0.55 : 0)
+  set('antique-rose-rings', 'line-color', st.rose?.ring ?? st.coast)
+  set('antique-rose-rings', 'line-opacity', st.rose ? 0.75 : 0)
+  set('antique-rose-stars', 'fill-color', st.rose?.star ?? st.coast)
+  set('antique-rose-stars', 'fill-outline-color', st.rose?.ring ?? st.coast)
+  set('antique-rose-stars', 'fill-opacity', st.rose ? 0.85 : 0)
+  set('antique-names', 'icon-opacity', st.names ? ['interpolate', ['linear'], ['zoom'], 5, 0.9, 7, 0] : 0)
 }

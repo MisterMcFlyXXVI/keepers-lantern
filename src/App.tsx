@@ -52,9 +52,12 @@ import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
 import { DedicationBar } from './components/DedicationBar'
-import { AntiqueTintLayer, WorldSkinLayer, WorldSkinPlaque } from './components/WorldSkin'
-import { antiqueTint, forgetSkin } from './lib/vintageSkins'
-import { dropSkin, worldSkin, type WorldSkin } from './lib/worldSkins'
+import { AntiqueStyleLayer, WorldSkinLayer, WorldSkinPlaque } from './components/WorldSkin'
+import { dropLiveMap, vectorSkin } from './lib/vintageSkins'
+import { dropInView, inViewMaps, inViewOn, scanInView } from './lib/inViewMaps'
+import { AllmapsFootprintLayer } from './components/AllmapsFootprintLayer'
+import type { AllmapsHit } from './utils/allmapsDiscovery'
+import { worldSkin, type WorldSkin } from './lib/worldSkins'
 import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
 import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
@@ -208,6 +211,7 @@ export default function App() {
   // A chart whose tiles stop arriving is put away with a note, never left broken on the globe.
   const onChartFail = useCallback((id: string, title: string) => {
     setChartHealth((m) => ({ ...m, [id]: 'failed' }))
+    if (id.startsWith('allmaps-')) dropInView(id.slice('allmaps-'.length))
     setChartId((cur) => (cur === id ? null : cur))
     setChartTrouble(title)
   }, [])
@@ -323,14 +327,16 @@ export default function App() {
 
   // A Historic World Chart skin and a regional chart are never on the globe together: one plaque at a time.
   const skin = useStore(worldSkin)
-  const tint = useStore(antiqueTint)
+  const vectorStyle = useStore(vectorSkin)
   const wrapSkin = useCallback(
     (s: WorldSkin | null) => {
       worldSkin.set(s)
-      // A gallery chart lies on the engraved globe in its era's palette, which shows
-      // through any tile Allmaps cannot draw; unwrapping restores the globe's own colours.
-      antiqueTint.set(s?.gallery?.palette ?? null)
-      if (s?.gallery) setBaseMap('antique')
+      // A gallery chart lies on the vintage globe, drawn in the built-in style nearest its
+      // date, which shows through any tile Allmaps cannot draw.
+      if (s?.gallery) {
+        vectorSkin.set(s.gallery.style)
+        setBaseMap('antique')
+      }
       if (!s) return
       setChartId(null)
       // Stand back far enough to see the whole chart wrapped round the globe.
@@ -341,12 +347,13 @@ export default function App() {
   const onSkinFail = useCallback(
     (id: string) => {
       const failed = worldSkin.get()
-      dropSkin(id)
-      // A gallery chart whose tiles will not load: the engraved globe stands in, in that era's palette.
-      if (failed?.id === id && failed.gallery) {
-        forgetSkin(failed.gallery.id)
+      dropLiveMap(id)
+      if (failed?.id !== id) return
+      worldSkin.set(null)
+      // Its tiles will not load: the built-in period style stands in for it.
+      if (failed.gallery) {
+        vectorSkin.set(failed.gallery.style)
         setBaseMap('antique')
-        antiqueTint.set(failed.gallery.palette)
       }
     },
     [setBaseMap],
@@ -426,6 +433,43 @@ export default function App() {
       }
     },
     [discoverAt],
+  )
+
+  /** "Historical Maps in View (Allmaps)": every map over the centre of the view. */
+  const inViewShown = useStore(inViewOn)
+  const inView = useStore(inViewMaps)
+  const scanView = useCallback(() => {
+    if (!map) return
+    const { lng, lat } = map.getCenter()
+    void scanInView(lng, lat, map.getZoom())
+  }, [map])
+  /** Lays a listed map over the globe as the active chart (the camera stays put). */
+  const pickInView = useCallback((h: AllmapsHit) => {
+    const chart: HistoricChart = { ...allmapsChart(h.id), title: h.title, bounds: h.bounds, subtitle: 'Historical map in view · Allmaps' }
+    if (h.archive) chart.archive = `${h.archive} · via Allmaps`
+    setDiscovered((d) => (d.some((c) => c.id === chart.id) ? d : [...d, chart]))
+    setChartHealth((m) => {
+      if (m[chart.id] !== 'failed') return m
+      const next = { ...m }
+      delete next[chart.id]
+      return next
+    })
+    worldSkin.set(null)
+    setChartTrouble(null)
+    setChartId(chart.id)
+    setChartOpacity((o) => (o < 0.15 ? 0.85 : o))
+  }, [])
+  const fitInView = useCallback(
+    (h: AllmapsHit) => {
+      map?.fitBounds(
+        [
+          [h.bounds[0], h.bounds[1]],
+          [h.bounds[2], h.bounds[3]],
+        ],
+        { padding: chartPadding(cameraPadding(isDesktop, drawerOpenRef.current, snapRef.current)), duration: 1800, maxZoom: 13 },
+      )
+    },
+    [map, isDesktop],
   )
 
   const setPirateMode = (v: boolean) => {
@@ -680,6 +724,10 @@ export default function App() {
     discoverStatus,
     onSearchRegion: searchRegion,
     regionStatus,
+    onScanInView: scanView,
+    onPickInView: pickInView,
+    onFitInView: fitInView,
+    activeAllmapsId: activeChart?.allmapsId ?? null,
     notice: isDesktop ? notice : (notice || tourCard) && (
       <>
         {notice}
@@ -753,7 +801,10 @@ export default function App() {
             }
           />
           {skin && <WorldSkinLayer key={skin.id} map={map} skin={skin} onFail={onSkinFail} />}
-          {baseMap === 'antique' && <AntiqueTintLayer map={map} palette={tint} />}
+          {baseMap === 'antique' && <AntiqueStyleLayer map={map} styleId={vectorStyle} />}
+          {inViewShown && inView.state !== 'idle' && (
+            <AllmapsFootprintLayer map={map} hits={inView.hits} activeId={activeChart?.allmapsId ?? null} />
+          )}
           <ChartLayer
             map={map}
             chart={activeChart}
