@@ -23,6 +23,14 @@ export interface TourStop {
   chart?: { id: string; opacity: number }
   /** Scroll the reading to tonight's star chart once it has opened. */
   showSky?: boolean
+  /**
+   * Where no listed chart covers the stop: ask Allmaps for a georeferenced map
+   * over this point and lay the first regional one found, faded. Nothing is laid
+   * if Allmaps has none or cannot be reached.
+   */
+  chartNear?: { lon: number; lat: number; opacity: number }
+  /** Open the reading's dome on the event's own night (Time-Travel Sky) rather than tonight. */
+  historicalSky?: boolean
 }
 
 export interface Tour {
@@ -380,6 +388,71 @@ export const TOURS: Tour[] = [
           'Two years later the same hunt went north. In 2024 an expedition found the Quest, the ship on which Shackleton died, about 390 metres down off Labrador.',
         selection: { kind: 'wreck', id: 'quest' },
         zoom: 6,
+      },
+    ],
+  },
+  {
+    id: 'sea-venture-1609',
+    title: '1609 Tempest: The Sea Venture & Rescue of Jamestown',
+    subtitle: 'A hurricane, a reef, two cedar ships and a colony saved',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'Plymouth Sound',
+        narration:
+          'On 2 June 1609 nine ships of the Third Supply sail from Plymouth with about 500 colonists for Virginia. In the new flagship Sea Venture ride the colony’s leaders: Admiral Sir George Somers and Governor Sir Thomas Gates, with Christopher Newport in command.',
+        selection: waypoint('sea-venture-deliverance-patience-1609', 'Plymouth Sound'),
+        zoom: 6,
+        voyageId: 'sea-venture-deliverance-patience-1609',
+      },
+      {
+        chapter: 'II',
+        title: 'The hurricane',
+        narration:
+          'On 24 July, a week from Virginia, a hurricane scatters the fleet. For three days and nights the Sea Venture labours with nine feet of water in her hold while every man bails. In the dark, a ball of St Elmo’s fire flickers along the rigging.',
+        selection: waypoint('sea-venture-deliverance-patience-1609', 'Hurricane & St Elmo’s fire'),
+        zoom: 4.5,
+        voyageId: 'sea-venture-deliverance-patience-1609',
+      },
+      {
+        chapter: 'III',
+        title: 'The reef off St George’s',
+        narration:
+          'On 28 July Somers sights land and drives the sinking ship onto the reef off St George’s Island, Bermuda. All 150 people and a dog get ashore. The sky below is the sky over the wreck that summer night; where Allmaps holds an old chart of Bermuda, it is laid faintly over the islands.',
+        selection: { kind: 'wreck', id: 'sea-venture-1609' },
+        zoom: 10,
+        voyageId: 'sea-venture-deliverance-patience-1609',
+        showSky: true,
+        historicalSky: true,
+        chartNear: { lon: -64.7, lat: 32.33, opacity: 0.55 },
+      },
+      {
+        chapter: 'IV',
+        title: 'Deliverance & Patience',
+        narration:
+          'For ten months the castaways live on the “Isle of Devils”, fishing, hunting wild hogs and arguing over whether to stay. From the Sea Venture’s timbers and Bermuda cedar they build two pinnaces at Buildings Bay: the Deliverance of about 80 tons and the Patience of about 30.',
+        selection: { kind: 'point', lng: -64.69, lat: 32.37 },
+        zoom: 11,
+        voyageId: 'sea-venture-deliverance-patience-1609',
+      },
+      {
+        chapter: 'V',
+        title: 'Cape Henry',
+        narration:
+          'They sail on 10 May 1610, and after eleven days at sea sight the capes of the Chesapeake. The faded survey over Cape Henry shows the sands where the first Jamestown colonists had landed three years before.',
+        selection: waypoint('sea-venture-deliverance-patience-1609', 'Cape Henry'),
+        zoom: 9,
+        voyageId: 'sea-venture-deliverance-patience-1609',
+        chart: { id: 'usgs-chesapeake-capes', opacity: 0.5 },
+      },
+      {
+        chapter: 'VI',
+        title: 'Jamestown Island',
+        narration:
+          'At Jamestown they find a ruin after the Starving Time: of about 500 settlers, only some 60 are alive. Gates decides to abandon Virginia, but on 10 June 1610 Lord De La Warr’s relief fleet meets them in the James River, and the colony survives.',
+        selection: waypoint('sea-venture-deliverance-patience-1609', 'Jamestown'),
+        zoom: 10,
+        voyageId: 'sea-venture-deliverance-patience-1609',
       },
     ],
   },

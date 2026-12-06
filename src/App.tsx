@@ -1,5 +1,5 @@
 import type { Map as MLMap, PaddingOptions } from 'maplibre-gl'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AtlasLayers } from './components/AtlasLayers'
 import { CompassRose } from './components/CompassRose'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
@@ -27,7 +27,6 @@ import type { DiscoverStatus } from './components/ChartWorkbench'
 import { ChartPlaque, type ChartMode } from './components/ChartPlaque'
 import { Globe, type LngLat } from './components/Globe'
 import { LiveShipsLayer, type ShipStatus } from './components/LiveShipsLayer'
-import { ReadingContent } from './components/ReadingContent'
 import { RadarLayer, type RadarStatus } from './components/RadarLayer'
 import { ReadingDrawer } from './components/ReadingDrawer'
 import { ReadingFrame } from './components/ReadingFrame'
@@ -66,7 +65,12 @@ import { PREF_APPLIED_EVENT, PREF_CHANGED_EVENT, startVaultSync } from './utils/
 import { worldSkin, type WorldSkin } from './lib/worldSkins'
 import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
-import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
+import { selectionKey, type AtlasLayerState, type PirateEra, type Selection, type WeatherState } from './state'
+import { historicalSkyRequest } from './lib/skyOverlays'
+
+// The reading panel (encyclopedia text, galleries, sky and tide cards) is the
+// largest piece of UI and is not needed to draw the globe: it loads on first use.
+const ReadingContent = lazy(() => import('./components/ReadingContent').then((m) => ({ default: m.ReadingContent })))
 
 export type Theme = 'night' | 'vellum'
 
@@ -523,11 +527,14 @@ export default function App() {
   const [tourId, setTourId] = useState(weekTour.id)
   const tour = tourById(tourId) ?? weekTour
   const [tourStop, setTourStop] = useState<number | null>(null)
+  const tourSeq = useRef(0)
   const goTour = useCallback(
     (i: number, which?: Tour) => {
       const t = which ?? tour
       const stop = t.stops[i]
       if (!stop) return
+      const seq = ++tourSeq.current
+      historicalSkyRequest.set(stop.historicalSky ? selectionKey(stop.selection) : null)
       if (which) setTourId(which.id)
       setTourStop(i)
       setSuggestOpen(false)
@@ -540,6 +547,28 @@ export default function App() {
       } else {
         const at = selectionPosition(stop.selection, vesselStore.get)
         if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: stop.zoom, duration: 2600, padding, essential: true })
+      }
+      if (stop.chartNear) {
+        // No listed chart covers this stop: look for a regional Allmaps map over it.
+        const near = stop.chartNear
+        void discoverAllmaps(near.lon, near.lat, 6)
+          .then(async (ids) => {
+            for (const id of ids) {
+              if (tourSeq.current !== seq) return
+              const meta = await fetchAllmapsMeta(id).catch(() => null)
+              const b = meta?.bounds
+              if (!b || b[2] - b[0] > 25 || b[3] - b[1] > 20) continue
+              if (near.lon < b[0] || near.lon > b[2] || near.lat < b[1] || near.lat > b[3]) continue
+              if (tourSeq.current !== seq) return
+              const chart = allmapsChart(id)
+              pickInView({ ...chart, id, title: meta?.title ?? 'Antique chart · Allmaps', archive: meta?.archive, bounds: b, area: (b[2] - b[0]) * (b[3] - b[1]), placeholder: false })
+              setChartOpacity(near.opacity)
+              return
+            }
+          })
+          .catch(() => {
+            /* Allmaps unreachable: the stop simply has no chart. */
+          })
       }
       if (stop.showSky) {
         // Scroll only the reading pane (scrollIntoView would also shift the page under the globe),
@@ -565,9 +594,13 @@ export default function App() {
         window.setTimeout(toSky, 900)
       }
     },
-    [tour, select, isDesktop, charts, flyToChart, map, setLayers],
+    [tour, select, isDesktop, charts, flyToChart, map, setLayers, pickInView],
   )
-  const endTour = useCallback(() => setTourStop(null), [])
+  const endTour = useCallback(() => {
+    tourSeq.current++
+    historicalSkyRequest.set(null)
+    setTourStop(null)
+  }, [])
   const tourCard =
     tourStop !== null ? (
       <GuidedVoyage
@@ -771,15 +804,23 @@ export default function App() {
     ),
   }
 
+  // On a phone the welcome card and the pirate-chart suggestion span the foot of the
+  // screen: while either is up, the compass rose and the install banner stand aside.
+  const showWelcome = !welcomeSeen && !suggestOpen && !drawerOpen && tourStop === null
+  const showSuggestion = suggestOpen && !panelOpen && tourStop === null && charts.some((c) => c.pirateNote)
+  const mobileFootCard = !isDesktop && (showWelcome || showSuggestion)
+
   const reading = (
-    <ReadingContent
-      selection={selection}
-      onSelect={(s) => select(s, true)}
-      onCrossover={(s) => select(s, true, 6)}
-      charts={charts}
-      onFlyToChart={flyToChart}
-      shipsOn={shipsOn}
-    />
+    <Suspense fallback={<p className="px-5 py-6 font-display text-sm italic text-ink-faint">Opening the logbook…</p>}>
+      <ReadingContent
+        selection={selection}
+        onSelect={(s) => select(s, true)}
+        onCrossover={(s) => select(s, true, 6)}
+        charts={charts}
+        onFlyToChart={flyToChart}
+        shipsOn={shipsOn}
+      />
+    </Suspense>
   )
   const tools = (
     <>
@@ -913,7 +954,7 @@ export default function App() {
         />
       )}
 
-      {map && (isDesktop || !drawerOpen || snap !== 'full') && (
+      {map && (isDesktop || !drawerOpen || snap !== 'full') && !mobileFootCard && (
         <CompassRose
           map={map}
           style={
@@ -927,12 +968,12 @@ export default function App() {
           }
         />
       )}
-      {!suggestOpen && !drawerOpen && tourStop === null && <WelcomeCard compact={!isDesktop} />}
+      {showWelcome && <WelcomeCard compact={!isDesktop} />}
       {isDesktop && map && welcomeSeen && tourStop === null && !panelOpen && !suggestOpen && (
         <OnThisDayCard key={drawerOpen ? 'beside-reading' : 'free'} autoFold={drawerOpen} onSail={sailTo} style={{ left: 20, bottom: 'calc(var(--kl-ded-h, 0px) + 82px)' }} />
       )}
 
-      {suggestOpen && !panelOpen && tourStop === null && charts.some((c) => c.pirateNote) && (
+      {showSuggestion && (
         <ChartSuggestion
           charts={charts.filter((c) => c.pirateNote)}
           onFly={flyToChart}
@@ -943,7 +984,7 @@ export default function App() {
 
       <DedicationBar />
       <ReleaseUpdateCard />
-      <InstallBanner hidden={drawerOpen} />
+      <InstallBanner hidden={drawerOpen || mobileFootCard || (!isDesktop && (!!activeChart || !!skin))} />
       <InstallGuideModal />
 
       {isDesktop ? (

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useStore } from '../lib/persisted'
+import { historicalSkyRequest } from '../lib/skyOverlays'
 import { eventDateFor, type EventDate } from '../lib/eventDate'
 import { compassPoint } from '../lib/format'
 import { nightWindow, readSky, tonight, type NightWindow, type SkyReading } from '../lib/sky'
-import type { Selection } from '../state'
+import { selectionKey, type Selection } from '../state'
 import { CelestialDome, MoonGlyph } from './CelestialDome'
 import { SkyForecast } from './SkyForecast'
 import { useConditions } from '../hooks/useConditions'
@@ -177,7 +179,15 @@ interface Props {
 export function SkyInspector({ selection, lat, lon }: Props) {
   const lng = ((((lon + 180) % 360) + 360) % 360) - 180
   const event: EventDate | null = useMemo(() => eventDateFor(selection), [selection])
-  const [mode, setMode] = useState<'tonight' | 'historical'>('tonight')
+  // A guided-tour stop can ask for the event's own night (Time-Travel Sky).
+  const skyRequest = useStore(historicalSkyRequest)
+  const requested = !!skyRequest && skyRequest === selectionKey(selection)
+  const [mode, setMode] = useState<'tonight' | 'historical'>(requested ? 'historical' : 'tonight')
+  const [seenRequest, setSeenRequest] = useState(requested)
+  if (requested !== seenRequest) {
+    setSeenRequest(requested)
+    if (requested) setMode('historical')
+  }
   const [now] = useState(() => new Date())
   const historical = mode === 'historical' && !!event
   const base = useMemo(() => tonight(lat, lng, now), [lat, lng, now])
