@@ -8,29 +8,25 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.06.2',
+  version: '2026.12.06.3',
   date: 'December 2026',
-  title: 'The Live Sea & Survival Voyages Update',
+  title: 'The 1609 Tempest Update',
   highlights: [
     {
-      lead: 'One Home for Live Science Overlays',
-      text: 'Clouds, radar, ocean currents, new Sea Surface Temperature (°C/°F), seamarks, sunlight & city lights, time zones and sky projections now sit together in Explore & Layers, with an active count and a one-tap Clear.',
+      lead: 'New Guided Tour: 1609 Tempest',
+      text: 'Follow the Sea Venture from Plymouth Sound through the July 1609 hurricane to the reef off St. George’s, Bermuda, the building of Deliverance & Patience, and on to Cape Henry and Jamestown Island.',
     },
     {
-      lead: 'Live Ocean Currents & Sea State',
-      text: 'Animated streamlines from this hour’s marine model, coloured by speed, and a new Water Temp, Current & Swell card in every Sky & Sea reading.',
+      lead: 'Sky & Chart at the Wreck',
+      text: 'At the Bermuda stop the star dome opens on the Historical Sky of that night, and the atlas looks for a georeferenced Bermuda chart on Allmaps to lay over the reef.',
     },
     {
-      lead: 'Travel Through Time',
-      text: 'A Historic Era Slider (1500–1950) filters wrecks, voyages, lights, pirates and battles by year, and the star dome now scrubs 12 hours either side of tonight or the event.',
+      lead: 'One-Tap Atlas Scene Presets',
+      text: 'A new strip in Explore & Layers: Full Atlas, Age of Sail (era set to 1750, with voyages, pirates and wrecks), Live Weather & Ocean, and Clean Globe.',
     },
     {
-      lead: 'Six New Voyages of Survival & Discovery',
-      text: 'The Sea Venture and Jamestown, Shackleton’s James Caird, Bligh’s Bounty launch, the Jeannette, Hōkūleʻa’s 1976 wayfinding voyage and the Trieste’s dive to the Challenger Deep.',
-    },
-    {
-      lead: 'More Wrecks, Pirates, Lights & Battles',
-      text: 'The Sea Venture, Méduse, Essex, Wager, Flor de la Mar and Baychimo; richer pirate chapters with Roberts’ full Articles; Stannard Rock; Samar, the Glorious First of June and Clipperton.',
+      lead: 'A Faster Start on Phones',
+      text: 'The Reading Room now loads on first use and the encyclopedia is cached on its own, so the globe appears sooner, and the compass and install banner no longer sit under the welcome or chart cards.',
     },
   ],
 }

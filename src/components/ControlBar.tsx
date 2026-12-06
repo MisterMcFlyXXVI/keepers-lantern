@@ -607,96 +607,106 @@ function activeLayerCount(p: AtlasControls): number {
   return flags.filter(Boolean).length
 }
 
-type PresetId = 'atlas' | 'pirates' | 'live' | 'clean'
+type PresetId = 'atlas' | 'sail' | 'live' | 'clean'
 
+/** Atlas Scene Presets: four moods for the globe, one tap each. */
 const PRESETS: { id: PresetId; label: string; hint: string }[] = [
-  { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, islands, cables, museums, mysteries, myths' },
-  { id: 'pirates', label: 'Golden Age Pirates', hint: 'Pirate filter, treasure fleet lanes, pirate wrecks' },
-  { id: 'live', label: 'Live Sea & Sky', hint: 'Live sunlight, clouds, rain radar, seamarks, ships' },
-  { id: 'clean', label: 'Clean Globe', hint: 'Every pin and overlay hidden' },
+  { id: 'atlas', label: 'Full Atlas', hint: 'Every curated historical layer · All Eras' },
+  { id: 'sail', label: 'Age of Sail', hint: '1500–1750 · voyages, pirate lore, treasure fleets, period wrecks' },
+  { id: 'live', label: 'Live Weather & Ocean', hint: 'Clouds, radar, ocean currents, seamarks' },
+  { id: 'clean', label: 'Clean Globe', hint: 'No pins, no overlays: the bare globe' },
 ]
 
 function allVoyages(on: boolean) {
   return Object.fromEntries(VOYAGES.map((v) => [v.id, on]))
 }
 
+/** Every pin layer, on or off. */
+function allPins(on: boolean): Partial<AtlasLayerState> {
+  return { lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, myths: on, livestreams: on, landmarks: on, voyages: allVoyages(on) }
+}
+
+/** Switches off every scientific and planetary overlay. */
+function clearScience(p: AtlasControls) {
+  p.setWeather((w) => ({ clouds: { ...w.clouds, on: false }, radar: { ...w.radar, on: false }, seamarks: { ...w.seamarks, on: false } }))
+  p.setRadarPlaying(false)
+  currentsOn.set(false)
+  sstOverlay.set((v) => ({ ...v, on: false }))
+  p.setTerminator(false)
+  sunTime.set(null)
+  timeZonesOn.set(false)
+  moonArcOn.set(false)
+  nightSkyOn.set(false)
+}
+
 function applyPreset(p: AtlasControls, id: PresetId) {
-  const weather = (on: boolean) => p.setWeather((w) => ({ clouds: { ...w.clouds, on }, radar: { ...w.radar, on }, seamarks: { ...w.seamarks, on } }))
   switch (id) {
     case 'atlas':
       p.setPirateMode(false)
-      p.setLayers((l) => ({ ...l, lighthouses: true, shipwrecks: true, battles: true, straits: true, observatories: true, islands: true, cables: true, museums: true, mysteries: true, myths: true, livestreams: true, landmarks: true, voyages: allVoyages(true) }))
+      eraOn.set(false)
+      p.setLayers((l) => ({ ...l, ...allPins(true) }))
       break
-    case 'pirates':
+    case 'sail':
+      // The slider hides everything after 1750; pirate lore shows its routes and the silver treasure lanes.
+      eraYear.set(1750)
+      eraOn.set(true)
       p.setPirateMode(true)
-      p.setPirateEra('golden')
-      p.setLayers((l) => ({ ...l, shipwrecks: true }))
+      p.setPirateEra('all')
+      p.setLayers((l) => ({ ...l, shipwrecks: true, lighthouses: true, battles: true, voyages: allVoyages(true) }))
       break
     case 'live':
-      p.setTerminator(true)
-      weather(true)
-      p.setShipsOn(true)
+      p.setWeather((w) => ({ ...w, clouds: { ...w.clouds, on: true }, radar: { ...w.radar, on: true }, seamarks: { ...w.seamarks, on: true } }))
+      currentsOn.set(true)
+      liveCurrentsOn.set(true)
       break
     case 'clean':
       p.setPirateMode(false)
-      p.setTerminator(false)
-      weather(false)
+      clearScience(p)
       p.setShipsOn(false)
       p.clearChart()
       p.setLayers((l) => ({
         ...l,
-        lighthouses: false,
-        shipwrecks: false,
-        battles: false,
-        straits: false,
-        observatories: false,
-        islands: false,
-        cables: false,
-        museums: false,
-        mysteries: false,
-        myths: false,
+        ...allPins(false),
         mythVoyages: false,
-        livestreams: false,
-        landmarks: false,
         wreckHeatmap: false,
         osmLighthouses: false,
         osmWrecks: false,
         osmIslands: false,
-        voyages: allVoyages(false),
       }))
       break
   }
 }
 
-/** Quick View Presets: one tap sets a whole view of the atlas. */
-function Presets({ p, compact }: { p: AtlasControls; compact?: boolean }) {
+/** Atlas Scene Presets: a compact horizontal strip, one tap sets the globe's mood. */
+function Presets({ p }: { p: AtlasControls }) {
   const [last, setLast] = useState<PresetId | null>(null)
   return (
-    <div className="flex flex-col gap-1.5">
-      <div role="group" aria-label="Quick View Presets" className="grid grid-cols-2 gap-1.5">
+    <div className="flex flex-col">
+      <div role="group" aria-label="Atlas Scene Presets" className="-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" data-scene-presets>
         {PRESETS.map((x) => (
           <button
             key={x.id}
             type="button"
             title={x.hint}
+            aria-pressed={last === x.id}
             onClick={() => {
               applyPreset(p, x.id)
               setLast(x.id)
             }}
             aria-describedby={`kl-preset-${x.id}`}
-            className={`kl-focus flex min-h-[48px] flex-col justify-center rounded-xl border px-3 text-left transition-colors ${compact ? 'py-1' : 'py-1.5'} ${
+            className={`kl-focus flex min-h-[44px] w-[8.6rem] shrink-0 snap-start flex-col justify-center rounded-xl border px-2.5 py-1 text-left transition-colors ${
               last === x.id ? 'border-accent bg-accent-soft' : 'border-hairline hover:border-line hover:bg-accent-soft'
             }`}
           >
-            <span className={`font-serif text-[0.95rem] leading-tight ${last === x.id ? 'text-accent' : 'text-ink'}`}>{x.label}</span>
-            <span id={`kl-preset-${x.id}`} className={compact ? 'sr-only' : 'line-clamp-1 font-mono text-[0.55rem] uppercase tracking-[0.08em] text-faint'}>
+            <span className={`font-serif text-[0.9rem] leading-tight ${last === x.id ? 'text-accent' : 'text-ink'}`}>{x.label}</span>
+            <span id={`kl-preset-${x.id}`} className="line-clamp-1 font-mono text-[0.52rem] uppercase tracking-[0.06em] text-faint">
               {x.hint}
             </span>
           </button>
         ))}
       </div>
       <p className="sr-only" aria-live="polite">
-        {last ? `${PRESETS.find((x) => x.id === last)!.label} view applied` : ''}
+        {last ? `${PRESETS.find((x) => x.id === last)!.label} scene applied` : ''}
       </p>
     </div>
   )
@@ -773,17 +783,7 @@ function ScientificSection(p: AtlasControls) {
   const moon = useStore(moonArcOn)
   const night = useStore(nightSkyOn)
   const active = [p.weather.clouds.on, p.weather.radar.on, currents.on, sst.on, p.terminator, zones, p.weather.seamarks.on, moon, night].filter(Boolean).length
-  const clear = () => {
-    p.setWeather((w) => ({ clouds: { ...w.clouds, on: false }, radar: { ...w.radar, on: false }, seamarks: { ...w.seamarks, on: false } }))
-    p.setRadarPlaying(false)
-    currentsOn.set(false)
-    sstOverlay.set((v) => ({ ...v, on: false }))
-    p.setTerminator(false)
-    sunTime.set(null)
-    timeZonesOn.set(false)
-    moonArcOn.set(false)
-    nightSkyOn.set(false)
-  }
+  const clear = () => clearScience(p)
   return (
     <Section title="Live Scientific & Environmental Overlays" letter="B" count={active ? `${active} active` : '9 overlays'}>
       <div className="flex flex-col" data-science-overlays data-active={active}>
@@ -1462,7 +1462,7 @@ export function DesktopControlBar(props: AtlasControls) {
               <QuickRow p={props} theme onDone={() => setOpen('none')} />
             </div>
             <div className="pb-1 pt-2.5">
-              <div className="kl-eyebrow mb-1.5 px-1">Quick View Presets</div>
+              <div className="kl-eyebrow mb-1.5 px-1">Atlas Scene Presets</div>
               <Presets p={props} />
             </div>
             <LayerSections
@@ -1587,8 +1587,8 @@ export function MobileControlBar(props: AtlasControls) {
                 <CloseIcon />
               </button>
             </div>
-            <div className="kl-eyebrow mb-1.5 mt-1">Quick View Presets</div>
-            <Presets p={props} compact />
+            <div className="kl-eyebrow mb-1.5 mt-1">Atlas Scene Presets</div>
+            <Presets p={props} />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}>
             <QuickRow p={props} voyage measure theme onDone={close} />

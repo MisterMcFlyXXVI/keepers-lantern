@@ -40,6 +40,9 @@ export default defineConfig({
           groups: [
             { name: 'maplibre', test: /node_modules[\\/]maplibre-gl/ },
             { name: 'astronomy', test: /node_modules[\\/]astronomy-engine/ },
+            // The curated encyclopedia (wrecks, pirates, lighthouses, voyages, landmarks)
+            // is cached apart from app code, so a UI-only release does not re-download it.
+            { name: 'atlas-data', test: /src[\\/]data[\\/](?!.*\.json$)/ },
           ],
         },
       },
