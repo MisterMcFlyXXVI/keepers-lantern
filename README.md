@@ -161,25 +161,26 @@ sw/sw.template.js      service worker, filled in with the build's file list
       lands `#D8C7A6`, brass graticule, pale-blue sounding stipple along the coasts.
     The chosen style is kept in localStorage (`kl_vintage_vector_skin_v1`) and drawn
     whenever the base map is the vintage globe.
-  - **Order**: built-in period styles first, then the curated catalogue, then the live
-    Allmaps world maps.
-  - **Verified live Allmaps world skins**: when the gallery first opens, the browser asks
-    `annotations.allmaps.org/maps?intersects=0,0&limit=50` and keeps maps whose
+  - **Order**: working Allmaps world maps first (catalogue maps that are on Allmaps,
+    then the other live finds, each map once), then the built-in offline period styles.
+    Catalogue maps Allmaps doesn't have yet wait in a closed "Famous world maps not on
+    Allmaps yet" section at the bottom.
+  - **Live & verified Allmaps world maps**: when the gallery first opens, the browser asks
+    `annotations.allmaps.org/maps?intersects=0,0&limit=100` and keeps maps whose
     footprint spans at least 250° of longitude and 100° of latitude, then checks each
     one's ground control points (`checkWorldGeometry` in `utils/allmapsDiscovery.ts`,
-    reading the full annotation when the search reply lacks them) and keeps it only if:
-    - it has at least 10 control points, reaching beyond 60°W and 60°E and beyond 35°N
-      and 35°S;
-    - no more than 10% of point pairs are out of left–right order (longitude against
+    reading the full annotation when the search reply lacks them) and keeps it unless it
+    is severely twisted:
+    - it needs at least 4 control points;
+    - no more than 35% of point pairs may be out of left–right order (longitude against
       pixel x, unwrapped at the best seam so Pacific-centred maps pass) or up–down order
-      (latitude against pixel y): more than that is a fold or tear, like a diagonal
-      seam across the Pacific;
-    - a least-squares affine fit of the points is rotated or sheared no more than 15°;
-    - its pixel mask (`target.selector.value`) is between 0.75 and 3.2 times as wide as
-      tall (when the annotation has a mask).
-    A catalogue map with a curated Allmaps id passes the same check. The list is cached
-    in localStorage for a week (`kl_allmaps_world_maps_v2`); if Allmaps can't be
-    reached, an older cached list still serves, else the card says so with a retry.
+      (latitude against pixel y);
+    - a least-squares affine fit of the points may be rotated or sheared no more than 45°.
+    This passes 16th–19th-century world maps in any projection and turns away heavily
+    warped pictorial maps. A catalogue map with a curated Allmaps id passes the same
+    check. The list is cached in localStorage for a week (`kl_allmaps_world_maps_v3`); if
+    Allmaps can't be reached, an older cached list still serves, else the card says so
+    with a retry.
   - **Curated world maps · 1570s–1890s**: Ortelius 1570, Rumold Mercator 1587, Plancius 1594,
     Hondius 1606, Speed 1626, Blaeu 1630, Sanson 1651, Visscher 1658, Blaeu 1665, De Wit
     1670, Coronelli's globe 1688, Moll 1709, Homann 1716, Delisle 1720, Bellin 1755, Dunn
@@ -187,8 +188,8 @@ sw/sw.template.js      service worker, filled in with the build's file list
     Stieler 1875, Stanford 1885 and Bartholomew 1895. A card with a curated Allmaps map id
     (the optional sixth column) loads that map directly; otherwise it is matched by the
     cartographer's surname or its keywords against the titles of the live world maps.
-    Until Allmaps has it, the card says "Not on Allmaps yet" and draws the built-in style
-    nearest its date instead.
+    Until Allmaps has it, the card sits in the closed section at the bottom and draws the
+    built-in style nearest its date instead.
   - A wrapped Allmaps map is drawn from `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png` up to the
     scan's native zoom, then overzoomed smoothly (`raster-resampling: linear`, 150 ms
     fade), over the base and under every overlay, with a Cartographer's Plaque. It lies
