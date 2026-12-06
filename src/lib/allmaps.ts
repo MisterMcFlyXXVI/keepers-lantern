@@ -6,6 +6,17 @@ import { fetchWithTimeout } from './net'
 export interface AllmapsMeta {
   title?: string
   bounds?: [number, number, number, number]
+  /** Host of the IIIF image the map was warped from: the holding archive's server. */
+  archive?: string
+}
+
+function hostOf(id: unknown): string | undefined {
+  if (typeof id !== 'string') return undefined
+  try {
+    return new URL(id).hostname.replace(/^(www|iiif|images?|tiles?)\./, '')
+  } catch {
+    return undefined
+  }
 }
 
 const cache = new Map<string, Promise<AllmapsMeta>>()
@@ -57,7 +68,8 @@ export function fetchAllmapsMeta(id: string): Promise<AllmapsMeta> {
         const lats = coords.map((c) => c[1])
         bounds = [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
       }
-      return { title: findLabel(target?.source), bounds }
+      const source = target?.source as Json | undefined
+      return { title: findLabel(source), bounds, archive: hostOf(source?.id ?? target?.service) }
     })
     .catch(() => ({}))
   cache.set(id, promise)

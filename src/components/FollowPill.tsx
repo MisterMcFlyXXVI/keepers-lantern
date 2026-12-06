@@ -8,7 +8,7 @@ export function FollowPill({ id, onStop, onOpen }: { id: string; onStop: () => v
   return (
     <div
       role="status"
-      className="kl-glass fixed bottom-[calc(env(safe-area-inset-bottom)+124px)] left-1/2 z-30 flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full py-1 pl-4 pr-1 lg:bottom-6"
+      className="kl-glass fixed bottom-[calc(var(--kl-ded-h,0px)+124px)] left-1/2 z-30 flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full py-1 pl-4 pr-1 lg:bottom-[calc(var(--kl-ded-h,0px)+24px)]"
     >
       <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#E9C46A]" aria-hidden="true" />
       <button type="button" onClick={onOpen} className="kl-focus min-w-0 truncate text-left font-serif text-[0.92rem] text-ink">

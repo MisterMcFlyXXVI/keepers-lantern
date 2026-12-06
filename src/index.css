@@ -247,7 +247,8 @@ body {
 }
 .maplibregl-ctrl-bottom-left,
 .maplibregl-ctrl-bottom-right {
-  padding-bottom: env(safe-area-inset-bottom);
+  /* Above the dedication bar, which already covers the home indicator. */
+  padding-bottom: max(var(--kl-ded-h, 0px), env(safe-area-inset-bottom));
 }
 
 /* Clicked-point marker */
@@ -886,4 +887,141 @@ html[style*='--kl-sheet-drag: 1'] .kl-compass {
   font-size: 0.62rem;
   letter-spacing: 0.06em;
   color: var(--kl-text);
+}
+
+/* The live local clock in a reading header. */
+.kl-badge-clock {
+  color: var(--kl-brass);
+  border-color: color-mix(in srgb, var(--kl-brass) 75%, transparent);
+}
+
+/* Time-of-Day Scrubber: a night–dawn–day–dusk–night track (UTC). */
+.kl-sun-range {
+  height: 36px;
+}
+.kl-sun-range::-webkit-slider-runnable-track {
+  height: 6px;
+  background: linear-gradient(to right, #1b2540, #c98a4b 22%, #f1d891 40%, #f6e7b4 50%, #f1d891 60%, #c98a4b 78%, #1b2540);
+}
+.kl-sun-range::-moz-range-track {
+  height: 6px;
+  background: linear-gradient(to right, #1b2540, #c98a4b 22%, #f1d891 40%, #f6e7b4 50%, #f1d891 60%, #c98a4b 78%, #1b2540);
+}
+.kl-sun-range::-webkit-slider-thumb {
+  margin-top: -8px;
+}
+
+/* Split Curtain: a brass divider between the antique chart (left) and today's globe. */
+.kl-curtain {
+  width: 0;
+}
+.kl-curtain-line {
+  position: absolute;
+  inset-block: 0;
+  left: -1.5px;
+  width: 3px;
+  background: linear-gradient(to bottom, transparent, #c8a252 6%, #ead9a8 50%, #c8a252 94%, transparent);
+  box-shadow: 0 0 0 1px rgba(26, 20, 12, 0.55), 0 0 12px rgba(200, 162, 82, 0.45);
+}
+.kl-curtain-knob {
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: #1a140c;
+  border: 2.5px solid #c8a252;
+  color: #ead9a8;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: ew-resize;
+  pointer-events: all;
+}
+.kl-curtain-tag {
+  position: absolute;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(26, 20, 12, 0.82);
+  border: 1px solid rgba(200, 162, 82, 0.7);
+  color: #ead9a8;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.kl-curtain-tag-left {
+  right: 10px;
+}
+.kl-curtain-tag-right {
+  left: 10px;
+}
+
+/* Cartographer's Plaque */
+.kl-plaque {
+  border: 1px solid color-mix(in srgb, var(--kl-brass) 70%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--kl-brass) 12%, transparent), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Dedication bar along the bottom edge of the globe */
+:root {
+  --kl-ded-h: 0px;
+}
+.kl-dedication {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 8px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  background: rgba(11, 19, 30, 0.94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(200, 162, 82, 0.35);
+  pointer-events: auto;
+}
+.kl-dedication-flag {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.kl-dedication-text {
+  margin: 0;
+  min-width: 0;
+  color: #c8a252;
+  font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  text-align: center;
+}
+@media (max-width: 639.98px) {
+  .kl-dedication {
+    gap: 7px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  .kl-dedication-text {
+    display: flex;
+    flex-direction: column;
+    /* Sized so the longer sentence keeps to one line on a 360px+ phone. */
+    font-size: clamp(0.62rem, 3.15vw, 0.86rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .kl-dedication-sep {
+    display: none;
+  }
 }

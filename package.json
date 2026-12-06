@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@openmeteo/weather-map-layer": "^0.3.3",
+    "@photostructure/tz-lookup": "^11.8.0",
     "astronomy-engine": "^2.1.19",
     "maplibre-gl": "^6.21.0",
     "react": "^19.3.1",

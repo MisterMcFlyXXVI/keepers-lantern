@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { bottomInset, PEEK_PX } from '../lib/sheetMetrics'
+import { DEDICATION_EVENT } from './DedicationBar'
 
 export type SheetSnap = 'peek' | 'half' | 'full'
 const ORDER: SheetSnap[] = ['peek', 'half', 'full']
@@ -29,10 +30,12 @@ function useViewport() {
     // The control bar mounts alongside the sheet; measure again once it has laid out.
     const raf = requestAnimationFrame(update)
     window.addEventListener('resize', update)
+    window.addEventListener(DEDICATION_EVENT, update)
     window.visualViewport?.addEventListener('resize', update)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', update)
+      window.removeEventListener(DEDICATION_EVENT, update)
       window.visualViewport?.removeEventListener('resize', update)
     }
   }, [])
@@ -46,10 +49,10 @@ const tapTarget = (snap: SheetSnap): SheetSnap => (snap === 'peek' ? 'half' : sn
  * Mobile reading sheet with three snap points: a collapsed peek, half the
  * screen and a 90% reading view.
  *
- * The sheet is pinned to the bottom of the screen and is exactly as tall as
- * what is showing, plus the home-indicator inset: its frosted surface runs to
- * the physical bottom edge and there is never an off-screen, still-blurred part
- * of it hovering over the map. Height, not a transform, moves it.
+ * The sheet stands on the dedication bar (which covers the home indicator) and
+ * is exactly as tall as what is showing: there is never an off-screen,
+ * still-blurred part of it hovering over the map. Height, not a transform,
+ * moves it.
  *
  * The grip and the title row (at least 56 px) are the drag zone. Drag them up
  * or down, or tap them: a tap steps between peek and half. In peek the whole
@@ -140,9 +143,10 @@ export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
     <section
       aria-label="Reading sheet"
       data-snap={snap}
-      className="kl-glass fixed inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-[22px] border-b-0"
+      className="kl-glass fixed inset-x-0 z-20 flex flex-col overflow-hidden rounded-t-[22px] border-b-0"
       style={{
-        height: `calc(${Math.round(h)}px + env(safe-area-inset-bottom, 0px))`,
+        bottom: 'var(--kl-ded-h, 0px)',
+        height: `${Math.round(h)}px`,
         transition: dragH === null ? 'height 380ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
@@ -168,7 +172,7 @@ export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
       <div
         {...(peek ? dragHandlers : {})}
         className={`min-h-0 flex-1 px-5 ${peek ? 'touch-none overflow-hidden' : 'overflow-y-auto overscroll-y-contain'}`}
-        style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}
+        style={{ paddingBottom: '16px' }}
       >
         {children}
       </div>

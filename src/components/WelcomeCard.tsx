@@ -6,7 +6,7 @@ const NOTES: [string, string][] = [
   ['The globe', 'Drag to turn the Earth; pinch or scroll to come down to the coast. Night falls along the moving terminator.'],
   [
     'Spyglass charts',
-    'Open Time-Travel Charts to lay an antique survey over the coast, then raise the Spyglass Lens and look through the brass.',
+    'Open the Time-Travel Charts workbench to lay an antique survey over the coast, then fade it, look through the brass Spyglass or draw the Split Curtain.',
   ],
   ['The lights', 'Every lighthouse flashes its own published character, the rhythm a watch officer would time from the deck.'],
   [
@@ -32,10 +32,10 @@ export function WelcomeCard({ compact }: Props) {
       style={
         compact
           ? {
-              bottom: 'calc(132px + env(safe-area-inset-bottom))',
-              maxHeight: 'calc(100dvh - 132px - 96px - env(safe-area-inset-bottom))',
+              bottom: 'calc(132px + var(--kl-ded-h, 0px))',
+              maxHeight: 'calc(100dvh - 132px - 96px - var(--kl-ded-h, 0px))',
             }
-          : { bottom: 'max(20px, env(safe-area-inset-bottom))', maxHeight: 'calc(100dvh - 140px)' }
+          : { bottom: 'calc(var(--kl-ded-h, 0px) + 20px)', maxHeight: 'calc(100dvh - 140px - var(--kl-ded-h, 0px))' }
       }
     >
       <div className="flex items-start gap-3">

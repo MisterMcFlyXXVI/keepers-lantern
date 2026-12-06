@@ -51,7 +51,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
 | --- | --- | --- |
 | Esri, CartoDB | base imagery and charts | Satellite, Archive (Wayback), Night Watch, Vellum, Ocean Floor |
 | Open-Meteo | current conditions, 48-hour hourly forecast, cloud layer | no key |
-| RainViewer, NASA GIBS, OpenSeaMap | radar, satellite cloud fallback, seamarks | |
+| RainViewer, NASA GIBS, OpenSeaMap | radar, satellite cloud fallback, Black Marble night lights, seamarks | |
 | Overpass API (`overpass-api.de`, backup `overpass.kumi.systems`) | OpenStreetMap lighthouses, wrecks, islands, nautical landmarks, nearby physiography | `utils/overpassQueue.ts`: 1.2 s apart, 10 s timeout, mirror failover, LRU cache |
 | Nominatim (OpenStreetMap) | place names on land and close inshore | `utils/nominatimQueue.ts`: 1.1 s apart, 10 s timeout, cached; not asked about open sea |
 | Wikipedia REST, Wikidata | histories, lead pictures, who has held a place | failures are not cached; readings offer Retry |
@@ -70,12 +70,14 @@ sw/sw.template.js      service worker, filled in with the build's file list
   indicator (`env(safe-area-inset-*)`). It has a large close button (Escape also
   closes it, and focus returns to the button that opened it), Guided Voyages and the
   theme at the top, and four **Quick View Presets**: All Atlas, Golden Age Pirates,
-  Live Sea & Sky and Clean Globe. Below them are four sections that fold away:
-  **A. Base Globe & Atmosphere** (six base globes in a two-column grid, sepia, the
-  day/night line, clouds, rain radar and seamarks, with opacity sliders),
+  Live Sea & Sky and Clean Globe. Below them are five sections that fold away:
+  **A. Base Globe & Atmosphere** (six base globes in a two-column grid, sepia, and the
+  Weather & Sky Overlays: Live Sunlight & City Lights with its scrubber, Time Zones,
+  clouds, rain radar and seamarks, with opacity sliders),
   **B. Historical & Nautical Layers** (Show All / Hide All, each layer with its pin and
   count, and the seven era pills), **C. Deep-Zoom Live Feeds** (the OpenStreetMap
-  layers and the Live Vessel Radar) and **D. Time-Travel Antique Charts & Spyglass**.
+  layers and the Live Vessel Radar), **D. Time-Travel Charts Workbench** and
+  **E. Voyages & Tours Directory**.
 - **Desktops** keep the same presets and sections in the panel under the layers
   button.
 - **The camera keeps clear of the reading panel** (`lib/cameraPadding.ts`). Every move
@@ -88,12 +90,32 @@ sw/sw.template.js      service worker, filled in with the build's file list
   centre of the screen.
 
 ### The globe
-- Starfield, atmosphere glow and a live solar terminator with civil, nautical and
-  astronomical twilight bands.
+- Starfield and atmosphere glow.
+- **Live Sunlight & City Lights** (`components/LiveSunlightLayer.tsx`): the sub-solar
+  point and the twilight bands (sunset, civil, nautical, astronomical) from
+  `astronomy-engine`, recomputed every minute. **Populated Night Lights** (on with it
+  by default) draws NASA's Black Marble city lights (GIBS `VIIRS_CityLights_2012`,
+  Web-Mercator tiles to zoom 8) through a `klnight://` tile protocol that repaints
+  each tile on the device: brightness becomes a warm gold glow and every pixel's
+  alpha is scaled by how far the sun is below the horizon there, so lights show only
+  on the night side, fading in through civil twilight, while the sunlit half keeps the
+  base map. Where the tiles can't be read, nothing is drawn and the panel says so.
+  The **Time-of-Day Scrubber** (`components/SunScrubber.tsx`) moves the sun through
+  today in UTC, five minutes a step; **Reset to Live** returns to the clock.
+- **Time Zones** (`components/TimeZonesLayer.tsx`, `lib/timeZones.ts`): Natural
+  Earth's 1:10m time zones (public domain), simplified and bundled as TopoJSON
+  (`data/timeZones.topo.json`, loaded only when switched on) so it works offline with
+  no keys. Thin brass borders, small offset labels (`UTC−5`, `UTC+5:30`, `UTC+9`) and
+  a dashed International Date Line (the borders between zones east and west of UTC
+  near ±180°, extracted from the data and carried to the poles). Hover a zone on a
+  desktop, or tap it, for a pill with its live wall-clock time and UTC offset, the
+  same tz-lookup clock as the reading header; Natural Earth's standard offset and
+  places are listed under it.
 - Chart & Imagery: Satellite, Archive Imagery (optional sepia), Night Watch, Vellum
   Chart, Brass & Slate (offline Natural Earth wireframe) and Ocean Floor. Bundled
   coastlines always draw beneath, so the globe is never blank.
-- Weather & Sky Overlays with opacity: Live Cloud Cover (Open-Meteo, falling back to
+- Weather & Sky Overlays (in A. Base Globe & Atmosphere): Live Sunlight, Time Zones,
+  and with opacity: Live Cloud Cover (Open-Meteo, falling back to
   OpenWeatherMap if `VITE_OWM_KEY` is set, then NASA VIIRS), RainViewer radar,
   OpenSeaMap seamarks.
 - Night Watch (default) and Vellum Chart themes.
@@ -111,6 +133,12 @@ sw/sw.template.js      service worker, filled in with the build's file list
 - **Compass rose** (`components/CompassRose.tsx`) in the lower left (above the
   reading sheet on phones) turns with the map's bearing; tap it to return to north
   up and flat.
+- **Dedication bar** (`components/DedicationBar.tsx`) along the bottom edge: a slim
+  navy strip with a brass hairline, the dedication in Cormorant Garamond italic and
+  a small golden Jolly Roger at each end. It covers the home-indicator strip and sits
+  under the reading drawer and modals. Below 640 px it wraps into two centred lines.
+  It publishes its height as `--kl-ded-h`, so the reading sheet, compass rose,
+  Cartographer's Plaque, cards and map attribution all sit just above it.
 
 ### The atlas
 Two tiers. The brass **Featured** pins are hand-written and always shown;
@@ -159,16 +187,34 @@ C. Deep-Zoom Live Feeds).
   until you drag the map or press Stop; and **AIS feed settings**, where a reader can
   paste an AISStream.io key or an OpenWaters token. Keys are kept only in that
   browser's localStorage and override the site's built-in token.
-- **Time-Travel Charts**: antique and historical maps laid over the globe with an
-  opacity slider and the Spyglass Lens. **Discover Period Charts Near View** asks
-  Allmaps (`annotations.allmaps.org/maps?intersects=lon,lat`) for maps georeferenced
-  over the centre of the view and adds the ones that load to the list for that visit.
+- **Time-Travel Charts Workbench** (`components/ChartWorkbench.tsx`):
+  - A **comparison switcher** at the top: **Fade** (opacity 0–100%), **Spyglass**
+    (a draggable round brass lens) and **Split Curtain** (a draggable brass divider:
+    the antique chart on the left, today's globe on the right; arrow keys move it).
+    Spyglass and Split draw the chart on a second, camera-locked globe clipped with
+    CSS, so the main globe stays fully interactive.
+  - **Six regional collections** (`CHART_COLLECTIONS` in `data/historicCharts.ts`):
+    North America & Caribbean, British Isles & North Sea, Mediterranean & Red Sea,
+    Indian Ocean & Spice Routes, East Asia & South China Sea, and Pacific & Polar.
+    Every chart is filed by the centre of its extent (Allmaps charts by the extent
+    their annotation reports). Each collection has **Search the archives**, which asks
+    Allmaps (`annotations.allmaps.org/maps?intersects=lon,lat`) for maps over five of
+    its old ports and adds the ones whose tiles load; **Discover Period Charts Near
+    View** does the same for the centre of the view.
+  - The **Cartographer's Plaque** (`components/ChartPlaque.tsx`) names the chart on
+    the globe: title, date (from the title for Allmaps maps; the collection's
+    1884–2006 range for USGS sheets), archive (the IIIF host for Allmaps maps) and a
+    note on how its coastline differs from today's. It folds to one line on phones.
+  - Every chart is probed (its annotation and one real tile) before it is listed;
+    one that fails is skipped for the visit, and one whose tiles stop arriving is
+    put away with a note.
 
 ### Readings
 Every reading (featured or OpenStreetMap entry, voyage stop, camera, ship or tapped
 point) has:
 
-- **Save Treasure** in its header.
+- **Save Treasure** in its header, and a **live local clock** badge (ticking each
+  second, with its zone abbreviation and UTC offset, from the same tz-lookup zone).
 - **A brass emblem** for its kind (lighthouse, wreck, pirate site, island, battle,
   strait or cape, observatory) and, on islands, battles, straits and observatories,
   badges for the sea or ocean and the coordinates (`≈` where the position is
@@ -186,12 +232,12 @@ point) has:
   - the **Polar Star Dome**: the 57 Nautical Almanac stars, Polaris, the planets and
     the Moon, with **Time-Travel Sky** for the night of a wreck, battle or landfall.
   - **Local Clock / Solar LMT** (`lib/clock.ts`): the 48-hour strip and the twilight
-    table read in clock time by default, the standard zone for the longitude
-    (longitude ÷ 15, rounded, so `UTC−5` off New York) and formatted with
-    `Intl.DateTimeFormat`. No time-zone database is bundled, so national borders and
-    daylight saving are not applied. The pill switches to solar local mean time and
-    the choice is remembered. The dome's caption stays in local mean time, with UTC
-    alongside.
+    table read in civil clock time by default: the IANA zone from
+    `@photostructure/tz-lookup` (CC0), formatted with `Intl.DateTimeFormat`, so
+    national zone borders and daylight saving apply (`EST · UTC−5` off New York in
+    winter, `UTC+5:30` in India). At sea tz-lookup gives the 15° nautical zone. The
+    pill switches to solar local mean time and the choice is remembered. The dome's
+    caption stays in local mean time, with UTC alongside.
 - **Wikipedia history** for OpenStreetMap features (`lib/wikipedia.ts`: the feature's
   `wikipedia` tag, then `wikidata`, then a checked name match).
 - **Illustrated Plates & Photographs** (`components/MediaGallery.tsx`) for featured
@@ -302,7 +348,8 @@ tour card.
 | `maritimeLandmarks.ts` | 92 places: 25 naval battles (Salamis and Actium to the Philippine Sea) with commanders, fleets, account and weather; 25 straits, canals and capes; 30 remote and historic islands; 12 observatories and meridians. Later batches in `maritimeMore.ts` and `maritimeIslands.ts`. |
 | `voyages.ts` | Sixteen expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki; and in `voyagesMore.ts` Pytheas, Zheng He, Vasco da Gama, Flinders' Investigator, Nansen's Fram and the Carpathia. All with paraphrased log précis. |
 | `voyageOfTheWeek.ts`, `toursMore.ts` | The twelve Guided Voyages. |
-| `historicCharts.ts` | 18 Time-Travel Charts: three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes. Add a chart from anywhere with `allmapsChart('<map id>')` after georeferencing it on allmaps.org. |
+| `historicCharts.ts` | 18 Time-Travel Charts (three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes) and the six regional collections with their Allmaps query ports. Add a chart from anywhere with `allmapsChart('<map id>')` after georeferencing it on allmaps.org. |
+| `timeZones.topo.json` | Natural Earth `ne_10m_time_zones` (public domain), 120 zones, shared borders simplified once (0.08°) and the date line extracted. |
 | `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `highlightsYoutubeId` offers a recorded highlights video for when the channel is off the air (E/V Nautilus); `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |
 | `seaRegions.ts`, `continents.ts` | Approximate named-water boxes and ocean rules; country code to continent. |
 | `navStars.ts`, `shipTraps.ts` | The navigational stars; weighted points for the heatmap. |

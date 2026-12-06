@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { MARITIME_CATEGORY_LABEL, findMaritime } from '../data/maritimeLandmarks'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
@@ -14,6 +14,8 @@ import { lightAnimation, lightParts, parseCharacter } from '../lib/lightCharacte
 import { describeLight, sunFrom } from '../lib/terminator'
 import { vesselStore, type Vessel } from '../lib/vessels'
 import { KeeperNote } from './ReaderTools'
+import { LiveClock } from './LiveClock'
+import { zoneAt } from '../lib/clock'
 import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
 import { visitKey, visited } from '../lib/visited'
@@ -72,8 +74,13 @@ function Readout({ label, value, sub }: { label: string; value: string; sub?: st
 
 type EmblemKind = Parameters<typeof emblemSvg>[0]
 
+/** Where the open reading is: every header shows the civil time there. */
+const ReadingPlace = createContext<{ lat: number; lon: number } | null>(null)
+
 function Header({ eyebrow, title, lede, emblem, at }: { eyebrow: string; title: string; lede?: ReactNode; emblem?: EmblemKind; at?: { lat: number; lon: number; approx?: boolean; inland?: boolean } }) {
   const water = at ? (seaAt(at.lat, at.lon)?.name ?? (at.inland ? null : oceanAt(at.lat, at.lon))) : null
+  const place = useContext(ReadingPlace)
+  const zone = useMemo(() => (place ? zoneAt(place.lat, place.lon) : null), [place])
   return (
     <header className="flex flex-col gap-2">
       <div className="flex items-start gap-3">
@@ -86,13 +93,16 @@ function Header({ eyebrow, title, lede, emblem, at }: { eyebrow: string; title: 
           <h2 className="font-display text-[2.1rem] font-bold leading-[1.05] text-ink">{title}</h2>
         </div>
       </div>
-      {at && (
-        <div className="flex flex-wrap gap-1.5" aria-label="Where">
-          {water && <span className="kl-badge">{water}</span>}
-          <span className="kl-badge tabular-nums">
-            {at.approx ? '≈ ' : ''}
-            {formatDM(at.lat, 'lat')} · {formatDM(((((at.lon + 180) % 360) + 360) % 360) - 180, 'lon')}
-          </span>
+      {(at || zone) && (
+        <div className="flex flex-wrap gap-1.5" aria-label="Where and when">
+          {at && water && <span className="kl-badge">{water}</span>}
+          {at && (
+            <span className="kl-badge tabular-nums">
+              {at.approx ? '≈ ' : ''}
+              {formatDM(at.lat, 'lat')} · {formatDM(((((at.lon + 180) % 360) + 360) % 360) - 180, 'lon')}
+            </span>
+          )}
+          {zone && <LiveClock zone={zone} className="kl-badge kl-badge-clock" />}
         </div>
       )}
       {lede && <p className="font-serif text-[1.05rem] leading-relaxed text-muted">{lede}</p>}
@@ -1028,6 +1038,7 @@ export function ReadingContent(props: Props) {
   const at = selectionPosition(selection, vesselStore.get)
   const sight = sightFrom(selection)
   return (
+    <ReadingPlace.Provider value={placeKey(at)}>
     <div className="flex flex-col gap-1 pb-6">
       <ChartedStamp key={visitKey(selection) ?? 'none'} selection={selection} />
       <Reading key={selection.kind === 'ship' ? `ship:${selection.id}` : undefined} selection={selection} onSelect={onSelect} shipsOn={shipsOn} />
@@ -1049,5 +1060,20 @@ export function ReadingContent(props: Props) {
       <div className="h-5" />
       <Crossovers {...props} selection={selection} />
     </div>
+    </ReadingPlace.Provider>
   )
+}
+
+/** A stable context value: a moving ship's clock only changes zone, not every fix. */
+const places = new Map<string, { lat: number; lon: number }>()
+function placeKey(at: { lat: number; lon: number } | null | undefined) {
+  if (!at) return null
+  const k = `${at.lat.toFixed(1)},${at.lon.toFixed(1)}`
+  let v = places.get(k)
+  if (!v) {
+    v = { lat: at.lat, lon: at.lon }
+    if (places.size > 500) places.clear()
+    places.set(k, v)
+  }
+  return v
 }

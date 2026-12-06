@@ -17,7 +17,7 @@ export function ChartSuggestion({ charts, onFly, onDismiss, compact }: Props) {
       className={`kl-glass absolute z-20 rounded-2xl px-4 py-3 ${
         compact ? 'inset-x-3' : 'left-1/2 w-[440px] -translate-x-1/2'
       }`}
-      style={{ bottom: compact ? 'calc(132px + env(safe-area-inset-bottom))' : 'max(20px, env(safe-area-inset-bottom))' }}
+      style={{ bottom: compact ? 'calc(132px + var(--kl-ded-h, 0px))' : 'calc(var(--kl-ded-h, 0px) + 20px)' }}
     >
       <div className="flex items-start gap-3">
         <span className="mt-1 text-[#D9B062]">

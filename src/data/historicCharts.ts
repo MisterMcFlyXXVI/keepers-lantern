@@ -16,6 +16,130 @@
 
 export type ChartSource = 'allmaps' | 'usgs'
 
+export type ChartRegion = 'na-caribbean' | 'british-isles' | 'mediterranean' | 'indian-ocean' | 'east-asia' | 'pacific-polar'
+
+/**
+ * The six regional collections of the Time-Travel Charts workbench. Each has a set
+ * of old ports and capes: "Search the archives" asks Allmaps
+ * (annotations.allmaps.org/maps?intersects=lon,lat) for georeferenced maps over
+ * each of them, so period charts can be loaded anywhere with one tap.
+ */
+export interface ChartCollection {
+  id: ChartRegion
+  title: string
+  blurb: string
+  /** [lon, lat] points sent to Allmaps' intersects query. */
+  queries: [number, number][]
+}
+
+export const CHART_COLLECTIONS: ChartCollection[] = [
+  {
+    id: 'na-caribbean',
+    title: 'North America & Caribbean',
+    blurb: 'Harbours, capes and the Spanish Main',
+    queries: [
+      [-71.06, 42.36], // Boston
+      [-74.01, 40.7], // New York
+      [-79.93, 32.78], // Charleston
+      [-82.36, 23.14], // Havana
+      [-76.84, 17.94], // Port Royal, Jamaica
+    ],
+  },
+  {
+    id: 'british-isles',
+    title: 'British Isles & North Sea',
+    blurb: 'Admiralty coasts, the Channel and the Low Countries',
+    queries: [
+      [-0.1, 51.5], // London
+      [-3.19, 55.95], // Edinburgh
+      [-6.26, 53.35], // Dublin
+      [4.9, 52.37], // Amsterdam
+      [-4.14, 50.37], // Plymouth
+    ],
+  },
+  {
+    id: 'mediterranean',
+    title: 'Mediterranean & Red Sea',
+    blurb: 'Portolan waters from Gibraltar to Suez',
+    queries: [
+      [12.33, 45.44], // Venice
+      [28.98, 41.01], // Istanbul
+      [29.92, 31.2], // Alexandria
+      [-5.35, 36.14], // Gibraltar
+      [39.17, 21.49], // Jeddah
+    ],
+  },
+  {
+    id: 'indian-ocean',
+    title: 'Indian Ocean & Spice Routes',
+    blurb: 'The Cape, the Malabar coast and the Spice Islands',
+    queries: [
+      [72.83, 18.95], // Bombay
+      [79.86, 6.93], // Colombo
+      [106.81, -6.13], // Batavia
+      [18.42, -33.92], // Cape Town
+      [102.25, 2.19], // Malacca
+    ],
+  },
+  {
+    id: 'east-asia',
+    title: 'East Asia & South China Sea',
+    blurb: 'Canton, Macau, Nagasaki and the China coast',
+    queries: [
+      [113.26, 23.13], // Canton
+      [113.54, 22.19], // Macau
+      [129.87, 32.74], // Nagasaki
+      [120.97, 14.59], // Manila
+      [121.47, 31.23], // Shanghai
+    ],
+  },
+  {
+    id: 'pacific-polar',
+    title: 'Pacific & Polar',
+    blurb: 'Cook’s Pacific, Australasia and the high latitudes',
+    queries: [
+      [151.21, -33.86], // Sydney
+      [-157.86, 21.31], // Honolulu
+      [-149.57, -17.54], // Tahiti
+      [174.78, -41.29], // Wellington
+      [-21.94, 64.15], // Reykjavík
+    ],
+  },
+]
+
+/** Which collection a chart belongs to, from the centre of its extent. */
+export function chartRegion([w, s, e, n]: [number, number, number, number]): ChartRegion {
+  const lon = e < w ? (((w + e + 360) / 2 + 180) % 360) - 180 : (w + e) / 2
+  const lat = (s + n) / 2
+  if (lat > 66 || lat < -55) return 'pacific-polar'
+  if (lon >= -12 && lon <= 30 && lat >= 48) return 'british-isles'
+  if (lon >= -10 && lon <= 45 && lat >= 10 && lat < 48) return 'mediterranean'
+  if (lon >= 100 && lon <= 150 && lat >= 5) return 'east-asia'
+  if (lon >= 20 && lon < 100 && lat >= -45 && lat < 30) return 'indian-ocean'
+  if (lon >= 100 && lon <= 150 && lat > -12 && lat < 5) return 'indian-ocean'
+  if (lon >= -170 && lon <= -50 && lat >= 5) return 'na-caribbean'
+  if (lon > 150 || lon < -170 || (lon >= 100 && lat <= -12)) return 'pacific-polar'
+  // Elsewhere: the collection whose ports lie nearest.
+  let best: ChartRegion = 'pacific-polar'
+  let bestD = Infinity
+  for (const c of CHART_COLLECTIONS)
+    for (const [qx, qy] of c.queries) {
+      const d = (qx - lon) ** 2 + (qy - lat) ** 2
+      if (d < bestD) {
+        bestD = d
+        best = c.id
+      }
+    }
+  return best
+}
+
+/** The years in a chart's title, if it gives them ("1776", "1840–1852"). */
+export function chartYear(title: string): string | undefined {
+  const m = /\b(1[4-9]\d\d)(?:\s*[–-]\s*(1[4-9]\d\d|\d\d))?\b/.exec(title)
+  if (!m) return undefined
+  return m[2] ? `${m[1]}–${m[2]}` : m[1]
+}
+
 export interface HistoricChart {
   id: string
   source: ChartSource
@@ -30,6 +154,12 @@ export interface HistoricChart {
   /** Offered automatically when the Pirate Era filter is switched on. */
   pirateNote?: string
   attribution: string
+  /** For the Cartographer's Plaque: the date of the survey or map, when known. */
+  year?: string
+  /** For the Cartographer's Plaque: the archive the map comes from. */
+  archive?: string
+  /** For the Cartographer's Plaque: how the old coastline differs from today's. */
+  coastNote?: string
 }
 
 /** A chart from Allmaps by its map ID (also used for charts discovered near the view at runtime). */
@@ -42,6 +172,7 @@ export const allmapsChart = (id: string): HistoricChart => ({
   tiles: `https://allmaps.xyz/maps/${id}/{z}/{x}/{y}.png`,
   tileSize: 256,
   attribution: 'Antique map georeferenced with <a href="https://allmaps.org" target="_blank" rel="noopener">Allmaps</a>',
+  archive: 'Allmaps · IIIF image',
 })
 
 const USGS_TOPO =
@@ -49,6 +180,12 @@ const USGS_TOPO =
   '?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image'
 
 const USGS_ATTRIBUTION = 'Historical topographic maps courtesy of the U.S. Geological Survey · Esri'
+const USGS_ARCHIVE = 'USGS Historical Topographic Map Collection, via Esri'
+const USGS_YEAR = 'Survey sheets 1884–2006'
+export const USGS_COAST_NOTE =
+  'Sheets from different survey years are mosaicked by zoom level, so beaches, inlets, fills and harbour works appear as each was surveyed and can differ from today’s shoreline.'
+export const ALLMAPS_COAST_NOTE =
+  'Coasts are drawn as the surveyors of the day saw them. Warping the sheet onto modern coordinates shows where their headlands, soundings and shoals now fall, and where the coast itself has moved.'
 
 
 const usgs = (id: string, title: string, bounds: [number, number, number, number], pirateNote?: string): HistoricChart => ({
@@ -61,6 +198,8 @@ const usgs = (id: string, title: string, bounds: [number, number, number, number
   bounds,
   ...(pirateNote ? { pirateNote } : {}),
   attribution: USGS_ATTRIBUTION,
+  year: USGS_YEAR,
+  archive: USGS_ARCHIVE,
 })
 
 export const HISTORIC_CHARTS: HistoricChart[] = [
@@ -77,6 +216,9 @@ export const HISTORIC_CHARTS: HistoricChart[] = [
     bounds: [-76.35, 34.95, -75.7, 35.35],
     pirateNote: 'The inlet where Blackbeard made his last stand in 1718.',
     attribution: USGS_ATTRIBUTION,
+    year: USGS_YEAR,
+    archive: USGS_ARCHIVE,
+    coastNote: 'The Outer Banks are barrier islands that storms reshape: inlets along them have opened, moved and closed within the span of these surveys.',
   },
   {
     id: 'usgs-outer-cape',
@@ -88,6 +230,9 @@ export const HISTORIC_CHARTS: HistoricChart[] = [
     bounds: [-70.15, 41.82, -69.9, 42.08],
     pirateNote: 'The bars where the pirate ship Whydah Gally broke apart in 1717.',
     attribution: USGS_ATTRIBUTION,
+    year: USGS_YEAR,
+    archive: USGS_ARCHIVE,
+    coastNote: 'The ocean bluffs of the Outer Cape erode a little every year, so older sheets draw the shoreline seaward of today’s.',
   },
   // U.S. Atlantic and Gulf coasts
   usgs('portland-casco', 'Casco Bay & Portland Head', [-70.35, 43.55, -70.1, 43.72]),
@@ -106,3 +251,6 @@ export const HISTORIC_CHARTS: HistoricChart[] = [
   usgs('whitefish-point', 'Lake Superior — Whitefish Point', [-85.1, 46.65, -84.85, 46.85]),
   usgs('mackinac', 'Straits of Mackinac', [-84.95, 45.7, -84.55, 45.92]),
 ]
+
+/** A chart as the workbench lists it: its live title and extent, and its collection. */
+export type ChartEntry = HistoricChart & { displayTitle: string; region: ChartRegion | null }
