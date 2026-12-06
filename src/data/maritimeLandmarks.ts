@@ -1,6 +1,7 @@
 import { MARITIME_ISLANDS } from './maritimeIslands'
 import { EXPANDED_MARITIME_ATLAS } from './expandedMaritimeAtlas'
 import { MARITIME_MYTHS } from './maritimeMyths'
+import { WONDERS } from './wonders'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 
 /**
@@ -15,7 +16,7 @@ import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MO
  * is not well recorded, the entry says so rather than guess.
  */
 
-export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth'
+export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | 'wonder'
 
 export type MythTradition = 'greek' | 'norse' | 'polynesian' | 'eastern' | 'phantom'
 
@@ -88,6 +89,7 @@ export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
   museum: 'Maritime museum & tall ship',
   mystery: 'Sea mystery & ghost ship',
   myth: 'Myth & sea legend',
+  wonder: 'World wonder & monument',
 }
 
 export const MARITIME_LANDMARKS: MaritimePoi[] = [
@@ -615,6 +617,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   ...MARITIME_ISLANDS,
   ...EXPANDED_MARITIME_ATLAS,
   ...MARITIME_MYTHS,
+  ...WONDERS,
 ]
 
 export const findMaritime = (id: string) => MARITIME_LANDMARKS.find((m) => m.id === id)

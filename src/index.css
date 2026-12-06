@@ -454,6 +454,9 @@ body {
 .kl-glyph-myth {
   --kl-glyph-accent: var(--kl-pin-brass);
 }
+.kl-glyph-wonder {
+  --kl-glyph-accent: #c8a252;
+}
 [data-theme='vellum'] .kl-glyph-strait {
   --kl-glyph-accent: #2f7f86;
 }

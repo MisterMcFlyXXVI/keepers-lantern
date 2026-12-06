@@ -16,6 +16,7 @@ import { TWILIGHT_BANDS, terminatorBands } from '../lib/terminator'
 import { ensureVectorBase, showVectorBase, vectorBaseReady } from '../lib/vectorBase'
 import { loadWireframe } from '../lib/wireframe'
 import { osmAt } from '../lib/osmHit'
+import { wonderAt } from '../lib/wonders'
 import { shipAt } from '../lib/vessels'
 import type { WeatherState } from '../state'
 import type { Theme } from '../App'
@@ -206,7 +207,7 @@ export function Globe(props: Props) {
 
     map.on('click', (e) => {
       // Ships are drawn on the map canvas; their own click handler opens them.
-      if (shipAt(map, e.point) || osmAt(map, e.point) || currentAt(map, e.point)) return
+      if (shipAt(map, e.point) || osmAt(map, e.point) || currentAt(map, e.point) || wonderAt(map, e.point)) return
       latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat })
     })
 

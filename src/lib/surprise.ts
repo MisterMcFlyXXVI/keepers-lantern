@@ -1,5 +1,6 @@
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { MARITIME_LANDMARKS } from '../data/maritimeLandmarks'
+import { isWonder } from '../data/wonders'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import type { Selection } from '../state'
@@ -24,7 +25,7 @@ export function surprisePick(random: () => number = Math.random, avoid?: string 
     ...LIGHTHOUSES.map((l) => ({ selection: { kind: 'lighthouse', id: l.id } as Selection, zoom: 8 })),
     ...SHIPWRECKS.map((w) => ({ selection: { kind: 'wreck', id: w.id } as Selection, zoom: 7 })),
     ...PIRATE_SITES.filter((p) => !p.path).map((p) => ({ selection: { kind: 'pirate', id: p.id } as Selection, zoom: 7 })),
-    ...MARITIME_LANDMARKS.map((m) => ({ selection: { kind: 'maritime', id: m.id } as Selection, zoom: m.category === 'observatory' ? 11 : 7 })),
+    ...MARITIME_LANDMARKS.map((m) => ({ selection: { kind: 'maritime', id: m.id } as Selection, zoom: isWonder(m) ? m.zoom : m.category === 'observatory' ? 11 : 7 })),
     ...worldLandmarks.features().map((f) => ({
       selection: { kind: 'osm', layer: 'landmark', id: f.id, lng: f.lon, lat: f.lat, name: f.name, tags: f.tags } as Selection,
       zoom: 11,

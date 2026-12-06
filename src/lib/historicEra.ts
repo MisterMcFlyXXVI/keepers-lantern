@@ -2,7 +2,8 @@ import { persistedStore } from './persisted'
 
 /**
  * The Historic Era Slider: a global "up to this year" filter for the atlas's
- * dated layers (wrecks, voyages, lighthouses, pirate history and naval battles).
+ * dated layers (wrecks, voyages, lighthouses, pirate history, naval battles and
+ * world wonders).
  * Off, every era shows.
  */
 
@@ -19,6 +20,8 @@ export const eraYear = persistedStore<number>(
 
 /** The jump ticks under the slider: each sets the year to the end of its era. */
 export const ERA_TICKS: { label: string; year: number }[] = [
+  // The slider's floor: everything dated before 1500, the ancient and lost wonders among them.
+  { label: 'Antiquity (Pre-1500)', year: ERA_MIN },
   { label: '1600s Age of Sail', year: 1699 },
   { label: '1715 Golden Age Piracy', year: 1715 },
   { label: '1805 Napoleonic Seas', year: 1805 },

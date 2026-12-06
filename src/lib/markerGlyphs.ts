@@ -21,6 +21,7 @@ export type GlyphKind =
   | 'museum'
   | 'mystery'
   | 'myth'
+  | 'wonder'
 
 const INK = 'var(--kl-maritime-ink)'
 const BRASS = 'var(--kl-pin-brass)'
@@ -144,6 +145,13 @@ const BODY: Record<GlyphKind, string> = {
   <path d="M5.6 13h12.8v3.4H5.6z" fill="${FILL}" stroke="${INK}" stroke-width="1"/>
   <path d="M5.6 13a1.7 1.7 0 0 0 0 3.4M18.4 13a1.7 1.7 0 0 1 0 3.4" fill="none" stroke="${INK}" stroke-width="1"/>
   <path d="M7.6 14.7h2.8M13.6 14.7h2.8" stroke="${INK}" stroke-width=".8" stroke-linecap="round" opacity=".6"/>`,
+  /* A classical arch framing a stepped pyramid, on a brass medallion. */
+  wonder: `
+  <circle cx="12" cy="12" r="10.9" fill="${FILL}" stroke="${ACCENT}" stroke-width="1.2"/>
+  <path d="M5.6 18.6V10.4a6.4 6.4 0 0 1 12.8 0v8.2" fill="none" stroke="${ACCENT}" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M4.6 18.6h14.8" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M12 8.6 16.4 18.6H7.6z" fill="${ACCENT}" fill-opacity=".28" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M9.4 14.4h5.2M10.6 11.6h2.8" stroke="${INK}" stroke-width=".7" opacity=".7"/>`,
 }
 
 export const GLYPH_LABEL: Record<GlyphKind, string> = {
@@ -156,6 +164,7 @@ export const GLYPH_LABEL: Record<GlyphKind, string> = {
   museum: 'Maritime museum or tall ship',
   mystery: 'Sea mystery',
   myth: 'Myth or sea legend',
+  wonder: 'World wonder or monument',
 }
 
 /** World-view beacon colour per category (the zoomed-out dot). */
@@ -172,6 +181,7 @@ export const BEACON_COLOR: Record<GlyphKind | 'lighthouse' | 'pirate' | 'pirateW
   museum: '#F0A868',
   mystery: '#C9D6E3',
   myth: '#E2BE78',
+  wonder: '#C8A252',
   stream: '#E5484D',
 }
 

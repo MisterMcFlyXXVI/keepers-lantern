@@ -8,25 +8,25 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.06.4',
+  version: '2026.12.06.5',
   date: 'December 2026',
-  title: 'The Borders & Empires Update',
+  title: 'The Wonders of the World Update',
   highlights: [
     {
-      lead: 'Historic Borders & Empires',
-      text: 'A new overlay in Explore & Layers draws the world’s kingdoms, colonies and empires in a muted atlas wash with brass-and-sepia borders, from 1500 to today, from the open historical-basemaps project.',
+      lead: 'World Wonders & Monuments',
+      text: 'A new layer in Explore & Layers adds 24 wonders: the Seven Wonders of the Ancient World, the New Seven Wonders and great landmarks, and five legendary or disputed sites, with All, Ancient & Lost and Modern & Standing pills.',
     },
     {
-      lead: 'In Step with the Era Slider',
-      text: 'Borders follow the Historic Era Slider to the nearest of 17 snapshots (1500, 1715, 1815, 1914… and modern Natural Earth), with a Borders chip right on the slider and a badge naming the year drawn.',
+      lead: 'Honest Maps of Lost Places',
+      text: 'Standing sites get a solid brass emblem, destroyed ones a dashed ring, and places no one has found, like the Hanging Gardens or Ophir, dotted and cross-hatched search zones you can tap.',
     },
     {
-      lead: 'Whose Land Was This?',
-      text: 'Hover or tap anywhere for the territory and the power it belonged to, and every reading opens with the polity it stood in that year.',
+      lead: 'Cartographic Certainty',
+      text: 'Every wonder’s reading opens with a badge that says how sure the map is of the site, and why.',
     },
     {
-      lead: 'The Slider Now Reaches the Present',
-      text: 'The Historic Era Slider runs from 1500 to today, so you can step through decolonisation and the end of the Cold War too.',
+      lead: 'Back to Antiquity',
+      text: 'The Era Slider gains an Antiquity (Pre-1500) tick, and the sky on the event date reaches back to the pyramid builders, with Thuban at the pole.',
     },
   ],
 }

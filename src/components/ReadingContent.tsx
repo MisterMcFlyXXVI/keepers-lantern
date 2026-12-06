@@ -36,6 +36,8 @@ import { islandKind } from '../utils/globalIslands'
 import { landmarkKind, landmarkSubtitle, worldLandmarks, type LandmarkKind } from '../utils/globalNauticalLandmarks'
 import { WRECK_CATEGORY, worldWrecks } from '../utils/globalShipwrecks'
 import { composeCharacter, worldLighthouses } from '../utils/globalLighthouses'
+import { isWonder } from '../data/wonders'
+import { WonderCertaintyBadge } from './WondersLayer'
 import {
   CROSSOVER_RADIUS_NM,
   findCrossovers,
@@ -427,6 +429,7 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   museum: 'The Ship & Collection',
   mystery: 'The Mystery',
   myth: 'The Myth',
+  wonder: 'The Wonder',
 }
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
 
@@ -442,11 +445,12 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
         title={m.name}
         lede={m.lede}
         emblem={m.category}
-        at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' }}
+        at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' || m.category === 'wonder' }}
       />
       {(m.category === 'island' || (m.category === 'strait' && /\bcape\b/i.test(m.name))) && (
         <LanternRoomView key={m.id} lat={m.lat} lon={m.lon} what={m.category === 'island' ? 'island' : 'cape'} />
       )}
+      {isWonder(m) && <WonderCertaintyBadge wonder={m} />}
       <div className="rounded-lg border border-hairline px-3 py-2.5">
         <span className="kl-eyebrow">{m.dateWhat}</span>
         <p className="mt-1 font-mono text-[1rem] text-ink">{m.date}</p>

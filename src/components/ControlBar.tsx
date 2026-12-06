@@ -7,6 +7,8 @@ import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
 import { MARITIME_COUNTS } from '../data/maritimeLandmarks'
 import { MARITIME_MYTHS, MYTHIC_VOYAGES, MYTH_TRADITIONS } from '../data/maritimeMyths'
 import { mythFilter, type MythFilter } from '../lib/mythFilter'
+import { inWonderFilter, WONDER_FILTERS, WONDERS } from '../data/wonders'
+import { wonderFilter } from '../lib/wonders'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { TOURS } from '../data/voyageOfTheWeek'
@@ -491,6 +493,34 @@ function TraditionPills() {
   )
 }
 
+/** The World Wonders sub-pill: all, ancient & lost, or modern & standing. */
+function WonderPills() {
+  const f = useStore(wonderFilter)
+  return (
+    <div role="radiogroup" aria-label="Which wonders" className="flex flex-wrap justify-center gap-1 rounded-2xl border border-hairline p-1" data-wonder-pills>
+      {WONDER_FILTERS.map((t) => {
+        const on = t.id === f
+        const n = WONDERS.filter((w) => inWonderFilter(w, t.id)).length
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={`${t.label} (${n})`}
+            onClick={() => wonderFilter.set(t.id)}
+            className={`kl-focus min-h-[34px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
+              on ? 'bg-[#C8A252] text-[#1A140C]' : 'text-muted hover:bg-accent-soft hover:text-ink'
+            }`}
+          >
+            {t.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /** A switch for a layer streamed from OpenStreetMap, with its loading state as the hint. */
 function OsmToggle({
   icon,
@@ -586,6 +616,7 @@ function activeLayerCount(p: AtlasControls): number {
     l.mysteries,
     l.myths,
     l.myths && l.mythVoyages,
+    l.wonders,
     Object.values(l.voyages).some(Boolean),
     l.livestreams,
     l.landmarks,
@@ -624,7 +655,7 @@ function allVoyages(on: boolean) {
 
 /** Every pin layer, on or off. */
 function allPins(on: boolean): Partial<AtlasLayerState> {
-  return { lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, myths: on, livestreams: on, landmarks: on, voyages: allVoyages(on) }
+  return { lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, myths: on, wonders: on, livestreams: on, landmarks: on, voyages: allVoyages(on) }
 }
 
 /** Switches off every scientific and planetary overlay. */
@@ -887,7 +918,7 @@ function HistoricEraSlider() {
     <div className="flex flex-col" data-era-slider>
       <Toggle
         label="Historic Era Slider"
-        hint={on ? `Showing wrecks, voyages, lights, pirates & battles up to ${year}` : 'Travel back in time: hide everything after a chosen year'}
+        hint={on ? `Showing wrecks, voyages, lights, pirates, battles & wonders up to ${year}` : 'Travel back in time: hide everything after a chosen year'}
         checked={on}
         onChange={eraOn.set}
       />
@@ -959,7 +990,7 @@ function HistoricalSection(p: AtlasControls) {
   const voyagesOn = Object.values(p.layers.voyages).filter(Boolean).length
   const all = (on: boolean) => {
     if (!on) p.setPirateMode(false)
-    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, myths: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
+    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, myths: on, wonders: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
   }
   const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
   const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
@@ -993,6 +1024,18 @@ function HistoricalSection(p: AtlasControls) {
           <div className="mb-1 flex flex-col gap-1 px-1" data-myth-controls>
             <TraditionPills />
             <Toggle icon={G.voyage} label={`Mythic Voyages (${MYTHIC_VOYAGES.length})`} hint="Odysseus’ homecoming · the Argo to Colchis · dashed" checked={p.layers.mythVoyages} onChange={(v) => set({ mythVoyages: v })} />
+          </div>
+        )}
+        <Toggle
+          icon={<MarkerGlyph kind="wonder" />}
+          label={`World Wonders & Monuments (${WONDERS.length})`}
+          hint="Giza, Petra, Machu Picchu… lost sites drawn as dotted, hatched zones"
+          checked={p.layers.wonders}
+          onChange={(v) => set({ wonders: v })}
+        />
+        {p.layers.wonders && (
+          <div className="mb-1 px-1">
+            <WonderPills />
           </div>
         )}
         <Toggle

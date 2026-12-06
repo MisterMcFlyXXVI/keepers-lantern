@@ -108,6 +108,8 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years, year: p.years[0], chapter: pirateChapter(p), name: p.name, sub: p.era }, [p.lon, p.lat])
     }
     for (const m of MARITIME_LANDMARKS) {
+      // The wonders draw their own markers and uncertainty zones (WondersLayer).
+      if (m.category === 'wonder') continue
       add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category, year: m.category === 'battle' ? (firstYear(m.date) ?? undefined) : undefined, tradition: m.myth?.tradition, name: m.name, sub: m.myth ? m.myth.figures : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` }, [m.lon, m.lat])
     }
     for (const c of LIVESTREAMS) {
