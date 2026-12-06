@@ -20,12 +20,14 @@ import { worldIslands } from '../utils/globalIslands'
 import { worldLandmarks } from '../utils/globalNauticalLandmarks'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
-import { ChevronIcon, CloseIcon, CompassDieIcon, CompassIcon, LayersIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
+import { ChevronIcon, CloseIcon, CompassDieIcon, CompassIcon, DividersIcon, LayersIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
 import { Toggle } from './Toggle'
 import { ChartWorkbench, type WorkbenchProps } from './ChartWorkbench'
 import { SunScrubber } from './SunScrubber'
 import { useStore } from '../lib/persisted'
 import { cityLights, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
+import { currentsOn } from '../lib/currents'
+import { dividers, toggleDividers } from '../lib/dividers'
 import { searchWorldSkins, skinSearch, worldSkin, type WorldSkin } from '../lib/worldSkins'
 import { VoyageDirectory } from './VoyageDirectory'
 import { TreasuresButton } from './ReaderTools'
@@ -405,6 +407,18 @@ function TimeZonesToggle() {
   return <Toggle label="Time Zones" hint="Boundaries, UTC offsets, date line · tap a zone for its clock" checked={on} onChange={timeZonesOn.set} />
 }
 
+function CurrentsToggle() {
+  const on = useStore(currentsOn)
+  return (
+    <Toggle
+      label="Trade Winds & Currents"
+      hint="Gulf Stream, Kuroshio, trades, Roaring Forties · tap a line to read it"
+      checked={on}
+      onChange={currentsOn.set}
+    />
+  )
+}
+
 function cloudText(s: CloudStatus) {
   switch (s.state) {
     case 'loading':
@@ -522,6 +536,11 @@ const G = {
   strait: glyph(<path d="M3 5c2.5 0 4 1.5 5.5 3.5M17 5c-2.5 0-4 1.5-5.5 3.5M3 15c2.5 0 4-1.5 5.5-3.5M17 15c-2.5 0-4-1.5-5.5-3.5M5.5 10h9M12.2 7.8 14.5 10l-2.3 2.2" />),
   island: glyph(<path d="M4 13.5 8.5 6l2.2 3.4 1.6-2 3.7 6.1M3 16.5c1.2-.8 2.4-.8 3.6 0s2.4.8 3.6 0 2.4-.8 3.6 0" />),
   observatory: glyph(<path d="M4.5 11.5a5.5 5.5 0 0 1 11 0zM10 6v5.5M5.5 11.5v4h9v-4M3.5 15.5h13" />),
+  cable: glyph(<path d="M3 13c1.7-2 3.3-2 5 0s3.3 2 5 0 3-2 4-.5M10.5 3.5 8 8h3l-2 4" />),
+  museum: glyph(<path d="M3.5 7.5 10 3.5l6.5 4M5 8v6M10 8v6M15 8v6M3 16.5h14" />),
+  mystery: glyph(<path d="M4.5 13.5h11l-1.8 2.8H6.3zM10 5v8.5M10 6l4 5h-4M3 18h3M8.5 18h3M14 18h3" />),
+  current: glyph(<path d="M3 7c2-2 4-2 6 0s4 2 6 0M3 12c2-2 4-2 6 0s4 2 6 0M14 10.2l2 1.8-2 1.8" />),
+  dividers: glyph(<path d="M10 3v2.5M10 5.5 5 17M10 5.5 15 17M7.2 12h5.6" />),
   voyage: glyph(<path d="M3 14c3-6 6 2 9-4s4-4 5-3" strokeDasharray="2 2" />),
   pirate: <PirateIcon />,
   landmark: glyph(<path d="M4 16V8l2-1.5L8 8v-3h4v3l2-1.5L16 8v8zM8.5 16v-3h3v3" />),
@@ -543,6 +562,9 @@ function activeLayerCount(p: AtlasControls): number {
     l.straits,
     l.observatories,
     l.islands,
+    l.cables,
+    l.museums,
+    l.mysteries,
     Object.values(l.voyages).some(Boolean),
     l.livestreams,
     l.landmarks,
@@ -553,6 +575,7 @@ function activeLayerCount(p: AtlasControls): number {
     p.pirateMode,
     p.terminator,
     timeZonesOn.get(),
+    currentsOn.get(),
     p.weather.clouds.on,
     p.weather.radar.on,
     p.weather.seamarks.on,
@@ -565,7 +588,7 @@ function activeLayerCount(p: AtlasControls): number {
 type PresetId = 'atlas' | 'pirates' | 'live' | 'clean'
 
 const PRESETS: { id: PresetId; label: string; hint: string }[] = [
-  { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, islands, observatories, voyages' },
+  { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, islands, cables, museums, mysteries' },
   { id: 'pirates', label: 'Golden Age Pirates', hint: 'Pirate filter, treasure fleet lanes, pirate wrecks' },
   { id: 'live', label: 'Live Sea & Sky', hint: 'Live sunlight, clouds, rain radar, seamarks, ships' },
   { id: 'clean', label: 'Clean Globe', hint: 'Every pin and overlay hidden' },
@@ -580,7 +603,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
   switch (id) {
     case 'atlas':
       p.setPirateMode(false)
-      p.setLayers((l) => ({ ...l, lighthouses: true, shipwrecks: true, battles: true, straits: true, observatories: true, islands: true, livestreams: true, landmarks: true, voyages: allVoyages(true) }))
+      p.setLayers((l) => ({ ...l, lighthouses: true, shipwrecks: true, battles: true, straits: true, observatories: true, islands: true, cables: true, museums: true, mysteries: true, livestreams: true, landmarks: true, voyages: allVoyages(true) }))
       break
     case 'pirates':
       p.setPirateMode(true)
@@ -606,6 +629,9 @@ function applyPreset(p: AtlasControls, id: PresetId) {
         straits: false,
         observatories: false,
         islands: false,
+        cables: false,
+        museums: false,
+        mysteries: false,
         livestreams: false,
         landmarks: false,
         wreckHeatmap: false,
@@ -664,6 +690,7 @@ function BaseGlobeSection(p: AtlasControls) {
         <h4 className="kl-eyebrow px-1 pb-1 pt-2">Weather & Sky Overlays</h4>
         <LiveSunlightControls {...p} />
         <TimeZonesToggle />
+        <CurrentsToggle />
         <OverlayRow label="Live Cloud Cover" hint="Total cloud %, current hour · Open-Meteo" setting={p.weather.clouds} onChange={set('clouds')}>
           <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
             {cloudText(p.cloudStatus)}
@@ -698,7 +725,7 @@ function HistoricalSection(p: AtlasControls) {
   const voyagesOn = Object.values(p.layers.voyages).filter(Boolean).length
   const all = (on: boolean) => {
     if (!on) p.setPirateMode(false)
-    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
+    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
   }
   const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
   const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
@@ -719,6 +746,9 @@ function HistoricalSection(p: AtlasControls) {
         <Toggle icon={G.strait} label={`Straits, Canals & Capes (${MARITIME_COUNTS.strait})`} hint="Gibraltar, Bosporus, Suez, Cape Horn…" checked={p.layers.straits} onChange={(v) => set({ straits: v })} />
         <Toggle icon={G.island} label={`Remote & Historic Islands (${MARITIME_COUNTS.island})`} hint="Tristan da Cunha, Pitcairn, South Georgia…" checked={p.layers.islands} onChange={(v) => set({ islands: v })} />
         <Toggle icon={G.observatory} label={`Maritime Observatories (${MARITIME_COUNTS.observatory})`} hint="Greenwich, Paris, San Fernando, Sydney…" checked={p.layers.observatories} onChange={(v) => set({ observatories: v })} />
+        <Toggle icon={G.cable} label={`Telegraph Cables & Wireless (${MARITIME_COUNTS.cable})`} hint="Valentia, Heart’s Content, Signal Hill · cable routes" checked={p.layers.cables} onChange={(v) => set({ cables: v })} />
+        <Toggle icon={G.museum} label={`Maritime Museums & Tall Ships (${MARITIME_COUNTS.museum})`} hint="Victory, Vasa, Cutty Sark, Constitution…" checked={p.layers.museums} onChange={(v) => set({ museums: v })} />
+        <Toggle icon={G.mystery} label={`Sea Mysteries & Ghost Ships (${MARITIME_COUNTS.mystery})`} hint="Mary Celeste, Waratah, Joyita · drift lines" checked={p.layers.mysteries} onChange={(v) => set({ mysteries: v })} />
         <Toggle
           icon={G.voyage}
           label={`Historic Voyages (${VOYAGES.length})`}
@@ -973,7 +1003,8 @@ function SurpriseButton({ onSurprise, compact }: { onSurprise: () => void; compa
 }
 
 /** Guided Voyages and the theme (and, if asked, the Pirate Era switch): the top of Explore & Layers when the bar is narrow. */
-function QuickRow({ p, voyage, pirate, theme, onDone }: { p: AtlasControls; voyage?: boolean; pirate?: boolean; theme?: boolean; onDone: () => void }) {
+function QuickRow({ p, voyage, pirate, theme, measure, onDone }: { p: AtlasControls; voyage?: boolean; pirate?: boolean; theme?: boolean; measure?: boolean; onDone: () => void }) {
+  const { active: measuring } = useStore(dividers)
   const chip =
     'kl-touch kl-focus inline-flex items-center gap-2 rounded-full border px-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors'
   return (
@@ -1006,6 +1037,24 @@ function QuickRow({ p, voyage, pirate, theme, onDone }: { p: AtlasControls; voya
         >
           <PirateIcon />
           Pirate Era
+        </button>
+      )}
+      {measure && (
+        <button
+          type="button"
+          onClick={() => {
+            dismissWelcome()
+            toggleDividers()
+            onDone()
+          }}
+          aria-pressed={measuring}
+          aria-label="Antique Brass Dividers"
+          className={`${chip} ${measuring ? 'kl-dividers-on' : 'border-[#B08A47] text-ink hover:bg-accent-soft'}`}
+        >
+          <span className="text-[#E2BF6E]">
+            <DividersIcon />
+          </span>
+          Brass Dividers
         </button>
       )}
       {theme && (
@@ -1077,9 +1126,33 @@ function VoyageButton({ p, compact }: { p: AtlasControls; compact?: boolean }) {
   )
 }
 
+/** Antique Brass Dividers: two-point great-circle measurement. */
+function DividersButton({ compact, onDone }: { compact?: boolean; onDone?: () => void }) {
+  const { active } = useStore(dividers)
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        dismissWelcome()
+        toggleDividers()
+        onDone?.()
+      }}
+      aria-pressed={active}
+      aria-label="Antique Brass Dividers"
+      title={active ? 'Antique Brass Dividers: press to put them away' : 'Antique Brass Dividers: measure a great circle'}
+      className={`kl-touch kl-focus inline-flex items-center justify-center rounded-full transition-colors ${compact ? '' : 'border'} ${
+        active ? 'kl-dividers-on' : 'border-line text-ink hover:bg-accent-soft'
+      }`}
+    >
+      <DividersIcon />
+    </button>
+  )
+}
+
 /** Explore & Layers, with a badge counting the layers and overlays switched on. */
 function ExploreButton({ p, open, onToggle, compact }: { p: AtlasControls; open: boolean; onToggle: () => void; compact?: boolean }) {
   useStore(timeZonesOn) // the badge counts the Time Zones overlay too
+  useStore(currentsOn) // and Trade Winds & Currents
   const count = activeLayerCount(p)
   return (
     <button
@@ -1118,7 +1191,7 @@ export function DesktopControlBar(props: AtlasControls) {
   const openSearch = useCallback(() => setOpen('search'), [])
   useSlashToSearch(openSearch)
   return (
-    <header className="kl-safe-top kl-safe-left absolute z-20 w-[576px] max-w-[calc(100vw-24px)] xl:w-[860px] 2xl:w-[1030px]">
+    <header className="kl-safe-top kl-safe-left absolute z-20 w-[620px] max-w-[calc(100vw-24px)] xl:w-[912px] 2xl:w-[1080px]">
       <div
         className="kl-glass flex flex-col rounded-2xl"
         style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 92 : 0) + (props.notice ? 116 : 0)}px)` }}
@@ -1139,6 +1212,7 @@ export function DesktopControlBar(props: AtlasControls) {
               }}
             />
             <SearchButton open={open === 'search'} onToggle={() => toggle('search')} />
+            <DividersButton onDone={() => setOpen('none')} />
             <TreasuresButton open={props.treasuresOpen} onToggle={props.onToggleTreasures} bordered />
             <ExploreButton p={props} open={open === 'overlays'} onToggle={() => toggle('overlays')} />
           </div>
@@ -1294,7 +1368,7 @@ export function MobileControlBar(props: AtlasControls) {
             <Presets p={props} compact />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}>
-            <QuickRow p={props} voyage theme onDone={close} />
+            <QuickRow p={props} voyage measure theme onDone={close} />
             <LayerSections
               {...props}
               onOpenRadar={() => {

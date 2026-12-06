@@ -70,6 +70,7 @@ function isSelection(v: unknown): v is Selection {
     case 'point':
       return isNum(s.lat) && isNum(s.lng)
     case 'ship':
+    case 'current':
       return typeof s.id === 'string' && isNum(s.lat) && isNum(s.lng)
     case 'waypoint':
       return typeof s.voyageId === 'string' && isNum(s.index)
@@ -131,6 +132,8 @@ export function categoryFor(s: Selection): TreasureCategory {
       return 'voyage'
     case 'stream':
       return 'stream'
+    case 'current':
+      return 'landmark'
     case 'maritime':
       return 'landmark'
     case 'ship':

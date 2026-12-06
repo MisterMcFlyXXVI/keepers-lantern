@@ -107,6 +107,8 @@ export function selectionPosition(s: Selection, vessels?: (id: string) => Vessel
       const c = LIVESTREAMS.find((x) => x.id === s.id)
       return c ? { lat: c.lat, lon: c.lon } : null
     }
+    case 'current':
+      return { lat: s.lat, lon: s.lng }
     case 'ship': {
       const v = vessels?.(s.id)
       return v ? { lat: v.lat, lon: v.lon } : { lat: s.lat, lon: s.lng }

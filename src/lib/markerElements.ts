@@ -152,7 +152,47 @@ const ISLAND_SVG = `
   <circle cx="21.5" cy="9.5" r="1.1" fill="var(--kl-pin-brass)"/>
 </svg>`
 
-const MARITIME_PIN = { island: ['Island', ISLAND_SVG], battle: ['Naval battle', BATTLE_SVG], strait: ['Strait or canal', STRAIT_SVG], observatory: ['Observatory', OBSERVATORY_SVG] } as const
+/** Telegraph cable & wireless: a roundel with a cable coil and a spark. */
+const CABLE_SVG = `
+<svg class="kl-maritime-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <circle cx="16" cy="16" r="14.2" fill="var(--kl-wreck-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.4"/>
+  <g fill="none" stroke="var(--kl-maritime-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 20c2.2-2.6 4.4-2.6 6.6 0s4.4 2.6 6.6 0 4.4-2.6 6.2-.4"/>
+    <path d="M16.5 6.5 13 13h4l-3 5.5" stroke="var(--kl-pin-brass)" stroke-width="1.7"/>
+  </g>
+</svg>`
+
+/** Maritime museum & tall ship: a portico over a three-masted hull. */
+const MUSEUM_SVG = `
+<svg class="kl-maritime-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M16 1.8 29.5 9.5v19.7h-27V9.5z" fill="var(--kl-wreck-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.4" stroke-linejoin="round"/>
+  <g fill="none" stroke="var(--kl-maritime-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 8.5v12M16 7v13.5M22 8.5v12"/>
+    <path d="M7.5 20.5h17l-2.2 4h-12.6z"/>
+    <path d="M10 11.5h4M16 10.5h4.5M22 11.5h2.5" opacity=".8"/>
+  </g>
+</svg>`
+
+/** Sea mystery & ghost ship: a pale hull fading into mist in a dashed ring. */
+const MYSTERY_SVG = `
+<svg class="kl-maritime-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <circle cx="16" cy="16" r="14.2" fill="var(--kl-wreck-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.4" stroke-dasharray="3 2.2"/>
+  <g fill="none" stroke="var(--kl-maritime-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 19.5h14l-2.4 3.5h-9.2z"/>
+    <path d="M16 8v11.5M16 9.5l5 6.5h-5M16 11l-4.5 5.5H16" opacity=".75"/>
+    <path d="M6.5 25.5h4M14 25.5h4M21.5 25.5h4" opacity=".55"/>
+  </g>
+</svg>`
+
+const MARITIME_PIN = {
+  island: ['Island', ISLAND_SVG],
+  battle: ['Naval battle', BATTLE_SVG],
+  strait: ['Strait or canal', STRAIT_SVG],
+  observatory: ['Observatory', OBSERVATORY_SVG],
+  cable: ['Telegraph cable or wireless station', CABLE_SVG],
+  museum: ['Maritime museum or tall ship', MUSEUM_SVG],
+  mystery: ['Sea mystery', MYSTERY_SVG],
+} as const
 
 /** The pin artwork, for the brass emblem at the head of a reading. */
 export function emblemSvg(kind: 'lighthouse' | 'wreck' | 'pirate' | keyof typeof MARITIME_PIN): string {

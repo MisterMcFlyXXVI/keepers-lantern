@@ -1031,3 +1031,43 @@ html[style*='--kl-sheet-drag: 1'] .kl-compass {
     display: none;
   }
 }
+
+/* Antique Brass Dividers */
+.kl-dividers-active,
+.kl-dividers-active .maplibregl-canvas {
+  cursor: crosshair;
+}
+.kl-brass-panel {
+  border: 1px solid rgba(200, 162, 82, 0.55);
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+}
+.kl-divider-point {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid #e2bf6e;
+  background: radial-gradient(circle at 35% 30%, #3a2c14, #0b131e 70%);
+  color: #e2bf6e;
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  box-shadow: 0 0 0 3px rgba(226, 191, 110, 0.18), 0 2px 4px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.kl-divider-key {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid #c8a252;
+  color: #c8a252;
+  font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.kl-dividers-on {
+  border-color: #c8a252 !important;
+  background: rgba(200, 162, 82, 0.16);
+  color: #e2bf6e;
+}

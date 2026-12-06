@@ -6,6 +6,8 @@ import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
 import { SightlineLayer } from './components/SightlineLayer'
 import { OsmLayers } from './components/OsmLayers'
+import { OceanCurrentsLayer } from './components/OceanCurrentsLayer'
+import { currentsOn } from './lib/currents'
 import { VesselRadarDrawer } from './components/VesselRadarDrawer'
 import { FollowPill } from './components/FollowPill'
 import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
@@ -39,6 +41,10 @@ import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
 import { vesselStore } from './lib/vessels'
 import { selectionPosition } from './utils/crossovers'
+import { describeSelection } from './utils/describe'
+import { dividers, placeDividerPoint } from './lib/dividers'
+import { mapHandle } from './lib/mapHandle'
+import { BrassDividersTool } from './components/BrassDividersTool'
 import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
@@ -100,6 +106,7 @@ export default function App() {
   }, [])
 
   const [map, setMap] = useState<MLMap | null>(null)
+  useEffect(() => mapHandle.set(map), [map])
   const [layers, setLayers] = useState<AtlasLayerState>(() => ({
     lighthouses: true,
     shipwrecks: true,
@@ -114,6 +121,9 @@ export default function App() {
     straits: true,
     observatories: true,
     islands: true,
+    cables: true,
+    museums: true,
+    mysteries: true,
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
   const [pirateMode, setPirateModeRaw] = useState(false)
@@ -246,6 +256,14 @@ export default function App() {
    */
   const select = useCallback(
     (s: Selection, fly = false, zoom?: number, sheet?: SheetSnap): PaddingOptions => {
+      // With the Brass Dividers out, a tap on the globe or a pin sets a point instead of opening a reading.
+      if (dividers.get().active) {
+        const at = selectionPosition(s, vesselStore.get)
+        if (at) placeDividerPoint({ lat: at.lat, lon: at.lon, label: s.kind === 'point' || s.kind === 'current' ? undefined : describeSelection(s).title })
+        return cameraPadding(isDesktop, drawerOpenRef.current, snapRef.current)
+      }
+      // A current found by search or a crossover brings its overlay with it.
+      if (s.kind === 'current') currentsOn.set(true)
       setSelection(s)
       setView('reading')
       setDrawerOpen(true)
@@ -271,6 +289,20 @@ export default function App() {
     },
     [map, isDesktop],
   )
+
+  // On phones, taking out the Brass Dividers lowers the sheet to peek so the globe is free to tap.
+  useEffect(
+    () =>
+      dividers.subscribe(() => {
+        if (!dividers.get().active || isDesktop || snapRef.current === 'peek') return
+        snapRef.current = 'peek'
+        setSnap('peek')
+      }),
+    [isDesktop],
+  )
+
+  const currentsShown = useStore(currentsOn)
+  const selectCurrent = useCallback((id: string, lng: number, lat: number) => void select({ kind: 'current', id, lng, lat }), [select])
 
   // A Historic World Chart skin and a regional chart are never on the globe together: one plaque at a time.
   const skin = useStore(worldSkin)
@@ -673,7 +705,16 @@ export default function App() {
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
+          <OceanCurrentsLayer map={map} on={currentsShown} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <SightlineLayer map={map} />
+          <BrassDividersTool
+            map={map}
+            style={
+              isDesktop
+                ? { right: drawerOpen ? 468 : 20, top: 'calc(env(safe-area-inset-top, 0px) + 84px)', width: 340 }
+                : { left: 12, right: 12, top: 'calc(env(safe-area-inset-top, 0px) + 66px)', maxHeight: 'calc(100dvh - var(--kl-sheet-h, 116px) - var(--kl-ded-h, 0px) - 90px)' }
+            }
+          />
           {skin && <WorldSkinLayer key={skin.id} map={map} skin={skin} onFail={onSkinFail} />}
           <ChartLayer
             map={map}
