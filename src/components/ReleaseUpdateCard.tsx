@@ -1,25 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CURRENT_RELEASE } from '../data/releaseNotes'
+import { markReleaseSeen, seenRelease } from '../lib/releaseState'
 import { welcomed } from '../lib/welcome'
 
-const SEEN_KEY = 'kl_seen_release_v1'
 const CLOSE_MS = 220
-
-function readSeen(): string | null {
-  try {
-    return localStorage.getItem(SEEN_KEY)
-  } catch {
-    return null
-  }
-}
-
-function markSeen() {
-  try {
-    localStorage.setItem(SEEN_KEY, CURRENT_RELEASE.version)
-  } catch {
-    // Private mode: the card shows again next visit, which is harmless.
-  }
-}
 
 /**
  * Whether to show the card on this visit, decided once at load. A brand-new
@@ -28,9 +12,9 @@ function markSeen() {
  * already set aside) sees it when the saved version differs.
  */
 function shouldShow(): boolean {
-  if (readSeen() === CURRENT_RELEASE.version) return false
+  if (seenRelease.get() === CURRENT_RELEASE.version) return false
   if (!welcomed.get()) {
-    markSeen()
+    markReleaseSeen()
     return false
   }
   return true
@@ -46,7 +30,7 @@ export function ReleaseUpdateCard() {
   const close = useCallback(() => {
     if (closingRef.current) return
     closingRef.current = true
-    markSeen()
+    markReleaseSeen()
     setClosing(true)
     window.setTimeout(() => setOpen(false), CLOSE_MS)
   }, [])

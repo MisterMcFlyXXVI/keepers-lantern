@@ -1,3 +1,4 @@
+import { InstallAppButton } from './InstallAppGuide'
 import { AtlasKey, MarkerGlyph } from './AtlasMarkers'
 import { moonArcOn, nightSkyOn } from '../lib/skyOverlays'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
@@ -1271,6 +1272,7 @@ export function DesktopControlBar(props: AtlasControls) {
                 props.onLaunchTour(id)
               }}
             />
+            <InstallAppButton />
           </div>
         )}
       </div>
@@ -1409,6 +1411,7 @@ export function MobileControlBar(props: AtlasControls) {
                 props.flyToChart(id)
               }}
             />
+            <InstallAppButton />
           </div>
         </div>
       )}
