@@ -456,6 +456,54 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    id: 'ancient-crossroads',
+    title: 'Ancient Wonders & Biblical Crossroads',
+    subtitle: 'From the pyramid builders to the towers of Babylon',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'The pyramid and the pole star',
+        narration:
+          'Begin at Giza, where Khufu’s pyramid has stood for some 4,500 years, the last of the Seven Wonders still standing. Its sides were set to the cardinal points by watching the stars, and in the sky of its builders the pole star was Thuban, in Draco. The sky in the reading is shown for the traditional year of its completion.',
+        selection: { kind: 'maritime', id: 'great-pyramid' },
+        zoom: 13,
+        historicalSky: true,
+      },
+      {
+        chapter: 'II',
+        title: 'Light and learning at Alexandria',
+        narration:
+          'On the Nile’s western edge, the Ptolemies built two wonders of a different kind: the Pharos, the first great lighthouse, and the Royal Library beside the palaces. The lighthouse fell to earthquakes; its stones lie on the harbour floor and in the walls of Fort Qaitbay. Nothing of the library has been found.',
+        selection: { kind: 'maritime', id: 'pharos-alexandria' },
+        zoom: 12,
+      },
+      {
+        chapter: 'III',
+        title: 'The mountain of the Law',
+        narration:
+          'Across the Gulf of Suez rises Jabal Musa, the traditional Mount Sinai. The globe draws it and two rival candidates as dotted, hatched zones, because the text never fixes the mountain on a map. Read the callout to see why each was proposed.',
+        selection: { kind: 'maritime', id: 'mount-sinai' },
+        zoom: 7,
+      },
+      {
+        chapter: 'IV',
+        title: 'Cedar and stone in Jerusalem',
+        narration:
+          'In Jerusalem, Solomon’s Temple was built with cedar and craftsmen from Hiram of Tyre, and burned by the Babylonians in 586 BC. It has never been excavated: the Temple Mount and the Ophel ridge below it are drawn as two zones of uncertainty.',
+        selection: { kind: 'maritime', id: 'solomons-temple' },
+        zoom: 15,
+      },
+      {
+        chapter: 'V',
+        title: 'The tower of Babylon',
+        narration:
+          'End at Babylon, the city that destroyed the Temple. Nebuchadnezzar II finished Etemenanki, the great ziggurat many scholars see behind the Tower of Babel, and the Hanging Gardens were said to rise nearby. The ziggurat’s foundations are known; the gardens have never been found.',
+        selection: { kind: 'maritime', id: 'etemenanki' },
+        zoom: 14,
+      },
+    ],
+  },
   ...TOURS_MORE,
 ]
 

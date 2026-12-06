@@ -1,7 +1,7 @@
 import { MARITIME_ISLANDS } from './maritimeIslands'
 import { EXPANDED_MARITIME_ATLAS } from './expandedMaritimeAtlas'
 import { MARITIME_MYTHS } from './maritimeMyths'
-import { WONDERS } from './wonders'
+import { WONDERS, type WonderCategory } from './wonders'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 
 /**
@@ -16,7 +16,7 @@ import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MO
  * is not well recorded, the entry says so rather than guess.
  */
 
-export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | 'wonder'
+export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | WonderCategory
 
 export type MythTradition = 'greek' | 'norse' | 'polynesian' | 'eastern' | 'phantom'
 
@@ -89,7 +89,10 @@ export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
   museum: 'Maritime museum & tall ship',
   mystery: 'Sea mystery & ghost ship',
   myth: 'Myth & sea legend',
-  wonder: 'World wonder & monument',
+  'ancient-wonder': 'Ancient wonder of the world',
+  'modern-wonder': 'New wonder & landmark',
+  'lost-legend': 'Legendary & disputed site',
+  'biblical-speculated': 'Speculated biblical site',
 }
 
 export const MARITIME_LANDMARKS: MaritimePoi[] = [

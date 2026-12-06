@@ -1,17 +1,16 @@
 import { InstallAppButton } from './InstallAppGuide'
 import { AtlasKey, MarkerGlyph } from './AtlasMarkers'
+import { ToursDirectory } from './ToursDirectory'
+import { ATLAS_GROUPS, CATALOG, EXPLORE_TABS, groupCount, groupEntries, PIN_LAYER_KEYS, subEntries, type CatalogEntry, type CatalogIcon, type ExploreTab } from '../data/catalogRegistry'
+import type { GlyphKind } from '../lib/markerGlyphs'
 import { moonArcOn, nightSkyOn } from '../lib/skyOverlays'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
 import { MARITIME_COUNTS } from '../data/maritimeLandmarks'
-import { MARITIME_MYTHS, MYTHIC_VOYAGES, MYTH_TRADITIONS } from '../data/maritimeMyths'
+import { MARITIME_MYTHS, MYTH_TRADITIONS } from '../data/maritimeMyths'
 import { mythFilter, type MythFilter } from '../lib/mythFilter'
 import { inWonderFilter, WONDER_FILTERS, WONDERS } from '../data/wonders'
 import { wonderFilter } from '../lib/wonders'
-import { PIRATE_SITES } from '../data/pirates'
-import { SHIPWRECKS } from '../data/shipwrecks'
-import { TOURS } from '../data/voyageOfTheWeek'
 import { VOYAGES } from '../data/voyages'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from '../lib/basemaps'
 import { PIRATE_ERAS, type AtlasLayerState, type OverlaySetting, type PirateEra, type WeatherState } from '../state'
@@ -24,7 +23,6 @@ import type { OverpassLoader } from '../lib/overpass'
 import { worldLighthouses } from '../utils/globalLighthouses'
 import { worldWrecks } from '../utils/globalShipwrecks'
 import { worldIslands } from '../utils/globalIslands'
-import { COASTAL_LANDMARKS } from '../data/coastalLandmarks'
 import { worldLandmarks } from '../utils/globalNauticalLandmarks'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
@@ -32,7 +30,7 @@ import { ChevronIcon, CloseIcon, CompassDieIcon, CompassIcon, DividersIcon, Laye
 import { Toggle } from './Toggle'
 import { ChartWorkbench, type WorkbenchProps } from './ChartWorkbench'
 import { SunScrubber } from './SunScrubber'
-import { useStore } from '../lib/persisted'
+import { persistedStore, useStore } from '../lib/persisted'
 import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { currentsOn } from '../lib/currents'
 import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsStatus, sstOverlay, sstStatus, sstUnit, type FeedStatus } from '../lib/scienceOverlays'
@@ -40,7 +38,6 @@ import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraO
 import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel } from '../lib/historicBorders'
 import { dividers, toggleDividers } from '../lib/dividers'
 import { worldSkin, type WorldSkin } from '../lib/worldSkins'
-import { VoyageDirectory } from './VoyageDirectory'
 import { VintageSkinGallery } from './VintageSkinGallery'
 import { VINTAGE_SKINS } from '../data/vintageGlobeSkins'
 import { TreasuresButton } from './ReaderTools'
@@ -143,30 +140,6 @@ function PirateToggle({ pirateMode, setPirateMode, compact }: Pick<AtlasControls
         <span className="hidden whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.14em] xl:inline">Pirate Era</span>
       )}
     </button>
-  )
-}
-
-function Section({ title, letter, count, defaultOpen = false, children }: { title: string; letter?: string; count?: string; defaultOpen?: boolean; children: ReactNode }) {
-  const [open, setOpen] = useState(defaultOpen)
-  return (
-    <section className="border-t border-hairline first:border-t-0">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="kl-touch kl-focus flex min-h-[52px] w-full items-center justify-between gap-3 px-1 text-left"
-      >
-        <span className="flex min-w-0 items-baseline gap-2">
-          {letter && <span className="font-mono text-[0.7rem] text-accent">{letter}.</span>}
-          <span className="font-display text-[1.15rem] font-semibold leading-tight text-ink">{title}</span>
-          {count && <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-faint">{count}</span>}
-        </span>
-        <span className={`text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
-          <ChevronIcon />
-        </span>
-      </button>
-      {open && <div className="pb-3">{children}</div>}
-    </section>
   )
 }
 
@@ -601,50 +574,33 @@ const G = {
 
 /* ------------------------------------------------------------ presets */
 
-/** How many layers and overlays are switched on: the badge on Explore & Layers. */
-function activeLayerCount(p: AtlasControls): number {
-  const l = p.layers
-  const flags = [
-    l.lighthouses,
-    l.shipwrecks,
-    l.battles,
-    l.straits,
-    l.observatories,
-    l.islands,
-    l.cables,
-    l.museums,
-    l.mysteries,
-    l.myths,
-    l.myths && l.mythVoyages,
-    l.wonders,
-    Object.values(l.voyages).some(Boolean),
-    l.livestreams,
-    l.landmarks,
-    l.wreckHeatmap,
-    l.osmLighthouses,
-    l.osmWrecks,
-    l.osmIslands,
-    p.pirateMode,
-    p.terminator,
-    timeZonesOn.get(),
-    currentsOn.get(),
-    sstOverlay.get().on,
-    eraOn.get(),
+/** The live and planetary overlays switched on (Live Sea & Sky), radar aside. */
+function scienceCount(p: AtlasControls): number {
+  return [
     p.weather.clouds.on,
     p.weather.radar.on,
+    currentsOn.get(),
+    sstOverlay.get().on,
+    p.terminator,
+    timeZonesOn.get(),
     p.weather.seamarks.on,
-    p.shipsOn,
-    !!p.chartId,
-  ]
-  return flags.filter(Boolean).length
+    moonArcOn.get(),
+    nightSkyOn.get(),
+  ].filter(Boolean).length
 }
 
-type PresetId = 'atlas' | 'sail' | 'live' | 'clean'
+/** How many layers and overlays are switched on: the badge on Explore & Layers. */
+function activeLayerCount(p: AtlasControls): number {
+  return tabCount(p, 'atlas') + tabCount(p, 'live') + tabCount(p, 'time')
+}
 
-/** Atlas Scene Presets: four moods for the globe, one tap each. */
+type PresetId = 'atlas' | 'sail' | 'ancient' | 'live' | 'clean'
+
+/** Quick Presets: five moods for the globe, one tap each. */
 const PRESETS: { id: PresetId; label: string; hint: string }[] = [
   { id: 'atlas', label: 'Full Atlas', hint: 'Every curated historical layer · All Eras' },
   { id: 'sail', label: 'Age of Sail', hint: '1500–1750 · voyages, pirate lore, treasure fleets, period wrecks' },
+  { id: 'ancient', label: 'Ancient & Biblical', hint: 'Before 1500 · wonders, biblical sites, battles & myths' },
   { id: 'live', label: 'Live Weather & Ocean', hint: 'Clouds, radar, ocean currents, seamarks' },
   { id: 'clean', label: 'Clean Globe', hint: 'No pins, no overlays: the bare globe' },
 ]
@@ -653,9 +609,9 @@ function allVoyages(on: boolean) {
   return Object.fromEntries(VOYAGES.map((v) => [v.id, on]))
 }
 
-/** Every pin layer, on or off. */
+/** Every pin layer, on or off (the registry's pin layers, and every voyage). */
 function allPins(on: boolean): Partial<AtlasLayerState> {
-  return { lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, myths: on, wonders: on, livestreams: on, landmarks: on, voyages: allVoyages(on) }
+  return { ...Object.fromEntries(PIN_LAYER_KEYS.map((k) => [k, on])), voyages: allVoyages(on) }
 }
 
 /** Switches off every scientific and planetary overlay. */
@@ -685,6 +641,14 @@ function applyPreset(p: AtlasControls, id: PresetId) {
       p.setPirateMode(true)
       p.setPirateEra('all')
       p.setLayers((l) => ({ ...l, shipwrecks: true, lighthouses: true, battles: true, voyages: allVoyages(true) }))
+      break
+    case 'ancient':
+      // Antiquity: the wonders, the biblical sites and the ancient Mediterranean, before 1500.
+      eraYear.set(1499)
+      eraOn.set(true)
+      p.setPirateMode(false)
+      wonderFilter.set('ancient-lost')
+      p.setLayers((l) => ({ ...l, ...allPins(false), wonders: true, biblical: true, battles: true, straits: true, myths: true, islands: true }))
       break
     case 'live':
       p.setWeather((w) => ({ ...w, clouds: { ...w.clouds, on: true }, radar: { ...w.radar, on: true }, seamarks: { ...w.seamarks, on: true } }))
@@ -727,7 +691,7 @@ function Presets({ p }: { p: AtlasControls }) {
               setLast(x.id)
             }}
             aria-describedby={`kl-preset-${x.id}`}
-            className={`kl-focus flex min-h-[44px] w-[8.6rem] shrink-0 snap-start flex-col justify-center rounded-xl border px-2.5 py-1 text-left transition-colors ${
+            className={`kl-focus flex min-h-[44px] w-[7.6rem] shrink-0 snap-start flex-col justify-center rounded-xl border px-2.5 py-1 text-left transition-colors ${
               last === x.id ? 'border-accent bg-accent-soft' : 'border-hairline hover:border-line hover:bg-accent-soft'
             }`}
           >
@@ -746,15 +710,6 @@ function Presets({ p }: { p: AtlasControls }) {
 }
 
 /* ------------------------------------------------------------ sections A–D */
-
-/** A. Base Globe & Atmosphere */
-function BaseGlobeSection(p: AtlasControls) {
-  return (
-    <Section title="Base Globe & Vintage Skins" letter="A" count={`${BASE_MAPS.length} globes`}>
-      <ImageryPicker {...p} />
-    </Section>
-  )
-}
 
 /** A small status line under a live overlay. */
 function FeedLine({ s, off }: { s: FeedStatus; off?: string }) {
@@ -804,8 +759,8 @@ function SstLegend() {
   )
 }
 
-/** B. Live Scientific Overlays: clouds, radar, currents and sea temperature, each with its own opacity. */
-function ScientificSection(p: AtlasControls) {
+/** Live Sea & Sky: clouds, radar, currents and sea temperature, each with its own opacity. */
+function ScientificPanel(p: AtlasControls) {
   const set = (key: keyof WeatherState) => (v: OverlaySetting) => p.setWeather((w) => ({ ...w, [key]: v }))
   const currents = { on: useStore(currentsOn), opacity: useStore(currentsOpacity) }
   const live = useStore(liveCurrentsOn)
@@ -818,7 +773,6 @@ function ScientificSection(p: AtlasControls) {
   const active = [p.weather.clouds.on, p.weather.radar.on, currents.on, sst.on, p.terminator, zones, p.weather.seamarks.on, moon, night].filter(Boolean).length
   const clear = () => clearScience(p)
   return (
-    <Section title="Live Scientific & Environmental Overlays" letter="B" count={active ? `${active} active` : '9 overlays'}>
       <div className="flex flex-col" data-science-overlays data-active={active}>
         {active > 0 && (
           <button
@@ -879,7 +833,6 @@ function ScientificSection(p: AtlasControls) {
         <TimeZonesToggle />
         <SkyOverlayToggles />
       </div>
-    </Section>
   )
 }
 
@@ -995,99 +948,6 @@ function HistoricBordersToggle() {
   return <Toggle icon={<span aria-hidden="true">⚑</span>} label="Historic Borders & Empires" hint={hint} checked={on} onChange={bordersOn.set} />
 }
 
-/** C. Historical & Nautical Layers */
-function HistoricalSection(p: AtlasControls) {
-  const [showVoyages, setShowVoyages] = useState(false)
-  const [showCams, setShowCams] = useState(false)
-  const set = (patch: Partial<AtlasLayerState>) => p.setLayers((l) => ({ ...l, ...patch }))
-  const voyagesOn = Object.values(p.layers.voyages).filter(Boolean).length
-  const all = (on: boolean) => {
-    if (!on) p.setPirateMode(false)
-    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, myths: on, wonders: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
-  }
-  const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
-  const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
-  return (
-    <Section title="Historical & Nautical Layers" letter="C" defaultOpen>
-      <div className="mb-1 flex gap-1.5 px-1">
-        <button type="button" className={small} onClick={() => all(true)}>
-          Show All
-        </button>
-        <button type="button" className={small} onClick={() => all(false)}>
-          Hide All
-        </button>
-      </div>
-      <div className="px-1">
-        <AtlasKey />
-      </div>
-      <HistoricEraSlider />
-      <HistoricBordersToggle />
-      <div className="flex flex-col">
-        <Toggle icon={<MarkerGlyph kind="lighthouse" />} label={`Featured Lighthouses (${LIGHTHOUSES.length})`} hint="Brass lights flashing at their true cadence" checked={p.layers.lighthouses} onChange={(v) => set({ lighthouses: v })} />
-        <Toggle icon={<MarkerGlyph kind="wreck" />} label={`Featured Shipwrecks (${SHIPWRECKS.length})`} hint="Iconic wrecks, with vessel tables" checked={p.layers.shipwrecks} onChange={(v) => set({ shipwrecks: v })} />
-        <Toggle icon={<MarkerGlyph kind="battle" />} label={`Naval Battles (${MARITIME_COUNTS.battle})`} hint="Salamis and Actium to the Philippine Sea · sky on the day" checked={p.layers.battles} onChange={(v) => set({ battles: v })} />
-        <Toggle icon={<MarkerGlyph kind="strait" />} label={`Straits, Canals & Capes (${MARITIME_COUNTS.strait})`} hint="Gibraltar, Bosporus, Suez, Cape Horn…" checked={p.layers.straits} onChange={(v) => set({ straits: v })} />
-        <Toggle icon={<MarkerGlyph kind="island" />} label={`Remote & Historic Islands (${MARITIME_COUNTS.island})`} hint="Tristan da Cunha, Pitcairn, South Georgia…" checked={p.layers.islands} onChange={(v) => set({ islands: v })} />
-        <Toggle icon={<MarkerGlyph kind="observatory" />} label={`Maritime Observatories (${MARITIME_COUNTS.observatory})`} hint="Greenwich, Paris, San Fernando, Sydney…" checked={p.layers.observatories} onChange={(v) => set({ observatories: v })} />
-        <Toggle icon={<MarkerGlyph kind="cable" />} label={`Telegraph Cables & Wireless (${MARITIME_COUNTS.cable})`} hint="Valentia, Heart’s Content, Signal Hill · cable routes" checked={p.layers.cables} onChange={(v) => set({ cables: v })} />
-        <Toggle icon={<MarkerGlyph kind="museum" />} label={`Maritime Museums & Tall Ships (${MARITIME_COUNTS.museum})`} hint="Victory, Vasa, Cutty Sark, Constitution…" checked={p.layers.museums} onChange={(v) => set({ museums: v })} />
-        <Toggle icon={<MarkerGlyph kind="mystery" />} label={`Sea Mysteries & Ghost Ships (${MARITIME_COUNTS.mystery})`} hint="Mary Celeste, Waratah, Joyita · drift lines" checked={p.layers.mysteries} onChange={(v) => set({ mysteries: v })} />
-        <Toggle icon={<MarkerGlyph kind="myth" />} label={`Myths & Sea Legends (${MARITIME_COUNTS.myth})`} hint="Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman" checked={p.layers.myths} onChange={(v) => set({ myths: v })} />
-        {p.layers.myths && (
-          <div className="mb-1 flex flex-col gap-1 px-1" data-myth-controls>
-            <TraditionPills />
-            <Toggle icon={G.voyage} label={`Mythic Voyages (${MYTHIC_VOYAGES.length})`} hint="Odysseus’ homecoming · the Argo to Colchis · dashed" checked={p.layers.mythVoyages} onChange={(v) => set({ mythVoyages: v })} />
-          </div>
-        )}
-        <Toggle
-          icon={<MarkerGlyph kind="wonder" />}
-          label={`World Wonders & Monuments (${WONDERS.length})`}
-          hint="Giza, Petra, Machu Picchu… lost sites drawn as dotted, hatched zones"
-          checked={p.layers.wonders}
-          onChange={(v) => set({ wonders: v })}
-        />
-        {p.layers.wonders && (
-          <div className="mb-1 px-1">
-            <WonderPills />
-          </div>
-        )}
-        <Toggle
-          icon={G.voyage}
-          label={`Historic Voyages (${VOYAGES.length})`}
-          hint={`${voyagesOn} shown · numbered, dated stops`}
-          checked={voyagesOn > 0}
-          onChange={(v) => set({ voyages: allVoyages(v) })}
-        />
-        <button type="button" aria-expanded={showVoyages} onClick={() => setShowVoyages((o) => !o)} className={disclose}>
-          Choose voyages <span className={`transition-transform ${showVoyages ? 'rotate-180' : ''}`}><ChevronIcon /></span>
-        </button>
-        {showVoyages && <VoyageList p={p} />}
-        <Toggle icon={G.pirate} label={`Pirate Lore & Routes (${PIRATE_SITES.length})`} hint="Havens, battles, treasure lanes · pirate wrecks" checked={p.pirateMode} onChange={p.setPirateMode} />
-        {p.pirateMode && (
-          <div className="mb-1 px-1">
-            <EraPills era={p.pirateEra} setEra={p.setPirateEra} inline />
-          </div>
-        )}
-        <OsmToggle
-          icon={G.landmark}
-          label="Coastal Landmarks & Forts"
-          what="forts, harbours, locks & reefs"
-          loader={worldLandmarks}
-          bundled={COASTAL_LANDMARKS.length}
-          checked={p.layers.landmarks}
-          onChange={(v) => set({ landmarks: v })}
-        />
-        <Toggle icon={G.stream} label={`Livestreams (${LIVESTREAMS.length})`} hint="Harbour, lighthouse & shipboard cameras" checked={p.layers.livestreams} onChange={(v) => set({ livestreams: v })} />
-        <button type="button" aria-expanded={showCams} onClick={() => setShowCams((o) => !o)} className={disclose}>
-          Open a camera <span className={`transition-transform ${showCams ? 'rotate-180' : ''}`}><ChevronIcon /></span>
-        </button>
-        {showCams && <CameraList p={p} />}
-        <Toggle icon={G.heat} label="Seafloor Graveyard Heatmap" hint="Outer Banks, Goodwin Sands, Cape Horn…" checked={p.layers.wreckHeatmap} onChange={(v) => set({ wreckHeatmap: v })} />
-      </div>
-    </Section>
-  )
-}
-
 function VoyageList({ p }: { p: AtlasControls }) {
   const setVoyage = (id: string, on: boolean) => p.setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: on } }))
   return (
@@ -1156,74 +1016,317 @@ function CameraList({ p }: { p: AtlasControls }) {
   )
 }
 
-/** C. Deep-Zoom Live Feeds */
-function DeepZoomSection(p: AtlasControls) {
-  const set = (patch: Partial<AtlasLayerState>) => p.setLayers((l) => ({ ...l, ...patch }))
+function ChartsPanel(p: AtlasControls) {
   return (
-    <Section title="Deep-Zoom Live Feeds" letter="D">
-      <div className="flex flex-col">
-        <OsmToggle icon={G.osm} label="All World Lighthouses (OSM)" what="lights" loader={worldLighthouses} checked={p.layers.osmLighthouses} onChange={(v) => set({ osmLighthouses: v })} />
-        <OsmToggle
-          icon={G.osm}
-          label="All Charted Shipwrecks (OSM)"
-          what={p.layers.osmWrecksNamedOnly ? 'named wrecks' : 'wrecks'}
-          loader={worldWrecks}
-          checked={p.layers.osmWrecks}
-          onChange={(v) => set({ osmWrecks: v })}
-        />
-        {p.layers.osmWrecks && (
-          <div className="pl-9">
-            <Toggle label="Named Only" hint="Hides unnamed charted obstructions" checked={p.layers.osmWrecksNamedOnly} onChange={(v) => set({ osmWrecksNamedOnly: v })} />
-          </div>
-        )}
-        <OsmToggle icon={G.osm} label="Islands & Capes (OSM)" what="islands & capes" loader={worldIslands} checked={p.layers.osmIslands} onChange={(v) => set({ osmIslands: v })} />
-        <Toggle icon={G.radar} label="Live Vessel Radar" hint="Real AIS only: OpenWaters worldwide from zoom 3.5, Digitraffic for the Baltic" checked={p.shipsOn} onChange={p.setShipsOn} />
-        {p.shipsOn && (
-          <p className="whitespace-pre-line pl-11 font-mono text-[0.68rem] leading-relaxed text-faint" aria-live="polite">
-            <span className="text-ink">{feedBadge(p.shipStatus)}</span>
-            {'\n'}
-            {shipText(p.shipStatus)}
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={p.onOpenRadar}
-          className="kl-focus ml-11 mt-1 min-h-[44px] self-start rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
-        >
-          Radar Console · search &amp; follow ships
-        </button>
-      </div>
-    </Section>
-  )
-}
-
-
-/** Every chart, A to E, and the voyage directory (F): the content of Explore & Layers. */
-function LayerSections(p: AtlasControls) {
-  return (
-    <div className="flex flex-col gap-1">
-      <BaseGlobeSection {...p} />
-      <ScientificSection {...p} />
-      <HistoricalSection {...p} />
-      <DeepZoomSection {...p} />
-      <ChartsSection {...p} />
-      <Section title="Voyages & Tours Directory" letter="F" count={`${VOYAGES.length} voyages · ${TOURS.length} tours`}>
-        <VoyageDirectory onLaunchVoyage={p.onShowVoyage} onLaunchTour={p.onLaunchTour} activeTourId={p.activeTourId} />
-      </Section>
-    </div>
-  )
-}
-
-function ChartsSection(p: AtlasControls) {
-  return (
-    <Section title="Time-Travel Antique Charts" letter="E" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'} · 6 collections`}>
+    <>
       {p.charts.length === 0 && (
         <p className="mb-2 rounded-lg border border-hairline px-3 py-2 font-serif text-[0.92rem] italic text-muted">
           The chart room’s archives can’t be reached just now. The old charts will return when they can be read again.
         </p>
       )}
       <ChartWorkbench {...p} />
-    </Section>
+    </>
+  )
+}
+
+/* ------------------------------------------------------------ the four tabs */
+
+const exploreTab = persistedStore<ExploreTab>('kl.exploreTab', 'atlas', (v): v is ExploreTab => typeof v === 'string' && EXPLORE_TABS.some((t) => t.id === v))
+
+const GLYPH_ICONS: CatalogIcon[] = ['wreck', 'battle', 'strait', 'island', 'observatory', 'cable', 'museum', 'mystery', 'myth', 'wonder', 'sacred']
+
+/** A registry icon as artwork: an engraved map glyph, or one of the drawer's line icons. */
+function iconFor(icon: CatalogIcon): ReactNode {
+  if (icon === 'lighthouse') return <MarkerGlyph kind="lighthouse" />
+  if (GLYPH_ICONS.includes(icon)) return <MarkerGlyph kind={icon as GlyphKind} />
+  return G[icon as keyof typeof G]
+}
+
+const LOADERS: Record<NonNullable<CatalogEntry['osm']>, OverpassLoader> = {
+  lighthouses: worldLighthouses,
+  wrecks: worldWrecks,
+  islands: worldIslands,
+  landmarks: worldLandmarks,
+}
+
+function entryOn(p: AtlasControls, e: CatalogEntry): boolean {
+  if (e.control === 'voyages') return Object.values(p.layers.voyages).some(Boolean)
+  if (e.control === 'pirate') return p.pirateMode
+  return !!(e.layerKey && p.layers[e.layerKey])
+}
+
+function setEntry(p: AtlasControls, e: CatalogEntry, on: boolean) {
+  if (e.control === 'voyages') p.setLayers((l) => ({ ...l, voyages: allVoyages(on) }))
+  else if (e.control === 'pirate') p.setPirateMode(on)
+  else if (e.layerKey) p.setLayers((l) => ({ ...l, [e.layerKey!]: on }))
+}
+
+const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
+
+/** One registry layer: its switch, its sub-options while on, and any filter or list it carries. */
+function CatalogRow({ p, e }: { p: AtlasControls; e: CatalogEntry }) {
+  const [more, setMore] = useState(false)
+  const on = entryOn(p, e)
+  const label = e.count !== undefined && e.control !== 'osm' ? `${e.label} (${e.count})` : e.label
+  const hint = e.control === 'voyages' ? `${Object.values(p.layers.voyages).filter(Boolean).length} shown · ${e.hint.toLowerCase()}` : e.hint
+  return (
+    <div className="flex flex-col" data-catalog-entry={e.id}>
+      {e.control === 'osm' ? (
+        <OsmToggle icon={iconFor(e.icon)} label={label} what={e.hint} loader={LOADERS[e.osm!]} bundled={e.bundled} checked={on} onChange={(v) => setEntry(p, e, v)} />
+      ) : (
+        <Toggle icon={iconFor(e.icon)} label={label} hint={hint} checked={on} onChange={(v) => setEntry(p, e, v)} />
+      )}
+      {on &&
+        subEntries(e.id).map((sub) => (
+          <div key={sub.id} className="pl-9">
+            <Toggle label={sub.count !== undefined ? `${sub.label} (${sub.count})` : sub.label} hint={sub.hint} checked={entryOn(p, sub)} onChange={(v) => setEntry(p, sub, v)} />
+          </div>
+        ))}
+      {on && e.id === 'wonders' && (
+        <div className="mb-1 px-1">
+          <WonderPills />
+        </div>
+      )}
+      {on && e.id === 'myths' && (
+        <div className="mb-1 px-1">
+          <TraditionPills />
+        </div>
+      )}
+      {on && e.control === 'pirate' && (
+        <div className="mb-1 px-1">
+          <EraPills era={p.pirateEra} setEra={p.setPirateEra} inline />
+        </div>
+      )}
+      {(e.control === 'voyages' || e.id === 'livestreams') && (
+        <>
+          <button type="button" aria-expanded={more} onClick={() => setMore((o) => !o)} className={disclose}>
+            {e.control === 'voyages' ? 'Choose voyages' : 'Open a camera'}{' '}
+            <span className={`transition-transform ${more ? 'rotate-180' : ''}`}>
+              <ChevronIcon />
+            </span>
+          </button>
+          {more && (e.control === 'voyages' ? <VoyageList p={p} /> : <CameraList p={p} />)}
+        </>
+      )}
+    </div>
+  )
+}
+
+/** An Atlas card: a domain's layers under one accordion, with a master switch and item count. */
+function AtlasCard({ p, group, defaultOpen }: { p: AtlasControls; group: (typeof ATLAS_GROUPS)[number]; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(!!defaultOpen)
+  const entries = groupEntries(group.id)
+  const active = entries.filter((e) => entryOn(p, e)).length
+  const allOn = active > 0
+  const count = groupCount(group.id)
+  const setAll = (v: boolean) => {
+    for (const e of entries) {
+      if (e.control === 'osm' && v) continue // streamed layers stay a choice of their own
+      setEntry(p, e, v)
+    }
+  }
+  return (
+    <section className="rounded-xl border border-hairline" data-atlas-card={group.id}>
+      <div className="flex items-center gap-1 pr-1.5">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="kl-touch kl-focus flex min-h-[56px] min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 text-left"
+        >
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-hairline text-accent">
+            {iconFor(group.icon)}
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="font-display text-[1.05rem] font-semibold leading-tight text-ink">{group.label}</span>
+            <span className="truncate font-mono text-[0.6rem] uppercase tracking-[0.1em] text-faint">
+              {count} items · {active}/{entries.length} on
+            </span>
+          </span>
+          <span className={`ml-auto text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
+            <ChevronIcon />
+          </span>
+        </button>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={allOn}
+          aria-label={`${allOn ? 'Hide' : 'Show'} all ${group.label}`}
+          title={`${allOn ? 'Hide' : 'Show'} all ${group.label}`}
+          onClick={() => setAll(!allOn)}
+          className="kl-touch kl-focus inline-flex min-h-[48px] items-center justify-center px-1"
+        >
+          <span aria-hidden="true" className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${allOn ? 'border-accent bg-accent' : 'border-line'}`}>
+            <span className={`absolute h-4 w-4 rounded-full transition-transform ${allOn ? 'translate-x-[22px] bg-on-accent' : 'translate-x-[3px] bg-muted'}`} />
+          </span>
+        </button>
+      </div>
+      {open && (
+        <div className="flex flex-col border-t border-hairline px-1.5 pb-2 pt-1">
+          <p className="px-1 pb-1 font-serif text-[0.85rem] italic text-muted">{group.hint}</p>
+          {entries.map((e) => (
+            <CatalogRow key={e.id} p={p} e={e} />
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** Tab 1, Atlas: the curated layers, in four cards. */
+function AtlasTab(p: AtlasControls) {
+  const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
+  const all = (on: boolean) => {
+    if (!on) p.setPirateMode(false)
+    p.setLayers((l) => ({ ...l, ...allPins(on) }))
+  }
+  return (
+    <div className="flex flex-col gap-2" data-explore-panel="atlas">
+      <div className="flex flex-wrap items-center gap-1.5 px-1">
+        <button type="button" className={small} onClick={() => all(true)}>
+          Show All
+        </button>
+        <button type="button" className={small} onClick={() => all(false)}>
+          Hide All
+        </button>
+      </div>
+      <div className="px-1">
+        <AtlasKey />
+      </div>
+      {ATLAS_GROUPS.map((g, i) => (
+        <AtlasCard key={g.id} p={p} group={g} defaultOpen={i === 0} />
+      ))}
+    </div>
+  )
+}
+
+/** Tab 2, Live Sea & Sky: every live and planetary overlay, and the vessel radar. */
+function LiveTab(p: AtlasControls) {
+  return (
+    <div className="flex flex-col" data-explore-panel="live">
+      <ScientificPanel {...p} />
+      <h4 className="kl-eyebrow px-1 pb-1 pt-2">Shipping</h4>
+      <Toggle icon={G.radar} label="Live Vessel Radar" hint="Real AIS only: OpenWaters worldwide from zoom 3.5, Digitraffic for the Baltic" checked={p.shipsOn} onChange={p.setShipsOn} />
+      {p.shipsOn && (
+        <p className="whitespace-pre-line pl-11 font-mono text-[0.68rem] leading-relaxed text-faint" aria-live="polite">
+          <span className="text-ink">{feedBadge(p.shipStatus)}</span>
+          {'\n'}
+          {shipText(p.shipStatus)}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={p.onOpenRadar}
+        className="kl-focus ml-11 mt-1 min-h-[44px] self-start rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+      >
+        Radar Console · search &amp; follow ships
+      </button>
+    </div>
+  )
+}
+
+/** Tab 3, Time & Maps: base globes, the Era Slider, borders and antique charts. */
+function TimeTab(p: AtlasControls) {
+  return (
+    <div className="flex flex-col gap-1" data-explore-panel="time">
+      <h4 className="kl-eyebrow px-1 pb-1 pt-1">Base Globe Skins</h4>
+      <ImageryPicker {...p} />
+      <h4 className="kl-eyebrow px-1 pb-1 pt-3">Time Travel</h4>
+      <HistoricEraSlider />
+      <HistoricBordersToggle />
+      <h4 className="kl-eyebrow px-1 pb-1 pt-3">Time-Travel Antique Charts · {p.charts.length} {p.charts.length === 1 ? 'chart' : 'charts'}</h4>
+      <ChartsPanel {...p} />
+    </div>
+  )
+}
+
+/** How many things are on in a tab: the badge on its button. */
+function tabCount(p: AtlasControls, tab: ExploreTab): number {
+  switch (tab) {
+    case 'atlas':
+      return CATALOG.filter((e) => e.tab === 'atlas' && !e.subOf && entryOn(p, e)).length
+    case 'live':
+      return scienceCount(p) + (p.shipsOn ? 1 : 0)
+    case 'time':
+      return [eraOn.get(), bordersOn.get(), !!p.chartId].filter(Boolean).length
+    case 'tours':
+      return (p.activeTourId ? 1 : 0) + (p.voyageActive ? 1 : 0)
+  }
+}
+
+/** The sticky segmented header: four tabs with icons, short labels and active counts. */
+function ExploreTabBar({ p, sticky }: { p: AtlasControls; sticky?: boolean }) {
+  const tab = useStore(exploreTab)
+  useStore(eraOn)
+  useStore(bordersOn)
+  useStore(timeZonesOn)
+  useStore(currentsOn)
+  useStore(sstOverlay)
+  const move = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!d) return
+    e.preventDefault()
+    const next = EXPLORE_TABS[(i + d + EXPLORE_TABS.length) % EXPLORE_TABS.length]
+    exploreTab.set(next.id)
+    document.getElementById(`kl-tab-${next.id}`)?.focus()
+  }
+  return (
+    <div
+      role="tablist"
+      aria-label="Explore & Layers"
+      className={`grid grid-cols-4 gap-1 rounded-2xl border border-hairline bg-[var(--kl-panel-solid)] p-1 ${sticky ? 'sticky top-0 z-10' : ''}`}
+      data-explore-tabs
+    >
+      {EXPLORE_TABS.map((t, i) => {
+        const on = tab === t.id
+        const n = tabCount(p, t.id)
+        return (
+          <button
+            key={t.id}
+            id={`kl-tab-${t.id}`}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            aria-controls="kl-explore-tabpanel"
+            tabIndex={on ? 0 : -1}
+            title={t.label}
+            onClick={() => exploreTab.set(t.id)}
+            onKeyDown={(e) => move(e, i)}
+            className={`kl-focus relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors ${
+              on ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-accent-soft hover:text-ink'
+            }`}
+          >
+            <span aria-hidden="true">{iconFor(t.icon)}</span>
+            <span className="max-w-full truncate font-mono text-[0.56rem] uppercase tracking-[0.08em]">{t.short}</span>
+            {n > 0 && (
+              <span
+                aria-label={`${n} active`}
+                className="absolute right-1 top-1 grid h-[16px] min-w-[16px] place-items-center rounded-full bg-accent px-1 font-mono text-[0.52rem] font-medium text-on-accent"
+              >
+                {n}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** The open tab's content. */
+function ExploreTabPanel(p: AtlasControls) {
+  const tab = useStore(exploreTab)
+  return (
+    <div id="kl-explore-tabpanel" role="tabpanel" aria-labelledby={`kl-tab-${tab}`} className="pt-2">
+      {tab === 'atlas' && <AtlasTab {...p} />}
+      {tab === 'live' && <LiveTab {...p} />}
+      {tab === 'time' && <TimeTab {...p} />}
+      {tab === 'tours' && (
+        <div data-explore-panel="tours">
+          <ToursDirectory onLaunchVoyage={p.onShowVoyage} onLaunchTour={p.onLaunchTour} activeTourId={p.activeTourId} />
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -1546,10 +1649,13 @@ export function DesktopControlBar(props: AtlasControls) {
               <QuickRow p={props} theme onDone={() => setOpen('none')} />
             </div>
             <div className="pb-1 pt-2.5">
-              <div className="kl-eyebrow mb-1.5 px-1">Atlas Scene Presets</div>
+              <div className="kl-eyebrow mb-1.5 px-1">Quick Presets</div>
               <Presets p={props} />
             </div>
-            <LayerSections
+            <div className="sticky top-0 z-10 -mx-3 bg-[var(--kl-panel-solid)] px-3 pb-1 pt-1">
+              <ExploreTabBar p={props} />
+            </div>
+            <ExploreTabPanel
               {...props}
               onOpenRadar={() => {
                 setOpen('none')
@@ -1671,12 +1777,15 @@ export function MobileControlBar(props: AtlasControls) {
                 <CloseIcon />
               </button>
             </div>
-            <div className="kl-eyebrow mb-1.5 mt-1">Atlas Scene Presets</div>
+            <div className="kl-eyebrow mb-1.5 mt-1">Quick Presets</div>
             <Presets p={props} />
+            <div className="mt-2">
+              <ExploreTabBar p={props} />
+            </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}>
             <QuickRow p={props} voyage measure theme onDone={close} />
-            <LayerSections
+            <ExploreTabPanel
               {...props}
               onOpenRadar={() => {
                 close()

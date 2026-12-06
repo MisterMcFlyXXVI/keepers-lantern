@@ -8,25 +8,25 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.06.5',
+  version: '2026.12.06.6',
   date: 'December 2026',
-  title: 'The Wonders of the World Update',
+  title: 'The Sacred Sites & Four Tabs Update',
   highlights: [
     {
-      lead: 'World Wonders & Monuments',
-      text: 'A new layer in Explore & Layers adds 24 wonders: the Seven Wonders of the Ancient World, the New Seven Wonders and great landmarks, and five legendary or disputed sites, with All, Ancient & Lost and Modern & Standing pills.',
+      lead: 'Explore & Layers, in Four Tabs',
+      text: 'Atlas, Live Sea & Sky, Time & Maps and Tours, each with a count of what is on. The Atlas tab gathers the curated layers into four cards with a master switch each.',
     },
     {
-      lead: 'Honest Maps of Lost Places',
-      text: 'Standing sites get a solid brass emblem, destroyed ones a dashed ring, and places no one has found, like the Hanging Gardens or Ophir, dotted and cross-hatched search zones you can tap.',
+      lead: 'Speculated Biblical Sites',
+      text: 'Seven sites from Sinai and Solomon’s Temple to Ararat, Babel and the Red Sea crossing, each candidate drawn as its own dotted, hatched zone, with a reading callout on the text and the evidence.',
     },
     {
-      lead: 'Cartographic Certainty',
-      text: 'Every wonder’s reading opens with a badge that says how sure the map is of the site, and why.',
+      lead: 'Tours, Searchable',
+      text: 'Every guided tour and historic voyage in one list you can search and filter (Maritime, Pirates, Ancient & Biblical, Polar), with a new tour: Ancient Wonders & Biblical Crossroads.',
     },
     {
-      lead: 'Back to Antiquity',
-      text: 'The Era Slider gains an Antiquity (Pre-1500) tick, and the sky on the event date reaches back to the pyramid builders, with Thuban at the pole.',
+      lead: 'Ancient & Biblical Preset',
+      text: 'One tap sets the Era Slider before 1500 and shows the wonders, sacred sites, ancient battles and myths.',
     },
   ],
 }

@@ -1,0 +1,163 @@
+import type { AtlasLayerState } from '../state'
+import { COASTAL_LANDMARKS } from './coastalLandmarks'
+import { LIGHTHOUSES } from './lighthouses'
+import { LIVESTREAMS } from './livestreams'
+import { MARITIME_COUNTS } from './maritimeLandmarks'
+import { MYTHIC_VOYAGES } from './maritimeMyths'
+import { PIRATE_SITES } from './pirates'
+import { SHIPWRECKS } from './shipwrecks'
+import { TOURS } from './voyageOfTheWeek'
+import { VOYAGES } from './voyages'
+import { WONDERS } from './wonders'
+
+/**
+ * The catalog registry: one entry per layer the Explore & Layers drawer offers,
+ * with the tab and group it lives in, its label, icon, item count and whether it
+ * starts switched on. The drawer's Atlas tab, the app's starting layer state, the
+ * Show / Hide All buttons, the presets and the active-layer badges all read from
+ * here, so a new dataset needs one entry (and, if it brings its own map layer, a
+ * layer component) rather than toggles hand-written across several files.
+ */
+
+/** The four tabs of Explore & Layers. */
+export type ExploreTab = 'atlas' | 'live' | 'time' | 'tours'
+
+export const EXPLORE_TABS: { id: ExploreTab; label: string; short: string; icon: CatalogIcon }[] = [
+  { id: 'atlas', label: 'Atlas: curated layers & filters', short: 'Atlas', icon: 'landmark' },
+  { id: 'live', label: 'Live Sea & Sky: scientific overlays', short: 'Live Sea & Sky', icon: 'current' },
+  { id: 'time', label: 'Time & Maps: base maps, borders & charts', short: 'Time & Maps', icon: 'meridian' },
+  { id: 'tours', label: 'Tours: guided journeys & voyages', short: 'Tours', icon: 'voyage' },
+]
+
+/** The accordion cards of the Atlas tab. */
+export type AtlasGroup = 'maritime' | 'voyages' | 'wonders' | 'astro'
+
+export const ATLAS_GROUPS: { id: AtlasGroup; label: string; hint: string; icon: CatalogIcon }[] = [
+  { id: 'maritime', label: 'Maritime & Beacons', hint: 'Lights, wrecks, straits, battles & coastal forts', icon: 'light' },
+  { id: 'voyages', label: 'Voyages & Pirates', hint: 'Historic voyages, pirate lore & sea legends', icon: 'voyage' },
+  { id: 'wonders', label: 'Wonders & Sacred Sites', hint: 'Wonders of the world, biblical sites, islands & capes', icon: 'wonder' },
+  { id: 'astro', label: 'Astronomy & Cams', hint: 'Observatories & meridians, harbour livestreams', icon: 'observatory' },
+]
+
+/**
+ * The icon a layer is drawn with: an engraved map glyph (lib/markerGlyphs) or one
+ * of the drawer's line icons. The drawer maps the name to the artwork.
+ */
+export type CatalogIcon =
+  | 'lighthouse'
+  | 'wreck'
+  | 'battle'
+  | 'strait'
+  | 'island'
+  | 'observatory'
+  | 'cable'
+  | 'museum'
+  | 'mystery'
+  | 'myth'
+  | 'wonder'
+  | 'sacred'
+  | 'light'
+  | 'voyage'
+  | 'pirate'
+  | 'landmark'
+  | 'stream'
+  | 'heat'
+  | 'osm'
+  | 'current'
+  | 'meridian'
+
+/** How the drawer draws the layer's control. */
+export type CatalogControl =
+  /** A plain switch on `layerKey`. */
+  | 'toggle'
+  /** A switch on `layerKey` whose hint follows an OpenStreetMap loader (`osm`). */
+  | 'osm'
+  /** Every historic voyage at once, with a list to choose from. */
+  | 'voyages'
+  /** Pirate Lore & Routes: the app's pirate mode, with the era pills. */
+  | 'pirate'
+
+/** The AtlasLayerState switches that are plain booleans. */
+export type BooleanLayerKey = { [K in keyof AtlasLayerState]: AtlasLayerState[K] extends boolean ? K : never }[keyof AtlasLayerState]
+
+export interface CatalogEntry {
+  id: string
+  tab: ExploreTab
+  group: AtlasGroup
+  label: string
+  hint: string
+  icon: CatalogIcon
+  /** Curated items in the layer (OpenStreetMap layers stream theirs, so have none). */
+  count?: number
+  defaultVisible: boolean
+  control: CatalogControl
+  /** The switch in AtlasLayerState, for 'toggle' and 'osm'. */
+  layerKey?: BooleanLayerKey
+  /** The OpenStreetMap loader behind an 'osm' layer. */
+  osm?: 'lighthouses' | 'wrecks' | 'islands' | 'landmarks'
+  /** Bundled items an 'osm' layer draws before anything is fetched. */
+  bundled?: number
+  /** A sub-option shown under another entry while that one is on. Not counted, and not set by Show All. */
+  subOf?: string
+  /** Pin layers are switched together by Show / Hide All and the presets. */
+  pin?: boolean
+}
+
+const wonders = WONDERS.filter((w) => w.category !== 'biblical-speculated').length
+const biblical = WONDERS.length - wonders
+
+export const CATALOG: CatalogEntry[] = [
+  // --- 1. Maritime & Beacons --------------------------------------------------------
+  { id: 'lighthouses', tab: 'atlas', group: 'maritime', label: 'Featured Lighthouses', hint: 'Brass lights flashing at their true cadence', icon: 'lighthouse', count: LIGHTHOUSES.length, defaultVisible: true, control: 'toggle', layerKey: 'lighthouses', pin: true },
+  { id: 'shipwrecks', tab: 'atlas', group: 'maritime', label: 'Featured Shipwrecks', hint: 'Iconic wrecks, with vessel tables', icon: 'wreck', count: SHIPWRECKS.length, defaultVisible: true, control: 'toggle', layerKey: 'shipwrecks', pin: true },
+  { id: 'straits', tab: 'atlas', group: 'maritime', label: 'Historic Straits & Canals', hint: 'Gibraltar, Bosporus, Suez, Cape Horn…', icon: 'strait', count: MARITIME_COUNTS.strait, defaultVisible: true, control: 'toggle', layerKey: 'straits', pin: true },
+  { id: 'landmarks', tab: 'atlas', group: 'maritime', label: 'Coastal Forts & Harbors', hint: 'forts, harbours, locks & reefs', icon: 'landmark', count: COASTAL_LANDMARKS.length, defaultVisible: true, control: 'osm', layerKey: 'landmarks', osm: 'landmarks', bundled: COASTAL_LANDMARKS.length, pin: true },
+  { id: 'osmLighthouses', tab: 'atlas', group: 'maritime', label: 'World Lighthouses (OSM)', hint: 'lights', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmLighthouses', osm: 'lighthouses' },
+  { id: 'osmWrecks', tab: 'atlas', group: 'maritime', label: 'Charted Wrecks (OSM)', hint: 'wrecks', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmWrecks', osm: 'wrecks' },
+  { id: 'osmWrecksNamedOnly', tab: 'atlas', group: 'maritime', label: 'Named Only', hint: 'Hides unnamed charted obstructions', icon: 'osm', defaultVisible: true, control: 'toggle', layerKey: 'osmWrecksNamedOnly', subOf: 'osmWrecks' },
+  { id: 'battles', tab: 'atlas', group: 'maritime', label: 'Naval Battles', hint: 'Salamis and Actium to the Philippine Sea · sky on the day', icon: 'battle', count: MARITIME_COUNTS.battle, defaultVisible: true, control: 'toggle', layerKey: 'battles', pin: true },
+  { id: 'cables', tab: 'atlas', group: 'maritime', label: 'Telegraph Cables & Wireless', hint: 'Valentia, Heart’s Content, Signal Hill · cable routes', icon: 'cable', count: MARITIME_COUNTS.cable, defaultVisible: true, control: 'toggle', layerKey: 'cables', pin: true },
+  { id: 'museums', tab: 'atlas', group: 'maritime', label: 'Maritime Museums & Tall Ships', hint: 'Victory, Vasa, Cutty Sark, Constitution…', icon: 'museum', count: MARITIME_COUNTS.museum, defaultVisible: true, control: 'toggle', layerKey: 'museums', pin: true },
+  { id: 'mysteries', tab: 'atlas', group: 'maritime', label: 'Sea Mysteries & Ghost Ships', hint: 'Mary Celeste, Waratah, Joyita · drift lines', icon: 'mystery', count: MARITIME_COUNTS.mystery, defaultVisible: true, control: 'toggle', layerKey: 'mysteries', pin: true },
+  { id: 'wreckHeatmap', tab: 'atlas', group: 'maritime', label: 'Seafloor Graveyard Heatmap', hint: 'Outer Banks, Goodwin Sands, Cape Horn…', icon: 'heat', defaultVisible: false, control: 'toggle', layerKey: 'wreckHeatmap' },
+
+  // --- 2. Voyages & Pirates ---------------------------------------------------------
+  { id: 'voyages', tab: 'atlas', group: 'voyages', label: 'Historic Voyages', hint: 'Numbered, dated stops', icon: 'voyage', count: VOYAGES.length, defaultVisible: true, control: 'voyages', pin: true },
+  { id: 'pirates', tab: 'atlas', group: 'voyages', label: 'Pirate Lore & Treasure Routes', hint: 'Havens, battles, treasure lanes · pirate wrecks', icon: 'pirate', count: PIRATE_SITES.length, defaultVisible: false, control: 'pirate' },
+  { id: 'myths', tab: 'atlas', group: 'voyages', label: 'Myths & Sea Legends', hint: 'Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman', icon: 'myth', count: MARITIME_COUNTS.myth, defaultVisible: true, control: 'toggle', layerKey: 'myths', pin: true },
+  { id: 'mythVoyages', tab: 'atlas', group: 'voyages', label: 'Mythic Voyages', hint: 'Odysseus’ homecoming · the Argo to Colchis · dashed', icon: 'voyage', count: MYTHIC_VOYAGES.length, defaultVisible: false, control: 'toggle', layerKey: 'mythVoyages', subOf: 'myths' },
+
+  // --- 3. Wonders & Sacred Sites ----------------------------------------------------
+  { id: 'wonders', tab: 'atlas', group: 'wonders', label: 'Seven Wonders & Modern Landmarks', hint: 'Giza, Petra, Machu Picchu… lost sites in dotted, hatched zones', icon: 'wonder', count: wonders, defaultVisible: true, control: 'toggle', layerKey: 'wonders', pin: true },
+  { id: 'biblical', tab: 'atlas', group: 'wonders', label: 'Speculated Biblical & Ancient Sites', hint: 'Sinai, Solomon’s Temple, Ararat, Babel… candidate zones', icon: 'sacred', count: biblical, defaultVisible: true, control: 'toggle', layerKey: 'biblical', pin: true },
+  { id: 'islands', tab: 'atlas', group: 'wonders', label: 'Remote Islands & Capes', hint: 'Tristan da Cunha, Pitcairn, South Georgia…', icon: 'island', count: MARITIME_COUNTS.island, defaultVisible: true, control: 'toggle', layerKey: 'islands', pin: true },
+  { id: 'osmIslands', tab: 'atlas', group: 'wonders', label: 'Islands & Capes (OSM)', hint: 'islands & capes', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmIslands', osm: 'islands' },
+
+  // --- 4. Astronomy & Cams ----------------------------------------------------------
+  { id: 'observatories', tab: 'atlas', group: 'astro', label: 'Maritime Observatories & Meridians', hint: 'Greenwich, Paris, San Fernando, Sydney…', icon: 'observatory', count: MARITIME_COUNTS.observatory, defaultVisible: true, control: 'toggle', layerKey: 'observatories', pin: true },
+  { id: 'livestreams', tab: 'atlas', group: 'astro', label: 'Harbor & Expedition Livestreams', hint: 'Harbour, lighthouse & shipboard cameras', icon: 'stream', count: LIVESTREAMS.length, defaultVisible: true, control: 'toggle', layerKey: 'livestreams', pin: true },
+]
+
+export const catalogEntry = (id: string) => CATALOG.find((e) => e.id === id)
+
+/** The entries of one Atlas card, sub-options left out. */
+export const groupEntries = (g: AtlasGroup) => CATALOG.filter((e) => e.group === g && !e.subOf)
+
+/** The sub-options shown under an entry. */
+export const subEntries = (id: string) => CATALOG.filter((e) => e.subOf === id)
+
+/** The items a card holds (OpenStreetMap layers add theirs as they stream). */
+export const groupCount = (g: AtlasGroup) => groupEntries(g).reduce((n, e) => n + (e.count ?? 0), 0)
+
+/** The starting value of every boolean layer switch. */
+export function defaultLayerSwitches(): Pick<AtlasLayerState, BooleanLayerKey> {
+  const out = {} as Pick<AtlasLayerState, BooleanLayerKey>
+  for (const e of CATALOG) if (e.layerKey) out[e.layerKey] = e.defaultVisible
+  return out
+}
+
+/** The pin layers switched by Show / Hide All and the presets. */
+export const PIN_LAYER_KEYS: BooleanLayerKey[] = CATALOG.filter((e) => e.pin && e.layerKey).map((e) => e.layerKey!)
+
+/** Guided Tours and Historic Voyages, for the Tours tab's counts. */
+export const JOURNEY_COUNT = { tours: TOURS.length, voyages: VOYAGES.length }

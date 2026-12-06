@@ -42,14 +42,19 @@ const HATCH = 'wonders-hatch'
 
 /* ------------------------------------------------------------ artwork */
 
-type Shape = 'pyramid' | 'arch'
-const shapeOf = (w: Wonder): Shape => (w.group === 'ancient' ? 'pyramid' : 'arch')
+type Shape = 'pyramid' | 'arch' | 'tablets'
+const SHAPES: Shape[] = ['pyramid', 'arch', 'tablets']
+const shapeOf = (w: Wonder): Shape => (w.category === 'ancient-wonder' ? 'pyramid' : w.category === 'biblical-speculated' ? 'tablets' : 'arch')
 const iconId = (c: WonderCertainty, s: Shape) => `wonders-${c}-${s}`
 
 /** The emblem on a 32-unit grid: filled for a standing site, outline for a lost one. */
 function emblem(shape: Shape, solid: boolean) {
   const fill = solid ? BRASS : 'none'
   const ink = solid ? GROUND : BRASS
+  if (shape === 'tablets')
+    return `<path d="M8.4 23.2V12.4a3.6 3.6 0 0 1 7.2 0v10.8zM16.4 23.2V12.4a3.6 3.6 0 0 1 7.2 0v10.8z" fill="${fill}" stroke="${BRASS}" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M10.2 14.6h3.6M10.2 17.4h3.6M10.2 20.2h3.6M18.2 14.6h3.6M18.2 17.4h3.6M18.2 20.2h3.6" stroke="${ink}" stroke-width=".9" opacity=".8"/>
+      <path d="M6.4 24h19.2" stroke="${BRASS}" stroke-width="1.4" stroke-linecap="round"/>`
   if (shape === 'pyramid')
     return `<path d="M16 8.2 24.6 22.6H7.4z" fill="${fill}" stroke="${BRASS}" stroke-width="1.5" stroke-linejoin="round"/>
       <path d="M11.2 16.4h9.6M13.6 12.3h4.8M9 20.5h14" stroke="${ink}" stroke-width=".9" opacity=".8"/>
@@ -78,7 +83,7 @@ async function addIcons(map: MLMap) {
   const certainties: WonderCertainty[] = ['exact', 'destroyed-known', 'estimated-zone']
   await Promise.all(
     certainties.flatMap((c) =>
-      (['pyramid', 'arch'] as Shape[]).map(async (s) => {
+      SHAPES.map(async (s) => {
         const id = iconId(c, s)
         if (map.hasImage(id)) return
         const img = new Image(64, 64)
@@ -205,7 +210,7 @@ function pins(): GeoJSON.FeatureCollection {
     type: 'FeatureCollection',
     features: WONDERS.map((w, i) => ({
       type: 'Feature' as const,
-      properties: { id: w.id, icon: iconId(w.certainty, shapeOf(w)), name: nameId(w), rank: w.group === 'ancient' ? i : 100 + i },
+      properties: { id: w.id, icon: iconId(w.certainty, shapeOf(w)), name: nameId(w), rank: w.category === 'ancient-wonder' ? i : 100 + i },
       geometry: { type: 'Point' as const, coordinates: [w.lon, w.lat] },
     })),
   }
@@ -215,12 +220,15 @@ function pins(): GeoJSON.FeatureCollection {
 
 interface Props {
   map: MLMap
+  /** World Wonders & Monuments: the ancient, modern and lost wonders, under the sub-pill. */
   on: boolean
+  /** Speculated Biblical & Ancient Sites. */
+  biblicalOn: boolean
   selection: Selection | null
   onSelect: (s: Selection) => void
 }
 
-export function WondersLayer({ map, on, selection, onSelect }: Props) {
+export function WondersLayer({ map, on, biblicalOn, selection, onSelect }: Props) {
   const filter = useStore(wonderFilter)
   const era = useStore(eraOn)
   const year = useStore(eraYear)
@@ -337,7 +345,8 @@ export function WondersLayer({ map, on, selection, onSelect }: Props) {
   // ---- what shows: the switch, the sub-pill, the Era Slider, and what is open -----
   useEffect(() => {
     apply.current = () => {
-      const ids = WONDERS.filter((w) => w.id === selectedId || (on && inWonderFilter(w, filter) && inEra(w.built, era, year))).map((w) => w.id)
+      const shown = (w: Wonder) => (w.category === 'biblical-speculated' ? biblicalOn : on && inWonderFilter(w, filter)) && inEra(w.built, era, year)
+      const ids = WONDERS.filter((w) => w.id === selectedId || shown(w)).map((w) => w.id)
       const show: FilterSpecification = ['in', ['get', 'id'], ['literal', ids]]
       for (const id of ALL_LAYERS) {
         if (!map.getLayer(id)) continue
@@ -347,7 +356,7 @@ export function WondersLayer({ map, on, selection, onSelect }: Props) {
       }
     }
     apply.current()
-  }, [map, on, filter, era, year, selectedId])
+  }, [map, on, biblicalOn, filter, era, year, selectedId])
 
   // ---- a tap on a marker or inside a zone opens the reading ------------------------
   useEffect(() => {
@@ -429,6 +438,50 @@ export function WonderCertaintyBadge({ wonder }: { wonder: Wonder }) {
           ))}
         </ul>
       )}
+    </section>
+  )
+}
+
+/** The Speculated Biblical & Textual Site callout: the text, each candidate, and why several zones are drawn. */
+export function BiblicalSiteCallout({ wonder }: { wonder: Wonder }) {
+  const zones = wonder.uncertaintyPolygons ?? []
+  const why =
+    zones.length > 1
+      ? `The text does not fix one place, and scholars and traditions read it differently, so the globe draws ${zones.length} dotted, hatched zones, one for each serious candidate, rather than a single pin.`
+      : zones.length === 1
+        ? 'The text gives no surveyable position, so the globe draws one dotted, hatched zone where the tradition sets it, rather than a pin.'
+        : 'Here the ground itself is excavated and certain; the open question is how the site relates to the text.'
+  return (
+    <section aria-label="Speculated Biblical & Textual Site" data-biblical-callout className="flex flex-col gap-2.5 rounded-lg border px-3.5 py-3" style={{ borderColor: `${BRASS}80`, background: 'rgba(200, 162, 82, 0.07)' }}>
+      <div className="flex flex-wrap gap-1.5">
+        <span className="rounded-full border px-2.5 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-accent" style={{ borderColor: BRASS }}>
+          Speculated Biblical Site
+        </span>
+        <span className="rounded-full border border-line px-2.5 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-muted">Archaeological &amp; Textual Tradition</span>
+      </div>
+      <h3 className="font-display text-[1.15rem] font-semibold leading-tight text-ink">Speculated Biblical &amp; Textual Site</h3>
+      {wonder.tradition && (
+        <>
+          <p className="font-mono text-[0.68rem] text-faint">Text: {wonder.tradition.source}</p>
+          <p className="font-serif text-[0.98rem] leading-snug text-ink">{wonder.tradition.summary}</p>
+        </>
+      )}
+      {zones.length > 0 && (
+        <ol className="flex flex-col gap-2">
+          {zones.map((z, i) => (
+            <li key={z.label} className="flex gap-2.5 rounded-md border border-hairline px-2.5 py-2">
+              <span aria-hidden="true" className="mt-0.5 font-mono text-[0.7rem] text-accent">
+                {i + 1}.
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="font-serif text-[0.95rem] font-semibold leading-tight text-ink">{z.label}</span>
+                {z.note && <span className="font-serif text-[0.88rem] leading-snug text-muted">{z.note}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="font-serif text-[0.88rem] italic leading-snug text-muted">{why}</p>
     </section>
   )
 }
