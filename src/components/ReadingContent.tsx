@@ -8,6 +8,8 @@ import type { PirateKind, Waypoint, WreckSpecs } from '../data/types'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint } from '../lib/curves'
 import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '../lib/format'
+import { emblemSvg } from '../lib/markerElements'
+import { oceanAt, seaAt } from '../data/seaRegions'
 import { lightAnimation, lightParts, parseCharacter } from '../lib/lightCharacter'
 import { describeLight, sunFrom } from '../lib/terminator'
 import { vesselStore, type Vessel } from '../lib/vessels'
@@ -68,11 +70,31 @@ function Readout({ label, value, sub }: { label: string; value: string; sub?: st
   )
 }
 
-function Header({ eyebrow, title, lede }: { eyebrow: string; title: string; lede?: ReactNode }) {
+type EmblemKind = Parameters<typeof emblemSvg>[0]
+
+function Header({ eyebrow, title, lede, emblem, at }: { eyebrow: string; title: string; lede?: ReactNode; emblem?: EmblemKind; at?: { lat: number; lon: number; approx?: boolean; inland?: boolean } }) {
+  const water = at ? (seaAt(at.lat, at.lon)?.name ?? (at.inland ? null : oceanAt(at.lat, at.lon))) : null
   return (
     <header className="flex flex-col gap-2">
-      <span className="kl-eyebrow">{eyebrow}</span>
-      <h2 className="font-display text-[2.1rem] font-bold leading-[1.05] text-ink">{title}</h2>
+      <div className="flex items-start gap-3">
+        {emblem && (
+          // The artwork is the atlas's own static SVG, the same as the pin on the globe.
+          <span className={`kl-emblem kl-emblem-${emblem}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: emblemSvg(emblem) }} />
+        )}
+        <div className="flex min-w-0 flex-col gap-2">
+          <span className="kl-eyebrow">{eyebrow}</span>
+          <h2 className="font-display text-[2.1rem] font-bold leading-[1.05] text-ink">{title}</h2>
+        </div>
+      </div>
+      {at && (
+        <div className="flex flex-wrap gap-1.5" aria-label="Where">
+          {water && <span className="kl-badge">{water}</span>}
+          <span className="kl-badge tabular-nums">
+            {at.approx ? '≈ ' : ''}
+            {formatDM(at.lat, 'lat')} · {formatDM(((((at.lon + 180) % 360) + 360) % 360) - 180, 'lon')}
+          </span>
+        </div>
+      )}
       {lede && <p className="font-serif text-[1.05rem] leading-relaxed text-muted">{lede}</p>}
     </header>
   )
@@ -171,7 +193,7 @@ function LighthouseReading({ id }: { id: string }) {
   if (!l) return null
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} />
+      <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} emblem="lighthouse" />
       {l.character ? (
         <LiveLamp character={l.character} />
       ) : (
@@ -233,7 +255,7 @@ function WreckReading({ id }: { id: string }) {
   if (!w) return null
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={w.isPirate ? 'Pirate wreck' : 'Shipwreck'} title={w.name} lede={w.vessel} />
+      <Header eyebrow={w.isPirate ? 'Pirate wreck' : 'Shipwreck'} title={w.name} lede={w.vessel} emblem={w.isPirate ? 'pirate' : 'wreck'} />
       <div className="grid grid-cols-2 gap-2">
         <Readout label="Lost" value={w.date} />
         <Readout label="Depth" value={w.depthM ? `${w.depthM.toLocaleString()} m` : '—'} sub={w.depthM ? `${Math.round(w.depthM * 3.281).toLocaleString()} ft` : undefined} />
@@ -266,7 +288,7 @@ function PirateReading({ id }: { id: string }) {
   if (!p) return null
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={`${PIRATE_CHAPTER_LABEL[pirateChapter(p)]} · ${KIND_LABEL[p.kind]} · ${p.era}`} title={p.name} />
+      <Header eyebrow={`${PIRATE_CHAPTER_LABEL[pirateChapter(p)]} · ${KIND_LABEL[p.kind]} · ${p.era}`} title={p.name} emblem="pirate" />
       <div className="rounded-lg border border-hairline px-3 py-2.5">
         <span className="kl-eyebrow">Figures</span>
         <p className="mt-1 font-serif text-[1rem] italic text-ink">{p.figures}</p>
@@ -291,7 +313,13 @@ function MaritimeReading({ id }: { id: string }) {
   if (!m) return null
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={`${MARITIME_CATEGORY_LABEL[m.category]} · ${m.place}`} title={m.name} lede={m.lede} />
+      <Header
+        eyebrow={`${MARITIME_CATEGORY_LABEL[m.category]} · ${m.place}`}
+        title={m.name}
+        lede={m.lede}
+        emblem={m.category}
+        at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' }}
+      />
       <div className="rounded-lg border border-hairline px-3 py-2.5">
         <span className="kl-eyebrow">{m.dateWhat}</span>
         <p className="mt-1 font-mono text-[1rem] text-ink">{m.date}</p>

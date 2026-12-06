@@ -121,6 +121,19 @@ export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
 
   const dragHandlers = { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp }
   const h = dragH ?? visible[snap]
+  // Publish the sheet's height so floating controls (the compass rose) can sit just above it.
+  useEffect(() => {
+    const root = document.documentElement.style
+    root.setProperty('--kl-sheet-h', `${Math.round(h)}px`)
+    root.setProperty('--kl-sheet-drag', dragH === null ? '0' : '1')
+  }, [h, dragH])
+  useEffect(
+    () => () => {
+      document.documentElement.style.removeProperty('--kl-sheet-h')
+      document.documentElement.style.removeProperty('--kl-sheet-drag')
+    },
+    [],
+  )
   const peek = snap === 'peek' && dragH === null
 
   return (

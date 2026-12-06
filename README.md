@@ -98,6 +98,20 @@ sw/sw.template.js      service worker, filled in with the build's file list
   OpenSeaMap seamarks.
 - Night Watch (default) and Vellum Chart themes.
 
+### Pins and the compass
+- **Zoom-responsive pins** (`components/AtlasLayers.tsx`). Zoomed out to the world
+  (below zoom 3.5) the featured pins are small glowing dots with no labels. At
+  regional zoom (3.5–6.5) they become 18–24 px markers and their names are placed
+  greedily on screen, the selected pin first, so no two labels overlap. Closer in,
+  pins draw at full size with light beams and a subtitle under each name.
+- **Focused Beacon**: a pin reached by Surprise Me, search, Saved Treasures or a
+  crossover card is always drawn, even if its layer is switched off, with a pulsing
+  brass ring. It disappears again when the selection ends; the layer itself is left
+  as you set it.
+- **Compass rose** (`components/CompassRose.tsx`) in the lower left (above the
+  reading sheet on phones) turns with the map's bearing; tap it to return to north
+  up and flat.
+
 ### The atlas
 Two tiers. The brass **Featured** pins are hand-written and always shown;
 OpenStreetMap fills in the rest of the world as you zoom in (Explore & Layers →
@@ -155,6 +169,10 @@ Every reading (featured or OpenStreetMap entry, voyage stop, camera, ship or tap
 point) has:
 
 - **Save Treasure** in its header.
+- **A brass emblem** for its kind (lighthouse, wreck, pirate site, island, battle,
+  strait or cape, observatory) and, on islands, battles, straits and observatories,
+  badges for the sea or ocean and the coordinates (`≈` where the position is
+  approximate).
 - **Crossovers** (`utils/crossovers.ts`): every atlas entry, camera, ship and chart
   within 60 nautical miles, each a card that flies there.
 - **Sky & Sea** (`components/SkyInspector.tsx`):
@@ -167,7 +185,12 @@ point) has:
     twilight for each evening in the window, computed on the device;
   - the **Polar Star Dome**: the 57 Nautical Almanac stars, Polaris, the planets and
     the Moon, with **Time-Travel Sky** for the night of a wreck, battle or landfall.
-  - Times in this section are local mean time (longitude ÷ 15 h from UTC), with UTC
+  - **Local Clock / Solar LMT** (`lib/clock.ts`): the 48-hour strip and the twilight
+    table read in clock time by default, the standard zone for the longitude
+    (longitude ÷ 15, rounded, so `UTC−5` off New York) and formatted with
+    `Intl.DateTimeFormat`. No time-zone database is bundled, so national borders and
+    daylight saving are not applied. The pill switches to solar local mean time and
+    the choice is remembered. The dome's caption stays in local mean time, with UTC
     alongside.
 - **Wikipedia history** for OpenStreetMap features (`lib/wikipedia.ts`: the feature's
   `wikipedia` tag, then `wikidata`, then a checked name match).
@@ -250,6 +273,12 @@ Malacca, The Roaring Forties & Cape Horn, and High Arctic Explorers (the last fi
 `data/toursMore.ts`). One is featured each
 ISO week; the picker in the card switches to any other. **Guided Voyages** is in the
 top bar on desktop and in the menu on phones.
+
+**Voyages & Tours Directory** (`components/VoyageDirectory.tsx`, groups in
+`data/directory.ts`): all 16 historic voyages and 12 guided tours, grouped by region,
+each with its years or era, its number of stops and a **Launch** button. It is
+section E of Explore & Layers, and **Browse all tours & voyages** opens it inside the
+tour card.
 
 ### Comfort and offline
 - Reader settings (Aa): text size, serif or sans-serif, and **Coastal Ambience**

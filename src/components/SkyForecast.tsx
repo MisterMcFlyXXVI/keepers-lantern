@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { FORECAST_HOURS, type HourlyPoint } from '../lib/marineWeather'
+import { clockFor, clockMode, type Clock } from '../lib/clock'
+import { useStore } from '../lib/persisted'
 import { dusks, sunAltitude, type Dusk } from '../lib/sky'
 
 /**
@@ -16,13 +18,6 @@ const W = LABEL_W + PLOT_W
 const ROW = 13
 const GAP = 4
 
-/** Local mean time: the clock the sky inspector uses everywhere (UTC + longitude / 15 h). */
-function lmt(ms: number, lon: number) {
-  return new Date(ms + (lon / 15) * 3600_000)
-}
-const hhmm = (ms: number, lon: number) => lmt(ms, lon).toISOString().slice(11, 16)
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const dayName = (ms: number, lon: number) => DAYS[lmt(ms, lon).getUTCDay()]
 
 function darkness(alt: number): { label: string; shade: number } {
   if (alt > -0.833) return { label: 'daylight', shade: 0 }
@@ -36,15 +31,15 @@ const pct = (v: number) => (Number.isFinite(v) ? `${Math.round(v)}%` : '—')
 const visText = (m: number | null) => (m === null ? '—' : m / 1852 >= 10 ? '10+ nm' : `${(m / 1852).toFixed(1)} nm`)
 const windText = (kn: number) => (Number.isFinite(kn) ? `${Math.round(kn)} kn` : '—')
 
-function DuskTable({ evenings, lon }: { evenings: Dusk[]; lon: number }) {
-  const cell = (d: Date | null) => (d ? `${hhmm(d.getTime(), lon)}` : '—')
+function DuskTable({ evenings, clock }: { evenings: Dusk[]; clock: Clock }) {
+  const cell = (d: Date | null) => (d ? clock.hhmm(d.getTime()) : '—')
   if (!evenings.length)
     return (
       <p className="font-serif text-[0.92rem] italic text-muted">The sun neither sets nor reaches twilight here in the next two days.</p>
     )
   return (
     <table className="w-full table-fixed border-collapse font-mono text-[0.68rem] tabular-nums">
-      <caption className="sr-only">Evening twilight, local mean time</caption>
+      <caption className="sr-only">Evening twilight, {clock.long}</caption>
       <thead>
         <tr className="text-left text-faint">
           <th scope="col" className="pb-1 font-normal">Evening</th>
@@ -60,7 +55,7 @@ function DuskTable({ evenings, lon }: { evenings: Dusk[]; lon: number }) {
           return (
             <tr key={i} className="border-t border-hairline">
               <th scope="row" className="py-1 text-left font-normal text-muted">
-                {at ? dayName(at.getTime(), lon) : '—'}
+                {at ? clock.day(at.getTime()) : '—'}
               </th>
               <td className="py-1">{cell(e.sunset)}</td>
               <td className="py-1">{cell(e.civil)}</td>
@@ -82,6 +77,8 @@ interface Props {
 
 export function SkyForecast({ hourly, lat, lon }: Props) {
   const [now] = useState(() => new Date())
+  const mode = useStore(clockMode)
+  const clock = useMemo(() => clockFor(mode, lon), [mode, lon])
   const evenings = useMemo(() => dusks(lat, lon, now, FORECAST_HOURS), [lat, lon, now])
   const hours = useMemo(() => {
     const list = hourly ?? []
@@ -112,8 +109,30 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
     setPicked(Math.max(0, Math.min(hours.length - 1, Math.floor(x / COL))))
   }
 
+  const pill = (m: 'local' | 'lmt', label: string, hint: string) => (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={mode === m}
+      title={hint}
+      onClick={() => clockMode.set(m)}
+      className={`kl-focus min-h-[32px] rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
+        mode === m ? 'bg-accent text-on-accent' : 'text-muted hover:bg-accent-soft hover:text-ink'
+      }`}
+    >
+      {label}
+    </button>
+  )
+
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="radiogroup" aria-label="Clock for forecast times" className="inline-flex gap-1 rounded-full border border-hairline p-1">
+          {pill('local', 'Local Clock', 'Standard zone time for this longitude')}
+          {pill('lmt', 'Solar LMT', 'Local mean time: noon when the mean sun is due south (or north)')}
+        </div>
+        <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-faint">{clock.label}</span>
+      </div>
       {hours.length === 0 ? (
         <p className="rounded-lg border border-hairline px-3 py-2.5 font-serif text-[0.95rem] italic text-muted">
           {hourly === null ? 'Reading the 48-hour forecast…' : 'The hourly forecast can’t be read just now. Twilight times below are worked out here and need no connection.'}
@@ -122,7 +141,7 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
         <>
           <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 font-mono text-[0.7rem] tabular-nums text-ink">
             <span className="font-medium">
-              {dayName(h.time, lon)} {hhmm(h.time, lon)} LMT
+              {clock.day(h.time)} {clock.hhmm(h.time)} {clock.label}
             </span>
             <span className="text-muted">{h.sun.label}</span>
             <span>
@@ -166,11 +185,11 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
                     {deck(x.cloudLow, rows[3].y)}
                     <rect x={cx + 1} y={rows[4].y + rows[4].h - wh} width={COL - 3} height={wh} rx={1.5} className="fill-accent" />
                     <rect x={cx + 1} y={rows[5].y + rows[5].h - vh} width={COL - 3} height={vh} rx={1.5} className="fill-current" opacity={0.45} />
-                    {lmt(x.time, lon).getUTCHours() % 6 === 0 && (
+                    {clock.hour(x.time) % 6 === 0 && (
                       <>
                         <line x1={cx} x2={cx} y1={rows[1].y} y2={axisY} className="stroke-current" strokeOpacity={0.12} strokeWidth={0.5} />
                         <text x={cx + 1} y={axisY + 9} className="fill-current font-mono text-faint" fontSize={11}>
-                          {lmt(x.time, lon).getUTCHours() === 0 ? dayName(x.time, lon) : hhmm(x.time, lon)}
+                          {clock.hour(x.time) === 0 ? clock.day(x.time) : clock.hhmm(x.time)}
                         </text>
                       </>
                     )}
@@ -187,11 +206,11 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
             value={i}
             onChange={(e) => setPicked(Number(e.target.value))}
             aria-label="Forecast hour"
-            aria-valuetext={`${dayName(h.time, lon)} ${hhmm(h.time, lon)}: ${h.sun.label}, cloud ${pct(h.cloudLow)} low, ${pct(h.cloudMid)} mid, ${pct(h.cloudHigh)} high, wind ${windText(h.windKn)}, visibility ${visText(h.visibilityM)}`}
+            aria-valuetext={`${clock.day(h.time)} ${clock.hhmm(h.time)} ${clock.label}: ${h.sun.label}, cloud ${pct(h.cloudLow)} low, ${pct(h.cloudMid)} mid, ${pct(h.cloudHigh)} high, wind ${windText(h.windKn)}, visibility ${visText(h.visibilityM)}`}
             className="kl-focus w-full accent-[var(--color-accent)]"
           />
           <p className="font-mono text-[0.6rem] leading-relaxed text-faint">
-            Darker squares mean more cloud. Wind bars scale to {Math.round(windMax)} kn; visibility bars fill at 20 km or more. Top band: daylight, fading through each twilight to full darkness. Times are local mean time (LMT).
+            Darker squares mean more cloud. Wind bars scale to {Math.round(windMax)} kn; visibility bars fill at 20 km or more. Top band: daylight, fading through each twilight to full darkness. Times are {clock.long}.
           </p>
           <details className="font-mono text-[0.66rem] text-muted">
             <summary className="kl-focus cursor-pointer uppercase tracking-[0.12em]">Hour-by-hour table</summary>
@@ -211,7 +230,7 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
                   {hours.map((x) => (
                     <tr key={x.time} className="border-t border-hairline">
                       <th scope="row" className="py-0.5 text-left font-normal">
-                        {dayName(x.time, lon)} {hhmm(x.time, lon)}
+                        {clock.day(x.time)} {clock.hhmm(x.time)}
                       </th>
                       <td>{pct(x.cloudLow)}</td>
                       <td>{pct(x.cloudMid)}</td>
@@ -227,8 +246,8 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
         </>
       )}
       <div className="flex flex-col gap-1.5 rounded-lg border border-hairline px-3 py-2.5">
-        <span className="kl-eyebrow">Evening twilight · local mean time</span>
-        <DuskTable evenings={evenings} lon={lon} />
+        <span className="kl-eyebrow">Evening twilight · {clock.mode === 'lmt' ? 'local mean time' : `local clock, ${clock.label}`}</span>
+        <DuskTable evenings={evenings} clock={clock} />
         <p className="font-mono text-[0.58rem] leading-relaxed text-faint">
           Each column is when the sun sinks below the horizon (sunset), 6° (end of civil twilight), 12° (nautical) and 18° (astronomical: full darkness). Computed with astronomy-engine.
         </p>
