@@ -53,6 +53,7 @@ import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWee
 import { GuidedVoyage } from './components/GuidedVoyage'
 import { DedicationBar } from './components/DedicationBar'
 import { ReleaseUpdateCard } from './components/ReleaseUpdateCard'
+import { InstallBanner, InstallGuideModal } from './components/InstallAppGuide'
 import { AntiqueStyleLayer, WorldSkinLayer, WorldSkinPlaque } from './components/WorldSkin'
 import { dropLiveMap, vectorSkin } from './lib/vintageSkins'
 import { dropInView, inViewMaps, inViewOn, scanInView } from './lib/inViewMaps'
@@ -936,6 +937,8 @@ export default function App() {
 
       <DedicationBar />
       <ReleaseUpdateCard />
+      <InstallBanner hidden={drawerOpen} />
+      <InstallGuideModal />
 
       {isDesktop ? (
         <>
