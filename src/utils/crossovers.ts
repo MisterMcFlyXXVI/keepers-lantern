@@ -219,7 +219,7 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
     if (key === skip) continue
     const distanceNm = haversineNm(origin, v)
     if (distanceNm > radius) continue
-    const label = v.source === 'simulated' ? 'Simulated ship' : 'Live ship'
+    const label = 'Live ship'
     ships.push({
       key,
       kind: 'ship',

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { aisSettings, feedBadge, realCount, streamPlan, type AisProvider } from '../lib/aisSettings'
+import { aisSettings, feedBadge, NO_COVERAGE_TEXT, streamPlan, type AisProvider } from '../lib/aisSettings'
 import { useStore } from '../lib/persisted'
 import { searchVessels, VESSEL_CATEGORY_LABEL, vesselCategory, vesselStore, type Vessel, type VesselCategory } from '../lib/vessels'
 import type { ShipStatus } from './LiveShipsLayer'
@@ -29,10 +29,11 @@ const small = 'kl-touch kl-focus rounded-full border border-line px-3 font-mono 
 function streamLine(s: ShipStatus | null): string {
   if (!s?.on) return 'The radar is off.'
   const name = s.provider === 'aisstream' ? 'AISStream' : 'OpenWaters'
-  if (s.stream === 'unavailable') return s.streamNote ? `${name}: ${s.streamNote}.` : `${name} is not answering; trying again in two minutes.`
+  if (s.stream === 'unavailable') return s.streamNote ? `${name}: ${s.streamNote}.` : `${name} is not answering; trying again in two minutes. Ships already heard stay for 15 minutes.`
   if (!s.zoomedIn) return `Zoom in to ${s.minZoom}+ to open the ${name} stream for the area in view.`
   if (s.stream === 'connecting') return `Opening ${name} for a ${s.windowDeg}° window…`
-  if (s.stream === 'live') return `${name} streaming a ${s.windowDeg}° window${s.keySource === 'browser' ? ' with your key' : s.keySource === 'site' ? '' : ' (open feed)'}.`
+  if (s.stream === 'open' || s.stream === 'live')
+    return `${name} ${s.stream === 'live' ? 'streaming' : 'listening on'} a ${s.windowDeg}° window${s.keySource === 'browser' ? ' with your key' : s.keySource === 'site' ? '' : ' (open feed)'}. Ships heard are kept for 15 minutes.`
   return ''
 }
 
@@ -62,7 +63,7 @@ export function VesselRadarDrawer({ status, shipsOn, setShipsOn, followId, onFol
 
   const followed = followId ? vesselStore.get(followId) : undefined
   const badge = feedBadge(status)
-  const live = badge.startsWith('Live')
+  const live = (status?.total ?? 0) > 0
 
   return (
     <aside
@@ -95,11 +96,16 @@ export function VesselRadarDrawer({ status, shipsOn, setShipsOn, followId, onFol
             {badge}
           </span>
           {shipsOn && (
-            <span className="font-mono text-[0.66rem] tabular-nums text-faint" aria-live="polite">
-              {realCount(status).toLocaleString()} live · {status?.counts.simulated ?? 0} simulated
+            <span className="font-mono text-[0.66rem] tabular-nums text-faint" aria-live="polite" data-in-view={status?.inView ?? 0}>
+              {(status?.inView ?? 0).toLocaleString()} in view
             </span>
           )}
         </div>
+        {shipsOn && status?.coverage === 'none' && (
+          <p role="status" data-coverage="none" className="rounded-lg border border-line px-3 py-2 font-serif text-[0.92rem] italic leading-snug text-muted">
+            {NO_COVERAGE_TEXT}
+          </p>
+        )}
         {shipsOn ? (
           <p className="font-mono text-[0.64rem] leading-relaxed text-faint">
             {streamLine(status)}
@@ -161,16 +167,16 @@ export function VesselRadarDrawer({ status, shipsOn, setShipsOn, followId, onFol
               <li key={v.id} className="flex items-center gap-1 rounded-lg px-2 hover:bg-accent-soft">
                 <button type="button" onClick={() => onOpen(v)} className="kl-focus flex min-h-[48px] min-w-0 flex-1 flex-col justify-center text-left">
                   <span className="flex items-center gap-1.5">
-                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${v.source === 'simulated' ? 'bg-[#9FB3C8]' : 'bg-[#E9C46A]'}`} aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E9C46A]" aria-hidden="true" />
                     <span className="truncate font-serif text-[0.95rem] text-ink">{v.name}</span>
                   </span>
                   <span className="truncate font-mono text-[0.6rem] text-faint">
                     {[
-                      v.source === 'simulated' ? 'Simulated' : VESSEL_CATEGORY_LABEL[vesselCategory(v)],
+                      VESSEL_CATEGORY_LABEL[vesselCategory(v)],
                       v.mmsi ? `MMSI ${v.mmsi}` : null,
                       v.destination ? `→ ${v.destination}` : null,
                       v.sog !== undefined ? `${v.sog.toFixed(1)} kn` : null,
-                      v.source === 'simulated' ? null : age(v.time),
+                      age(v.time),
                     ]
                       .filter(Boolean)
                       .join(' · ')}
@@ -314,7 +320,7 @@ function FeedSettings() {
             )}
           </div>
           <span className="font-mono text-[0.58rem] leading-relaxed text-faint">
-            Overrides the site’s own token. Without any token, OpenWaters streams a small 4° window.
+            Overrides the site’s own token. With a token OpenWaters streams the view up to 18° × 18° from zoom 3.5; without one, a 4° × 4° window.
           </span>
         </form>
 

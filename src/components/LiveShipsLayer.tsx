@@ -1,21 +1,25 @@
 import type { GeoJSONSource, Map as MLMap, MapMouseEvent } from 'maplibre-gl'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { aisSettings, streamPlan } from '../lib/aisSettings'
+import { aisSettings, OPENWATERS_MIN_ZOOM, streamPlan } from '../lib/aisSettings'
 import { useStore } from '../lib/persisted'
-import { fetchDigitraffic, parseAisMessage, SHIP_LAYER, shipAt, simulatedFleet, vesselStore, type Vessel } from '../lib/vessels'
+import { fetchDigitraffic, parseAisMessage, SHIP_LAYER, shipAt, STREAM_CACHE_MS, vesselStore, type Vessel } from '../lib/vessels'
 import type { Selection } from '../state'
 
 /**
  * Live Vessel Radar.
  *
- * Off by default. When on, the globe always carries a simulated fleet on the
- * principal shipping lanes and the real Baltic traffic from Digitraffic. Zoomed
- * in, it also opens an AIS stream for the area in view:
+ * Off by default. Every ship it draws is a genuine AIS transmission; there is no
+ * simulated traffic. When on, the globe carries the real Baltic and northern
+ * European traffic from Digitraffic at any zoom. Zoomed in, it also opens an
+ * AIS stream for the area in view:
+ *  - OpenWaters (the primary worldwide feed), from zoom 3.5: the view itself,
+ *    clamped to 18° × 18° with a saved or built-in token, or 4° × 4° anonymously;
  *  - AISStream.io, with a key the reader has saved in this browser: the view
- *    itself (up to 40° × 40°) from zoom 3;
- *  - OpenWaters, with a saved or built-in token: an 18° × 18° window from zoom
- *    4.5; with no token at all, a 4° × 4° window.
- * If the stream will not connect, the other two sources simply carry on.
+ *    (up to 40° × 40°) from zoom 3.
+ * The subscription follows the view, re-sent shortly after the map comes to
+ * rest. Streamed ships stay in memory for 15 minutes after their last message,
+ * so a region stays populated while the reader pans about it. Where no receiver
+ * reaches (the open ocean), the console says so plainly.
  *
  * A followed vessel keeps the camera on it as it moves, with its wake drawn
  * behind it; the reader's first drag ends the follow.
@@ -29,13 +33,19 @@ const SOURCE = 'live-ships'
 const TRAIL_SRC = 'live-ships-trail'
 const TRAIL_LAYER = 'live-ships-trail'
 const ICON_LIVE = 'kl-ship-live'
-const ICON_SIM = 'kl-ship-sim'
-const SIM_TICK_MS = 5_000
 const DIGITRAFFIC_MS = 60_000
+/** Wait this long after the map comes to rest before re-subscribing. */
+const RESUBSCRIBE_DEBOUNCE_MS = 450
+/** A connected stream that has sent nothing for the area after this long: no coverage there. */
+const QUIET_MS = 15_000
 /** Back off this long after the AIS stream fails before trying it again. */
 const STREAM_RETRY_MS = 120_000
 
-export type ShipFeed = 'idle' | 'connecting' | 'live' | 'unavailable'
+/** idle: closed · connecting · open: connected, nothing heard for this area yet · live: ships arriving · unavailable */
+export type ShipFeed = 'idle' | 'connecting' | 'open' | 'live' | 'unavailable'
+
+/** What the radar can see where the reader is looking. */
+export type Coverage = 'checking' | 'covered' | 'none'
 
 export interface ShipStatus {
   on: boolean
@@ -49,7 +59,12 @@ export interface ShipStatus {
   /** Zoom at which the stream opens. */
   minZoom: number
   zoomedIn: boolean
-  counts: { openwaters: number; aisstream: number; digitraffic: number; simulated: number }
+  counts: { openwaters: number; aisstream: number; digitraffic: number }
+  /** Distinct real ships on the radar (a ship in two feeds counts once). */
+  total: number
+  /** Real ships inside the current view. */
+  inView: number
+  coverage: Coverage
   digitraffic: 'idle' | 'ok' | 'unavailable'
   /** Why the stream stopped, in plain words, when it said. */
   streamNote?: string
@@ -72,7 +87,7 @@ interface Props {
  * course over ground). Drawn at 2× for a crisp 20 px icon: a pointed bow, a
  * square transom, a deck centreline, the bridge and a short bow wake.
  */
-function hullIcon(fill: string, stroke: string, hollow: boolean) {
+function hullIcon(fill: string, stroke: string) {
   const size = 44
   const c = document.createElement('canvas')
   c.width = c.height = size
@@ -100,7 +115,7 @@ function hullIcon(fill: string, stroke: string, hollow: boolean) {
   g.lineTo(-7, 2)
   g.bezierCurveTo(-7, -5, -5.5, -11, 0, -17)
   g.closePath()
-  g.fillStyle = hollow ? 'rgba(11,19,30,0.55)' : fill
+  g.fillStyle = fill
   g.fill()
   g.lineWidth = 2.2
   g.strokeStyle = stroke
@@ -114,11 +129,32 @@ function hullIcon(fill: string, stroke: string, hollow: boolean) {
   g.moveTo(-4, 9)
   g.lineTo(4, 9)
   g.lineWidth = 1.4
-  g.strokeStyle = hollow ? fill || stroke : stroke
+  g.strokeStyle = stroke
   g.globalAlpha = 0.75
   g.stroke()
   g.globalAlpha = 1
   return { width: size, height: size, data: new Uint8Array(g.getImageData(0, 0, size, size).data.buffer) }
+}
+
+/** Real ships inside the current view (longitudes taken across the antimeridian). */
+function countInView(map: MLMap): number {
+  const b = map.getBounds()
+  const w = b.getWest()
+  const e = b.getEast()
+  const s = b.getSouth()
+  const n = b.getNorth()
+  const span = e - w
+  let count = 0
+  for (const v of vesselStore.all()) {
+    if (v.lat < s || v.lat > n) continue
+    if (span >= 360) {
+      count++
+      continue
+    }
+    const dx = (((v.lon - w) % 360) + 360) % 360
+    if (dx <= span) count++
+  }
+  return count
 }
 
 function toGeoJSON(list: Vessel[]): GeoJSON.FeatureCollection {
@@ -126,7 +162,7 @@ function toGeoJSON(list: Vessel[]): GeoJSON.FeatureCollection {
     type: 'FeatureCollection',
     features: list.map((v) => ({
       type: 'Feature',
-      properties: { id: v.id, course: v.heading ?? v.cog ?? 0, sim: v.source === 'simulated', moving: (v.sog ?? 0) > 0.5 },
+      properties: { id: v.id, course: v.heading ?? v.cog ?? 0, source: v.source, moving: (v.sog ?? 0) > 0.5 },
       geometry: { type: 'Point', coordinates: [v.lon, v.lat] },
     })),
   }
@@ -143,9 +179,12 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
     provider: plan.provider,
     keySource: plan.keySource,
     windowDeg: plan.provider === 'aisstream' ? 40 : plan.key ? 18 : 4,
-    minZoom: plan.provider === 'aisstream' ? 3 : 4.5,
+    minZoom: plan.provider === 'aisstream' ? 3 : OPENWATERS_MIN_ZOOM,
     zoomedIn: false,
-    counts: { openwaters: 0, aisstream: 0, digitraffic: 0, simulated: 0 },
+    counts: { openwaters: 0, aisstream: 0, digitraffic: 0 },
+    total: 0,
+    inView: 0,
+    coverage: 'checking',
     digitraffic: 'idle',
   })
   const onSelectRef = useRef(onSelect)
@@ -156,16 +195,24 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
     onStatusRef.current = onStatus
     onFollowEndRef.current = onFollowEnd
   })
+  /** When the current subscription was sent (for the 'checking' grace period). */
+  const subscribedAt = useRef(0)
   const report = (patch: Partial<ShipStatus>) => {
+    const next = { ...status.current, ...patch }
+    const inView = next.on ? countInView(map) : 0
+    const quietFor = Date.now() - subscribedAt.current
+    const waiting =
+      next.stream === 'connecting' || (next.stream === 'open' && quietFor < QUIET_MS) || (next.digitraffic === 'idle' && next.on)
     status.current = {
-      ...status.current,
-      ...patch,
+      ...next,
       counts: {
         openwaters: vesselStore.count('openwaters'),
         aisstream: vesselStore.count('aisstream'),
         digitraffic: vesselStore.count('digitraffic'),
-        simulated: vesselStore.count('simulated'),
       },
+      total: vesselStore.total(),
+      inView,
+      coverage: inView > 0 ? 'covered' : waiting ? 'checking' : 'none',
     }
     onStatusRef.current(status.current)
   }
@@ -177,8 +224,7 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
   // ---- layers ---------------------------------------------------------------
   useEffect(() => {
     if (!on) return
-    if (!map.hasImage(ICON_LIVE)) map.addImage(ICON_LIVE, hullIcon('#E9C46A', '#1A140C', false), { pixelRatio: 2 })
-    if (!map.hasImage(ICON_SIM)) map.addImage(ICON_SIM, hullIcon('', '#9FB3C8', true), { pixelRatio: 2 })
+    if (!map.hasImage(ICON_LIVE)) map.addImage(ICON_LIVE, hullIcon('#E9C46A', '#1A140C'), { pixelRatio: 2 })
     map.addSource(TRAIL_SRC, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
     map.addLayer({
       id: TRAIL_LAYER,
@@ -211,7 +257,7 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
       type: 'symbol',
       source: SOURCE,
       layout: {
-        'icon-image': ['case', ['get', 'sim'], ICON_SIM, ICON_LIVE],
+        'icon-image': ICON_LIVE,
         'icon-rotate': ['get', 'course'],
         'icon-rotation-alignment': 'map',
         'icon-allow-overlap': true,
@@ -296,19 +342,18 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
     map.easeTo({ center: [v.lon, v.lat], duration: 900, essential: true })
   }, [map, on, followId, version])
 
-  // ---- simulated fleet --------------------------------------------------------
+  // ---- the stream cache and the coverage line ----------------------------------
+  // Streamed ships are kept for 15 minutes after their last message; the view's
+  // count (and so the coverage line) is refreshed as ships arrive and leave.
   useEffect(() => {
     if (!on) return
-    const tick = () => {
-      vesselStore.replace('simulated', simulatedFleet())
+    const prune = () => {
+      vesselStore.prune('openwaters', STREAM_CACHE_MS)
+      vesselStore.prune('aisstream', STREAM_CACHE_MS)
       reportRef.current({})
     }
-    tick()
-    const t = window.setInterval(tick, SIM_TICK_MS)
-    return () => {
-      window.clearInterval(t)
-      vesselStore.clear('simulated')
-    }
+    const t = window.setInterval(prune, 5_000)
+    return () => window.clearInterval(t)
   }, [on])
 
   // ---- Digitraffic (Baltic) -----------------------------------------------------
@@ -345,10 +390,11 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
   useEffect(() => {
     const { provider, key, keySource } = streamPlan(aisSettings.get())
     const aisstream = provider === 'aisstream'
-    const minZoom = aisstream ? 3 : 4.5
-    const fixedDeg = key ? 18 : 4
+    const minZoom = aisstream ? 3 : OPENWATERS_MIN_ZOOM
+    // Largest box asked for: AISStream 40° × 40°; OpenWaters 18° × 18° with a token, 4° × 4° without.
+    const maxHalf = aisstream ? 20 : key ? 9 : 2
     const source = provider
-    reportRef.current({ provider, keySource, minZoom, windowDeg: aisstream ? 40 : fixedDeg, streamNote: undefined })
+    reportRef.current({ provider, keySource, minZoom, windowDeg: maxHalf * 2, streamNote: undefined })
     if (!on) {
       reportRef.current({ on: false, stream: 'idle', zoomedIn: false })
       return
@@ -359,6 +405,7 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
     let failedAt = 0
     let heard = false
     let watchdog = 0
+    let debounce = 0
     let disposed = false
 
     const close = () => {
@@ -371,33 +418,57 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
       box = null
     }
 
+    // A failed stream keeps the ships it already reported: they age out of the cache.
     const fail = (note?: string) => {
       close()
       failedAt = Date.now()
-      vesselStore.clear(source)
       reportRef.current({ stream: 'unavailable', streamNote: note })
     }
 
-    /** The box to ask for: the view itself (AISStream), else a fixed window round the centre. */
+    /** The view's bounding box, clamped about its centre to the feed's largest window. */
     const windowFor = (): [number, number, number, number] => {
       const c = map.getCenter().wrap()
-      if (aisstream) {
-        const b = map.getBounds()
-        const halfLon = Math.min(20, Math.max(1, (b.getEast() - b.getWest()) / 2))
-        const halfLat = Math.min(20, Math.max(1, (b.getNorth() - b.getSouth()) / 2))
-        const lat = Math.max(-90 + halfLat, Math.min(90 - halfLat, c.lat))
-        return [c.lng - halfLon, lat - halfLat, c.lng + halfLon, lat + halfLat]
+      const b = map.getBounds()
+      const halfLon = Math.min(maxHalf, Math.max(0.5, (b.getEast() - b.getWest()) / 2))
+      const halfLat = Math.min(maxHalf, Math.max(0.5, (b.getNorth() - b.getSouth()) / 2))
+      const lat = Math.max(-90 + halfLat, Math.min(90 - halfLat, c.lat))
+      return [c.lng - halfLon, lat - halfLat, c.lng + halfLon, lat + halfLat]
+    }
+
+    const subscribeMessage = ([w, s, e, n]: [number, number, number, number]) => {
+      // AISStream wants its key and boxes as [[lat, lon], [lat, lon]]; OpenWaters takes a bbox (and the same boxes).
+      const boxes = [
+        [
+          [s, w],
+          [n, e],
+        ],
+      ]
+      return JSON.stringify(
+        aisstream
+          ? { APIKey: key, BoundingBoxes: boxes, FilterMessageTypes: ['PositionReport', 'StandardClassBPositionReport', 'ExtendedClassBPositionReport', 'ShipStaticData'] }
+          : { type: 'subscribe', bbox: [w, s, e, n], BoundingBoxes: boxes, ...(key ? { APIKey: key } : {}) },
+      )
+    }
+
+    /** Points the open stream at a new box (or opens one). */
+    const subscribe = () => {
+      box = windowFor()
+      const [w, s, e, n] = box
+      subscribedAt.current = Date.now()
+      reportRef.current({ windowDeg: Math.round(Math.max(e - w, n - s)) })
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(subscribeMessage(box))
+        if (!heard) reportRef.current({ stream: 'open' })
+        return
       }
-      const half = fixedDeg / 2
-      const lat = Math.max(-90 + half, Math.min(90 - half, c.lat))
-      return [c.lng - half, lat - half, c.lng + half, lat + half]
+      connect()
     }
 
     const connect = () => {
-      box = windowFor()
-      const [w, s, e, n] = box
+      const b = box ?? windowFor()
+      box = b
       heard = false
-      reportRef.current({ stream: 'connecting', streamNote: undefined, windowDeg: Math.round(Math.max(e - w, n - s)) })
+      reportRef.current({ stream: 'connecting', streamNote: undefined })
       const url = aisstream ? AISSTREAM_URL : key ? `${OPENWATERS_URL}?key=${encodeURIComponent(key)}` : OPENWATERS_URL
       try {
         ws = new WebSocket(url)
@@ -407,24 +478,10 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
         return
       }
       ws.onopen = () => {
-        // Ask only for the box in view. AISStream wants its key and boxes as [[lat, lon], [lat, lon]].
-        const boxes = [
-          [
-            [s, w],
-            [n, e],
-          ],
-        ]
-        ws?.send(
-          JSON.stringify(
-            aisstream
-              ? {
-                  APIKey: key,
-                  BoundingBoxes: boxes,
-                  FilterMessageTypes: ['PositionReport', 'StandardClassBPositionReport', 'ExtendedClassBPositionReport', 'ShipStaticData'],
-                }
-              : { type: 'subscribe', bbox: [w, s, e, n], BoundingBoxes: boxes, ...(key ? { APIKey: key } : {}) },
-          ),
-        )
+        window.clearTimeout(watchdog)
+        subscribedAt.current = Date.now()
+        if (box) ws?.send(subscribeMessage(box))
+        reportRef.current({ stream: 'open' })
       }
       ws.onmessage = (ev) => {
         let json: unknown
@@ -439,63 +496,74 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
           fail(/key/i.test(err) ? 'The service refused the key' : err.slice(0, 80))
           return
         }
+        if (!box) return
+        const [w, s, e, n] = box
         const parsed = parseAisMessage(json, source)
-        const inside = parsed.filter((v) => v.lon >= w && v.lon <= e && v.lat >= s && v.lat <= n)
+        const inside = parsed.filter((v) => {
+          const dx = (((v.lon - w) % 360) + 360) % 360
+          return dx <= e - w && v.lat >= s && v.lat <= n
+        })
         if (!inside.length) return
+        vesselStore.upsert(source, inside)
         if (!heard) {
           heard = true
           reportRef.current({ stream: 'live' })
         }
-        vesselStore.upsert(source, inside)
       }
       ws.onerror = () => fail()
       ws.onclose = () => !disposed && fail()
-      // No position within 15 s: treat the stream as unavailable.
-      watchdog = window.setTimeout(() => !heard && fail(aisstream && !key ? 'Add an AISStream key in the radar console' : undefined), 15_000)
+      // Not even connected within 15 s: treat the stream as unavailable.
+      watchdog = window.setTimeout(() => ws?.readyState !== WebSocket.OPEN && fail(aisstream && !key ? 'Add an AISStream key in the radar console' : undefined), 15_000)
     }
 
     const update = () => {
+      if (disposed) return
       const zoomedIn = map.getZoom() >= minZoom
       if (zoomedIn !== status.current.zoomedIn) reportRef.current({ zoomedIn })
       if (!zoomedIn) {
+        // Zoomed out: close the stream, but keep the ships it found (they age out after 15 minutes).
         if (ws) {
           close()
-          vesselStore.clear(source)
           reportRef.current({ stream: 'idle' })
-        }
+        } else reportRef.current({})
         return
       }
       if (aisstream && !key) {
         reportRef.current({ stream: 'unavailable', streamNote: 'Add an AISStream key in the radar console' })
         return
       }
-      if (failedAt && Date.now() - failedAt < STREAM_RETRY_MS) return
+      if (failedAt && Date.now() - failedAt < STREAM_RETRY_MS) {
+        reportRef.current({})
+        return
+      }
       const c = map.getCenter().wrap()
-      // Re-subscribe once the view centre leaves the inner half of the box (or the view outgrows it).
-      let drifted = false
+      // Re-subscribe once the view centre leaves the inner half of the box, or the view outgrows or shrinks well inside it.
+      let drifted = !box
       if (box) {
         const halfW = (box[2] - box[0]) / 2
         const halfH = (box[3] - box[1]) / 2
         const dLon = Math.abs(((c.lng - (box[0] + halfW) + 540) % 360) - 180)
         drifted = dLon > halfW / 2 || Math.abs(c.lat - (box[1] + halfH)) > halfH / 2
-        if (aisstream && !drifted) {
-          const b = map.getBounds()
-          drifted = b.getEast() - b.getWest() > halfW * 2.6 || (b.getEast() - b.getWest() < halfW * 0.5 && halfW > 1.5)
-        }
+        const b = map.getBounds()
+        const viewHalf = (b.getEast() - b.getWest()) / 2
+        if (!drifted) drifted = (viewHalf > halfW * 1.3 && halfW < maxHalf) || (viewHalf < halfW * 0.4 && halfW > 1.5)
       }
-      if (!ws || drifted) {
-        close()
-        connect()
-      }
+      if (!ws || drifted) subscribe()
+      else reportRef.current({})
     }
 
+    // Wait for the map to settle before re-subscribing, so a long pan sends one request.
+    const settled = () => {
+      window.clearTimeout(debounce)
+      debounce = window.setTimeout(update, RESUBSCRIBE_DEBOUNCE_MS)
+    }
     update()
-    map.on('moveend', update)
+    map.on('moveend', settled)
     return () => {
       disposed = true
-      map.off('moveend', update)
+      window.clearTimeout(debounce)
+      map.off('moveend', settled)
       close()
-      vesselStore.clear(source)
     }
     // planKey: reconnect when the reader saves a different key or provider.
   }, [map, on, planKey])

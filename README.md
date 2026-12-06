@@ -271,12 +271,25 @@ C. Deep-Zoom Live Feeds).
   21 knots (modern container vessel). Escape or the close button puts them away.
 - **Historic voyages**: sixteen routes with numbered, dated stops.
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
-  Vessel Radar** (off by default): Baltic AIS from Digitraffic, an AIS stream for the
-  area in view (OpenWaters, or AISStream.io with the reader's key), and a clearly
-  labelled simulated fleet on the main lanes.
-- **Radar Console** (`components/VesselRadarDrawer.tsx`): a badge naming the feed that
-  is live (Live AISStream, Live OpenWaters Stream, Live Digitraffic Baltic/North Sea or
-  Simulated Shipping Lanes) and the vessel count; **Search Active Vessels** by name,
+  Vessel Radar** (off by default). Every ship on the globe and in the console is a
+  genuine AIS transmission; nothing is simulated. Sources:
+  - **OpenWaters** (`wss://ais.openwaters.io/v1/stream`), the primary worldwide feed,
+    opens from zoom 3.5. It subscribes to the view's bounding box, clamped to
+    18° × 18° with a token (`VITE_OPENWATERS_TOKEN` or one saved in the console) or
+    4° × 4° anonymously, and re-subscribes 450 ms after the map comes to rest, so
+    panning along the US East Coast, the Caribbean, the Channel, the Mediterranean,
+    Panama, Suez or East Asia streams the ships there. With an AISStream.io key saved,
+    AISStream streams the view instead (up to 40° × 40° from zoom 3).
+  - Ships heard on the stream stay in memory (`Map` keyed by MMSI) for 15 minutes
+    after their last message, so a region stays populated and searchable as you pan.
+  - **Digitraffic Marine** (`meri.digitraffic.fi/api/ais/v1/locations` and
+    `/metadata`): the Baltic and northern Europe at any zoom, refreshed each minute.
+  - Where no ship is in view once the feeds have answered, the console says: "No
+    coastal AIS receiver coverage in this ocean sector — zoom into a coastline or
+    major strait".
+- **Radar Console** (`components/VesselRadarDrawer.tsx`): a badge naming the real
+  feeds supplying ships and how many (for example "OpenWaters Live + Digitraffic ·
+  412 real ships"), and the number in view; **Search Active Vessels** by name,
   MMSI, destination or type, with Cargo, Tanker, Passenger & Cruise, Sailing, Research,
   Tug and Fishing filters (AIS has no research code, so research ships are recognised
   by name); **Follow** keeps the camera on a moving ship with its wake drawn behind it
@@ -558,7 +571,7 @@ Console; that stays in their browser.)
 
 | Variable | What it does |
 | --- | --- |
-| `VITE_OPENWATERS_TOKEN` | Widens the live AIS window from 4° × 4° to 18° × 18°. |
+| `VITE_OPENWATERS_TOKEN` | Widens the live OpenWaters window from 4° × 4° to 18° × 18° (the view, clamped). |
 | `VITE_OWM_KEY` | OpenWeatherMap key, used only if Open-Meteo's clouds cannot load. |
 
 Locally, put them in `.env.local` at the project root (git-ignored). On Vercel:

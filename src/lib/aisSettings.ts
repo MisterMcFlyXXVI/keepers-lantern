@@ -27,6 +27,12 @@ const valid = (v: unknown): v is AisSettings => {
 
 export const aisSettings = persistedStore<AisSettings>('kl.aisFeed', FALLBACK, valid)
 
+/** Zoom at which the OpenWaters stream opens (AISStream: 3). */
+export const OPENWATERS_MIN_ZOOM = 3.5
+
+/** Shown when no real ship is in view once the feeds have had their say. */
+export const NO_COVERAGE_TEXT = 'No coastal AIS receiver coverage in this ocean sector — zoom into a coastline or major strait'
+
 /** A token built into the site at deploy time (may be empty). */
 export const BUILT_IN_OPENWATERS_TOKEN: string = import.meta.env.VITE_OPENWATERS_TOKEN || ''
 
@@ -48,13 +54,28 @@ export function streamPlan(s: AisSettings): StreamPlan {
   return { provider: 'openwaters', key: BUILT_IN_OPENWATERS_TOKEN, keySource: BUILT_IN_OPENWATERS_TOKEN ? 'site' : 'none' }
 }
 
-/** The badge for the radar: which real feed is carrying the picture. */
-export function feedBadge(s: ShipStatus | null): string {
-  if (!s?.on) return 'Radar off'
-  if (s.stream === 'live') return s.provider === 'aisstream' ? 'Live AISStream' : 'Live OpenWaters Stream'
-  if (s.digitraffic === 'ok' && s.counts.digitraffic > 0) return 'Live Digitraffic Baltic/North Sea'
-  return 'Simulated Shipping Lanes'
+/** The real feeds supplying ships right now, in plain names. */
+export function activeFeeds(s: ShipStatus | null): string[] {
+  if (!s?.on) return []
+  const out: string[] = []
+  if (s.counts.openwaters > 0) out.push('OpenWaters Live')
+  if (s.counts.aisstream > 0) out.push('AISStream Live')
+  if (s.counts.digitraffic > 0) out.push('Digitraffic')
+  return out
 }
 
-export const realCount = (s: ShipStatus | null) => (s ? s.counts.openwaters + s.counts.aisstream + s.counts.digitraffic : 0)
+/**
+ * The badge for the radar: which genuine feeds are carrying the picture and how
+ * many real ships they hold, e.g. "OpenWaters Live + Digitraffic · 412 real ships".
+ */
+export function feedBadge(s: ShipStatus | null): string {
+  if (!s?.on) return 'Radar off'
+  const feeds = activeFeeds(s)
+  if (!feeds.length) return s.stream === 'connecting' || s.digitraffic === 'idle' ? 'Connecting to live AIS…' : 'No live AIS feed answering'
+  const n = s.total
+  return `${feeds.join(' + ')} · ${n.toLocaleString('en-GB')} real ship${n === 1 ? '' : 's'}`
+}
+
+/** Distinct real ships on the radar. */
+export const realCount = (s: ShipStatus | null) => (s ? s.total : 0)
 

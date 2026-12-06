@@ -49,7 +49,7 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
     }
     case 'ship': {
       const v = vesselStore.get(s.id)
-      return { title: v?.name ?? 'Vessel', subtitle: v?.source === 'simulated' ? 'Simulated vessel' : 'Vessel (last fix)' }
+      return { title: v?.name ?? 'Vessel', subtitle: 'Vessel (last fix)' }
     }
     case 'osm': {
       if (s.layer === 'landmark') return { title: s.name ?? 'Unnamed landmark', subtitle: `${landmarkSubtitle(s.tags)} · OpenStreetMap` }

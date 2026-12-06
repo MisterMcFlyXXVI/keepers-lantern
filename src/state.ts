@@ -10,7 +10,7 @@ export type Selection =
   | { kind: 'maritime'; id: string }
   | { kind: 'waypoint'; voyageId: string; index: number }
   | { kind: 'stream'; id: string }
-  /** A live (or simulated) vessel; lng/lat is the fix when it was selected. */
+  /** A live AIS vessel; lng/lat is the fix when it was selected. */
   | { kind: 'ship'; id: string; lng: number; lat: number }
   /** An ocean current or wind belt (data/oceanCurrents); lng/lat is where it was tapped. */
   | { kind: 'current'; id: string; lng: number; lat: number }

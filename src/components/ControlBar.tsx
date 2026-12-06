@@ -15,7 +15,7 @@ import { PIRATE_ERAS, type AtlasLayerState, type OverlaySetting, type PirateEra,
 import type { RadarStatus } from './RadarLayer'
 import type { CloudStatus } from './CloudLayer'
 import type { ShipStatus } from './LiveShipsLayer'
-import { feedBadge, realCount } from '../lib/aisSettings'
+import { feedBadge, NO_COVERAGE_TEXT } from '../lib/aisSettings'
 import { dismissWelcome } from '../lib/welcome'
 import type { OverpassLoader } from '../lib/overpass'
 import { worldLighthouses } from '../utils/globalLighthouses'
@@ -472,16 +472,15 @@ function radarText(s: RadarStatus) {
 
 function shipText(s: ShipStatus | null) {
   if (!s?.on) return ''
-  const sim = s.counts.simulated
-  const parts = [`${realCount(s).toLocaleString()} live`, `${sim} simulated`]
   let stream: string
   if (!s.zoomedIn) stream = `Zoom in to ${s.minZoom}+ for the live AIS stream`
   else if (s.stream === 'connecting') stream = `Opening the ${s.windowDeg}° AIS window…`
-  else if (s.stream === 'live') stream = `Live AIS · ${s.windowDeg}° × ${s.windowDeg}° window`
-  else if (s.stream === 'unavailable') stream = s.streamNote ? `AIS stream: ${s.streamNote}` : 'AIS stream not answering: showing Baltic AIS and the simulated fleet'
+  else if (s.stream === 'open' || s.stream === 'live') stream = `Live AIS · ${s.windowDeg}° × ${s.windowDeg}° window`
+  else if (s.stream === 'unavailable') stream = s.streamNote ? `AIS stream: ${s.streamNote}` : 'AIS stream not answering: showing the real ships already heard'
   else stream = ''
   const baltic = s.digitraffic === 'unavailable' ? 'Baltic feed offline' : ''
-  return [parts.join(' · '), stream, baltic].filter(Boolean).join('\n')
+  const sector = s.coverage === 'none' ? NO_COVERAGE_TEXT : ''
+  return [feedBadge(s), stream, sector, baltic].filter(Boolean).join('\n')
 }
 
 /** The Pirate Era pill bar, shown under the control bar while the filter is on. */
@@ -944,7 +943,7 @@ function DeepZoomSection(p: AtlasControls) {
           </div>
         )}
         <OsmToggle icon={G.osm} label="Islands & Capes (OSM)" what="islands & capes" loader={worldIslands} checked={p.layers.osmIslands} onChange={(v) => set({ osmIslands: v })} />
-        <Toggle icon={G.radar} label="Live Vessel Radar" hint="AIS where available, plus a labelled simulated fleet" checked={p.shipsOn} onChange={p.setShipsOn} />
+        <Toggle icon={G.radar} label="Live Vessel Radar" hint="Real AIS only: OpenWaters worldwide from zoom 3.5, Digitraffic for the Baltic" checked={p.shipsOn} onChange={p.setShipsOn} />
         {p.shipsOn && (
           <p className="whitespace-pre-line pl-11 font-mono text-[0.68rem] leading-relaxed text-faint" aria-live="polite">
             <span className="text-ink">{feedBadge(p.shipStatus)}</span>
