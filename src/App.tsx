@@ -198,7 +198,7 @@ export default function App() {
         const meta = c.allmapsId ? allmapsMeta[c.allmapsId] : undefined
         const d = c.allmapsId ? details[c.allmapsId] : undefined
         const bounds = c.bounds ?? meta?.bounds
-        const displayTitle = d?.title ?? meta?.title ?? c.title
+        const displayTitle = d?.title ?? meta?.title ?? d?.placeTitle ?? c.title
         const line = d && (d.collection || d.creator) ? detailLine({ ...d, date: undefined }, meta?.archive) : ''
         return {
           ...c,
