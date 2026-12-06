@@ -1,5 +1,5 @@
 import { LanternRoomView } from './LanternRoomView'
-import { Suspense, createContext, lazy, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../data/maritimeLandmarks'
 import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { LIGHTHOUSES } from '../data/lighthouses'
@@ -27,6 +27,7 @@ import { galleryFor, osmGallery } from '../utils/galleryQueries'
 import { HorizonSightline } from './HorizonSightline'
 import { PlaceCard } from './PlaceCard'
 import { placeTitle, usePlace } from '../hooks/usePlace'
+import { useModule } from '../hooks/useModule'
 import type { OsmSelection, Selection } from '../state'
 import { osmDate } from '../lib/eventDate'
 import { fetchWikiSummary, type WikiSummary, type WikiTopic } from '../lib/wikipedia'
@@ -43,8 +44,9 @@ import {
 } from '../utils/crossovers'
 
 // The sky, weather and tide instruments load on first opening, off the main bundle.
-const SkyInspector = lazy(() => import('./SkyInspector').then((m) => ({ default: m.SkyInspector })))
-const TideGaugeCard = lazy(() => import('./TideGaugeCard').then((m) => ({ default: m.TideGaugeCard })))
+// Code-split instrument panels (kept out of the main chunk); see hooks/useModule.
+const loadSky = () => import('./SkyInspector')
+const loadTide = () => import('./TideGaugeCard')
 
 interface Props {
   selection: Selection | null
@@ -1158,16 +1160,30 @@ export function ReadingContent(props: Props) {
           />
         </div>
       )}
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Loading the instruments…" />}>
-        {at && tideFor(selection) && <TideGaugeCard key={JSON.stringify(selection)} lat={at.lat} lon={at.lon} coastalOnly={tideFor(selection) === 'if-coastal'} />}
-        {at && <SkyInspector key={JSON.stringify(selection)} selection={selection} lat={at.lat} lon={at.lon} />}
-      </Suspense>
+      {at && <Instruments selection={selection} lat={at.lat} lon={at.lon} />}
       <div className="h-5" />
       <KeeperNote selection={selection} />
       <div className="h-5" />
       <Crossovers {...props} selection={selection} />
     </div>
     </ReadingPlace.Provider>
+  )
+}
+
+/** The tide gauge and the Sky & Sea inspector, loaded on first use. */
+function Instruments({ selection, lat, lon }: { selection: Selection; lat: number; lon: number }) {
+  const sky = useModule(loadSky)
+  const tide = useModule(loadTide)
+  const key = JSON.stringify(selection)
+  const want = tideFor(selection)
+  if (!sky || (want && !tide)) {
+    return <div className="h-40 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Loading the instruments…" />
+  }
+  return (
+    <>
+      {want && tide && <tide.TideGaugeCard key={key} lat={lat} lon={lon} coastalOnly={want === 'if-coastal'} />}
+      <sky.SkyInspector key={key} selection={selection} lat={lat} lon={lon} />
+    </>
   )
 }
 
