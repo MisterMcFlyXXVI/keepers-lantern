@@ -8,6 +8,9 @@ export interface AllmapsMeta {
   bounds?: [number, number, number, number]
   /** Host of the IIIF image the map was warped from: the holding archive's server. */
   archive?: string
+  /** Pixel size of the scanned image, when the annotation gives it. */
+  width?: number
+  height?: number
 }
 
 function hostOf(id: unknown): string | undefined {
@@ -69,7 +72,8 @@ export function fetchAllmapsMeta(id: string): Promise<AllmapsMeta> {
         bounds = [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
       }
       const source = target?.source as Json | undefined
-      return { title: findLabel(source), bounds, archive: hostOf(source?.id ?? target?.service) }
+      const px = (v: unknown) => (typeof v === 'number' && v > 0 ? v : undefined)
+      return { title: findLabel(source), bounds, archive: hostOf(source?.id ?? target?.service), width: px(source?.width), height: px(source?.height) }
     })
     .catch(() => ({}))
   cache.set(id, promise)

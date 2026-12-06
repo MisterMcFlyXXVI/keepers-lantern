@@ -1,5 +1,5 @@
 import type { FeatureCollection, LineString, Point, Polygon } from 'geojson'
-import type { LayerSpecification, SourceSpecification } from 'maplibre-gl'
+import type { LayerSpecification, Map as MLMap, SourceSpecification } from 'maplibre-gl'
 
 /**
  * The 17th-century Antiquarian Engraved Globe: a Vintage Globe Skin drawn
@@ -295,3 +295,20 @@ export function antiqueLayers(visibility: 'visible' | 'none'): LayerSpecificatio
 
 /** Layer ids of the skin, for switching it on and off. */
 export const ANTIQUE_LAYERS = antiqueLayers('none').map((l) => l.id)
+
+/** The engraved globe's own colours, restored when no era tint is set. */
+const ANTIQUE_DEFAULT = { sea: SEA, land: VELLUM_LAND, ink: INK }
+
+/**
+ * Recolours the engraved globe to an era's palette (null restores its own):
+ * the sea, the land, and the ink of its coasts, rules and compass roses.
+ */
+export function tintAntique(map: MLMap, palette: { sea: string; land: string; ink: string } | null) {
+  const p = palette ?? ANTIQUE_DEFAULT
+  const set = (id: string, prop: 'background-color' | 'fill-color' | 'line-color', v: string) => {
+    if (map.getLayer(id)) map.setPaintProperty(id, prop, v)
+  }
+  set('antique-sea', 'background-color', p.sea)
+  set('antique-land', 'fill-color', p.land)
+  for (const id of ['antique-coast', 'antique-rules', 'antique-polar', 'antique-rose-rings']) set(id, 'line-color', p.ink)
+}
