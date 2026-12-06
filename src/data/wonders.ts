@@ -1,7 +1,8 @@
 import type { MaritimePoi } from './maritimeLandmarks'
 
 /**
- * Wonders of the World — Ancient, Modern & Lost: 24 curated monuments, inland
+ * Wonders of the World — Ancient, Modern & Lost: 24 curated monuments, and 7
+ * speculated biblical and Near Eastern sites, inland
  * and coastal, drawn by components/WondersLayer.tsx.
  *
  * Each entry says how sure the map can be of where the wonder stood:
@@ -20,19 +21,34 @@ import type { MaritimePoi } from './maritimeLandmarks'
 
 export type WonderCertainty = 'exact' | 'destroyed-known' | 'estimated-zone'
 
-/** Which sub-pill the wonder answers to. */
-export type WonderGroup = 'ancient' | 'modern' | 'lost'
+/**
+ * The wonder's category in the curated atlas. The first three answer to the
+ * World Wonders switch and its sub-pills; speculated biblical sites have their
+ * own switch.
+ */
+export type WonderCategory = 'ancient-wonder' | 'modern-wonder' | 'lost-legend' | 'biblical-speculated'
+
+export const WONDER_CATEGORIES: WonderCategory[] = ['ancient-wonder', 'modern-wonder', 'lost-legend', 'biblical-speculated']
 
 /** One dotted, cross-hatched candidate zone: a GeoJSON Polygon's rings ([lon, lat]). */
 export interface UncertaintyPolygon {
   /** The candidate, e.g. "Babylon / Hillah, Iraq — traditional site". */
   label: string
+  /** Why this candidate is drawn: who proposed it and on what evidence. */
+  note?: string
   coordinates: [number, number][][]
 }
 
+/** The text a speculated biblical site rests on, for the reading's callout. */
+export interface TextualTradition {
+  /** The passages, e.g. "Exodus 19–20; Deuteronomy 5". */
+  source: string
+  /** How the text and the ground meet, in a paragraph or two. */
+  summary: string
+}
+
 export interface Wonder extends MaritimePoi {
-  category: 'wonder'
-  group: WonderGroup
+  category: WonderCategory
   certainty: WonderCertainty
   /** The year the Historic Era Slider files it under (negative for BC). */
   built: number
@@ -41,6 +57,8 @@ export interface Wonder extends MaritimePoi {
   uncertaintyPolygons?: UncertaintyPolygon[]
   /** The zoom search and Surprise Me fly to (wide zones need more sky). */
   zoom: number
+  /** Speculated biblical sites: the text behind them. */
+  tradition?: TextualTradition
 }
 
 /** A closed elliptical ring about a centre, radii in kilometres. */
@@ -62,8 +80,7 @@ export const WONDERS: Wonder[] = [
   // --- The Seven Wonders of the Ancient World ------------------------------------
   {
     id: 'great-pyramid',
-    category: 'wonder',
-    group: 'ancient',
+    category: 'ancient-wonder',
     certainty: 'exact',
     built: -2560,
     zoom: 13,
@@ -87,8 +104,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'hanging-gardens',
-    category: 'wonder',
-    group: 'ancient',
+    category: 'ancient-wonder',
     certainty: 'estimated-zone',
     built: -600,
     zoom: 6,
@@ -118,8 +134,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'pharos-alexandria',
-    category: 'wonder',
-    group: 'ancient',
+    category: 'ancient-wonder',
     certainty: 'destroyed-known',
     built: -280,
     zoom: 13,
@@ -144,8 +159,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'colossus-rhodes',
-    category: 'wonder',
-    group: 'ancient',
+    category: 'ancient-wonder',
     certainty: 'destroyed-known',
     built: -280,
     zoom: 12,
@@ -175,8 +189,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'temple-artemis',
-    category: 'wonder',
-    group: 'ancient',
+    category: 'ancient-wonder',
     certainty: 'destroyed-known',
     built: -550,
     zoom: 14,
@@ -200,8 +213,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'mausoleum-halicarnassus',
-    category: 'wonder',
-    group: 'ancient',
+    category: 'ancient-wonder',
     certainty: 'destroyed-known',
     built: -351,
     zoom: 14,
@@ -225,8 +237,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'zeus-olympia',
-    category: 'wonder',
-    group: 'ancient',
+    category: 'ancient-wonder',
     certainty: 'destroyed-known',
     built: -435,
     zoom: 14,
@@ -252,8 +263,7 @@ export const WONDERS: Wonder[] = [
   // --- The New Seven Wonders & iconic inland landmarks ----------------------------
   {
     id: 'petra',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 1,
     zoom: 13,
@@ -277,8 +287,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'chichen-itza',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 1000,
     zoom: 14,
@@ -301,8 +310,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'machu-picchu',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 1450,
     zoom: 13,
@@ -325,8 +333,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'colosseum',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 80,
     zoom: 15,
@@ -350,8 +357,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'taj-mahal',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 1632,
     zoom: 15,
@@ -374,8 +380,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'great-wall',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: -220,
     zoom: 11,
@@ -398,8 +403,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'christ-redeemer',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 1931,
     zoom: 14,
@@ -422,8 +426,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'angkor-wat',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 1113,
     zoom: 13,
@@ -446,8 +449,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'stonehenge',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: -2500,
     zoom: 15,
@@ -471,8 +473,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'hagia-sophia',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 537,
     zoom: 15,
@@ -495,8 +496,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'borobudur',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: 800,
     zoom: 14,
@@ -519,8 +519,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'abu-simbel',
-    category: 'wonder',
-    group: 'modern',
+    category: 'modern-wonder',
     certainty: 'exact',
     built: -1264,
     zoom: 14,
@@ -546,8 +545,7 @@ export const WONDERS: Wonder[] = [
   // --- Legendary & disputed sites --------------------------------------------------
   {
     id: 'library-alexandria',
-    category: 'wonder',
-    group: 'lost',
+    category: 'lost-legend',
     certainty: 'estimated-zone',
     built: -285,
     zoom: 13,
@@ -590,8 +588,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'lake-guatavita',
-    category: 'wonder',
-    group: 'lost',
+    category: 'lost-legend',
     certainty: 'estimated-zone',
     built: 1537,
     zoom: 12,
@@ -616,8 +613,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'roanoke-colony',
-    category: 'wonder',
-    group: 'lost',
+    category: 'lost-legend',
     certainty: 'estimated-zone',
     built: 1587,
     zoom: 8,
@@ -659,8 +655,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'vinland',
-    category: 'wonder',
-    group: 'lost',
+    category: 'lost-legend',
     certainty: 'exact',
     built: 1021,
     zoom: 5,
@@ -701,8 +696,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'ophir-solomon',
-    category: 'wonder',
-    group: 'lost',
+    category: 'lost-legend',
     certainty: 'estimated-zone',
     built: -950,
     zoom: 5,
@@ -744,6 +738,290 @@ export const WONDERS: Wonder[] = [
       },
     ],
   },
+  // --- Speculated biblical & Near Eastern sites --------------------------------------
+  {
+    id: 'solomons-temple',
+    category: 'biblical-speculated',
+    certainty: 'estimated-zone',
+    built: -957,
+    zoom: 15,
+    name: 'Temple of Solomon (First Temple)',
+    place: 'Temple Mount / Haram al-Sharif, Jerusalem',
+    lat: 31.7781,
+    lon: 35.2354,
+    approx: true,
+    date: 'c. 957 BC',
+    dateWhat: 'Completed (traditional biblical dating)',
+    ancient: { year: -956, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'The house of cedar and cut stone that stood for nearly four centuries, and was never excavated.',
+    facts: [
+      { label: 'Built by', value: 'King Solomon, with cedar of Lebanon and craftsmen sent by Hiram, king of Tyre' },
+      { label: 'In the text', value: 'A house 60 cubits long, 20 wide and 30 high, panelled in cedar and overlaid with gold (1 Kings 6)' },
+      { label: 'Destroyed', value: 'By the army of Nebuchadnezzar II of Babylon in 586 BC (some reckon 587)' },
+    ],
+    story:
+      'The books of Kings describe a temple built in seven years on the threshing floor of Araunah, on the hill above the City of David. Hiram of Tyre floated cedar and juniper down the coast in rafts, and Phoenician masons dressed great stones at the quarry so that no hammer was heard at the building site. Its plan, a porch, a hall and an inner sanctuary, matches temples excavated in Syria, such as Ain Dara.\n\nNebuchadnezzar’s commander Nebuzaradan burned it in 586 BC and carried its bronze to Babylon. No excavation has ever been allowed on the Temple Mount, a site holy to Jews and Muslims alike, so no stone of the First Temple has been identified in place. Finds from soil removed from the Mount, and Iron Age walls on the Ophel just to the south, give the setting but not the building itself.',
+    wiki: "Solomon's Temple",
+    certaintyNote:
+      'No remains of the First Temple have been identified, and the Temple Mount cannot be excavated. Two zones are drawn: the Temple Mount, where tradition and most scholars place it, and a minority candidate on the City of David / Ophel ridge just south.',
+    tradition: {
+      source: '1 Kings 5–9; 2 Chronicles 2–7; 2 Kings 25',
+      summary:
+        'The Temple is known from the biblical text and from later Jewish memory; no inscription naming it has been found in place. Archaeology supplies the setting: Iron Age Jerusalem on the Ophel, Phoenician building styles, and the Babylonian destruction layer of 586 BC in the city below.',
+    },
+    uncertaintyPolygons: [
+      {
+        label: 'Temple Mount / Haram al-Sharif — traditional site',
+        note: 'Where Jewish, Christian and Muslim tradition and most archaeologists place the Temple, beneath the platform Herod enlarged. Excavation is not permitted.',
+        coordinates: ellipse(35.2354, 31.7781, 0.24, 0.26),
+      },
+      {
+        label: 'City of David / Ophel Ridge — scholarly candidate',
+        note: 'A minority view sets the Temple lower down, near the Gihon Spring. The Ophel has 10th–9th-century BC walls and buildings, but none identified as the Temple.',
+        coordinates: ellipse(35.2358, 31.7735, 0.13, 0.2),
+      },
+    ],
+  },
+  {
+    id: 'mount-sinai',
+    category: 'biblical-speculated',
+    certainty: 'estimated-zone',
+    built: -1250,
+    zoom: 7,
+    name: 'Mount Sinai / Jabal Musa',
+    place: 'Sinai Peninsula, Egypt, with candidates in Midian and the Negev',
+    lat: 28.5392,
+    lon: 33.975,
+    approx: true,
+    date: 'c. 1250 BC',
+    dateWhat: 'Exodus (a common scholarly setting)',
+    ancient: { year: -1249, month: 7, day: 1, note: `${ERA_ONLY} The Exodus has no agreed date; 1 Kings 6:1 implies about 1446 BC, many scholars prefer the 13th century.` },
+    lede: 'The mountain of the Law, and three places that claim it.',
+    facts: [
+      { label: 'In the text', value: 'Where Moses received the Ten Commandments (Exodus 19–20); also called Horeb' },
+      { label: 'Tradition', value: 'Jabal Musa, revered since at least the 4th century; St Catherine’s Monastery at its foot (6th century)' },
+      { label: 'Candidates', value: 'Jabal Musa (Sinai), Jabal al-Lawz (Midian, Saudi Arabia), Har Karkom (Negev, Israel)' },
+    ],
+    story:
+      'Christian hermits settled below Jabal Musa in the early centuries AD, and the emperor Justinian walled the monastery of St Catherine there in the 6th century. Pilgrims still climb the 3,750 Steps of Penitence to watch the sunrise from the 2,285 m summit.\n\nThe Bible never gives Sinai’s position in terms a map can use, and no trace of the Israelites’ camp has been found. Paul’s line that Sinai is “a mountain in Arabia” (Galatians 4:25) and Moses’ years in Midian have led some to Jabal al-Lawz, east of the Gulf of Aqaba. The archaeologist Emmanuel Anati argued for Har Karkom in the Negev, rich in shrines and rock art, though most of it is older than any date proposed for the Exodus.',
+    wiki: 'Mount Sinai',
+    certaintyNote:
+      'There is no archaeological identification of Sinai. Three zones are drawn: the traditional Jabal Musa, and the Jabal al-Lawz and Har Karkom candidates.',
+    tradition: {
+      source: 'Exodus 19–24; Deuteronomy 5; 1 Kings 19:8; Galatians 4:25',
+      summary:
+        'The Sinai of the Bible is a place of revelation rather than a surveyed point. Each candidate rests on reading the route of the Exodus a different way: south through the Sinai Peninsula, east across the Gulf of Aqaba into Midian, or north-east into the Negev.',
+    },
+    uncertaintyPolygons: [
+      {
+        label: 'Jabal Musa, Sinai — traditional site',
+        note: 'Venerated since late antiquity, with St Catherine’s Monastery at its foot.',
+        coordinates: ellipse(33.975, 28.5392, 3.6, 3.6),
+      },
+      {
+        label: 'Jabal al-Lawz, Midian — candidate',
+        note: 'Proposed from the 1980s by amateur explorers, reading Galatians 4:25 and Moses’ life in Midian. Not supported by excavation.',
+        coordinates: ellipse(35.3053, 28.6542, 4, 4),
+      },
+      {
+        label: 'Har Karkom, Negev — candidate',
+        note: 'Emmanuel Anati’s proposal, from many cult sites and rock carvings, most of them of the 3rd millennium BC.',
+        coordinates: ellipse(34.7458, 30.2889, 3.4, 3.8),
+      },
+    ],
+  },
+  {
+    id: 'mount-ararat',
+    category: 'biblical-speculated',
+    certainty: 'estimated-zone',
+    built: -1700,
+    zoom: 10,
+    name: 'Mount Ararat / Noah’s Ark Tradition',
+    place: 'Greater Ararat, Ağrı Province, Turkey',
+    lat: 39.7022,
+    lon: 44.2981,
+    approx: true,
+    date: 'c. 1700 BC',
+    dateWhat: 'Atrahasis flood epic written down',
+    ancient: { year: -1699, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'A snow-capped volcano that took the name of the land where the Ark came to rest.',
+    facts: [
+      { label: 'Height', value: '5,137 m, the highest peak in Turkey' },
+      { label: 'In the text', value: 'The Ark rests “upon the mountains of Ararat” (Genesis 8:4): Urartu, a whole land, not one peak' },
+      { label: 'First recorded ascent', value: 'Friedrich Parrot and Khachatur Abovian, 9 October 1829' },
+    ],
+    story:
+      'The flood story is older than Genesis. The Old Babylonian Atrahasis epic, written down around 1700 BC, and the eleventh tablet of the Epic of Gilgamesh tell of a man warned by a god to build a boat; in Gilgamesh it grounds on Mount Nimush, in the Zagros. Genesis puts the landing in the mountains of Ararat, the kingdom of Urartu around Lake Van, and Syriac and Islamic tradition favour Mount Judi, further south.\n\nThe great volcano took the name later. Since Parrot’s climb, expeditions, aerial photographs and satellite images have chased shapes in the summit ice. None has produced wood or a structure that has stood up to study, and formations such as the Durupınar site below the mountain have proved natural.',
+    wiki: "Mount Ararat",
+    certaintyNote:
+      'There is no archaeological evidence for the Ark. The hatched zone covers the upper slopes and ice cap of Greater Ararat that expeditions have searched, not a located find.',
+    tradition: {
+      source: 'Genesis 6–9; Atrahasis epic; Epic of Gilgamesh, tablet XI',
+      summary:
+        'The mountain is a landmark of later tradition, not of the text: Genesis names a region, and older Mesopotamian epics set the landing elsewhere. The zone marks where the modern search has gone.',
+    },
+    uncertaintyPolygons: [
+      {
+        label: 'Greater Ararat — upper-elevation search zone',
+        note: 'The summit ice cap and high north-western slopes, where most expeditions since the 19th century have looked.',
+        coordinates: ellipse(44.2981, 39.7022, 5.2, 4.2),
+      },
+    ],
+  },
+  {
+    id: 'etemenanki',
+    category: 'biblical-speculated',
+    certainty: 'destroyed-known',
+    built: -590,
+    zoom: 15,
+    name: 'Tower of Babel / Etemenanki Ziggurat',
+    place: 'Babylon, Iraq',
+    lat: 32.5363,
+    lon: 44.4209,
+    date: 'c. 590 BC',
+    dateWhat: 'Completed by Nebuchadnezzar II',
+    ancient: { year: -589, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'The great ziggurat of Babylon, “the house of the foundation of heaven and earth”.',
+    facts: [
+      { label: 'Name', value: 'Etemenanki, the ziggurat of Marduk, beside his temple Esagila' },
+      { label: 'Size', value: 'About 91 m square at the base, and said to be as high, in seven stages' },
+      { label: 'Rebuilt by', value: 'Nabopolassar and his son Nebuchadnezzar II, on an older ziggurat' },
+    ],
+    story:
+      'Nabopolassar wrote that Marduk had told him to set the tower’s base on the breast of the underworld and make its top rival the heavens. His son Nebuchadnezzar II finished it with baked bricks and a shrine of blue glazed tiles at the top. A stele now in the Schøyen Collection shows the king beside the stepped tower.\n\nGenesis tells of a city and a tower whose top would reach heaven, and of the scattering of languages; the Hebrew Babel is Babylon, and many scholars see Etemenanki or an earlier ziggurat behind the story. Alexander the Great had it cleared to rebuild, and the bricks were carried away. Robert Koldewey traced its foundations in 1913; today the site is a square, water-filled pit.',
+    wiki: 'Etemenanki',
+    certaintyNote:
+      'The ziggurat’s foundations were excavated, so its site is certain and the ring is dashed. Whether it is the tower of Genesis is a matter of interpretation.',
+    tradition: {
+      source: 'Genesis 11:1–9',
+      summary:
+        'Here the ground is certain and the text is the question: Etemenanki is a real, excavated ziggurat; the Babel story is read by many scholars as Israel’s answer to Babylon’s temple-tower.',
+    },
+  },
+  {
+    id: 'garden-of-eden',
+    category: 'biblical-speculated',
+    certainty: 'estimated-zone',
+    built: -550,
+    zoom: 7,
+    name: 'Garden of Eden (Mesopotamian Headwaters Tradition)',
+    place: 'Shatt al-Arab basin, southern Iraq',
+    lat: 31.0,
+    lon: 47.44,
+    approx: true,
+    date: 'c. 550 BC',
+    dateWhat: 'Genesis account in its final form (a scholarly estimate)',
+    ancient: { year: -549, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'Sacred literary geography: a garden watered by four rivers, two of which still flow.',
+    facts: [
+      { label: 'In the text', value: 'A river from Eden parts into four: Pishon, Gihon, Hiddekel (Tigris) and Perat (Euphrates) (Genesis 2:10–14)' },
+      { label: 'Proposal', value: 'Juris Zarins: the head of the Gulf, with the Karun as Gihon and the dry Wadi al-Batin as Pishon' },
+      { label: 'Kind of place', value: 'A literary and theological geography, not an archaeological site' },
+    ],
+    story:
+      'Genesis names two rivers everyone knows, the Tigris and the Euphrates, and two that no one can place. Readers have looked for Eden from Armenia to Ethiopia. One influential suggestion, from the archaeologist Juris Zarins, looks to the head of the Persian Gulf, where the rivers of Mesopotamia and Iran meet and where the sea rose over a fertile plain at the end of the last Ice Age.\n\nMesopotamian myth had its own paradise, Dilmun, “pure and bright”, and the marshes where the Tigris and Euphrates meet near al-Qurnah are still shown to visitors as Eden. The zone on the globe marks this tradition only: there is no physical garden to find.',
+    wiki: 'Garden of Eden',
+    certaintyNote:
+      'Eden is sacred literary geography, not a physical archaeological site. The hatched zone shows the Tigris–Euphrates–Karun headwaters tradition, one of many readings.',
+    tradition: {
+      source: 'Genesis 2:8–14; Ezekiel 28:13',
+      summary:
+        'The text offers rivers, not coordinates. This entry maps one reading, the Mesopotamian headwaters at the Shatt al-Arab, because two of its four rivers are known; it does not suggest anything waits there to be dug up.',
+    },
+    uncertaintyPolygons: [
+      {
+        label: 'Tigris–Euphrates–Karun confluence — literary candidate',
+        note: 'The marshes and rivers of the Shatt al-Arab basin, from al-Qurnah toward the Karun.',
+        coordinates: ellipse(47.44, 31.0, 38, 30),
+      },
+    ],
+  },
+  {
+    id: 'sodom-gomorrah',
+    category: 'biblical-speculated',
+    certainty: 'estimated-zone',
+    built: -2350,
+    zoom: 8,
+    name: 'Sodom & Gomorrah (Dead Sea Basin)',
+    place: 'Dead Sea basin, Jordan',
+    lat: 31.254,
+    lon: 35.534,
+    approx: true,
+    date: 'c. 2350 BC',
+    dateWhat: 'Bab edh-Dhra destroyed (Early Bronze Age)',
+    ancient: { year: -2349, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'The cities of the plain, sought at either end of the Dead Sea.',
+    facts: [
+      { label: 'In the text', value: 'Five “cities of the plain” by the Salt Sea; Sodom and Gomorrah destroyed by fire and brimstone (Genesis 19)' },
+      { label: 'Southern candidate', value: 'Bab edh-Dhra and Numeira, walled Early Bronze Age towns excavated by Walter Rast and Thomas Schaub' },
+      { label: 'Northern candidate', value: 'Tall el-Hammam, a large Bronze Age city excavated by Steven Collins since 2005' },
+    ],
+    story:
+      'Genesis places the cities in the well-watered plain of the Jordan, near the Salt Sea. In the 1970s Rast and Schaub dug Bab edh-Dhra, with a huge cemetery of shaft tombs and charnel houses, and Numeira to its south. Both towns ended around 2350 BC, Numeira in a fire, and some scholars linked them with the cities of the plain.\n\nOthers read the text as pointing north of the Dead Sea. Steven Collins argues for Tall el-Hammam, destroyed in the Middle Bronze Age; a 2021 paper proposed a cosmic airburst there, a claim that drew strong criticism and published corrections. No inscription names either site.',
+    wiki: 'Sodom and Gomorrah',
+    certaintyNote:
+      'Neither candidate is identified by an inscription. Two zones are drawn: Bab edh-Dhra and Numeira at the south-east of the Dead Sea, and Tall el-Hammam to the north.',
+    tradition: {
+      source: 'Genesis 13:10–12; 14; 18–19; Deuteronomy 29:23',
+      summary:
+        'The story is told as a judgement, and the sites are chosen by reading where the “plain of the Jordan” lay. The southern and northern zones each fit part of the text and part of the archaeology.',
+    },
+    uncertaintyPolygons: [
+      {
+        label: 'Bab edh-Dhra / Numeira — southern candidate',
+        note: 'Walled Early Bronze Age towns on the Lisan side of the Dead Sea, both ended about 2350 BC.',
+        coordinates: ellipse(35.534, 31.254, 5, 9),
+      },
+      {
+        label: 'Tall el-Hammam — northern candidate',
+        note: 'A Bronze Age city in the Jordan Valley, north-east of the Dead Sea, destroyed in the Middle Bronze Age.',
+        coordinates: ellipse(35.673, 31.84, 3.2, 3.2),
+      },
+    ],
+  },
+  {
+    id: 'yam-suph',
+    category: 'biblical-speculated',
+    certainty: 'estimated-zone',
+    built: -1250,
+    zoom: 6,
+    name: 'Red Sea / Yam Suph Crossing Candidates',
+    place: 'Isthmus of Suez and the Gulf of Aqaba, Egypt',
+    lat: 30.33,
+    lon: 32.33,
+    approx: true,
+    date: 'c. 1250 BC',
+    dateWhat: 'Exodus (a common scholarly setting)',
+    ancient: { year: -1249, month: 7, day: 1, note: `${ERA_ONLY} The Exodus has no agreed date.` },
+    lede: 'The “sea of reeds” the Israelites crossed: a marsh lake, or a gulf of the Red Sea?',
+    facts: [
+      { label: 'In the text', value: 'Yam Suph, “sea of reeds” in Hebrew; the Greek Septuagint rendered it “Red Sea”' },
+      { label: 'Northern candidate', value: 'The Bitter Lakes and the reed lakes along the Isthmus of Suez' },
+      { label: 'Eastern candidate', value: 'The beach at Nuweiba, across the Gulf of Aqaba toward Midian, or the Straits of Tiran' },
+    ],
+    story:
+      'The Hebrew yam suph can mean a sea of reeds, and the lakes and marshes that once lay along the line of today’s Suez Canal, the Bitter Lakes, Lake Timsah and the reed-fringed shallows near the Mediterranean, fit a crossing out of the Nile Delta. Many scholars place the crossing here.\n\nReaders who set Mount Sinai in Midian look instead to the Gulf of Aqaba, to the broad beach at Nuweiba or the Straits of Tiran. Claims of chariot wheels on the gulf floor have not been backed by published finds. Both zones are drawn; no archaeological trace of the crossing has been found in either.',
+    wiki: 'Crossing the Red Sea',
+    certaintyNote:
+      'There is no archaeological evidence for the crossing. Two zones are drawn: the Bitter Lakes / Reed Sea corridor on the Isthmus of Suez, and Nuweiba on the Gulf of Aqaba.',
+    tradition: {
+      source: 'Exodus 13:17–15:21; Numbers 33:8–11',
+      summary:
+        'Where the sea was depends on where Sinai was: a crossing near the Delta suits the traditional southern route, a crossing of the Gulf of Aqaba suits Midian.',
+    },
+    uncertaintyPolygons: [
+      {
+        label: 'Bitter Lakes / Reed Sea corridor — northern candidate',
+        note: 'Shallow lakes and marshes on the Isthmus of Suez, on the edge of the Nile Delta.',
+        coordinates: ellipse(32.33, 30.33, 14, 18),
+      },
+      {
+        label: 'Nuweiba / Straits of Tiran — eastern candidate',
+        note: 'A wide alluvial beach on the Gulf of Aqaba, proposed by readers who place Sinai in Midian.',
+        coordinates: ellipse(34.67, 28.98, 8, 11),
+      },
+    ],
+  },
 ]
 
 export const findWonder = (id: string) => WONDERS.find((w) => w.id === id)
@@ -754,10 +1032,11 @@ export const WONDER_CERTAINTY_LABEL: Record<WonderCertainty, string> = {
   'estimated-zone': 'Estimated Zone — Archaeological Bounds Uncertain',
 }
 
-export const WONDER_GROUP_LABEL: Record<WonderGroup, string> = {
-  ancient: 'Ancient Wonder',
-  modern: 'New Wonder & Landmark',
-  lost: 'Legendary & Disputed Site',
+export const WONDER_CATEGORY_LABEL: Record<WonderCategory, string> = {
+  'ancient-wonder': 'Ancient Wonder',
+  'modern-wonder': 'New Wonder & Landmark',
+  'lost-legend': 'Legendary & Disputed Site',
+  'biblical-speculated': 'Speculated Biblical Site',
 }
 
 /** The Wonders sub-pill: all, the ancient and lost, or the modern and standing. Remembered. */
@@ -769,8 +1048,9 @@ export const WONDER_FILTERS: { id: WonderFilter; label: string }[] = [
   { id: 'modern', label: 'Modern & Standing' },
 ]
 
-export const inWonderFilter = (w: Pick<Wonder, 'group'>, f: WonderFilter) =>
-  f === 'all' || (f === 'modern' ? w.group === 'modern' : w.group !== 'modern')
+/** Whether a wonder shows under the sub-pill (speculated biblical sites have their own switch). */
+export const inWonderFilter = (w: Pick<Wonder, 'category'>, f: WonderFilter) =>
+  f === 'all' || (f === 'modern' ? w.category === 'modern-wonder' : w.category !== 'modern-wonder')
 
 /** Whether a curated maritime entry is one of the wonders. */
-export const isWonder = (m: MaritimePoi): m is Wonder => m.category === 'wonder'
+export const isWonder = (m: Pick<MaritimePoi, 'category'>): m is Wonder => (WONDER_CATEGORIES as string[]).includes(m.category)

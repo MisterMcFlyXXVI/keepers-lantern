@@ -17,6 +17,7 @@ import { VesselRadarDrawer } from './components/VesselRadarDrawer'
 import { FollowPill } from './components/FollowPill'
 import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
 import { WondersLayer } from './components/WondersLayer'
+import { defaultLayerSwitches } from './data/catalogRegistry'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { LiveSunlightLayer } from './components/LiveSunlightLayer'
 import { TimeZonesLayer } from './components/TimeZonesLayer'
@@ -145,26 +146,9 @@ export default function App() {
 
   const [map, setMap] = useState<MLMap | null>(null)
   useEffect(() => mapHandle.set(map), [map])
+  // Every switch's starting state comes from the catalog registry (data/catalogRegistry).
   const [layers, setLayers] = useState<AtlasLayerState>(() => ({
-    lighthouses: true,
-    shipwrecks: true,
-    livestreams: true,
-    osmLighthouses: false,
-    osmWrecks: false,
-    osmWrecksNamedOnly: true,
-    wreckHeatmap: false,
-    osmIslands: false,
-    landmarks: true,
-    battles: true,
-    straits: true,
-    observatories: true,
-    islands: true,
-    cables: true,
-    museums: true,
-    mysteries: true,
-    myths: true,
-    wonders: true,
-    mythVoyages: false,
+    ...defaultLayerSwitches(),
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
   const [pirateMode, setPirateModeRaw] = useState(false)
@@ -880,7 +864,7 @@ export default function App() {
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
-          <WondersLayer map={map} on={layers.wonders} selection={selection} onSelect={select} />
+          <WondersLayer map={map} on={layers.wonders} biblicalOn={layers.biblical} selection={selection} onSelect={select} />
           <OceanCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <LiveCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} />
           <SstLayer map={map} />

@@ -26,6 +26,7 @@ export const TOUR_GROUPS: DirectoryGroup[] = [
   { title: 'Indian Ocean & Asia', ids: ['spice-monsoon', 'south-china-sea'] },
   { title: 'Southern & Polar Seas', ids: ['roaring-forties', 'high-arctic'] },
   { title: 'Across the Oceans', ids: ['deep-finds'] },
+  { title: 'Ancient Wonders & Sacred Sites', ids: ['ancient-crossroads'] },
 ]
 
 /** The span of history each tour visits, for the directory's era line. */
@@ -42,6 +43,7 @@ export const TOUR_ERA: Record<string, string> = {
   'roaring-forties': '1488–1878',
   'high-arctic': '1553–1906',
   'deep-finds': 'Found 1985–2024',
+  'ancient-crossroads': 'c. 2560–586 BC',
 }
 
 export const voyageStops = (id: string) => VOYAGES.find((v) => v.id === id)?.route.filter(isWaypoint).length ?? 0
@@ -61,3 +63,37 @@ export function directoryProblems(): string[] {
     ...TOURS.filter((t) => !TOUR_ERA[t.id]).map((t) => `Tour ${t.id} has no era`),
   ]
 }
+
+/** The Tours tab's filters. Every journey is in at least one. */
+export type JourneyTheme = 'maritime' | 'pirates' | 'ancient' | 'polar'
+
+export const JOURNEY_FILTERS: { id: 'all' | JourneyTheme; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'maritime', label: 'Maritime' },
+  { id: 'pirates', label: 'Pirates' },
+  { id: 'ancient', label: 'Ancient & Biblical' },
+  { id: 'polar', label: 'Polar' },
+]
+
+const THEMES: Record<string, JourneyTheme[]> = {
+  // Voyages
+  pytheas: ['maritime', 'ancient', 'polar'],
+  'golden-hind': ['maritime', 'pirates'],
+  fram: ['maritime', 'polar'],
+  gjoa: ['maritime', 'polar'],
+  endurance: ['maritime', 'polar'],
+  'james-caird-1916': ['maritime', 'polar'],
+  'jeannette-1879': ['maritime', 'polar'],
+  // Tours
+  'outer-cape': ['maritime', 'pirates'],
+  'graveyard-atlantic': ['maritime', 'pirates'],
+  'pirate-republic': ['maritime', 'pirates'],
+  'sea-dogs': ['maritime', 'pirates'],
+  'south-china-sea': ['maritime', 'pirates'],
+  'middle-sea': ['maritime', 'ancient'],
+  'high-arctic': ['maritime', 'polar'],
+  'ancient-crossroads': ['ancient'],
+}
+
+/** The filters a voyage or tour answers to (maritime unless listed otherwise). */
+export const journeyThemes = (id: string): JourneyTheme[] => THEMES[id] ?? ['maritime']

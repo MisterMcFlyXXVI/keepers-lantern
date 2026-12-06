@@ -22,6 +22,7 @@ export type GlyphKind =
   | 'mystery'
   | 'myth'
   | 'wonder'
+  | 'sacred'
 
 const INK = 'var(--kl-maritime-ink)'
 const BRASS = 'var(--kl-pin-brass)'
@@ -152,6 +153,12 @@ const BODY: Record<GlyphKind, string> = {
   <path d="M4.6 18.6h14.8" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>
   <path d="M12 8.6 16.4 18.6H7.6z" fill="${ACCENT}" fill-opacity=".28" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>
   <path d="M9.4 14.4h5.2M10.6 11.6h2.8" stroke="${INK}" stroke-width=".7" opacity=".7"/>`,
+  /* Two tablets of the Law under a dotted arc, on a brass medallion. */
+  sacred: `
+  <circle cx="12" cy="12" r="10.9" fill="${FILL}" stroke="${ACCENT}" stroke-width="1.2"/>
+  <circle cx="12" cy="12" r="9" fill="none" stroke="${ACCENT}" stroke-width=".5" stroke-dasharray=".6 1.4" opacity=".8"/>
+  <path d="M6.6 18.2V9.6a2.7 2.7 0 0 1 5.4 0v8.6zM12 18.2V9.6a2.7 2.7 0 0 1 5.4 0v8.6z" fill="${ACCENT}" fill-opacity=".22" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M8 11.4h2.6M8 13.4h2.6M8 15.4h2.6M13.4 11.4h2.6M13.4 13.4h2.6M13.4 15.4h2.6" stroke="${INK}" stroke-width=".7" opacity=".7"/>`,
 }
 
 export const GLYPH_LABEL: Record<GlyphKind, string> = {
@@ -165,6 +172,7 @@ export const GLYPH_LABEL: Record<GlyphKind, string> = {
   mystery: 'Sea mystery',
   myth: 'Myth or sea legend',
   wonder: 'World wonder or monument',
+  sacred: 'Speculated biblical site',
 }
 
 /** World-view beacon colour per category (the zoomed-out dot). */
@@ -182,6 +190,7 @@ export const BEACON_COLOR: Record<GlyphKind | 'lighthouse' | 'pirate' | 'pirateW
   mystery: '#C9D6E3',
   myth: '#E2BE78',
   wonder: '#C8A252',
+  sacred: '#D8B77A',
   stream: '#E5484D',
 }
 

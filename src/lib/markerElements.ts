@@ -114,7 +114,10 @@ const MARITIME_PIN = {
   museum: ['Maritime museum or tall ship', glyphSvg('museum')],
   mystery: ['Sea mystery', glyphSvg('mystery')],
   myth: ['Myth or sea legend', glyphSvg('myth')],
-  wonder: ['World wonder or monument', glyphSvg('wonder')],
+  'ancient-wonder': ['Ancient wonder', glyphSvg('wonder')],
+  'modern-wonder': ['World wonder or landmark', glyphSvg('wonder')],
+  'lost-legend': ['Legendary or disputed site', glyphSvg('wonder')],
+  'biblical-speculated': ['Speculated biblical site', glyphSvg('sacred')],
 } as const
 
 /** The pin artwork, for the brass emblem at the head of a reading. */
@@ -128,7 +131,7 @@ export function emblemSvg(kind: 'lighthouse' | 'wreck' | 'pirate' | keyof typeof
 export function maritimePin(name: string, category: keyof typeof MARITIME_PIN, onActivate: () => void) {
   const [what, svg] = MARITIME_PIN[category]
   const el = baseButton(`kl-pin-maritime kl-pin-${category}`, `${what}: ${name}`, onActivate)
-  el.style.setProperty('--kl-dot', BEACON_COLOR[category])
+  el.style.setProperty('--kl-dot', category in BEACON_COLOR ? BEACON_COLOR[category as keyof typeof BEACON_COLOR] : BEACON_COLOR.wonder)
   el.innerHTML = svg
   return el
 }

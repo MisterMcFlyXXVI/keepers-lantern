@@ -97,6 +97,8 @@ export interface AtlasLayerState {
   myths: boolean
   /** World Wonders & Monuments (data/wonders), with their uncertainty zones. */
   wonders: boolean
+  /** Speculated biblical & Near Eastern sites (data/wonders, category biblical-speculated). */
+  biblical: boolean
   /** Odysseus' and the Argonauts' voyages, dashed. */
   mythVoyages: boolean
   /** Voyage id → shown on the globe. */
@@ -104,7 +106,7 @@ export interface AtlasLayerState {
 }
 
 /** The Explore & Layers switch for each curated maritime category. */
-export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders'> = {
+export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical'> = {
   battle: 'battles',
   strait: 'straits',
   island: 'islands',
@@ -113,7 +115,10 @@ export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'i
   museum: 'museums',
   mystery: 'mysteries',
   myth: 'myths',
-  wonder: 'wonders',
+  'ancient-wonder': 'wonders',
+  'modern-wonder': 'wonders',
+  'lost-legend': 'wonders',
+  'biblical-speculated': 'biblical',
 }
 
 export function selectionKey(s: Selection | null): string | null {

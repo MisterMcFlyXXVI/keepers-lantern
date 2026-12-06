@@ -457,6 +457,9 @@ body {
 .kl-glyph-wonder {
   --kl-glyph-accent: #c8a252;
 }
+.kl-glyph-sacred {
+  --kl-glyph-accent: #d8b77a;
+}
 [data-theme='vellum'] .kl-glyph-strait {
   --kl-glyph-accent: #2f7f86;
 }

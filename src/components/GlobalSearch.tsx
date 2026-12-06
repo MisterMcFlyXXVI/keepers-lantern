@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory } from '../data/maritimeLandmarks'
-import { isWonder, WONDER_GROUP_LABEL } from '../data/wonders'
+import { isWonder, WONDER_CATEGORY_LABEL } from '../data/wonders'
 import { MYTH_TRADITION_LABEL } from '../data/maritimeMyths'
 import { FLOW_KIND_LABEL, OCEAN_FLOWS, flowAnchor } from '../data/oceanCurrents'
 import { LIVESTREAMS } from '../data/livestreams'
@@ -47,7 +47,10 @@ const MARITIME_TAG: Record<MaritimeCategory, string> = {
   museum: 'Museum & tall ship',
   mystery: 'Sea mystery',
   myth: 'Sea legend',
-  wonder: 'World wonder',
+  'ancient-wonder': 'Ancient wonder',
+  'modern-wonder': 'World wonder',
+  'lost-legend': 'Lost & legendary',
+  'biblical-speculated': 'Biblical site',
 }
 const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   battle: 'battle',
@@ -58,7 +61,10 @@ const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   museum: 'museum tall ship',
   mystery: 'mystery ghost ship',
   myth: 'myth legend mythology folklore',
-  wonder: 'wonder wonders of the world monument ancient lost seven',
+  'ancient-wonder': 'wonder wonders of the world seven ancient monument',
+  'modern-wonder': 'wonder wonders of the world new seven monument landmark',
+  'lost-legend': 'wonder lost legend legendary disputed monument',
+  'biblical-speculated': 'biblical bible sacred holy land speculated old testament exodus',
 }
 
 /** Everything the bar can find, built once (plus the reader's treasures and loaded islands). */
@@ -97,7 +103,7 @@ function staticIndex(): Result[] {
       label: m.name,
       sub: m.myth ? `${m.myth.figures} · ${MYTH_TRADITION_LABEL[m.myth.tradition]}` : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`,
       tag: MARITIME_TAG[m.category],
-      haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${(m.theories ?? []).map((t) => t.name).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]} ${MARITIME_WORDS[m.category]}${m.myth ? ` ${m.myth.figures} ${m.myth.source} ${MYTH_TRADITION_LABEL[m.myth.tradition]} ${m.lede}` : ''}${isWonder(m) ? ` ${WONDER_GROUP_LABEL[m.group]} ${m.lede}` : ''}`,
+      haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${(m.theories ?? []).map((t) => t.name).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]} ${MARITIME_WORDS[m.category]}${m.myth ? ` ${m.myth.figures} ${m.myth.source} ${MYTH_TRADITION_LABEL[m.myth.tradition]} ${m.lede}` : ''}${isWonder(m) ? ` ${WONDER_CATEGORY_LABEL[m.category]} ${m.lede}${m.tradition ? ` ${m.tradition.source}` : ''}` : ''}`,
       pick: { kind: 'selection', selection: { kind: 'maritime', id: m.id }, zoom: isWonder(m) ? m.zoom : m.category === 'observatory' || m.category === 'museum' ? 11 : 6 },
     })
   for (const f of OCEAN_FLOWS) {

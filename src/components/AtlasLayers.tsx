@@ -2,6 +2,7 @@ import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
+import { isWonder } from '../data/wonders'
 import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory, type MythTradition } from '../data/maritimeLandmarks'
 import { MYTHIC_VOYAGES, voyagesThrough } from '../data/maritimeMyths'
 import { mythFilter } from '../lib/mythFilter'
@@ -109,7 +110,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
     for (const m of MARITIME_LANDMARKS) {
       // The wonders draw their own markers and uncertainty zones (WondersLayer).
-      if (m.category === 'wonder') continue
+      if (isWonder(m)) continue
       add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category, year: m.category === 'battle' ? (firstYear(m.date) ?? undefined) : undefined, tradition: m.myth?.tradition, name: m.name, sub: m.myth ? m.myth.figures : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` }, [m.lon, m.lat])
     }
     for (const c of LIVESTREAMS) {
