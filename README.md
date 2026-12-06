@@ -451,6 +451,41 @@ C. Deep-Zoom Live Feeds).
     one that fails is skipped for the visit, and one whose tiles stop arriving is
     put away with a note.
 
+### Device Sync (optional)
+- **Device Sync** (`utils/vaultSync.ts`, `components/DeviceSync.tsx`, in the Saved
+  Treasures drawer under Export / Import): Saved Treasures with their notes, Explored
+  stamps and settings (theme, base map, vintage skin, night lights, time zones,
+  currents, sky overlays, clock, reader, myth filter, Allmaps-in-view, AIS feed) follow
+  the reader between devices by a **Sync Code** such as `LANTERN-84K2`, made on first
+  visit and kept in `kl_sync_code_v1`. No login. Copy the code, then on another device
+  choose **Link Another Device / Change Code** and **Link & Merge**.
+- Everything stays in localStorage first and works offline. Sync runs on load, when
+  the tab comes back into view, when the connection returns, and 1.5 s after any
+  change. Each sync reads the vault, merges, writes it back (`POST
+  /rest/v1/atlas_vaults?on_conflict=sync_code` with `Prefer: resolution=merge-duplicates`),
+  so an older copy never wins: each treasure keeps its newest change (`updatedAt`),
+  a deletion wins only if newer than the treasure (deletions are remembered in
+  `kl_treasure_tombstones_v1` for 120 days), Explored stamps keep the earliest date,
+  and each setting keeps its latest change.
+- **Privacy**: a vault can be read by anyone who has its code. Row-level security
+  (`supabase/atlas_vaults.sql`) lets a request see only the row whose code it sends,
+  so the table can't be listed, but a 4-character code can be guessed with enough
+  tries: share it only with your own devices, and link a longer code of your own
+  (up to 40 letters, numbers and hyphens) for anything private.
+- **Setting it up** (only needed once; without it the card says "Sync off" and
+  nothing is sent anywhere):
+  1. Create a free project at supabase.com.
+  2. In the Supabase dashboard open **SQL Editor → New query**, paste the whole of
+     `supabase/atlas_vaults.sql`, and press **Run**.
+  3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key.
+  4. In Vercel open the project → **Settings → Environment Variables** and add
+     `VITE_SUPABASE_URL` (the Project URL) and `VITE_SUPABASE_ANON_KEY` (the anon
+     key), for Production, Preview and Development.
+  5. Redeploy (Vercel → **Deployments** → the latest → **Redeploy**): `VITE_` values
+     are built into the site, so they only take effect after a new build. For
+     `npm run dev`, put the same two lines in a `.env.local` file in the project folder
+     (it is ignored by git).
+
 ### Readings
 - **View from the Lantern Room** (`components/LanternRoomView.tsx`): in the reading of
   any lighthouse, coastal fort, island or cape, it flies the camera to the place at

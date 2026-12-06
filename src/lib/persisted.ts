@@ -1,5 +1,14 @@
 import { useSyncExternalStore } from 'react'
 
+/** Every persisted store by its localStorage key, so Device Sync can read and apply them. */
+export interface RegisteredStore {
+  get: () => unknown
+  /** Sets the value if it is valid for this store; false if it is not. */
+  apply: (v: unknown) => boolean
+  subscribe: (fn: () => void) => () => void
+}
+export const persistedRegistry = new Map<string, RegisteredStore>()
+
 /** A tiny localStorage-backed store that React components can subscribe to. */
 export function persistedStore<T>(key: string, fallback: T, valid: (v: unknown) => v is T) {
   let value: T = fallback
@@ -29,6 +38,15 @@ export function persistedStore<T>(key: string, fallback: T, valid: (v: unknown) 
       return () => void listeners.delete(fn)
     },
   }
+  persistedRegistry.set(key, {
+    get: store.get,
+    apply: (v) => {
+      if (!valid(v)) return false
+      store.set(v)
+      return true
+    },
+    subscribe: store.subscribe,
+  })
   // Keep several tabs in step.
   window.addEventListener('storage', (e) => {
     if (e.key !== key || e.newValue === null) return

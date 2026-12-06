@@ -57,6 +57,7 @@ import { dropLiveMap, vectorSkin } from './lib/vintageSkins'
 import { dropInView, inViewMaps, inViewOn, scanInView } from './lib/inViewMaps'
 import { AllmapsFootprintLayer } from './components/AllmapsFootprintLayer'
 import { detailLine, mapDetails, resolveMapDetails, type AllmapsHit } from './utils/allmapsDiscovery'
+import { PREF_APPLIED_EVENT, PREF_CHANGED_EVENT, startVaultSync } from './utils/vaultSync'
 import { worldSkin, type WorldSkin } from './lib/worldSkins'
 import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
@@ -71,7 +72,26 @@ function useStoredState<T extends string>(key: string, fallback: T, allowed: rea
     const stored = localStorage.getItem(key) as T | null
     return stored && allowed.includes(stored) ? stored : fallback
   })
-  useEffect(() => localStorage.setItem(key, value), [key, value])
+  const firstWrite = useRef(true)
+  useEffect(() => {
+    const initial = firstWrite.current
+    firstWrite.current = false
+    if (localStorage.getItem(key) === value) return
+    localStorage.setItem(key, value)
+    // A change the reader made (not the default written on a first visit): Device Sync
+    // stamps it and carries it to other devices.
+    if (!initial) window.dispatchEvent(new CustomEvent(PREF_CHANGED_EVENT, { detail: key }))
+  }, [key, value])
+  // A setting pulled from another device.
+  useEffect(() => {
+    const onApplied = (e: Event) => {
+      if (!(e as CustomEvent<string[]>).detail.includes(key)) return
+      const stored = localStorage.getItem(key) as T | null
+      if (stored && allowed.includes(stored)) setValue(stored)
+    }
+    window.addEventListener(PREF_APPLIED_EVENT, onApplied)
+    return () => window.removeEventListener(PREF_APPLIED_EVENT, onApplied)
+  }, [key, allowed])
   return [value, setValue] as const
 }
 
@@ -157,6 +177,9 @@ export default function App() {
   const [view, setView] = useState<'reading' | 'treasures'>('reading')
   const [snap, setSnap] = useState<SheetSnap>('peek')
   const welcomeSeen = useStore(welcomed)
+
+  // Device Sync: pull on load and on returning to the tab, push after changes (off without Supabase settings).
+  useEffect(() => startVaultSync(), [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
