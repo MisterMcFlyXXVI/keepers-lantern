@@ -122,7 +122,7 @@ export function Spyglass({ map, chart, bounds, opacity, compact, mode = 'spyglas
     return (
       <>
         <div ref={containerRef} className="kl-spyglass-map" style={{ clipPath: `inset(0 ${Math.max(0, width - x)}px 0 0)` }} aria-hidden="true" />
-        <div className="kl-curtain pointer-events-none absolute inset-y-0 z-[13]" style={{ left: x }} data-curtain={Math.round(x)}>
+        <div className="kl-curtain pointer-events-none absolute top-0 z-[13]" style={{ left: x, bottom: 'var(--kl-ded-h, 0px)' }} data-curtain={Math.round(x)}>
           <span className="kl-curtain-line" />
           <span className="kl-curtain-tag kl-curtain-tag-left" style={{ top: `calc(${knobY} - 52px)` }} aria-hidden="true">
             Antique

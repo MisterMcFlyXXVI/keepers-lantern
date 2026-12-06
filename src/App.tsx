@@ -42,6 +42,7 @@ import { selectionPosition } from './utils/crossovers'
 import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
+import { DedicationBar } from './components/DedicationBar'
 import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
 import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
@@ -708,8 +709,8 @@ export default function App() {
           onClose={() => setChartId(null)}
           style={
             isDesktop
-              ? { right: drawerOpen ? 468 : 20, bottom: 'max(52px, calc(env(safe-area-inset-bottom) + 32px))', width: 340 }
-              : { left: 72, right: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + env(safe-area-inset-bottom, 0px) + 12px)' }
+              ? { right: drawerOpen ? 468 : 20, bottom: 'calc(var(--kl-ded-h, 0px) + 52px)', width: 340 }
+              : { left: 72, right: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + var(--kl-ded-h, 0px) + 12px)' }
           }
         />
       )}
@@ -722,9 +723,9 @@ export default function App() {
               ? {
                   // Beside, not under, the tour or welcome card in the lower left.
                   left: (tourStop !== null && !panelOpen) || (!welcomeSeen && !suggestOpen && !drawerOpen && tourStop === null) ? 436 : 20,
-                  bottom: 'max(20px, env(safe-area-inset-bottom))',
+                  bottom: 'calc(var(--kl-ded-h, 0px) + 20px)',
                 }
-              : { left: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + env(safe-area-inset-bottom, 0px) + 12px)' }
+              : { left: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + var(--kl-ded-h, 0px) + 12px)' }
           }
         />
       )}
@@ -738,6 +739,8 @@ export default function App() {
           compact={!isDesktop}
         />
       )}
+
+      <DedicationBar />
 
       {isDesktop ? (
         <>

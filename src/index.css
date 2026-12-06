@@ -247,7 +247,8 @@ body {
 }
 .maplibregl-ctrl-bottom-left,
 .maplibregl-ctrl-bottom-right {
-  padding-bottom: env(safe-area-inset-bottom);
+  /* Above the dedication bar, which already covers the home indicator. */
+  padding-bottom: max(var(--kl-ded-h, 0px), env(safe-area-inset-bottom));
 }
 
 /* Clicked-point marker */
@@ -962,4 +963,65 @@ html[style*='--kl-sheet-drag: 1'] .kl-compass {
 .kl-plaque {
   border: 1px solid color-mix(in srgb, var(--kl-brass) 70%, transparent);
   box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--kl-brass) 12%, transparent), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Dedication bar along the bottom edge of the globe */
+:root {
+  --kl-ded-h: 0px;
+}
+.kl-dedication {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 8px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  background: rgba(11, 19, 30, 0.94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(200, 162, 82, 0.35);
+  pointer-events: auto;
+}
+.kl-dedication-flag {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.kl-dedication-text {
+  margin: 0;
+  min-width: 0;
+  color: #c8a252;
+  font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  text-align: center;
+}
+@media (max-width: 639.98px) {
+  .kl-dedication {
+    gap: 7px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  .kl-dedication-text {
+    display: flex;
+    flex-direction: column;
+    /* Sized so the longer sentence keeps to one line on a 360px+ phone. */
+    font-size: clamp(0.62rem, 3.15vw, 0.86rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .kl-dedication-sep {
+    display: none;
+  }
 }

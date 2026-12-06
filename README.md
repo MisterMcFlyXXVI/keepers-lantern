@@ -133,6 +133,12 @@ sw/sw.template.js      service worker, filled in with the build's file list
 - **Compass rose** (`components/CompassRose.tsx`) in the lower left (above the
   reading sheet on phones) turns with the map's bearing; tap it to return to north
   up and flat.
+- **Dedication bar** (`components/DedicationBar.tsx`) along the bottom edge: a slim
+  navy strip with a brass hairline, the dedication in Cormorant Garamond italic and
+  a small golden Jolly Roger at each end. It covers the home-indicator strip and sits
+  under the reading drawer and modals. Below 640 px it wraps into two centred lines.
+  It publishes its height as `--kl-ded-h`, so the reading sheet, compass rose,
+  Cartographer's Plaque, cards and map attribution all sit just above it.
 
 ### The atlas
 Two tiers. The brass **Featured** pins are hand-written and always shown;

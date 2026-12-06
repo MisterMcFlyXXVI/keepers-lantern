@@ -42,7 +42,7 @@ export function GuidedVoyage({ tour, tours, weekTourId, index, onGo, onPickTour,
   return (
     <aside
       aria-label={`Guided Voyages: ${tour.title}`}
-      className={`kl-glass flex flex-col gap-2.5 rounded-2xl ${compact ? 'mt-2 px-4 py-3' : 'absolute bottom-[max(20px,env(safe-area-inset-bottom))] left-5 z-20 w-[400px] px-5 py-4'}`}
+      className={`kl-glass flex flex-col gap-2.5 rounded-2xl ${compact ? 'mt-2 px-4 py-3' : 'absolute bottom-[calc(var(--kl-ded-h,0px)+20px)] left-5 z-20 w-[400px] px-5 py-4'}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">

@@ -32,10 +32,10 @@ export function WelcomeCard({ compact }: Props) {
       style={
         compact
           ? {
-              bottom: 'calc(132px + env(safe-area-inset-bottom))',
-              maxHeight: 'calc(100dvh - 132px - 96px - env(safe-area-inset-bottom))',
+              bottom: 'calc(132px + var(--kl-ded-h, 0px))',
+              maxHeight: 'calc(100dvh - 132px - 96px - var(--kl-ded-h, 0px))',
             }
-          : { bottom: 'max(20px, env(safe-area-inset-bottom))', maxHeight: 'calc(100dvh - 140px)' }
+          : { bottom: 'calc(var(--kl-ded-h, 0px) + 20px)', maxHeight: 'calc(100dvh - 140px - var(--kl-ded-h, 0px))' }
       }
     >
       <div className="flex items-start gap-3">
