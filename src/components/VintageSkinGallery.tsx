@@ -3,7 +3,7 @@ import { builtinTitle, eraOf, SKIN_ERAS, VINTAGE_SKINS, type SkinEra, type SkinP
 import type { BaseMapId } from '../lib/basemaps'
 import { useStore } from '../lib/persisted'
 import { curatedSkin, gallerySkinId, liveWorldMaps, loadLiveWorldMaps, matchCatalogue, vectorSkin, withDetails } from '../lib/vintageSkins'
-import { mapDetails } from '../utils/allmapsDiscovery'
+import { coverageLine, mapDetails, yearMakerLine } from '../utils/allmapsDiscovery'
 import type { WorldSkin } from '../lib/worldSkins'
 
 type EraFilter = 'all' | SkinEra
@@ -53,7 +53,7 @@ function Card(props: { on: boolean; busy?: boolean; id: string; n?: number; skin
         <Thumb n={props.n} skin={props.skin} palette={props.palette} />
         <span className="flex min-w-0 flex-col">
           <span className={`line-clamp-2 font-serif text-[0.88rem] leading-tight ${on ? 'text-accent' : 'text-ink'}`}>{props.title}</span>
-          <span className="truncate font-mono text-[0.56rem] uppercase tracking-[0.08em] text-muted">{props.line}</span>
+          <span className="truncate font-serif text-[0.76rem] italic leading-snug text-muted">{props.line}</span>
           <span className="truncate font-mono text-[0.52rem] uppercase tracking-[0.08em] text-faint">{props.status}</span>
         </span>
       </button>
@@ -194,12 +194,8 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin }:
                 skin={m}
                 palette={LIVE_SWATCH}
                 title={m.title}
-                line={[m.gallery?.cartographer ?? m.archive, m.year].filter(Boolean).join(' · ')}
-                status={
-                  details[m.id]?.state === 'pending'
-                    ? 'Reading the archive’s catalogue…'
-                    : `Allmaps · ${Math.round(m.bounds[2] - m.bounds[0])}° × ${Math.round(m.bounds[3] - m.bounds[1])}° footprint`
-                }
+                line={yearMakerLine(details[m.id], m.year) || (details[m.id]?.state === 'pending' ? 'Reading the archive’s catalogue…' : 'World map · via Allmaps')}
+                status={coverageLine(details[m.id], m.archive, m.bounds)}
                 onClick={() => chooseMap(m)}
               />
             ))}
@@ -248,7 +244,7 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin }:
                     skin={skin}
                     palette={v.palette}
                     title={v.title}
-                    line={`${v.cartographer} · ${v.year}`}
+                    line={`${v.year} | ${v.cartographer}`}
                     status={status}
                     onClick={() => chooseCatalogue(v)}
                   />

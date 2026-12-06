@@ -377,30 +377,44 @@ C. Deep-Zoom Live Feeds).
     `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png` over the globe with the opacity slider,
     Spyglass and Split Curtain; **Fit Bounds** frames its footprint. Footprints are
     outlined on the globe in dashed brass, the chosen one bold.
-  - **Real titles, dates and makers** (`resolveMapDetails` in
-    `utils/allmapsDiscovery.ts`), read four maps at a time and cached in localStorage
-    (`kl_allmaps_meta_v2`). Many archives' IIIF manifests (David Rumsey, NYPL…) block
-    the browser, so Allmaps' own open endpoints come first:
-    1. `annotations.allmaps.org/maps/<id>`: the annotation's `label` and `metadata`,
+  - **Real titles, years and cartographers**, laid out like a library catalogue: the
+    map's own title in serif, then "1630 | Blaeu, Willem Janszoon", then the archive and
+    angular coverage ("David Rumsey Map Collection · 345° × 148°"). `resolveMapDetails`
+    in `utils/allmapsDiscovery.ts` caches what it finds in localStorage
+    (`kl_allmaps_resolved_v3`) and asks, in order:
+    1. **The title proxy** `api/allmaps-title.ts`, a Vercel Serverless Function:
+       `GET /api/allmaps-title?ids=<id>,<id>,…` (up to 12 maps a request; `?id=` for
+       one). On the server it reads each map's annotation from
+       `annotations.allmaps.org/maps/<id>`, finds the parent IIIF Presentation Manifest
+       (`body._allmaps.image.canvases[0].manifests[0].id`, the `partOf` chain of
+       `target.source`, or, for David Rumsey's Luna image server, the manifest derived
+       from the image URL) and reads it with a 5-second timeout, where archives' CORS
+       rules don't apply. It returns `{ results: { <id>: { title, year, creator,
+       archive } } }`: title from the IIIF v2/v3 `label` (a leading "Covers:" dropped);
+       year from `metadata` (Date, Published, Year, Date Issued) or `navDate`; creator
+       from Creator, Author or Cartographer (else Publisher); archive from the
+       manifest or the image host. Replies are cached by Vercel's CDN
+       (`Cache-Control: s-maxage=86400, stale-while-revalidate=604800`); a reply where
+       Allmaps failed for any map is not cached. No setup or key is needed: Vercel
+       deploys every file in `api/` as a function with the site.
+    2. If the proxy is unreachable (offline, or `npm run dev`, which has no `/api`) or
+       finds no manifest, the browser reads Allmaps' own open endpoints, four maps at a time:
+       `annotations.allmaps.org/maps/<id>` (the annotation's `label` and `metadata`,
        `target.source.label`, and every `partOf` ancestor's `label`, `title` and
-       `metadata` (newer annotations embed the manifest's label in
-       `target.source.partOf[0].label`). The outermost label wins; labels such as
-       "Image 1" or "Page 3" are never taken as a title.
-    2. `annotations.allmaps.org/images/<image id>` for the IIIF image in
-       `target.source.id` (the id is the record's own, else the first 16 hex digits of
-       the SHA-1 of the image URL).
-    3. The archive's IIIF manifest (v2 or v3 `label`; Date, Published, Year, Creator,
-       Author, Cartographer, Collection entries in `metadata`), where the browser may read it.
+       `metadata`), then `annotations.allmaps.org/images/<image id>` (the record's own
+       id, else the first 16 hex digits of the SHA-1 of the image URL), then the
+       archive's manifest where the browser may read it. Labels such as "Image 1" or
+       "Page 3" are never taken as a title.
   - **Never "Map from <domain>"**: a map with no catalogue label is titled from its
-    footprint and archive. Archive hosts get proper names (David Rumsey Collection,
+    footprint and archive, but only when neither the proxy nor the browser finds a label. Archive hosts get proper names (David Rumsey Map Collection,
     New York Public Library, Library of Congress, Leventhal Map Center, British Library,
     Leiden University, Nationaal Archief, National Library of Scotland, Stanford Rumsey
     Map Center). A world map (≥ 250° wide) is named by its shape and latitude range,
-    e.g. "Full-Hemisphere World Chart (74°N–74°S) · David Rumsey Collection #a38b" or
+    e.g. "Full-Hemisphere World Chart (74°N–74°S) · David Rumsey Map Collection #a38b" or
     "Mercator World Projection (80°N–68°S)", with a short id badge. A regional chart
     is named from the place at its centre, using the bundled sea regions and country
     outlines (`data/seaRegions.ts`, `lib/landLookup.ts`): "Antique Coastal Chart ·
-    Strait of Dover (David Rumsey Collection)", "Historical Chart of the North Sea",
+    Strait of Dover (David Rumsey Map Collection)", "Historical Chart of the North Sea",
     "Historical Map · France", "Antique Coastal Chart · Coast of Portugal", or the
     ocean for a chart of open water. The same titles name the live world maps in the
     Vintage Globe Gallery, help match the catalogue cards, and name the chart on the

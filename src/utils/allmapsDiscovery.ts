@@ -238,7 +238,7 @@ export async function discoverWorldMaps(): Promise<AllmapsHit[]> {
 
 /** Proper names for the archives whose IIIF image servers Allmaps maps come from. */
 const HOST_COLLECTION: Record<string, string> = {
-  'davidrumsey.com': 'David Rumsey Collection',
+  'davidrumsey.com': 'David Rumsey Map Collection',
   'nypl.org': 'New York Public Library',
   'loc.gov': 'Library of Congress',
   'leventhalmap.org': 'Leventhal Map Center',
@@ -332,7 +332,9 @@ export interface MapDetails {
   collection?: string
 }
 
-const META_KEY = 'kl_allmaps_meta_v2'
+const META_KEY = 'kl_allmaps_resolved_v3'
+/** Earlier caches of this, cleared once the new one is written. */
+const OLD_KEYS = ['kl_allmaps_titles_v1', 'kl_allmaps_meta_v2']
 /** A map with no catalogue label is asked again after a day. */
 const RETRY_MS = 24 * 60 * 60_000
 const BATCH = 4
@@ -353,7 +355,7 @@ function writeStored(id: string, d: Stored) {
     const all = readStored()
     all[id] = d
     localStorage.setItem(META_KEY, JSON.stringify(all))
-    localStorage.removeItem('kl_allmaps_titles_v1')
+    for (const k of OLD_KEYS) localStorage.removeItem(k)
   } catch {
     // Private mode or full: read again next visit.
   }
@@ -473,6 +475,8 @@ export function readAnnotation(json: unknown): Found & { manifestId?: string } {
 
 interface Job {
   id: string
+  /** What the title proxy already found, if anything. */
+  seed?: Found
   manifestId?: string
   host?: string
   imageUrl?: string
@@ -513,7 +517,7 @@ const merge = (a: Found, b: Found): Found => ({
 
 async function resolveOne(job: Job) {
   // 1. Allmaps' own Georeference Annotation: open to the browser, often carrying the manifest label.
-  let found: Found = {}
+  let found: Found = { ...job.seed }
   let manifestId = job.manifestId
   let imageUrl = job.imageUrl
   try {
@@ -572,12 +576,83 @@ function pump() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// The title proxy (`api/allmaps-title.ts`): one request resolves up to 12 maps,
+// reading archives' manifests on the server where CORS does not apply.
+// ---------------------------------------------------------------------------
+
+const PROXY = '/api/allmaps-title'
+const PROXY_BATCH = 12
+
+interface ProxyResult {
+  title?: string
+  year?: string
+  creator?: string
+  archive?: string
+}
+
+const proxyQueue: Job[] = []
+let proxyTimer: ReturnType<typeof setTimeout> | null = null
+/** Set once the proxy is found missing (offline, or a dev server without it): the browser resolves alone. */
+let proxyDown = false
+
+function finish(job: Job, found: Found) {
+  found.collection ??= collectionOfHost(job.host)
+  writeStored(job.id, { ...found, at: Date.now() })
+  setDetails(job.id, { state: 'done', ...found })
+  queued.delete(job.id)
+}
+
+/** Hand jobs to the browser-side resolver (Allmaps' annotation, image record, manifest). */
+function toBrowser(jobs: Job[]) {
+  queue.push(...jobs)
+  pump()
+}
+
+async function flushProxy() {
+  proxyTimer = null
+  while (proxyQueue.length) {
+    const batch = proxyQueue.splice(0, PROXY_BATCH)
+    if (proxyDown) {
+      toBrowser(batch)
+      continue
+    }
+    let results: Record<string, ProxyResult> | null = null
+    try {
+      const r = await fetchWithTimeout(`${PROXY}?ids=${batch.map((j) => j.id).join(',')}`, { timeout: 20_000 })
+      const type = r.headers.get('content-type') ?? ''
+      if (r.ok && type.includes('json')) {
+        const body: unknown = await r.json()
+        if (isObj(body) && isObj(body.results)) results = body.results as Record<string, ProxyResult>
+      }
+    } catch {
+      // Unreachable: fall through to the browser.
+    }
+    if (!results) {
+      proxyDown = true
+      toBrowser(batch)
+      continue
+    }
+    const rest: Job[] = []
+    for (const job of batch) {
+      const r = results[job.id]
+      const found: Found = { title: r?.title, date: r?.year, creator: r?.creator, collection: r?.archive }
+      if (found.title) finish(job, found)
+      else rest.push({ ...job, seed: Object.fromEntries(Object.entries(found).filter(([, v]) => v)) as Found })
+    }
+    // No parent manifest found on the server: the browser tries Allmaps' records, then a place title.
+    toBrowser(rest)
+  }
+}
+
 /**
- * Reads each map's title, date, maker and collection, at most four at a time:
- * from Allmaps' own annotation (`annotations.allmaps.org/maps/<id>`), then its
- * image record, then the archive's IIIF manifest if the browser may read it. A
- * map with no label gets a place title from its footprint. Results are cached in
- * localStorage (`kl_allmaps_meta_v2`); one with no label is asked again a day later.
+ * Resolves each map's real title, year, cartographer and archive. First the
+ * title proxy (`/api/allmaps-title?ids=…`, 12 maps a request, cached by Vercel's
+ * CDN); for any it cannot name, the browser reads Allmaps' own annotation and
+ * image record, then the archive's manifest if CORS allows, four at a time; a map
+ * with no label at all gets a place title from its footprint. Results are cached
+ * in localStorage (`kl_allmaps_resolved_v3`); one with no label is asked again a
+ * day later.
  */
 export function resolveMapDetails(maps: { id: string; manifestId?: string; archive?: string; bounds?: [number, number, number, number]; imageUrl?: string }[]) {
   const stored = readStored()
@@ -588,15 +663,29 @@ export function resolveMapDetails(maps: { id: string; manifestId?: string; archi
     if (s?.none && Date.now() - s.at < RETRY_MS) continue
     queued.add(m.id)
     setDetails(m.id, { ...now[m.id], state: 'pending' })
-    queue.push({ id: m.id, manifestId: m.manifestId, host: m.archive, bounds: m.bounds, imageUrl: m.imageUrl })
+    proxyQueue.push({ id: m.id, manifestId: m.manifestId, host: m.archive, bounds: m.bounds, imageUrl: m.imageUrl })
   }
-  pump()
+  // Gather the ids asked for in one moment into as few requests as possible.
+  if (proxyQueue.length && !proxyTimer) proxyTimer = setTimeout(() => void flushProxy(), 30)
 }
 
 /** The best title for a map: the catalogue's, else the place title, else the search reply's. */
 export const titleOf = (fallback: string, d: MapDetails | undefined) => d?.title ?? d?.placeTitle ?? fallback
 
-/** "Maker · David Rumsey Collection · 1635", for a subtitle line. */
+/** "Maker · David Rumsey Map Collection · 1635", for a subtitle line. */
 export function detailLine(d: MapDetails | undefined, archive: string | undefined): string {
   return [d?.creator, d?.collection ?? collectionOfHost(archive) ?? archive, d?.date].filter(Boolean).join(' · ')
+}
+
+/** "1630 | Blaeu, Willem Janszoon": the year and cartographer line of a map card. */
+export function yearMakerLine(d: MapDetails | undefined, fallbackYear?: string): string {
+  const year = d?.date?.match(/\b1[0-9]{3}\b/)?.[0] ?? d?.date ?? fallbackYear
+  return [year, d?.creator].filter(Boolean).join(' | ')
+}
+
+/** "David Rumsey Map Collection · 345° × 148°": the archive and angular coverage badge line. */
+export function coverageLine(d: MapDetails | undefined, archive: string | undefined, bounds: [number, number, number, number]): string {
+  const name = d?.collection ?? collectionOfHost(archive) ?? archive
+  const cover = `${Math.round(bounds[2] - bounds[0])}° × ${Math.round(bounds[3] - bounds[1])}°`
+  return [name, cover].filter(Boolean).join(' · ')
 }
