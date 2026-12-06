@@ -32,7 +32,7 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
     }
     case 'maritime': {
       const m = findMaritime(s.id)
-      return { title: m?.name ?? 'Maritime history', subtitle: m ? `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` : 'Maritime history' }
+      return { title: m?.name ?? 'Maritime history', subtitle: m ? (m.myth ? `Sea legend · ${m.myth.figures}` : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`) : 'Maritime history' }
     }
     case 'waypoint': {
       const v = VOYAGES.find((x) => x.id === s.voyageId)
@@ -49,7 +49,7 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
     }
     case 'ship': {
       const v = vesselStore.get(s.id)
-      return { title: v?.name ?? 'Vessel', subtitle: v?.source === 'simulated' ? 'Simulated vessel' : 'Vessel (last fix)' }
+      return { title: v?.name ?? 'Vessel', subtitle: 'Vessel (last fix)' }
     }
     case 'osm': {
       if (s.layer === 'landmark') return { title: s.name ?? 'Unnamed landmark', subtitle: `${landmarkSubtitle(s.tags)} · OpenStreetMap` }

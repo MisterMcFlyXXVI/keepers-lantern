@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory } from '../data/maritimeLandmarks'
+import { MYTH_TRADITION_LABEL } from '../data/maritimeMyths'
 import { FLOW_KIND_LABEL, OCEAN_FLOWS, flowAnchor } from '../data/oceanCurrents'
 import { LIVESTREAMS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
@@ -44,6 +45,7 @@ const MARITIME_TAG: Record<MaritimeCategory, string> = {
   cable: 'Cable & wireless',
   museum: 'Museum & tall ship',
   mystery: 'Sea mystery',
+  myth: 'Sea legend',
 }
 const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   battle: 'battle',
@@ -53,6 +55,7 @@ const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   cable: 'telegraph cable wireless marconi',
   museum: 'museum tall ship',
   mystery: 'mystery ghost ship',
+  myth: 'myth legend mythology folklore',
 }
 
 /** Everything the bar can find, built once (plus the reader's treasures and loaded islands). */
@@ -89,9 +92,9 @@ function staticIndex(): Result[] {
     out.push({
       key: `m:${m.id}`,
       label: m.name,
-      sub: `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`,
+      sub: m.myth ? `${m.myth.figures} · ${MYTH_TRADITION_LABEL[m.myth.tradition]}` : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`,
       tag: MARITIME_TAG[m.category],
-      haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${(m.theories ?? []).map((t) => t.name).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]} ${MARITIME_WORDS[m.category]}`,
+      haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${(m.theories ?? []).map((t) => t.name).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]} ${MARITIME_WORDS[m.category]}${m.myth ? ` ${m.myth.figures} ${m.myth.source} ${MYTH_TRADITION_LABEL[m.myth.tradition]} ${m.lede}` : ''}`,
       pick: { kind: 'selection', selection: { kind: 'maritime', id: m.id }, zoom: m.category === 'observatory' || m.category === 'museum' ? 11 : 6 },
     })
   for (const f of OCEAN_FLOWS) {

@@ -26,8 +26,9 @@ src/
   state.ts             the Selection type (what a reading is about) and layer settings
   components/          Globe, ControlBar, ReadingDrawer/BottomSheet, ReadingContent,
                        PlaceCard, SkyInspector, CelestialDome, WeatherTelemetry,
-                       CloudGeneraCard, TideGaugeCard, OnThisDayCard, SkyForecast,
-                       HorizonSightline,
+                       CloudGeneraCard, TideGaugeCard, OnThisDayCard, MythReadingCard, SkyForecast,
+                       HorizonSightline, AtlasMarkers (engraved glyphs, chart key),
+                       GlobeCelestialLayer (sub-lunar point, night-sky projection),
                        GuidedVoyage, SavedTreasures, GlobalSearch, map layers
   data/                hand-written content (lights, wrecks, pirates, voyages, tours,
                        charts, cameras, stars) plus lookup tables (seas, continents)
@@ -146,15 +147,51 @@ sw/sw.template.js      service worker, filled in with the build's file list
     `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png`, over the base and under every overlay,
     with a Cartographer's Plaque giving its title, date and archive. A world chart and
     a regional Time-Travel Chart never show together.
+- **Sub-Lunar Point & Horizon Moonrise Arc** (`components/GlobeCelestialLayer.tsx`,
+  `lib/celestialOverlay.ts`): the point where the Moon stands in the zenith (from
+  astronomy-engine's geocentric Moon, latitude = declination, longitude = −GHA) in a
+  silver-brass medallion showing tonight's phase, and the great circle 90° from it
+  where the Moon is on the horizon. Along the half west of the sub-lunar point the
+  Moon is in the east, rising (solid silver); along the eastern half it is setting
+  (dashed brass). Parallax and refraction roughly cancel the Moon's semi-diameter at
+  globe scale, so the geometric circle is drawn.
+- **Night-Sky Constellation & Ecliptic Projection**: Orion, Ursa Major, Crux, Scorpius,
+  Cassiopeia, Cygnus, Leo, Taurus and Gemini drawn at their stars' geographical
+  positions, with the ecliptic (between the tropics) and the celestial equator (over
+  the equator), the deep-sky showpieces labelled, all clipped to where the Sun is more
+  than 6° below the horizon. Both overlays follow the Time-of-Day Scrubber when it is
+  set and otherwise advance each minute, and load (with the star catalogue) only when
+  switched on.
 - Weather & Sky Overlays (in A. Base Globe & Atmosphere): Live Sunlight, Time Zones,
-  and with opacity: Live Cloud Cover (Open-Meteo, falling back to
+  the two sky overlays above, Trade Winds & Currents, and with opacity: Live Cloud Cover (Open-Meteo, falling back to
   OpenWeatherMap if `VITE_OWM_KEY` is set, then NASA VIIRS), RainViewer radar,
   OpenSeaMap seamarks.
 - Night Watch (default) and Vellum Chart themes.
 
 ### Pins and the compass
+- **Engraved category glyphs** (`lib/markerGlyphs.ts`, `components/AtlasMarkers.tsx`):
+  each category has its own 24×24 vector silhouette, drawn to whole and half units so
+  it stays crisp at 20–24 px, and coloured through CSS variables for both themes:
+  a broken, tilted hull in a dashed depth ring for wrecks (crimson-brass for pirate
+  wrecks); crossed cannon for naval battles; two headlands framing a compass needle
+  for straits; an armillary sphere for observatories; a peaked island for islands; a
+  cable drum and spark for telegraph stations; a full-rigged three-master for
+  museums; a spectral hull with a swung needle for mysteries; a trident through a
+  scroll for myths. Lighthouses are a tapered banded tower with a gallery and a
+  Fresnel lantern whose lens and sector rays take the light's charted colour (white,
+  red, green, amber; a second colour lights the right-hand sector). The layer toggles
+  use the same glyphs, and a **Chart Key** in Historical & Nautical Layers pairs each
+  with its world-zoom beacon colour.
+- **Heading-rotated vessels**: live AIS hulls are drawn bow-up and turned to the
+  vessel's true heading (course over ground where no heading is sent) on the map
+  plane. Each Historic Voyage stop carries a small ship pointing along the leg's
+  initial great-circle azimuth (on to the next point, or in from the last at the final
+  stop), counter-rotating as the chart is turned.
 - **Zoom-responsive pins** (`components/AtlasLayers.tsx`). Zoomed out to the world
-  (below zoom 3.5) the featured pins are small glowing dots with no labels. At
+  (below zoom 3.5) the featured pins are small glowing beacons with no labels, coloured
+by category (amber lights in their own colour, steel-blue wrecks, crimson pirate
+wrecks, coral battles, teal straits, green islands, violet observatories, gold
+myths). At
   regional zoom (3.5–6.5) they become 18–24 px markers and their names are placed
   greedily on screen, the selected pin first, then landmarks, lights, wrecks and
   pirates. Each label keeps 6 px of clear space, and when two pins sit within 50 px
@@ -234,12 +271,25 @@ C. Deep-Zoom Live Feeds).
   21 knots (modern container vessel). Escape or the close button puts them away.
 - **Historic voyages**: sixteen routes with numbered, dated stops.
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
-  Vessel Radar** (off by default): Baltic AIS from Digitraffic, an AIS stream for the
-  area in view (OpenWaters, or AISStream.io with the reader's key), and a clearly
-  labelled simulated fleet on the main lanes.
-- **Radar Console** (`components/VesselRadarDrawer.tsx`): a badge naming the feed that
-  is live (Live AISStream, Live OpenWaters Stream, Live Digitraffic Baltic/North Sea or
-  Simulated Shipping Lanes) and the vessel count; **Search Active Vessels** by name,
+  Vessel Radar** (off by default). Every ship on the globe and in the console is a
+  genuine AIS transmission; nothing is simulated. Sources:
+  - **OpenWaters** (`wss://ais.openwaters.io/v1/stream`), the primary worldwide feed,
+    opens from zoom 3.5. It subscribes to the view's bounding box, clamped to
+    18° × 18° with a token (`VITE_OPENWATERS_TOKEN` or one saved in the console) or
+    4° × 4° anonymously, and re-subscribes 450 ms after the map comes to rest, so
+    panning along the US East Coast, the Caribbean, the Channel, the Mediterranean,
+    Panama, Suez or East Asia streams the ships there. With an AISStream.io key saved,
+    AISStream streams the view instead (up to 40° × 40° from zoom 3).
+  - Ships heard on the stream stay in memory (`Map` keyed by MMSI) for 15 minutes
+    after their last message, so a region stays populated and searchable as you pan.
+  - **Digitraffic Marine** (`meri.digitraffic.fi/api/ais/v1/locations` and
+    `/metadata`): the Baltic and northern Europe at any zoom, refreshed each minute.
+  - Where no ship is in view once the feeds have answered, the console says: "No
+    coastal AIS receiver coverage in this ocean sector — zoom into a coastline or
+    major strait".
+- **Radar Console** (`components/VesselRadarDrawer.tsx`): a badge naming the real
+  feeds supplying ships and how many (for example "OpenWaters Live + Digitraffic ·
+  412 real ships"), and the number in view; **Search Active Vessels** by name,
   MMSI, destination or type, with Cargo, Tanker, Passenger & Cruise, Sailing, Research,
   Tug and Fishing filters (AIS has no research code, so research ships are recognised
   by name); **Follow** keeps the camera on a moving ship with its wake drawn behind it
@@ -297,8 +347,20 @@ point) has:
     twilight for each evening in the window, computed on the device;
   - the **Polar Star Dome**: the 57 Nautical Almanac stars, Polaris, the planets and
     the Moon, with **Time-Travel Sky** for the night of a wreck, battle or landfall.
+    It also draws the stick figures of nine constellations (with their figure stars
+    beyond the Almanac's), a soft Milky Way band along the galactic equator, the
+    dashed ecliptic and four deep-sky showpieces (M45, M42, M31 and Omega Centauri).
+  - **Tonight Hour-by-Hour**: a slider from sunset to sunrise at the place in
+    10-minute steps (a 12-hour window in polar day or night), with Play/Pause to run
+    the sky round. The Historical Sky toggle stays beside it.
+  - **Tap card**: tapping a star, planet, the Moon, a constellation or a deep-sky
+    object shows its magnitude, distance (light-years for stars and deep-sky objects,
+    AU for planets, km for the Moon), wayfinding lore (Polaris and latitude, the
+    Southern Cross and the south pole, Arcturus as Hōkūleʻa, Sirius, and more), and
+    its live altitude Ho and azimuth Zn. For any star, almanac or figure star, a
+    **Plot Sextant Line of Position** switch works the sight and draws its Sumner line.
   - **Sextant sight reduction** (`components/CelestialDome.tsx`, `lib/sightReduction.ts`):
-    click (or focus and press Enter on) any of the 57 almanac stars. astronomy-engine
+    switch on **Plot Sextant Line of Position** in a star's card. astronomy-engine
     gives its Greenwich hour angle (GHA ♈ + SHA) and declination of date for the
     chronometer time (live, or the historical night), and the altitude and true
     azimuth from the place. The sight is taken from the place itself, so the observed
@@ -374,6 +436,30 @@ point) has:
 **Horizon Sightline** (`lib/sightline.ts`): swing a bearing from a light, cape or any
 point; see the geometric and refracted horizon for an eye height, which lights,
 islands and wrecks along the ray clear it, and which stars rise or set on it tonight.
+
+### Myths & Legends of the Sea
+`data/maritimeMyths.ts`, `components/MythReadingCard.tsx`, `lib/mythFilter.ts`
+- **40 myths and sea legends**, each pinned to the real island, strait, cliff or shoal
+  where it is set, in five traditions: Greek & Mediterranean (14), Norse, Celtic &
+  North Atlantic (9), Polynesian & Pacific (6), Arabian, Indian Ocean & East Asian (6),
+  and Maritime Folklore & Phantom Waters (5). Where a story's place is a later
+  identification rather than the source's own, the entry says so.
+- **Myths & Sea Legends** in Explore & Layers, with a brass scroll-and-trident pin and
+  tradition pills (All Traditions, Greek & Med, Norse & Celtic, Polynesian, Eastern &
+  Arabian, Phantom Seas); the chosen pill is remembered.
+- **Mythic Voyages**: Odysseus' Homecoming (Nostos) and Jason & the Argonauts' Voyage
+  to Colchis, drawn as dashed lines (generalised: the Odyssey gives no map). A myth on a
+  voyage shows its stop, the way to the stops before and after, and the whole list; its
+  voyage glows while it is open.
+- The reading has two halves. **The Myth & Classical Lore**: the story, the primary
+  source (Homer, Apollonius, Plato, the Navigatio, the Ramayana, oral tradition) and
+  **Classical Art & Engravings** from Wikipedia and Wikimedia Commons. **The Mariner's
+  Reality**: the tide, current, volcano, mirage or landmark that set the story there,
+  beside live Open-Meteo wind, barometer and cloud genus, tonight's brightest stars,
+  the nearest featured light and wreck, and photographs of the place today. The full
+  Sky & Sea instruments, the tide gauge (on coasts) and Crossovers follow.
+- Myths are in Global Search, Saved Treasures (as **Myth & Legend**), Surprise Me,
+  Crossovers, Atlas Progress and the print dossier.
 
 ### On This Day
 `lib/onThisDay.ts`, `components/OnThisDayCard.tsx`
@@ -466,11 +552,13 @@ tour card.
 | `oceanCurrents.ts` | Six currents, three wind belts and two belts of calms: generalised lines in the direction of flow, typical speed and temperature, and their history. |
 | `voyages.ts` | Sixteen expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki; and in `voyagesMore.ts` Pytheas, Zheng He, Vasco da Gama, Flinders' Investigator, Nansen's Fram and the Carpathia. All with paraphrased log précis. |
 | `voyageOfTheWeek.ts`, `toursMore.ts` | The twelve Guided Voyages. |
+| `maritimeMyths.ts` | 40 myths and sea legends in five traditions, each with its story, primary source, the Mariner's Reality and a Wikipedia/Commons art query; the two mythic voyages with their stops. |
 | `historicCharts.ts` | 18 Time-Travel Charts (three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes) and the six regional collections with their Allmaps query ports. Add a chart from anywhere with `allmapsChart('<map id>')` after georeferencing it on allmaps.org. |
 | `timeZones.topo.json` | Natural Earth `ne_10m_time_zones` (public domain), 120 zones, shared borders simplified once (0.08°) and the date line extracted. |
 | `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `highlightsYoutubeId` offers a recorded highlights video for when the channel is off the air (E/V Nautilus); `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |
 | `seaRegions.ts`, `continents.ts` | Approximate named-water boxes and ocean rules; country code to continent. |
 | `navStars.ts`, `shipTraps.ts` | The navigational stars; weighted points for the heatmap. |
+| `starCatalog.ts` | Nine constellation stick figures with their figure stars (J2000 places, rounded), four deep-sky objects, rounded distances and wayfinding lore for the brighter stars, and generators for the ecliptic, celestial equator and the Milky Way band (galactic to equatorial, IAU 1958 frame). Distances to distant supergiants are uncertain and marked as approximate. |
 
 The narration in the tours, voyages and entries is written from standard histories
 and has not been checked line by line against sources; corrections are welcome.
@@ -483,7 +571,7 @@ Console; that stays in their browser.)
 
 | Variable | What it does |
 | --- | --- |
-| `VITE_OPENWATERS_TOKEN` | Widens the live AIS window from 4° × 4° to 18° × 18°. |
+| `VITE_OPENWATERS_TOKEN` | Widens the live OpenWaters window from 4° × 4° to 18° × 18° (the view, clamped). |
 | `VITE_OWM_KEY` | OpenWeatherMap key, used only if Open-Meteo's clouds cannot load. |
 
 Locally, put them in `.env.local` at the project root (git-ignored). On Vercel:

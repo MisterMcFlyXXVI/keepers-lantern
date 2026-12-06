@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
-import { NAV_STARS } from '../data/navStars'
-import { compassPoint, formatAzimuth } from '../lib/format'
+import type { NavStar } from '../data/navStars'
+import { CONSTELLATIONS, DEEP_SKY, FIGURE_OF, STAR_NOTES, asNavStar, catalogStar, eclipticPoints, galacticPoints } from '../data/starCatalog'
+import { compassPoint } from '../lib/format'
 import { mapHandle, revealGlobe } from '../lib/mapHandle'
 import { EYE_HEIGHT_M, formatArc, formatDec, reduceStarSight, sumnerGeometry, sumnerSight, type StarSight } from '../lib/sightReduction'
-import type { SkyPlace, SkyReading } from '../lib/sky'
+import { bodyDistanceAu, skyPlacer, type SkyPlace, type SkyReading } from '../lib/sky'
 
 /**
  * The Polar Star Dome: the sky held overhead, with the 57 navigational stars of
- * the Nautical Almanac, Polaris, the planets and the Moon. Choosing a star
- * works its sight reduction (Ho, Zn, GHA, Dec) for the dome's moment and plots
- * the Sumner line of position it gives on the globe.
+ * the Nautical Almanac, Polaris, the planets and the Moon, nine constellation
+ * figures, the Milky Way, the ecliptic and four deep-sky showpieces. Tapping
+ * anything opens its card (magnitude, distance, lore, live Ho and Zn); for a
+ * star, the card's switch works the sight reduction (Ho, Zn, GHA, Dec) for the
+ * dome's moment and plots the Sumner line of position it gives on the globe.
  */
 
 const SIZE = 340
@@ -52,8 +55,6 @@ export function MoonGlyph({ phaseAngle, illumination, r = 18 }: { phaseAngle: nu
     </g>
   )
 }
-
-type Active = { kind: 'star' | 'planet' | 'moon'; name: string } | null
 
 function Figure({ label, value, sub, data }: { label: string; value: string; sub?: string; data?: Record<string, string> }) {
   return (
@@ -160,6 +161,83 @@ function SightReduction({ sight, onClear }: { sight: StarSight; onClear: () => v
   )
 }
 
+type Kind = 'star' | 'planet' | 'moon' | 'constellation' | 'dso'
+type Active = { kind: Kind; name: string } | null
+
+const fmtLy = (ly: number, approx?: boolean) => {
+  const n = ly >= 1e6 ? `${(ly / 1e6).toLocaleString('en-GB', { maximumFractionDigits: 1 })} million` : ly >= 100 ? Math.round(ly).toLocaleString('en-GB') : ly.toLocaleString('en-GB', { maximumFractionDigits: 1 })
+  return `${approx ? '≈ ' : ''}${n} ly`
+}
+
+/** Splits a sky polyline into the runs above the horizon, as SVG path data. */
+function horizonPath(places: SkyPlace[]): string {
+  let d = ''
+  let pen = false
+  for (const pl of places) {
+    if (pl.alt < -2) {
+      pen = false
+      continue
+    }
+    const p = project({ alt: Math.max(0, pl.alt), az: pl.az })
+    d += `${pen ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`
+    pen = true
+  }
+  return d
+}
+
+interface CardInfo {
+  kind: Kind
+  title: string
+  sub: string
+  place: SkyPlace
+  mag?: number
+  distance?: string
+  lore?: string
+  /** A star whose sight can be worked. */
+  sightable?: NavStar
+  extra?: string
+}
+
+/** The tap card: magnitude, distance, wayfinding lore, live Ho and Zn, and the LOP toggle. */
+function SkyCard({ info, plotted, onPlot, ho, zn }: { info: CardInfo; plotted: boolean; onPlot: (on: boolean) => void; ho: number; zn: number }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-hairline px-3 py-2.5" data-sky-card data-kind={info.kind} data-name={info.title}>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-display text-[1.15rem] font-semibold leading-tight text-ink">{info.title}</span>
+        <span className="shrink-0 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-faint">{info.kind === 'dso' ? 'Deep sky' : info.kind}</span>
+      </div>
+      <p className="-mt-1 font-mono text-[0.64rem] text-faint">{info.sub}</p>
+      <div className="grid grid-cols-2 gap-1.5">
+        {info.mag != null && <Figure label="Magnitude" value={info.mag.toFixed(1)} sub={info.mag < 1 ? 'among the brightest' : info.mag < 3 ? 'easily seen' : 'needs a dark sky'} data={{ 'data-fig': 'mag' }} />}
+        {info.distance && <Figure label="Distance" value={info.distance} sub={info.kind === 'star' || info.kind === 'dso' ? 'light-years' : undefined} data={{ 'data-fig': 'distance' }} />}
+        <Figure label="Altitude Ho" value={formatArc(ho)} sub={ho < 0 ? 'below the horizon' : info.sightable ? 'observed: sextant less dip & refraction' : 'apparent, with refraction'} data={{ 'data-fig': 'ho' }} />
+        <Figure label="Azimuth Zn" value={`${zn.toFixed(1).padStart(5, '0')}° T`} sub={compassPoint(zn)} data={{ 'data-fig': 'zn' }} />
+      </div>
+      {info.extra && <p className="font-mono text-[0.64rem] leading-relaxed text-faint">{info.extra}</p>}
+      {info.lore && (
+        <p className="font-serif text-[0.95rem] leading-relaxed text-ink/90" data-sky-lore>
+          {info.lore}
+        </p>
+      )}
+      {info.sightable && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={plotted}
+          onClick={() => onPlot(!plotted)}
+          data-plot-lop
+          className={`kl-touch kl-focus flex items-center justify-between gap-3 rounded-full border px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] ${plotted ? 'border-[#E9C46A] bg-accent-soft text-ink' : 'border-line text-ink hover:bg-accent-soft'}`}
+        >
+          <span>Plot Sextant Line of Position</span>
+          <span aria-hidden="true" className={`inline-block h-4 w-7 rounded-full border border-[#B08A47] p-[2px] transition-colors ${plotted ? 'bg-[#E9C46A]' : ''}`}>
+            <span className={`block h-full w-[11px] rounded-full bg-ink transition-transform ${plotted ? 'translate-x-[11px] bg-[#0B131E]' : ''}`} />
+          </span>
+        </button>
+      )}
+    </div>
+  )
+}
+
 export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number; lon: number }) {
   const [active, setActive] = useState<Active>(null)
   const [sightStar, setSightStar] = useState<string | null>(null)
@@ -168,11 +246,40 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
   const almanacUp = visibleStars.filter((s) => s.n > 0).length
   const visiblePlanets = sky.planets.filter((p) => p.alt > 0)
   const moonUp = sky.moon.alt > 0
+  const dark = sky.sun.alt < -6
+
+  // Catalogue places for this moment: figure stars, deep-sky objects and the Milky Way.
+  const scene = useMemo(() => {
+    const place = skyPlacer(lat, lon, sky.date)
+    const stars = new Map<string, SkyPlace & { mag: number }>()
+    for (const c of CONSTELLATIONS)
+      for (const chain of c.lines)
+        for (const n of chain) {
+          if (stars.has(n)) continue
+          const s = catalogStar(n)
+          if (s) stars.set(n, { ...place(s.ra, s.dec), mag: s.mag })
+        }
+    const figures = CONSTELLATIONS.map((c) => {
+      const segs: [SkyPlace, SkyPlace][] = []
+      for (const chain of c.lines)
+        for (let i = 1; i < chain.length; i++) {
+          const a = stars.get(chain[i - 1])
+          const b = stars.get(chain[i])
+          if (a && b && a.alt > 0 && b.alt > 0) segs.push([a, b])
+        }
+      const label = stars.get(c.labelStar)
+      return { c, segs, label: label && label.alt > 3 ? label : null }
+    })
+    const dsos = DEEP_SKY.map((d) => ({ d, ...place(d.ra, d.dec) }))
+    const band = (b: number) => galacticPoints(b, 3).map(([ra, dec]) => place(ra, dec))
+    const ecliptic = eclipticPoints(3).map(([ra, dec]) => place(ra, dec))
+    return { stars, figures, dsos, milky: [band(0), band(-6), band(6)], ecliptic }
+  }, [lat, lon, sky.date])
 
   const sight = useMemo(() => {
     if (!sightStar) return null
-    const star = NAV_STARS.find((s) => s.name === sightStar)
-    return star ? reduceStarSight(star, lat, lon, sky.date) : null
+    const cat = catalogStar(sightStar)
+    return cat ? reduceStarSight(asNavStar(cat), lat, lon, sky.date) : null
   }, [sightStar, lat, lon, sky.date])
 
   // The plotted line follows the worked sight, and goes when the dome closes.
@@ -181,39 +288,97 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
   }, [sight])
   useEffect(() => () => sumnerSight.set(null), [])
 
-  const activeInfo = (() => {
+  const card = ((): CardInfo | null => {
     if (!active) return null
-    if (active.kind === 'moon') return { title: 'The Moon', place: sky.moon, sub: `${sky.moon.phaseName} · ${Math.round(sky.moon.illumination * 100)}% lit` }
+    if (active.kind === 'moon') {
+      const au = bodyDistanceAu('Moon', sky.date)
+      return {
+        kind: 'moon',
+        title: 'The Moon',
+        sub: `${sky.moon.phaseName} · ${Math.round(sky.moon.illumination * 100)}% lit`,
+        place: sky.moon,
+        distance: au ? `${Math.round(au * 149_597_870.7).toLocaleString('en-GB')} km` : undefined,
+        lore: 'Before chronometers were cheap, the Moon was the sea’s clock: its distance from the Sun or a bright star, measured with a sextant and worked against the Almanac’s lunar tables, gave Greenwich time and so longitude.',
+      }
+    }
     if (active.kind === 'planet') {
       const p = sky.planets.find((x) => x.name === active.name)
-      return p ? { title: p.name, place: p as SkyPlace, sub: `Planet · magnitude ${p.mag.toFixed(1)}` } : null
+      if (!p) return null
+      const au = bodyDistanceAu(p.name, sky.date)
+      return {
+        kind: 'planet',
+        title: p.name,
+        sub: 'Planet · a wanderer among the fixed stars',
+        place: p,
+        mag: p.mag,
+        distance: au ? `${au.toFixed(2)} AU` : undefined,
+        extra: au ? `Its light left ${Math.round((au * 499) / 60)} minutes ago.` : undefined,
+      }
     }
-    const s = sky.stars.find((x) => x.name === active.name)
-    return s
-      ? { title: s.name, place: s as SkyPlace, sub: `${s.n ? `Almanac star No. ${s.n}` : 'The pole star'} · ${s.constellation} · magnitude ${s.mag.toFixed(1)}` }
-      : null
+    if (active.kind === 'dso') {
+      const o = scene.dsos.find((x) => x.d.id === active.name)
+      if (!o) return null
+      return { kind: 'dso', title: o.d.name, sub: `${o.d.designation} · ${o.d.kind}`, place: o, mag: o.d.mag, distance: fmtLy(o.d.distanceLy), lore: o.d.note }
+    }
+    if (active.kind === 'constellation') {
+      const f = scene.figures.find((x) => x.c.id === active.name)
+      if (!f) return null
+      const names = [...new Set(f.c.lines.flat())]
+      const up = names.filter((n) => (scene.stars.get(n)?.alt ?? -1) > 0)
+      const brightest = names.map((n) => ({ n, s: catalogStar(n)! })).sort((a, b) => a.s.mag - b.s.mag)[0]
+      const where = scene.stars.get(f.c.labelStar) ?? scene.stars.get(brightest.n)!
+      return {
+        kind: 'constellation',
+        title: f.c.name,
+        sub: `${f.c.figure} · ${up.length} of ${names.length} figure stars above the horizon`,
+        place: where,
+        mag: brightest.s.mag,
+        extra: `Brightest: ${brightest.n}. Tap a star in the figure for its own card and sight.`,
+        lore: f.c.lore,
+      }
+    }
+    const nav = sky.stars.find((x) => x.name === active.name)
+    const cat = catalogStar(active.name)
+    if (!cat) return null
+    const place = nav ?? scene.stars.get(active.name)
+    if (!place) return null
+    const note = STAR_NOTES[active.name]
+    const fig = FIGURE_OF.get(active.name)
+    return {
+      kind: 'star',
+      title: active.name,
+      sub: [nav ? (nav.n ? `Almanac star No. ${nav.n}` : 'The pole star') : 'Figure star', cat.constellation, fig ? fig.figure : null].filter(Boolean).join(' · '),
+      place,
+      mag: cat.mag,
+      distance: note?.distanceLy ? fmtLy(note.distanceLy, note.approx) : undefined,
+      lore: note?.lore ?? fig?.lore,
+      sightable: asNavStar(cat),
+    }
   })()
 
-  const preview = (a: Active) => (e: React.SyntheticEvent) => {
+  // Live Ho and Zn: for a star, the worked figures; otherwise the apparent place.
+  const live = (() => {
+    if (!card) return null
+    if (card.sightable) {
+      const s = reduceStarSight(card.sightable, lat, lon, sky.date)
+      return { ho: s.ho, zn: s.zn }
+    }
+    return { ho: card.place.alt, zn: card.place.az }
+  })()
+
+  const pick = (a: Active) => (e: React.SyntheticEvent) => {
     e.stopPropagation()
     setActive(a)
-  }
-  /** A click, tap or Enter on a star works its sight; hover and focus only name it. */
-  const choose = (a: Active) => (e: React.SyntheticEvent) => {
-    e.stopPropagation()
-    setActive(a)
-    if (a?.kind === 'star') setSightStar(a.name)
   }
   const focusProps = (a: Active, label: string) => ({
     tabIndex: 0,
     role: 'button' as const,
     'aria-label': label,
-    onClick: choose(a),
-    onFocus: preview(a),
-    onMouseEnter: preview(a),
-    onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), choose(a)(e)),
+    onClick: pick(a),
+    onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(a)(e)),
     className: 'kl-sky-object cursor-pointer outline-none',
   })
+  const isOn = (k: Kind, n: string) => active?.kind === k && active.name === n
 
   return (
     <div className="flex flex-col gap-2">
@@ -221,8 +386,9 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         className="mx-auto w-full max-w-[360px] touch-manipulation select-none"
         role="group"
-        aria-label={`Sky chart: ${visibleStars.length} navigational stars and ${visiblePlanets.length} planets above the horizon`}
+        aria-label={`Sky chart: ${visibleStars.length} navigational stars, ${scene.figures.filter((f) => f.segs.length).length} constellation figures and ${visiblePlanets.length} planets above the horizon`}
         data-star-dome
+        data-figures={scene.figures.filter((f) => f.segs.length).length}
         onClick={() => setActive(null)}
       >
         <defs>
@@ -234,9 +400,29 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
             <stop offset="0" stopColor="#E9C46A" stopOpacity="0.55" />
             <stop offset="1" stopColor="#E9C46A" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="kl-dso-glow">
+            <stop offset="0" stopColor="#CFC2FF" stopOpacity="0.85" />
+            <stop offset="1" stopColor="#CFC2FF" stopOpacity="0" />
+          </radialGradient>
+          <filter id="kl-milky-blur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+          <clipPath id="kl-dome-clip">
+            <circle cx={C} cy={C} r={R} />
+          </clipPath>
         </defs>
         <circle cx={C} cy={C} r={R + 14} fill="none" stroke="#C8A252" strokeOpacity="0.55" strokeWidth="1" />
         <circle cx={C} cy={C} r={R} fill="url(#kl-dome)" stroke="#C8A252" strokeWidth="1.6" />
+
+        {/* the Milky Way: a soft band along the galactic equator, brightest in a dark sky */}
+        <g clipPath="url(#kl-dome-clip)" pointerEvents="none" data-milky-way opacity={dark ? 1 : 0.35}>
+          <path d={horizonPath(scene.milky[0])} fill="none" stroke="#C9D6F2" strokeOpacity="0.16" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" filter="url(#kl-milky-blur)" />
+          <path d={horizonPath(scene.milky[1])} fill="none" stroke="#DCE6FA" strokeOpacity="0.1" strokeWidth="8" filter="url(#kl-milky-blur)" />
+          <path d={horizonPath(scene.milky[2])} fill="none" stroke="#DCE6FA" strokeOpacity="0.1" strokeWidth="8" filter="url(#kl-milky-blur)" />
+        </g>
+        {/* the ecliptic: the Sun's yearly road, along which Moon and planets travel */}
+        <path d={horizonPath(scene.ecliptic)} fill="none" stroke="#E9C46A" strokeOpacity="0.4" strokeWidth="0.8" strokeDasharray="4 3" clipPath="url(#kl-dome-clip)" pointerEvents="none" data-ecliptic />
+
         {[30, 60].map((alt) => (
           <circle key={alt} cx={C} cy={C} r={((90 - alt) / 90) * R} fill="none" stroke="#C8A252" strokeOpacity="0.22" strokeDasharray="2 4" />
         ))}
@@ -266,30 +452,80 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
         ).map(([label, az]) => {
           const a = (az * Math.PI) / 180
           return (
-            <text
-              key={label}
-              x={C - (R - 12) * Math.sin(a)}
-              y={C - (R - 12) * Math.cos(a) + 4}
-              textAnchor="middle"
-              fill="#E9C46A"
-              fontFamily="Cormorant Garamond, Georgia, serif"
-              fontWeight="700"
-              fontSize="15"
-            >
+            <text key={label} x={C - (R - 12) * Math.sin(a)} y={C - (R - 12) * Math.cos(a) + 4} textAnchor="middle" fill="#E9C46A" fontFamily="Cormorant Garamond, Georgia, serif" fontWeight="700" fontSize="15">
               {label}
             </text>
           )
         })}
-        {/* zenith */}
         <path d={`M${C - 5} ${C}h10M${C} ${C - 5}v10`} stroke="#C8A252" strokeOpacity="0.7" strokeWidth="1" />
-        <text x={C + 7} y={C - 6} fill="#C8A252" fillOpacity="0.7" fontFamily="JetBrains Mono, monospace" fontSize="7" letterSpacing="1">
-          ZENITH
-        </text>
+
+        {/* constellation stick figures, each a tap target for its card */}
+        {scene.figures.map(({ c, segs, label }) =>
+          segs.length ? (
+            <g key={c.id} data-constellation={c.id} {...focusProps({ kind: 'constellation', name: c.id }, `${c.name}, ${c.figure}`)}>
+              {segs.map(([a, b], i) => {
+                const p = project(a)
+                const q = project(b)
+                return (
+                  <g key={i}>
+                    <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="transparent" strokeWidth="9" />
+                    <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={isOn('constellation', c.id) ? '#FFE3A1' : '#9FB8E6'} strokeOpacity={isOn('constellation', c.id) ? 0.95 : 0.55} strokeWidth={isOn('constellation', c.id) ? 1.3 : 0.8} />
+                  </g>
+                )
+              })}
+              {label &&
+                (() => {
+                  const p = project(label)
+                  return (
+                    <text x={p.x} y={p.y + 13} textAnchor="middle" fill="#B9CCF0" fillOpacity="0.85" fontFamily="Cormorant Garamond, Georgia, serif" fontStyle="italic" fontSize="9.5" paintOrder="stroke" stroke="#05080E" strokeWidth="2.5">
+                      {c.name}
+                    </text>
+                  )
+                })()}
+            </g>
+          ) : null,
+        )}
+
+        {/* figure stars that are not Almanac stars */}
+        {[...scene.stars.entries()].map(([name, s]) => {
+          if (s.alt <= 0 || sky.stars.some((x) => x.name === name)) return null
+          const p = project(s)
+          const r = Math.max(0.7, 2.7 - 0.55 * s.mag)
+          return (
+            <g key={name} data-cstar={name} {...focusProps({ kind: 'star', name }, `${name}, altitude ${s.alt.toFixed(0)}°, bearing ${s.az.toFixed(0)}°`)}>
+              <circle cx={p.x} cy={p.y} r={8} fill="transparent" />
+              <circle cx={p.x} cy={p.y} r={r} fill="#DCE4F2" stroke={isOn('star', name) || sight?.star === name ? '#E9C46A' : 'none'} strokeWidth="1.3" />
+            </g>
+          )
+        })}
+
+        {/* deep-sky showpieces */}
+        {scene.dsos.map(({ d, alt, az }) => {
+          if (alt <= 0) return null
+          const p = project({ alt, az })
+          const on = isOn('dso', d.id)
+          return (
+            <g key={d.id} data-dso={d.id} {...focusProps({ kind: 'dso', name: d.id }, `${d.name} (${d.designation}), ${d.kind}`)}>
+              <circle cx={p.x} cy={p.y} r={11} fill="transparent" />
+              {d.id === 'm45' ? (
+                [[0, 0], [2.6, -1.4], [-2.2, -1.8], [1.2, 2.2], [-2.8, 1.2], [3.6, 1.4]].map(([dx, dy], i) => <circle key={i} cx={p.x + dx} cy={p.y + dy} r={0.9} fill="#DCE6FF" />)
+              ) : d.id === 'm31' ? (
+                <ellipse cx={p.x} cy={p.y} rx={7} ry={2.4} transform={`rotate(-35 ${p.x} ${p.y})`} fill="url(#kl-dso-glow)" />
+              ) : (
+                <circle cx={p.x} cy={p.y} r={d.id === 'm42' ? 4 : 3.4} fill="url(#kl-dso-glow)" />
+              )}
+              <circle cx={p.x} cy={p.y} r={6.5} fill="none" stroke={on ? '#E9C46A' : '#B8A6F0'} strokeOpacity={on ? 1 : 0.5} strokeWidth="0.7" strokeDasharray="1.5 1.5" />
+              <text x={p.x + 8} y={p.y + 3} fill="#CFC2FF" fillOpacity="0.85" fontFamily="JetBrains Mono, monospace" fontSize="6.5" paintOrder="stroke" stroke="#05080E" strokeWidth="2">
+                {d.designation}
+              </text>
+            </g>
+          )
+        })}
 
         {/* the worked sight: the star's bearing from the zenith */}
         {sight &&
           (() => {
-            const s = sky.stars.find((x) => x.name === sight.star)
+            const s = sky.stars.find((x) => x.name === sight.star) ?? scene.stars.get(sight.star)
             if (!s || s.alt <= 0) return null
             const p = project(s)
             return <line x1={C} y1={C} x2={p.x} y2={p.y} stroke="#E9C46A" strokeOpacity="0.6" strokeWidth="1" strokeDasharray="3 3" pointerEvents="none" />
@@ -298,28 +534,15 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
         {visibleStars.map((s) => {
           const p = project(s)
           const r = Math.max(0.9, 3.3 - 0.62 * s.mag)
-          const on = (active?.kind === 'star' && active.name === s.name) || sight?.star === s.name
+          const on = isOn('star', s.name) || sight?.star === s.name
           return (
-            <g
-              key={s.name}
-              data-star={s.name}
-              {...focusProps({ kind: 'star', name: s.name }, `${s.name}, altitude ${s.alt.toFixed(0)}°, bearing ${s.az.toFixed(0)}°. Work a sextant sight`)}
-            >
+            <g key={s.name} data-star={s.name} {...focusProps({ kind: 'star', name: s.name }, `${s.name}, altitude ${s.alt.toFixed(0)}°, bearing ${s.az.toFixed(0)}°`)}>
               <circle cx={p.x} cy={p.y} r={12} fill="transparent" />
               {s.featured && <circle cx={p.x} cy={p.y} r={r * 3.4} fill="url(#kl-star-halo)" />}
               {sight?.star === s.name && <circle cx={p.x} cy={p.y} r={r + 5} fill="none" stroke="#E9C46A" strokeWidth="1" />}
               <circle cx={p.x} cy={p.y} r={r} fill={s.featured ? '#FFF6DA' : '#E6ECF5'} stroke={on ? '#E9C46A' : 'none'} strokeWidth="1.5" />
               {(s.featured || on) && (
-                <text
-                  x={p.x + r + 3}
-                  y={p.y + 3}
-                  fill={on ? '#FFE3A1' : '#E9C46A'}
-                  fontFamily="JetBrains Mono, monospace"
-                  fontSize="8"
-                  paintOrder="stroke"
-                  stroke="#05080E"
-                  strokeWidth="2.5"
-                >
+                <text x={p.x + r + 3} y={p.y + 3} fill={on ? '#FFE3A1' : '#E9C46A'} fontFamily="JetBrains Mono, monospace" fontSize="8" paintOrder="stroke" stroke="#05080E" strokeWidth="2.5">
                   {s.name}
                 </text>
               )}
@@ -330,9 +553,9 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
         {visiblePlanets.map((pl) => {
           const p = project(pl)
           return (
-            <g key={pl.name} {...focusProps({ kind: 'planet', name: pl.name }, `${pl.name}, altitude ${pl.alt.toFixed(0)}°, bearing ${pl.az.toFixed(0)}°`)}>
+            <g key={pl.name} data-planet={pl.name} {...focusProps({ kind: 'planet', name: pl.name }, `${pl.name}, altitude ${pl.alt.toFixed(0)}°, bearing ${pl.az.toFixed(0)}°`)}>
               <circle cx={p.x} cy={p.y} r={12} fill="transparent" />
-              <path d={`M${p.x} ${p.y - 4.5}l4.5 4.5l-4.5 4.5l-4.5-4.5z`} fill={PLANET_COLOUR[pl.name]} stroke="#05080E" strokeWidth="0.8" />
+              <path d={`M${p.x} ${p.y - 4.5}l4.5 4.5l-4.5 4.5l-4.5-4.5z`} fill={PLANET_COLOUR[pl.name]} stroke={isOn('planet', pl.name) ? '#E9C46A' : '#05080E'} strokeWidth="0.8" />
               <text x={p.x + 6} y={p.y - 5} fill={PLANET_COLOUR[pl.name]} fontFamily="Newsreader, Georgia, serif" fontStyle="italic" fontSize="10" paintOrder="stroke" stroke="#05080E" strokeWidth="2.5">
                 {pl.name}
               </text>
@@ -344,7 +567,7 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
           (() => {
             const p = project(sky.moon)
             return (
-              <g {...focusProps({ kind: 'moon', name: 'Moon' }, `The Moon, ${sky.moon.phaseName}, altitude ${sky.moon.alt.toFixed(0)}°`)}>
+              <g data-moon {...focusProps({ kind: 'moon', name: 'Moon' }, `The Moon, ${sky.moon.phaseName}, altitude ${sky.moon.alt.toFixed(0)}°`)}>
                 <g transform={`translate(${p.x} ${p.y})`}>
                   <MoonGlyph phaseAngle={sky.moon.phaseAngle} illumination={sky.moon.illumination} r={8} />
                 </g>
@@ -353,24 +576,19 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
           })()}
       </svg>
 
-      <div className="min-h-[3.4rem] rounded-lg border border-hairline px-3 py-2" aria-live="polite">
-        {activeInfo ? (
-          <>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-[1.15rem] font-semibold text-ink">{activeInfo.title}</span>
-              <span className="font-mono text-[0.72rem] tabular-nums text-ink">
-                alt {activeInfo.place.alt.toFixed(1)}° · {formatAzimuth(activeInfo.place.az)}
-              </span>
-            </div>
-            <p className="font-mono text-[0.66rem] text-faint">
-              {activeInfo.sub}
-              {active?.kind === 'star' && sightStar !== active.name ? ' · tap to work a sextant sight' : ''}
-            </p>
-          </>
+      <div aria-live="polite">
+        {card && live ? (
+          <SkyCard
+            info={card}
+            ho={live.ho}
+            zn={live.zn}
+            plotted={!!card.sightable && sightStar === card.sightable.name}
+            onPlot={(on) => setSightStar(on ? card.sightable!.name : null)}
+          />
         ) : (
-          <p className="font-serif text-[0.9rem] italic text-muted">
-            {almanacUp} of the 57 navigational stars are above the horizon{visibleStars.some((s) => s.n === 0) ? ', with Polaris' : ''}. Tap a star to
-            work a sextant sight and plot its line of position; hover a planet or the Moon for its altitude and bearing.
+          <p className="rounded-lg border border-hairline px-3 py-2 font-serif text-[0.9rem] italic text-muted">
+            {almanacUp} of the 57 navigational stars are above the horizon{visibleStars.some((s) => s.n === 0) ? ', with Polaris' : ''}. Tap a star, planet, constellation or
+            deep-sky object for its card: magnitude, distance, lore and live altitude and azimuth, with a switch to plot a star’s line of position on the globe.
           </p>
         )}
       </div>

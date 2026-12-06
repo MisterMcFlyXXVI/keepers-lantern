@@ -2,12 +2,15 @@ import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
-import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory } from '../data/maritimeLandmarks'
+import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory, type MythTradition } from '../data/maritimeLandmarks'
+import { MYTHIC_VOYAGES, voyagesThrough } from '../data/maritimeMyths'
+import { mythFilter } from '../lib/mythFilter'
+import { useStore } from '../lib/persisted'
 import { PIRATE_SITES, pirateChapter } from '../data/pirates'
 import type { PirateChapter } from '../data/types'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
-import { isWaypoint, routeLine, smoothLine } from '../lib/curves'
+import { isWaypoint, legAzimuth, routeLine, smoothLine } from '../lib/curves'
 import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { CATEGORY_LAYER, inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 
@@ -26,6 +29,8 @@ interface PinEntry {
   el: HTMLElement
   group: 'lighthouse' | 'wreck' | 'pirate' | 'waypoint' | 'stream' | 'maritime'
   category?: MaritimeCategory
+  /** Myths: the tradition, for the tradition pills. */
+  tradition?: MythTradition
   voyageId?: string
   isPirate?: boolean
   /** Years covered, for the Pirate Era filter. */
@@ -38,7 +43,7 @@ interface PinEntry {
 
 const ATLAS_ROUTE_SOURCE = 'atlas-routes'
 /** Cable routes, drift lines and courses drawn with the curated pins. */
-const ROUTE_COLOR = ['match', ['get', 'kind'], 'cable', '#D9B062', 'drift', '#9FB7C9', 'legend', '#B9A7D6', '#C98C6B'] as unknown as string
+const ROUTE_COLOR = ['match', ['get', 'kind'], 'cable', '#D9B062', 'drift', '#9FB7C9', 'legend', '#B9A7D6', 'myth', '#E2BE78', '#C98C6B'] as unknown as string
 
 type ZoomBand = 'world' | 'region' | 'local'
 const zoomBand = (z: number): ZoomBand => (z < 3.5 ? 'world' : z <= 6.5 ? 'region' : 'local')
@@ -100,15 +105,19 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years, chapter: pirateChapter(p), name: p.name, sub: p.era }, [p.lon, p.lat])
     }
     for (const m of MARITIME_LANDMARKS) {
-      add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category, name: m.name, sub: `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` }, [m.lon, m.lat])
+      add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category, tradition: m.myth?.tradition, name: m.name, sub: m.myth ? m.myth.figures : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` }, [m.lon, m.lat])
     }
     for (const c of LIVESTREAMS) {
       add(`stream:${c.id}`, { el: streamPin(c.name, () => select({ kind: 'stream', id: c.id })), group: 'stream', name: c.name, sub: 'Livestream' }, [c.lon, c.lat])
     }
     for (const v of VOYAGES) {
       v.route.filter(isWaypoint).forEach((wp, i) => {
-        const el = waypointPin(i + 1, `${v.ship}, stop ${i + 1}: ${wp.name}, ${wp.date}`, v.color, () =>
-          select({ kind: 'waypoint', voyageId: v.id, index: i }),
+        const el = waypointPin(
+          i + 1,
+          `${v.ship}, stop ${i + 1}: ${wp.name}, ${wp.date}`,
+          v.color,
+          () => select({ kind: 'waypoint', voyageId: v.id, index: i }),
+          legAzimuth(v.route, wp),
         )
         add(`waypoint:${v.id}:${i}`, { el, group: 'waypoint', voyageId: v.id, name: wp.name, sub: `${v.ship} · ${wp.date}` }, [wp.lon, wp.lat])
       })
@@ -174,11 +183,18 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       type: 'geojson',
       data: {
         type: 'FeatureCollection',
-        features: MARITIME_LANDMARKS.filter((m) => m.route).map((m) => ({
-          type: 'Feature',
-          properties: { id: m.id, kind: m.routeKind ?? 'course' },
-          geometry: { type: 'LineString', coordinates: m.routeKind === 'cable' ? smoothLine(m.route!) : m.route! },
-        })),
+        features: [
+          ...MARITIME_LANDMARKS.filter((m) => m.route).map((m) => ({
+            type: 'Feature' as const,
+            properties: { id: m.id, kind: m.routeKind ?? 'course' },
+            geometry: { type: 'LineString' as const, coordinates: m.routeKind === 'cable' ? smoothLine(m.route!) : m.route! },
+          })),
+          ...MYTHIC_VOYAGES.map((v) => ({
+            type: 'Feature' as const,
+            properties: { id: v.id, kind: 'myth' },
+            geometry: { type: 'LineString' as const, coordinates: smoothLine(v.path) },
+          })),
+        ],
       },
     })
     map.addLayer({
@@ -195,9 +211,9 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': ROUTE_COLOR,
-        'line-width': ['case', ['==', ['get', 'kind'], 'cable'], 1.6, 1.4],
+        'line-width': ['match', ['get', 'kind'], 'cable', 1.6, 'myth', 1.9, 1.4],
         'line-opacity': 0.75,
-        'line-dasharray': ['match', ['get', 'kind'], 'cable', ['literal', [4, 1.5]], 'drift', ['literal', [0.6, 1.8]], ['literal', [2, 2]]] as unknown as number[],
+        'line-dasharray': ['match', ['get', 'kind'], 'cable', ['literal', [4, 1.5]], 'drift', ['literal', [0.6, 1.8]], 'myth', ['literal', [3, 2.2]], ['literal', [2, 2]]] as unknown as number[],
       },
     })
 
@@ -210,6 +226,8 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     const occlude = () => {
       frame = 0
       const next = zoomBand(map.getZoom())
+      // Heading-rotated marks (voyage ships) counter-rotate with the chart.
+      container.style.setProperty('--kl-map-bearing', `${map.getBearing().toFixed(1)}deg`)
       if (next !== band) {
         if (band) container.classList.remove(`kl-zoom-${band}`)
         container.classList.add(`kl-zoom-${next}`)
@@ -334,6 +352,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
   }, [map])
 
+  const tradition = useStore(mythFilter)
   // ---- apply visibility, filter emphasis and selection ------------------------
   useEffect(() => {
     const selected = selectionKey(selection)
@@ -363,7 +382,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           dim = pirateMode
           break
         case 'maritime':
-          visible = !!layers[CATEGORY_LAYER[p.category!]]
+          visible = !!layers[CATEGORY_LAYER[p.category!]] && (!p.tradition || tradition === 'all' || p.tradition === tradition)
           dim = pirateMode
           break
       }
@@ -387,7 +406,11 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     map.setPaintProperty('voyage-glow', 'line-opacity', pirateMode ? 0.08 : 0.35)
     relabel.current()
     const atlasRoutes = MARITIME_LANDMARKS.filter((m) => m.route && (layers[CATEGORY_LAYER[m.category]] || selected === `maritime:${m.id}`)).map((m) => m.id)
-    const chosen = selection?.kind === 'maritime' ? selection.id : ''
+    // The mythic voyages: shown with their switch (and the myths layer), or with a myth on them that is open.
+    const mythsShown = layers.myths && layers.mythVoyages
+    const openOn = selection?.kind === 'maritime' ? voyagesThrough(selection.id).map((x) => x.voyage.id) : []
+    for (const v of MYTHIC_VOYAGES) if (mythsShown || openOn.includes(v.id)) atlasRoutes.push(v.id)
+    const chosen = selection?.kind === 'maritime' ? (openOn[0] ?? selection.id) : ''
     map.setFilter('atlas-route-line', ['in', ['get', 'id'], ['literal', atlasRoutes]])
     map.setFilter('atlas-route-glow', ['==', ['get', 'id'], chosen])
     map.setPaintProperty('atlas-route-glow', 'line-opacity', chosen ? 0.55 : 0)
@@ -397,7 +420,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       map.setLayoutProperty(id, 'visibility', pirateMode ? 'visible' : 'none')
       map.setFilter(id, ['in', ['get', 'id'], ['literal', routes]])
     }
-  }, [map, layers, pirateMode, pirateEra, selection])
+  }, [map, layers, pirateMode, pirateEra, selection, tradition])
 
   return null
 }

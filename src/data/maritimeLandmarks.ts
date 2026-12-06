@@ -1,5 +1,6 @@
 import { MARITIME_ISLANDS } from './maritimeIslands'
 import { EXPANDED_MARITIME_ATLAS } from './expandedMaritimeAtlas'
+import { MARITIME_MYTHS } from './maritimeMyths'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 
 /**
@@ -14,7 +15,27 @@ import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MO
  * is not well recorded, the entry says so rather than guess.
  */
 
-export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery'
+export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth'
+
+export type MythTradition = 'greek' | 'norse' | 'polynesian' | 'eastern' | 'phantom'
+
+/** The second half of a myth entry (data/maritimeMyths.ts). */
+export interface MythLore {
+  tradition: MythTradition
+  /** Who the story is about, short. */
+  figures: string
+  /** The primary literary or oral source. */
+  source: string
+  /** Where in the source, and how old it is. */
+  sourceNote?: string
+  /** The Mariner's Reality: why sailors set the story here. Paragraphs split by a blank line. */
+  reality: string
+  /**
+   * Classical art and engravings: a Wikipedia article for the lead picture, and
+   * a Commons file search on a phrase, narrowed by a context word or two.
+   */
+  art: { wiki: string; search: string; context?: string }
+}
 
 export interface MaritimeFact {
   label: string
@@ -54,6 +75,8 @@ export interface MaritimePoi {
   routeKind?: 'cable' | 'drift' | 'course' | 'legend'
   /** What the line shows, under the reading's map note. */
   routeNote?: string
+  /** Myths & sea legends only. */
+  myth?: MythLore
 }
 
 export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
@@ -64,6 +87,7 @@ export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
   cable: 'Telegraph cable & wireless',
   museum: 'Maritime museum & tall ship',
   mystery: 'Sea mystery & ghost ship',
+  myth: 'Myth & sea legend',
 }
 
 export const MARITIME_LANDMARKS: MaritimePoi[] = [
@@ -591,6 +615,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   ...MARITIME_OBSERVATORIES_MORE,
   ...MARITIME_ISLANDS,
   ...EXPANDED_MARITIME_ATLAS,
+  ...MARITIME_MYTHS,
 ]
 
 export const findMaritime = (id: string) => MARITIME_LANDMARKS.find((m) => m.id === id)

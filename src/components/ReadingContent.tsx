@@ -1,5 +1,5 @@
 import { LanternRoomView } from './LanternRoomView'
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../data/maritimeLandmarks'
 import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { LIGHTHOUSES } from '../data/lighthouses'
@@ -47,6 +47,7 @@ import {
 // Code-split instrument panels (kept out of the main chunk); see hooks/useModule.
 const loadSky = () => import('./SkyInspector')
 const loadTide = () => import('./TideGaugeCard')
+const loadMyth = () => import('./MythReadingCard')
 
 interface Props {
   selection: Selection | null
@@ -333,13 +334,15 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   cable: 'The Line',
   museum: 'The Ship & Collection',
   mystery: 'The Mystery',
+  myth: 'The Myth',
 }
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
 
 /** A curated maritime place: battle, strait, island, observatory, cable, museum or sea mystery (data/maritimeLandmarks). */
-function MaritimeReading({ id }: { id: string }) {
+function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'] }) {
   const m = findMaritime(id)
   if (!m) return null
+  if (m.myth) return <MythReading m={m} onSelect={onSelect} />
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header
@@ -390,6 +393,22 @@ function MaritimeReading({ id }: { id: string }) {
           <span aria-hidden="true" className="inline-block w-6 border-t-2 border-dashed" style={{ borderColor: ROUTE_SWATCH[m.routeKind ?? 'course'] }} />
           On the globe: {m.routeNote}
         </p>
+      )}
+      <Position lat={m.lat} lon={m.lon} approx={m.approx} />
+    </article>
+  )
+}
+
+/** A myth or sea legend: the header here, the two halves from MythReadingCard (loaded on first use). */
+function MythReading({ m, onSelect }: { m: NonNullable<ReturnType<typeof findMaritime>>; onSelect: Props['onSelect'] }) {
+  const card = useModule(loadMyth)
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={`${MARITIME_CATEGORY_LABEL[m.category]} · ${m.place}`} title={m.name} lede={m.lede} emblem="myth" at={{ lat: m.lat, lon: m.lon, approx: m.approx }} />
+      {card ? (
+        <card.MythReadingCard key={m.id} m={m} onSelect={onSelect} />
+      ) : (
+        <div className="h-64 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Unrolling the scroll…" />
       )}
       <Position lat={m.lat} lon={m.lon} approx={m.approx} />
     </article>
@@ -619,7 +638,6 @@ const SOURCE_LABEL: Record<Vessel['source'], string> = {
   openwaters: 'Live AIS · OpenWaters',
   aisstream: 'Live AIS · AISStream.io',
   digitraffic: 'Live AIS · Digitraffic (Finland)',
-  simulated: 'Simulated · not a real ship',
 }
 
 function ShipReading({ id, lat, lng, shipsOn }: { id: string; lat: number; lng: number; shipsOn: boolean }) {
@@ -643,23 +661,18 @@ function ShipReading({ id, lat, lng, shipsOn }: { id: string; lat: number; lng: 
   const age = Math.max(0, Math.round((now.getTime() - v.time) / 60000))
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={SOURCE_LABEL[v.source]} title={v.name} lede={[v.shipType, v.destination && `bound ${v.destination}`].filter(Boolean).join(' · ') || undefined} />
+      <Header eyebrow={SOURCE_LABEL[v.source] ?? 'Vessel'} title={v.name} lede={[v.shipType, v.destination && `bound ${v.destination}`].filter(Boolean).join(' · ') || undefined} />
       {snapshot && saved && (
         <p className="-mt-3 rounded-lg border border-accent/60 px-3 py-2 font-serif text-[0.9rem] italic text-muted">
           Saved snapshot from {new Date(saved.savedAt).toISOString().slice(0, 10)}. This ship is not on the radar now, so its last saved
           position, course and route are shown.
         </p>
       )}
-      {v.source === 'simulated' && (
-        <p className="-mt-3 rounded-lg border border-hairline px-3 py-2 font-serif text-[0.9rem] italic text-muted">
-          A stand-in that sails a real shipping lane at a plausible speed, so the radar is never empty. Zoom in to 4.5 or closer for live AIS where it is available.
-        </p>
-      )}
       <div className="grid grid-cols-2 gap-2">
         <Readout label="Speed over ground" value={v.sog !== undefined ? `${v.sog.toFixed(1)} kn` : '—'} sub={v.sog !== undefined ? `${(v.sog * 1.852).toFixed(1)} km/h` : undefined} />
         <Readout label="Course over ground" value={v.cog !== undefined ? formatAzimuth(v.cog) : '—'} sub={v.cog !== undefined ? compassPoint(v.cog) : undefined} />
         <Readout label="Heading" value={v.heading !== undefined ? formatAzimuth(v.heading) : '—'} />
-        <Readout label="MMSI" value={v.mmsi ? String(v.mmsi) : '—'} sub={v.mmsi ? undefined : 'none: simulated'} />
+        <Readout label="MMSI" value={v.mmsi ? String(v.mmsi) : '—'} />
       </div>
       <div className="rounded-lg border border-hairline px-3 py-2.5">
         <span className="kl-eyebrow">Navigational status</span>
@@ -1045,7 +1058,7 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
     case 'pirate':
       return <PirateReading id={selection.id} />
     case 'maritime':
-      return <MaritimeReading id={selection.id} />
+      return <MaritimeReading id={selection.id} onSelect={onSelect} />
     case 'waypoint':
       return <VoyageReading voyageId={selection.voyageId} index={selection.index} onSelect={onSelect} />
     case 'stream':
@@ -1065,10 +1078,12 @@ function tideFor(s: Selection): 'always' | 'if-coastal' | null {
     case 'lighthouse':
     case 'wreck':
     case 'pirate':
-    case 'maritime':
     case 'waypoint':
     case 'osm':
       return 'always'
+    case 'maritime':
+      // Myths stand on volcano rims and headlands as well as at sea.
+      return findMaritime(s.id)?.myth ? 'if-coastal' : 'always'
     case 'point':
     case 'stream':
       return 'if-coastal'
@@ -1129,8 +1144,22 @@ function ChartedStamp({ selection }: { selection: Selection }) {
   )
 }
 
+/** The scrolling pane that holds the reading (bottom sheet or side panel). */
+function scrollPane(node: HTMLElement | null) {
+  let pane = node?.parentElement ?? null
+  while (pane && !/(auto|scroll)/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement
+  return pane
+}
+
 export function ReadingContent(props: Props) {
   const { selection, onSelect, shipsOn } = props
+  const root = useRef<HTMLDivElement>(null)
+  // A moving ship keeps one reading; anything else is a new reading per selection.
+  const readingId = !selection ? null : selection.kind === 'ship' ? `ship:${selection.id}` : JSON.stringify(selection)
+  // A new reading opens at its top: the marker's own story first, the tide and sky below it.
+  useLayoutEffect(() => {
+    if (readingId) scrollPane(root.current)?.scrollTo({ top: 0 })
+  }, [readingId])
   if (!selection) {
     return (
       <div className="flex flex-col gap-2 py-1">
@@ -1145,7 +1174,7 @@ export function ReadingContent(props: Props) {
   const sight = sightFrom(selection)
   return (
     <ReadingPlace.Provider value={placeKey(at)}>
-    <div className="flex flex-col gap-1 pb-6">
+    <div ref={root} className="flex flex-col gap-1 pb-6">
       <ChartedStamp key={visitKey(selection) ?? 'none'} selection={selection} />
       <Reading key={selection.kind === 'ship' ? `ship:${selection.id}` : undefined} selection={selection} onSelect={onSelect} shipsOn={shipsOn} />
       {at && sight && (

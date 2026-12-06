@@ -1,3 +1,4 @@
+import { findMaritime } from '../data/maritimeLandmarks'
 import { selectionKey, type Selection } from '../state'
 import { describeSelection } from '../utils/describe'
 import { selectionPosition } from '../utils/crossovers'
@@ -15,7 +16,7 @@ import { mergeVisited, visited } from './visited'
  * first time the app runs, and the old storage key is left untouched as a backup.
  */
 
-export type TreasureCategory = 'lighthouse' | 'shipwreck' | 'pirate' | 'voyage' | 'island' | 'landmark' | 'stream' | 'vessel' | 'sky'
+export type TreasureCategory = 'lighthouse' | 'shipwreck' | 'pirate' | 'voyage' | 'island' | 'landmark' | 'myth' | 'stream' | 'vessel' | 'sky'
 
 export const CATEGORY_LABEL: Record<TreasureCategory, string> = {
   lighthouse: 'Lighthouse',
@@ -24,6 +25,7 @@ export const CATEGORY_LABEL: Record<TreasureCategory, string> = {
   voyage: 'Voyage',
   island: 'Island & Cape',
   landmark: 'Landmark & Port',
+  myth: 'Myth & Legend',
   stream: 'Livestream',
   vessel: 'Vessel',
   sky: 'Sky & Sea Spot',
@@ -135,7 +137,7 @@ export function categoryFor(s: Selection): TreasureCategory {
     case 'current':
       return 'landmark'
     case 'maritime':
-      return 'landmark'
+      return findMaritime(s.id)?.myth ? 'myth' : 'landmark'
     case 'ship':
       return 'vessel'
     case 'osm':

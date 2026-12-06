@@ -1,6 +1,7 @@
 import {
   Body,
   Equator,
+  GeoVector,
   HorizonFromVector,
   Horizon,
   Illumination,
@@ -163,4 +164,44 @@ export function dusks(lat: number, lon: number, from: Date, hours = 48): Dusk[] 
     start = new Date((first ?? start).getTime() + 14 * 3600_000)
   }
   return out
+}
+
+/* ------------------------------------------------------- dome helpers */
+
+/** A projector from J2000 catalogue places (RA hours, Dec °) to the local sky at one moment. */
+export function skyPlacer(lat: number, lon: number, date: Date): (raH: number, dec: number) => SkyPlace {
+  const rot = Rotation_EQJ_HOR(date, new Observer(lat, lon, 0))
+  return (raH, dec) => {
+    const h = HorizonFromVector(RotateVector(rot, VectorFromSphere(new Spherical(dec, raH * 15, 1), date)), 'normal')
+    return { alt: h.lat, az: h.lon }
+  }
+}
+
+export interface NightWindow {
+  start: Date
+  end: Date
+  /** 'night': sunset to sunrise; 'polar-night' / 'polar-day': no rise or set, a 12-hour window round the moment. */
+  kind: 'night' | 'polar-night' | 'polar-day'
+}
+
+/** Tonight from sunset to sunrise around a moment in (or the evening of) the night. */
+export function nightWindow(lat: number, lon: number, at: Date): NightWindow {
+  const observer = new Observer(lat, lon, 0)
+  const up = bodyPlace(Body.Sun, at, observer).alt > -0.833
+  const sunset = up ? SearchRiseSet(Body.Sun, observer, -1, at, 1) : SearchRiseSet(Body.Sun, observer, -1, at, -1.2)
+  const sunrise = sunset ? SearchRiseSet(Body.Sun, observer, +1, sunset.date, 1.2) : null
+  if (sunset && sunrise) return { start: sunset.date, end: sunrise.date, kind: 'night' }
+  return {
+    start: new Date(at.getTime() - 6 * 3600_000),
+    end: new Date(at.getTime() + 6 * 3600_000),
+    kind: up ? 'polar-day' : 'polar-night',
+  }
+}
+
+const BODY_BY_NAME: Record<string, Body> = { Mercury: Body.Mercury, Venus: Body.Venus, Mars: Body.Mars, Jupiter: Body.Jupiter, Saturn: Body.Saturn, Moon: Body.Moon }
+
+/** Geocentric distance of a planet or the Moon, in astronomical units. */
+export function bodyDistanceAu(name: string, date: Date): number | null {
+  const b = BODY_BY_NAME[name]
+  return b ? GeoVector(b, date, true).Length() : null
 }

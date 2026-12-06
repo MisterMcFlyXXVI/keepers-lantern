@@ -388,7 +388,7 @@ body {
   animation: kl-beacon 2.2s ease-in-out infinite;
 }
 .kl-pin-light.kl-beacon::after {
-  top: 37%;
+  top: 24%;
 }
 @keyframes kl-beacon {
   0%,
@@ -412,14 +412,59 @@ body {
    region (3.5–6.5): compact markers, collision-checked labels
    local  (> 6.5):   full markers, light beams, labels with a subtitle        */
 .kl-pin-light {
-  --kl-dot: #ffd98a;
+  --kl-dot: var(--kl-light, #ffd98a);
 }
 .kl-pin-wreck {
-  --kl-dot: var(--kl-wreck-ink);
+  --kl-dot: #9fb7c9;
+  --kl-glyph-accent: var(--kl-wreck-ring);
 }
-.kl-pin-pirate,
-.kl-pin-wreck.is-pirate-wreck {
+.kl-pin-pirate {
   --kl-dot: var(--kl-pirate-brass);
+}
+/* Pirate wrecks: the depth ring and sinking debris in crimson-brass. */
+.kl-pin-wreck.is-pirate-wreck {
+  --kl-dot: #c2413b;
+  --kl-glyph-accent: #c2413b;
+}
+.kl-pin-stream {
+  --kl-dot: #e5484d;
+}
+/* Category accents inside the engraved glyphs (the beacon colour is set per pin). */
+.kl-glyph-battle {
+  --kl-glyph-accent: #e07a5f;
+}
+.kl-glyph-strait {
+  --kl-glyph-accent: #6cc4c9;
+}
+.kl-glyph-island {
+  --kl-glyph-accent: #e9c46a;
+}
+.kl-glyph-observatory {
+  --kl-glyph-accent: #b8a6f0;
+}
+.kl-glyph-cable {
+  --kl-glyph-accent: #f2d06b;
+}
+.kl-glyph-museum {
+  --kl-glyph-accent: #b4703a;
+}
+.kl-glyph-mystery {
+  --kl-glyph-accent: #9ad7e6;
+}
+.kl-glyph-myth {
+  --kl-glyph-accent: var(--kl-pin-brass);
+}
+[data-theme='vellum'] .kl-glyph-strait {
+  --kl-glyph-accent: #2f7f86;
+}
+[data-theme='vellum'] .kl-glyph-observatory {
+  --kl-glyph-accent: #6a54b8;
+}
+[data-theme='vellum'] .kl-glyph-mystery {
+  --kl-glyph-accent: #3b7f95;
+}
+[data-theme='vellum'] .kl-glyph-cable {
+  --kl-glyph-accent: #b4862a;
 }
 .kl-pin-waypoint {
   --kl-dot: var(--kl-voyage, var(--kl-accent));
@@ -476,8 +521,11 @@ body {
   height: 20px;
 }
 .kl-zoom-region .kl-pin:not(.is-selected) .kl-maritime-svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
+}
+.kl-zoom-region .kl-pin:not(.is-selected) .kl-waypoint-heading {
+  display: none;
 }
 .kl-zoom-region .kl-pin:not(.is-selected) .kl-pirate-svg {
   width: 22px;
@@ -557,13 +605,13 @@ body {
 .kl-beam {
   position: absolute;
   left: 50%;
-  top: 16.5px;
+  top: 10.6px;
   width: 54px;
   height: 54px;
   margin: -27px 0 0 -27px;
   border-radius: 9999px;
   background: radial-gradient(circle, currentColor 0 13%, color-mix(in srgb, currentColor 55%, transparent) 22%, transparent 66%);
-  color: #ffe7a3;
+  color: var(--kl-light, #ffe7a3);
   pointer-events: none;
   mix-blend-mode: screen;
 }
@@ -580,8 +628,8 @@ body {
   height: 32px;
 }
 .kl-wreck-svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
 .kl-pirate-face {
@@ -615,12 +663,33 @@ body {
   height: 34px;
 }
 .kl-maritime-svg {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
 .kl-pin-maritime.is-selected .kl-maritime-svg {
   filter: drop-shadow(0 0 6px var(--kl-flame)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+/* Myths & sea legends: a brass scroll and trident, warmed with a gold glow */
+.kl-pin-myth .kl-maritime-svg {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--kl-pin-brass) 60%, transparent)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+.kl-myth-badge {
+  border-color: color-mix(in srgb, var(--kl-brass) 65%, transparent);
+  background: color-mix(in srgb, var(--kl-brass) 14%, transparent);
+  color: var(--kl-text);
+}
+.kl-myth-source {
+  border-color: color-mix(in srgb, var(--kl-brass) 55%, transparent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--kl-brass) 10%, transparent), transparent 70%),
+    var(--kl-panel-solid);
+  border-left-width: 3px;
+}
+.kl-myth-voyage {
+  border-color: color-mix(in srgb, #e2be78 55%, transparent);
+  border-style: dashed;
 }
 
 /* Livestream cameras */
@@ -688,6 +757,31 @@ body {
   font-weight: 500;
   line-height: 1;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.kl-waypoint-heading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  pointer-events: none;
+  /* The ship sits on a ring outside the disc, bow out along the leg. */
+  transform: rotate(calc(var(--kl-heading, 0deg) - var(--kl-map-bearing, 0deg)));
+  transition: transform 0.25s ease;
+}
+.kl-waypoint-heading .kl-heading-svg {
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.kl-pin-waypoint .kl-waypoint-disc {
+  position: relative;
+  z-index: 1;
 }
 .kl-pin-waypoint.is-selected .kl-waypoint-disc {
   background: var(--kl-voyage, var(--kl-accent));
@@ -1303,4 +1397,84 @@ html[style*='--kl-sheet-drag: 1'] .kl-compass {
   .kl-print-doc h3 {
     break-after: avoid;
   }
+}
+
+/* Engraved glyphs in the layer panel and chart key */
+.kl-marker-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.kl-marker-glyph > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kl-atlas-key[open] summary {
+  color: var(--kl-text);
+}
+
+/* Globe sky overlays: the sub-lunar medallion and sky labels */
+.kl-moon-gp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(221, 227, 234, 0.45)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+.kl-sky-plate-text {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(200, 162, 82, 0.6);
+  background: rgba(11, 19, 30, 0.82);
+  color: #e9ecf0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.kl-sky-plate-text b {
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9c46a;
+}
+.kl-sky-plate-text i {
+  font-style: normal;
+  opacity: 0.85;
+}
+.kl-sky-tag {
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 0 3px #05080e, 0 0 6px #05080e;
+}
+.kl-sky-tag-rise {
+  color: #dde3ea;
+}
+.kl-sky-tag-set {
+  color: #e9c46a;
+}
+.kl-sky-tag-constellation {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #d8e4fa;
+}
+.kl-sky-tag-dso {
+  color: #b8a6f0;
+}
+.kl-sky-tag-circle {
+  color: #e9c46a;
+  opacity: 0.85;
+}
+.kl-zoom-world .kl-sky-tag-dso {
+  display: none;
 }

@@ -1,20 +1,25 @@
 /**
- * Live Vessel Radar data: one shared store fed by up to four sources.
+ * Live Vessel Radar data: one shared store fed only by genuine AIS feeds.
  *
  * - An AIS WebSocket for the area in view: OpenWaters (with or without a
- *   token) or AISStream.io (with the reader's own key)
+ *   token) or AISStream.io (with the reader's own key). Ships it reports are
+ *   kept in memory for 15 minutes after their last message, so a region stays
+ *   populated and searchable while the reader pans about it.
  * - Digitraffic Marine: the Finnish Transport Infrastructure Agency's open AIS
- *   feed for the Baltic. Real positions, a minute or so behind.
- * - A simulated fleet on the great shipping lanes, so the radar is never empty.
- *   Simulated ships are always labelled as such.
+ *   feed for the Baltic and northern Europe. Real positions, a minute or so behind.
+ *
+ * Every vessel in the store is a real AIS transmission; nothing is invented.
  */
 
 import type { Map as MLMap, PointLike } from 'maplibre-gl'
 import { fetchWithTimeout } from './net'
 
-export type VesselSource = 'openwaters' | 'aisstream' | 'digitraffic' | 'simulated'
+export type VesselSource = 'openwaters' | 'aisstream' | 'digitraffic'
 
-export const VESSEL_SOURCES: VesselSource[] = ['openwaters', 'aisstream', 'digitraffic', 'simulated']
+export const VESSEL_SOURCES: VesselSource[] = ['openwaters', 'aisstream', 'digitraffic']
+
+/** How long a streamed ship stays on the radar after its last message. */
+export const STREAM_CACHE_MS = 15 * 60_000
 
 export interface Vessel {
   id: string
@@ -35,6 +40,8 @@ export interface Vessel {
   source: VesselSource
   /** Time of the fix, ms since epoch. */
   time: number
+  /** When this browser last heard of it, ms since epoch (for the stream cache). */
+  heard?: number
 }
 
 // ---- store ------------------------------------------------------------------
@@ -43,7 +50,6 @@ const bySource: Record<VesselSource, Map<string, Vessel>> = {
   openwaters: new Map(),
   aisstream: new Map(),
   digitraffic: new Map(),
-  simulated: new Map(),
 }
 
 /** Each real vessel's recent fixes ([lon, lat]), oldest first: the wake drawn behind a followed ship. */
@@ -51,7 +57,6 @@ const trails = new Map<string, [number, number][]>()
 const TRAIL_MAX = 80
 
 function remember(v: Vessel) {
-  if (v.source === 'simulated') return
   let t = trails.get(v.id)
   if (!t) {
     // Keep the memory bounded on a busy stream: forget the oldest wakes first.
@@ -76,8 +81,10 @@ let snapshot: Vessel[] = []
 
 function emit() {
   version++
-  // Real fixes win over a simulated ship of the same id (there are none today, but keep it safe).
-  snapshot = [...bySource.simulated.values(), ...bySource.digitraffic.values(), ...bySource.openwaters.values(), ...bySource.aisstream.values()]
+  // One entry per ship: a stream fix (fresher) wins over the Digitraffic copy of the same MMSI.
+  const byId = new Map<string, Vessel>()
+  for (const s of ['digitraffic', 'openwaters', 'aisstream'] as const) for (const v of bySource[s].values()) byId.set(v.id, v)
+  snapshot = [...byId.values()]
   for (const l of listeners) l()
 }
 
@@ -93,15 +100,29 @@ export const vesselStore = {
   },
   upsert(source: VesselSource, list: Vessel[]) {
     const m = bySource[source]
+    const now = Date.now()
     for (const v of list) {
       const old = m.get(v.id)
-      const next = old ? ({ ...old, ...defined(v) } as Vessel) : v
+      const next = old ? ({ ...old, ...defined(v), heard: now } as Vessel) : { ...v, heard: now }
       // A static-data message names the ship but may not move it.
       if (old && next.name.startsWith('MMSI ') && !old.name.startsWith('MMSI ')) next.name = old.name
       m.set(v.id, next)
       remember(next)
     }
     emit()
+  },
+  /** Forgets a source's ships not heard from for `maxAgeMs`; returns how many went. */
+  prune(source: VesselSource, maxAgeMs: number, now = Date.now()): number {
+    const m = bySource[source]
+    let n = 0
+    for (const [id, v] of m) {
+      if (now - (v.heard ?? v.time) > maxAgeMs) {
+        m.delete(id)
+        n++
+      }
+    }
+    if (n) emit()
+    return n
   },
   clear(source?: VesselSource) {
     for (const s of source ? [source] : VESSEL_SOURCES) bySource[s].clear()
@@ -110,12 +131,13 @@ export const vesselStore = {
   },
   all: () => snapshot,
   get(id: string): Vessel | undefined {
-    return bySource.aisstream.get(id) ?? bySource.openwaters.get(id) ?? bySource.digitraffic.get(id) ?? bySource.simulated.get(id)
+    return bySource.aisstream.get(id) ?? bySource.openwaters.get(id) ?? bySource.digitraffic.get(id)
   },
   count: (source: VesselSource) => bySource[source].size,
-  /** A vessel's recent fixes as [lon, lat], oldest first (simulated ships: their last half hour). */
+  /** How many distinct ships the store holds (a ship in two feeds counts once). */
+  total: () => snapshot.length,
+  /** A vessel's recent fixes as [lon, lat], oldest first. */
   trail(id: string): [number, number][] {
-    if (id.startsWith('sim:')) return simulatedTrail(id)
     return trails.get(id) ?? []
   },
   version: () => version,
@@ -276,156 +298,6 @@ export function parseAisMessage(raw: unknown, source: 'openwaters' | 'aisstream'
   ]
 }
 
-// ---- simulated fleet ---------------------------------------------------------------
-
-/**
- * Principal shipping lanes as open-water courses ([lon, lat]; longitudes may run
- * past 180° so the Pacific crossing stays continuous).
- */
-const LANES: { name: string; kind: string; ships: number; path: [number, number][] }[] = [
-  {
-    name: 'Asia–Europe via Suez',
-    kind: 'Container ship',
-    ships: 14,
-    path: [
-      [103.8, 1.2], [97, 5.6], [88, 6], [80, 5.6], [70, 9], [60, 13], [51, 12.6], [43.4, 12.6], [41, 15],
-      [38, 21], [34.6, 27.5], [32.6, 29.8], [32.35, 31.3], [26, 33.6], [20, 35.2], [12, 37.4], [5, 37.6],
-      [-5.6, 35.95], [-9.6, 37.5], [-9.7, 43.2], [-6, 48.2], [-1.5, 50], [2, 51.2], [3.9, 52],
-    ],
-  },
-  {
-    name: 'North Atlantic',
-    kind: 'Container ship',
-    ships: 8,
-    path: [[-5.5, 49.4], [-15, 48.4], [-30, 46.8], [-45, 43.6], [-58, 41.6], [-68, 40.4], [-73.8, 40.4]],
-  },
-  {
-    name: 'Transpacific',
-    kind: 'Container ship',
-    ships: 10,
-    path: [[121.9, 30.9], [130, 31.5], [141, 35.2], [155, 39.5], [170, 44], [185, 46], [200, 45], [215, 42.5], [228, 38.5], [238, 35], [241.7, 33.7]],
-  },
-  {
-    name: 'Panama to New York',
-    kind: 'Bulk carrier',
-    ships: 5,
-    path: [[-79.9, 9.4], [-77, 13], [-74.2, 18.5], [-73.4, 21.3], [-74.8, 25.5], [-75.6, 31], [-74.6, 35.6], [-73.9, 40.2]],
-  },
-  {
-    name: 'Cape of Good Hope',
-    kind: 'Tanker',
-    ships: 8,
-    path: [
-      [103.8, 1.2], [92, -4], [75, -12], [58, -22], [42, -32], [28, -36.2], [19, -36], [15.3, -30], [10, -18],
-      [3, -5], [-6, 2.5], [-19, 12], [-20.5, 22], [-15, 31], [-11, 36], [-6, 36],
-    ],
-  },
-  {
-    name: 'East Asia coastal',
-    kind: 'Container ship',
-    ships: 7,
-    path: [[103.8, 1.2], [107.5, 6], [112, 12], [115.5, 18], [118.5, 21.6], [122, 25.4], [123, 29], [126.5, 31.4], [129.2, 31.4], [134, 32.6], [139.7, 34.7]],
-  },
-  {
-    name: 'Gulf of Mexico to Atlantic',
-    kind: 'Tanker',
-    ships: 5,
-    path: [[-94.5, 28.9], [-89.5, 28.3], [-85, 25.2], [-81.8, 24.2], [-79.7, 25.6], [-79.6, 29.5], [-77, 33], [-74.6, 35.8], [-73.9, 40.2]],
-  },
-]
-
-const NM_PER_DEG = 60
-const toRad = (d: number) => (d * Math.PI) / 180
-const toDeg = (r: number) => (r * 180) / Math.PI
-
-function legNm(a: [number, number], b: [number, number]) {
-  const dLat = b[1] - a[1]
-  const dLon = (b[0] - a[0]) * Math.cos(toRad((a[1] + b[1]) / 2))
-  return Math.hypot(dLat, dLon) * NM_PER_DEG
-}
-
-const PREPARED = LANES.map((lane) => {
-  const cum = [0]
-  for (let i = 1; i < lane.path.length; i++) cum.push(cum[i - 1] + legNm(lane.path[i - 1], lane.path[i]))
-  return { ...lane, cum, length: cum[cum.length - 1] }
-})
-
-// A deterministic generator: the same fleet on every visit.
-function rng(seed: number) {
-  return () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296
-    return seed / 4294967296
-  }
-}
-
-const SIM_SHIPS = (() => {
-  const rand = rng(1857)
-  const ships: { id: string; name: string; lane: number; speed: number; phase: number; reverse: boolean; lateral: number }[] = []
-  let n = 1
-  PREPARED.forEach((lane, li) => {
-    for (let i = 0; i < lane.ships; i++, n++) {
-      ships.push({
-        id: `sim:${n}`,
-        name: `Simulated vessel ${String(n).padStart(2, '0')}`,
-        lane: li,
-        speed: 11 + rand() * 9,
-        phase: rand() * lane.length,
-        reverse: i % 2 === 1,
-        lateral: (rand() - 0.5) * 0.5,
-      })
-    }
-  })
-  return ships
-})()
-
-/** Positions of the simulated fleet at a moment in time. */
-export function simulatedFleet(now = Date.now()): Vessel[] {
-  const hours = now / 3_600_000
-  return SIM_SHIPS.map((s) => {
-    const lane = PREPARED[s.lane]
-    let d = (s.phase + s.speed * hours) % lane.length
-    if (s.reverse) d = lane.length - d
-    let i = 1
-    while (i < lane.cum.length - 1 && lane.cum[i] < d) i++
-    const a = lane.path[i - 1]
-    const b = lane.path[i]
-    const t = (d - lane.cum[i - 1]) / (lane.cum[i] - lane.cum[i - 1] || 1)
-    // Ships keep to the starboard side of the lane centreline.
-    const lat = a[1] + (b[1] - a[1]) * t + (s.reverse ? -1 : 1) * s.lateral * 0.3
-    let lon = a[0] + (b[0] - a[0]) * t
-    const dir = s.reverse ? [a, b].reverse() : [a, b]
-    const course = (toDeg(Math.atan2((dir[1][0] - dir[0][0]) * Math.cos(toRad(lat)), dir[1][1] - dir[0][1])) + 360) % 360
-    lon = ((((lon + 180) % 360) + 360) % 360) - 180
-    return {
-      id: s.id,
-      name: s.name,
-      lat,
-      lon,
-      sog: Math.round(s.speed * 10) / 10,
-      cog: Math.round(course),
-      heading: Math.round(course),
-      navStatus: 'Under way using engine',
-      shipType: lane.kind,
-      destination: `${lane.name} lane`,
-      source: 'simulated' as const,
-      time: now,
-    }
-  })
-}
-
-/** A simulated ship's course over the last half hour, one fix a minute. */
-function simulatedTrail(id: string): [number, number][] {
-  const now = Date.now()
-  const out: [number, number][] = []
-  for (let k = 30; k >= 0; k--) {
-    const v = simulatedFleet(now - k * 60_000).find((x) => x.id === id)
-    if (v) out.push([v.lon, v.lat])
-  }
-  return out
-}
-
-// ---- search -------------------------------------------------------------------------
-
 export type VesselCategory = 'cargo' | 'tanker' | 'passenger' | 'sailing' | 'research' | 'tug' | 'fishing' | 'other'
 
 export const VESSEL_CATEGORY_LABEL: Record<VesselCategory, string> = {
@@ -467,7 +339,7 @@ export function searchVessels(query: string, category: VesselCategory | 'all' = 
   for (const v of list) {
     if (category !== 'all' && vesselCategory(v) !== category) continue
     if (!q) {
-      scored.push([v.source === 'simulated' ? 9 : 5, v])
+      scored.push([5, v])
       continue
     }
     const name = foldText(v.name)
@@ -482,7 +354,7 @@ export function searchVessels(query: string, category: VesselCategory | 'all' = 
       const hay = foldText(`${v.destination ?? ''} ${v.shipType ?? ''} ${v.callSign ?? ''} ${VESSEL_CATEGORY_LABEL[vesselCategory(v)]}`)
       if (q.split(/\s+/).every((w) => hay.includes(w))) s = 6
     }
-    if (s >= 0) scored.push([s + (v.source === 'simulated' ? 0.5 : 0), v])
+    if (s >= 0) scored.push([s, v])
   }
   scored.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name))
   return scored.slice(0, limit).map(([, v]) => v)
