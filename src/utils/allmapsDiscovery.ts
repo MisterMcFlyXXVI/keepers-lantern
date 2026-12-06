@@ -1,4 +1,5 @@
 import { fetchWithTimeout } from '../lib/net'
+import { memoryStore } from '../lib/persisted'
 
 /**
  * Allmaps' live geospatial database, asked by place.
@@ -27,6 +28,10 @@ export interface AllmapsHit {
   /** Pixel width of the scan, when the annotation gives it. */
   width?: number
   tiles: string
+  /** The parent IIIF Presentation Manifest, when the annotation names it. */
+  manifestId?: string
+  /** True while the title is only a stand-in ("Map from <archive>"), until the manifest is read. */
+  placeholder: boolean
 }
 
 type Json = Record<string, unknown>
@@ -46,8 +51,10 @@ function labelText(label: unknown): string | undefined {
     return undefined
   }
   if (isObj(label)) {
-    // IIIF language map: { en: [...] } or { none: [...] }; English first.
-    for (const k of ['en', 'none', ...Object.keys(label)]) {
+    // IIIF v2 value object: { "@value": "…", "@language": "en" }.
+    if ('@value' in label) return labelText(label['@value'])
+    // IIIF v3 language map: { en: [...] } or { none: [...] }; English first.
+    for (const k of ['en', 'none', ...Object.keys(label).filter((k) => !k.startsWith('@'))]) {
       const t = labelText(label[k])
       if (t) return t
     }
@@ -64,6 +71,25 @@ function partOfLabel(node: unknown, depth = 0): string | undefined {
     if (t) return t
   }
   return labelText(node.label)
+}
+
+const partsOf = (node: Json): unknown[] => (Array.isArray(node.partOf) ? node.partOf : isObj(node.partOf) ? [node.partOf] : [])
+
+/**
+ * The IIIF Presentation Manifest a node belongs to: the first `partOf` up the chain
+ * typed as a Manifest, else the outermost `partOf` id.
+ */
+function manifestOf(node: unknown, depth = 0): string | undefined {
+  if (!isObj(node) || depth > 6) return undefined
+  let outer: string | undefined
+  for (const p of partsOf(node)) {
+    if (!isObj(p)) continue
+    const id = typeof p.id === 'string' ? p.id : typeof p['@id'] === 'string' ? (p['@id'] as string) : undefined
+    const type = String(p.type ?? p['@type'] ?? '')
+    if (id && /manifest/i.test(type)) return id
+    outer = manifestOf(p, depth + 1) ?? outer ?? id
+  }
+  return outer
 }
 
 function hostOf(id: unknown): string | undefined {
@@ -134,7 +160,9 @@ export function parseMapItem(item: unknown): AllmapsHit | null {
   if (!bounds || bounds[2] <= bounds[0] || bounds[3] <= bounds[1]) return null
 
   const archive = hostOf(source?.id ?? target?.service)
-  const title = partOfLabel(source) ?? labelText(item.label) ?? (archive ? `Map from ${archive}` : `Map of ${extentLabel(bounds)}`)
+  const label = partOfLabel(source) ?? labelText(item.label)
+  const title = label ?? (archive ? `Map from ${archive}` : `Map of ${extentLabel(bounds)}`)
+  const manifestId = manifestOf(source) ?? manifestOf(target) ?? manifestOf(body)
   const px = (v: unknown) => (typeof v === 'number' && v > 0 ? v : undefined)
   const [w, s, e, n] = bounds
   return {
@@ -152,6 +180,8 @@ export function parseMapItem(item: unknown): AllmapsHit | null {
     ],
     width: px(source?.width),
     tiles: allmapsTiles(id),
+    ...(manifestId ? { manifestId } : {}),
+    placeholder: !label,
   }
 }
 
@@ -194,4 +224,223 @@ export const isWorldFootprint = (b: [number, number, number, number]) => b[2] - 
 export async function discoverWorldMaps(): Promise<AllmapsHit[]> {
   const hits = await fetchMapsAt(0, 0, 50)
   return hits.filter((h) => isWorldFootprint(h.bounds)).sort((a, b) => b.area - a.area)
+}
+
+// ---------------------------------------------------------------------------
+// Real titles, dates and makers, from each map's IIIF Presentation Manifest.
+// ---------------------------------------------------------------------------
+
+/** What an archive's catalogue says of a map. */
+export interface MapDetails {
+  /** 'pending': being read; 'done': read (some fields may still be missing); 'none': nothing could be read. */
+  state: 'pending' | 'done' | 'none'
+  title?: string
+  /** Date as catalogued, kept short ("1635", "ca. 1690"). */
+  date?: string
+  creator?: string
+  collection?: string
+}
+
+const TITLES_KEY = 'kl_allmaps_titles_v1'
+/** A map whose catalogue could not be read is tried again after a day. */
+const RETRY_MS = 24 * 60 * 60_000
+const BATCH = 4
+
+type Stored = Omit<MapDetails, 'state'> & { at: number; none?: boolean }
+
+function readTitles(): Record<string, Stored> {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(TITLES_KEY) ?? '{}')
+    return isObj(v) ? (v as Record<string, Stored>) : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeTitle(id: string, d: Stored) {
+  try {
+    const all = readTitles()
+    all[id] = d
+    localStorage.setItem(TITLES_KEY, JSON.stringify(all))
+  } catch {
+    // Private mode or full: read again next visit.
+  }
+}
+
+function initialDetails(): Record<string, MapDetails> {
+  const out: Record<string, MapDetails> = {}
+  for (const [id, d] of Object.entries(readTitles())) {
+    if (!d.none) out[id] = { state: 'done', title: d.title, date: d.date, creator: d.creator, collection: d.collection }
+  }
+  return out
+}
+
+/** Real titles and dates of Allmaps maps, by map id, filled in as manifests are read. */
+export const mapDetails = memoryStore<Record<string, MapDetails>>(initialDetails())
+
+const setDetails = (id: string, d: MapDetails) => mapDetails.set({ ...mapDetails.get(), [id]: d })
+
+/** Plain text of a metadata value: tags stripped, entities decoded, whitespace folded. */
+function plain(v: unknown): string | undefined {
+  const t = labelText(v)
+  if (!t) return undefined
+  const text = t
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return text || undefined
+}
+
+const DATE_LABEL = /^(date|published|year|pub(\.|lication)? ?date|date (published|issued|created)|issued|created)\b/i
+const CREATOR_LABEL = /(creator|author|cartographer)/i
+const COLLECTION_LABEL = /^(collection|repository|holding institution|institution|source collection)\b/i
+
+/** A date kept short: as catalogued if brief, else its first year. */
+function shortDate(d: string): string | undefined {
+  if (d.length <= 24) return d
+  return d.match(/\b1[0-9]{3}\b/)?.[0]
+}
+
+/** Archive names for the image hosts whose manifests may not say it. */
+const HOST_COLLECTION: Record<string, string> = {
+  'davidrumsey.com': 'David Rumsey Map Collection',
+  'nypl.org': 'New York Public Library',
+}
+
+export const collectionOfHost = (host: string | undefined) => {
+  if (!host) return undefined
+  for (const [h, name] of Object.entries(HOST_COLLECTION)) if (host === h || host.endsWith(`.${h}`)) return name
+  return undefined
+}
+
+/** Title, date, maker and collection from a IIIF v2 or v3 manifest (or a Georeference Annotation). */
+export function readManifest(json: unknown): Omit<MapDetails, 'state'> {
+  if (!isObj(json)) return {}
+  const out: Omit<MapDetails, 'state'> = {}
+  const metadata = Array.isArray(json.metadata) ? json.metadata : []
+  for (const m of metadata) {
+    if (!isObj(m)) continue
+    const label = plain(m.label)
+    const value = plain(m.value)
+    if (!label || !value) continue
+    if (!out.date && DATE_LABEL.test(label)) out.date = shortDate(value)
+    else if (!out.creator && CREATOR_LABEL.test(label)) out.creator = value.length > 80 ? `${value.slice(0, 77)}…` : value
+    else if (!out.collection && COLLECTION_LABEL.test(label)) out.collection = value.length > 60 ? undefined : value
+  }
+  // IIIF v3: the providing institution.
+  if (!out.collection && Array.isArray(json.provider)) {
+    for (const p of json.provider) {
+      const t = isObj(p) ? plain(p.label) : undefined
+      if (t && t.length <= 60) {
+        out.collection = t
+        break
+      }
+    }
+  }
+  const title = plain(json.label)
+  if (title) out.title = title
+  if (!out.date && out.title) out.date = out.title.match(/\b1[0-9]{3}\b/)?.[0]
+  return out
+}
+
+interface Job {
+  id: string
+  manifestId?: string
+  host?: string
+}
+
+const queue: Job[] = []
+const queued = new Set<string>()
+let active = 0
+
+async function getJson(url: string): Promise<unknown> {
+  const r = await fetchWithTimeout(url, { timeout: 12_000 })
+  if (!r.ok) throw new Error(`${r.status}`)
+  return r.json()
+}
+
+async function resolveOne(job: Job) {
+  let manifestId = job.manifestId
+  let fromAnnotation: Omit<MapDetails, 'state'> = {}
+  // No manifest named in the search reply: the full Georeference Annotation names it.
+  if (!manifestId) {
+    try {
+      const ann = await getJson(`https://annotations.allmaps.org/maps/${job.id}`)
+      const item = isObj(ann) && Array.isArray(ann.items) ? ann.items[0] : ann
+      if (isObj(item)) {
+        const target = isObj(item.target) ? item.target : undefined
+        const source = target && isObj(target.source) ? target.source : undefined
+        manifestId = manifestOf(source) ?? manifestOf(target) ?? manifestOf(isObj(item.body) ? item.body : undefined)
+        fromAnnotation = { ...readManifest(item), title: partOfLabel(source) ?? labelText(item.label) }
+      }
+    } catch {
+      // Allmaps unreachable: try the manifest only if we know it.
+    }
+  }
+  let fromManifest: Omit<MapDetails, 'state'> = {}
+  if (manifestId) {
+    try {
+      fromManifest = readManifest(await getJson(manifestId))
+    } catch {
+      // The archive's manifest is blocked (often CORS) or offline: keep what the annotation said.
+    }
+  }
+  const d = {
+    title: fromManifest.title ?? fromAnnotation.title,
+    date: fromManifest.date ?? fromAnnotation.date,
+    creator: fromManifest.creator ?? fromAnnotation.creator,
+    collection: fromManifest.collection ?? fromAnnotation.collection ?? collectionOfHost(job.host),
+  }
+  const found = !!(d.title || d.date || d.creator)
+  writeTitle(job.id, found ? { ...d, at: Date.now() } : { at: Date.now(), none: true })
+  setDetails(job.id, found ? { state: 'done', ...d } : { state: 'none', collection: d.collection })
+}
+
+function pump() {
+  while (active < BATCH && queue.length) {
+    const job = queue.shift()!
+    active++
+    void resolveOne(job)
+      .catch(() => setDetails(job.id, { state: 'none' }))
+      .finally(() => {
+        active--
+        queued.delete(job.id)
+        pump()
+      })
+  }
+}
+
+/**
+ * Reads the real title, date, maker and collection of each map from its IIIF
+ * manifest, at most four at a time. Results are cached in localStorage
+ * (`kl_allmaps_titles_v1`); a map whose catalogue could not be read is retried a
+ * day later. Updates arrive in `mapDetails` as each one is read.
+ */
+export function resolveMapDetails(maps: { id: string; manifestId?: string; archive?: string }[]) {
+  const stored = readTitles()
+  const now = mapDetails.get()
+  for (const m of maps) {
+    if (queued.has(m.id) || now[m.id]?.state === 'done') continue
+    const s = stored[m.id]
+    if (s && (!s.none || Date.now() - s.at < RETRY_MS)) {
+      if (s.none && !now[m.id]) setDetails(m.id, { state: 'none', collection: collectionOfHost(m.archive) })
+      continue
+    }
+    queued.add(m.id)
+    setDetails(m.id, { state: 'pending' })
+    queue.push({ id: m.id, manifestId: m.manifestId, host: m.archive })
+  }
+  pump()
+}
+
+/** The best title for a map: the catalogue's, else what the search reply gave. */
+export const titleOf = (fallback: string, d: MapDetails | undefined) => d?.title ?? fallback
+
+/** "David Rumsey Map Collection · 1635", for a subtitle line. */
+export function detailLine(d: MapDetails | undefined, archive: string | undefined): string {
+  return [d?.creator, d?.collection ?? collectionOfHost(archive) ?? archive, d?.date].filter(Boolean).join(' · ')
 }

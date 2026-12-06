@@ -1,4 +1,4 @@
-import { fetchMapsAt, sortForZoom, type AllmapsHit } from '../utils/allmapsDiscovery'
+import { fetchMapsAt, resolveMapDetails, sortForZoom, type AllmapsHit } from '../utils/allmapsDiscovery'
 import { memoryStore, persistedStore } from './persisted'
 
 /**
@@ -28,7 +28,11 @@ export async function scanInView(lon: number, lat: number, zoom: number) {
   inViewMaps.set({ state: 'loading', hits: before })
   try {
     const hits = sortForZoom(await fetchMapsAt(lon, lat, 30), zoom)
-    if (n === seq) inViewMaps.set({ state: 'done', hits, lon, lat, zoom })
+    if (n === seq) {
+      inViewMaps.set({ state: 'done', hits, lon, lat, zoom })
+      // Real titles and dates, read from each map's IIIF manifest four at a time.
+      resolveMapDetails(hits)
+    }
   } catch {
     if (n === seq) inViewMaps.set({ state: 'error', hits: before })
   }

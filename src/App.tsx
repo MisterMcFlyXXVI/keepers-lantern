@@ -56,7 +56,7 @@ import { AntiqueStyleLayer, WorldSkinLayer, WorldSkinPlaque } from './components
 import { dropLiveMap, vectorSkin } from './lib/vintageSkins'
 import { dropInView, inViewMaps, inViewOn, scanInView } from './lib/inViewMaps'
 import { AllmapsFootprintLayer } from './components/AllmapsFootprintLayer'
-import type { AllmapsHit } from './utils/allmapsDiscovery'
+import { detailLine, mapDetails, resolveMapDetails, type AllmapsHit } from './utils/allmapsDiscovery'
 import { worldSkin, type WorldSkin } from './lib/worldSkins'
 import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
@@ -176,6 +176,7 @@ export default function App() {
       const id = c.allmapsId
       fetchAllmapsMeta(id).then((meta) => setAllmapsMeta((m) => ({ ...m, [id]: meta })))
     }
+    resolveMapDetails(HISTORIC_CHARTS.flatMap((c) => (c.allmapsId ? [{ id: c.allmapsId }] : [])))
     // Check every chart once; any that cannot be reached is left off the list.
     // Staggered, so the tile servers are not asked for a dozen images at once.
     const timers = HISTORIC_CHARTS.map((c, i) =>
@@ -189,22 +190,26 @@ export default function App() {
     return () => timers.forEach((t) => window.clearTimeout(t))
   }, [])
 
+  // Real titles, dates and collections read from Allmaps maps' IIIF manifests.
+  const details = useStore(mapDetails)
   const charts = useMemo(
     () =>
       allCharts.filter((c) => chartHealth[c.id] !== 'failed').map((c): ChartEntry => {
         const meta = c.allmapsId ? allmapsMeta[c.allmapsId] : undefined
+        const d = c.allmapsId ? details[c.allmapsId] : undefined
         const bounds = c.bounds ?? meta?.bounds
-        const displayTitle = meta?.title ?? c.title
+        const displayTitle = d?.title ?? meta?.title ?? c.title
+        const line = d && (d.collection || d.creator) ? detailLine({ ...d, date: undefined }, meta?.archive) : ''
         return {
           ...c,
           displayTitle,
           bounds,
           region: bounds ? chartRegion(bounds) : null,
-          year: c.year ?? chartYear(displayTitle),
-          archive: meta?.archive ? `${meta.archive} · via Allmaps` : c.archive,
+          year: c.year ?? d?.date ?? chartYear(displayTitle),
+          archive: line ? `${line} · via Allmaps` : meta?.archive ? `${meta.archive} · via Allmaps` : c.archive,
         }
       }),
-    [allCharts, allmapsMeta, chartHealth],
+    [allCharts, allmapsMeta, chartHealth, details],
   )
   const activeChart = charts.find((c) => c.id === chartId) ?? null
 
@@ -402,6 +407,7 @@ export default function App() {
         }),
       )
       setDiscovered((d) => [...d, ...healthy.filter((c) => !d.some((x) => x.id === c.id))])
+      resolveMapDetails(healthy.map((c) => ({ id: c.allmapsId! })))
       return { found: ids.length, added: healthy.length }
     },
     [allCharts],
