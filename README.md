@@ -166,7 +166,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
 - **Dedication bar** (`components/DedicationBar.tsx`) along the bottom edge: a slim
   navy strip with a brass hairline, the dedication in Cormorant Garamond italic and
   a small golden Jolly Roger at each end. It covers the home-indicator strip and sits
-  under the reading drawer and modals. Below 640 px it wraps into two centred lines.
+  under the reading drawer and modals. Below 640 px it wraps into two centred lines. Its bottom padding clears the home indicator (22 px, not the full 34 px inset). In an iOS 26 home-screen app that leaves a blank strip below the page, it drops to 8 px, since the strip already covers the indicator.
   It publishes its height as `--kl-ded-h`, so the reading sheet, compass rose,
   Cartographer's Plaque, cards and map attribution all sit just above it.
 

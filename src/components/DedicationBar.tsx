@@ -51,11 +51,27 @@ export function DedicationBar() {
       root.setProperty('--kl-ded-h', `${h}px`)
       window.dispatchEvent(new Event(DEDICATION_EVENT))
     }
-    publish()
+    // iOS 26 home-screen web apps can end the page short of the screen's bottom edge,
+    // leaving a blank strip that already covers the home indicator.
+    const strip = () => {
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+      const portrait = window.innerHeight >= window.innerWidth
+      const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)
+      const gap = full - window.innerHeight
+      const on = standalone && gap >= 8 && gap <= 120
+      el.toggleAttribute('data-strip', on)
+      if (on) root.setProperty('--kl-ded-pad-b', '8px')
+      else root.removeProperty('--kl-ded-pad-b')
+      publish()
+    }
+    strip()
     const ro = new ResizeObserver(publish)
     ro.observe(el)
+    window.addEventListener('resize', strip)
     return () => {
       ro.disconnect()
+      window.removeEventListener('resize', strip)
+      root.removeProperty('--kl-ded-pad-b')
       root.removeProperty('--kl-ded-h')
       window.dispatchEvent(new Event(DEDICATION_EVENT))
     }
