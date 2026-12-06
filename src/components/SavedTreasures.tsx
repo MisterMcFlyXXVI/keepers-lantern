@@ -1,3 +1,4 @@
+import { DeviceSync } from './DeviceSync'
 import { Fragment, useMemo, useRef, useState } from 'react'
 import { HISTORIC_CHARTS } from '../data/historicCharts'
 import type { Selection } from '../state'
@@ -238,6 +239,8 @@ export function SavedTreasures({ onOpen, onSail }: Props) {
           {message}
         </p>
       )}
+
+      <DeviceSync />
 
       <input
         type="search"

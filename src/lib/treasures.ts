@@ -51,6 +51,8 @@ export interface Treasure {
   notes: string
   /** ms since epoch */
   savedAt: number
+  /** When the title, notes or category were last changed (ms): Device Sync keeps the newer copy. */
+  updatedAt?: number
   camera: TreasureCamera
   /** A historic chart that was laid over the globe when this was saved. */
   chartId?: string | null
@@ -212,6 +214,28 @@ const migrated = typeof localStorage !== 'undefined' ? migrateLogbook() : {}
 
 export const treasures = persistedStore<TreasureChest>(STORAGE_KEY, migrated, isChest)
 
+/**
+ * Treasures removed on this device, by key → when (ms). Device Sync carries these
+ * so a treasure deleted here is not brought back by another device's older copy.
+ */
+export type Tombstones = Record<string, number>
+export const TOMBSTONES_KEY = 'kl_treasure_tombstones_v1'
+const isTombstones = (v: unknown): v is Tombstones =>
+  !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every((t) => typeof t === 'number' && Number.isFinite(t))
+export const treasureTombstones = persistedStore<Tombstones>(TOMBSTONES_KEY, {}, isTombstones)
+
+/** When a treasure last changed: its edit time, else when it was saved. */
+export const changedAt = (t: Treasure) => t.updatedAt ?? t.savedAt
+
+function clearTombstone(key: string) {
+  if (!(key in treasureTombstones.get())) return
+  treasureTombstones.set((c) => {
+    const next = { ...c }
+    delete next[key]
+    return next
+  })
+}
+
 // Cameras and ships saved before they had categories of their own were filed as Sky & Sea Spots.
 {
   const c = treasures.get()
@@ -236,8 +260,9 @@ export function saveTreasure(s: Selection, patch: Partial<Pick<Treasure, 'title'
   const existing = treasures.get()[key]
   const view = viewGetter()
   const d = describeSelection(s)
+  const now = Date.now()
   const t: Treasure = existing
-    ? { ...existing, ...patch }
+    ? { ...existing, ...patch, updatedAt: now }
     : {
         key,
         selection: s,
@@ -250,7 +275,9 @@ export function saveTreasure(s: Selection, patch: Partial<Pick<Treasure, 'title'
         chartId: view?.chartId ?? null,
         ...vesselSnapshot(s),
         ...patch,
+        updatedAt: now,
       }
+  clearTombstone(key)
   treasures.set((c) => ({ ...c, [key]: t }))
   return t
 }
@@ -262,10 +289,11 @@ export function toggleTreasure(s: Selection) {
 }
 
 export function updateTreasure(key: string, patch: Partial<Pick<Treasure, 'title' | 'notes' | 'category'>>) {
-  treasures.set((c) => (c[key] ? { ...c, [key]: { ...c[key], ...patch } } : c))
+  treasures.set((c) => (c[key] ? { ...c, [key]: { ...c[key], ...patch, updatedAt: Date.now() } } : c))
 }
 
 export function removeTreasure(key: string) {
+  treasureTombstones.set((c) => ({ ...c, [key]: Date.now() }))
   treasures.set((c) => {
     const next = { ...c }
     delete next[key]
