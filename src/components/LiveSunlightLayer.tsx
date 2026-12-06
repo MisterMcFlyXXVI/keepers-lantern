@@ -2,7 +2,7 @@ import { addProtocol, type GeoJSONSource, type Map as MLMap, type RasterTileSour
 import { useEffect } from 'react'
 import { TERMINATOR_ANCHOR } from '../lib/basemaps'
 import { useStore } from '../lib/persisted'
-import { cityLights, lightsStatus, sunInstant, sunTime } from '../lib/sunlight'
+import { cityLights, cityLightsOpacity, lightsStatus, sunInstant, sunTime } from '../lib/sunlight'
 import { subsolarPoint, terminatorBands } from '../lib/terminator'
 
 /**
@@ -146,6 +146,7 @@ interface Props {
 
 export function LiveSunlightLayer({ map, on }: Props) {
   const lightsOn = useStore(cityLights)
+  const glow = useStore(cityLightsOpacity)
   const picked = useStore(sunTime)
 
   // Twilight bands: now, then every minute; at once for a scrubbed time.
@@ -157,8 +158,9 @@ export function LiveSunlightLayer({ map, on }: Props) {
     return () => window.clearInterval(timer)
   }, [map, picked])
 
-  // City lights source and layer.
-  const showLights = on && lightsOn
+  // City lights source and layer. At 0 % glow the tiles are not asked for at all;
+  // the twilight bands (the terminator shadow) stay either way.
+  const showLights = on && lightsOn && glow > 0
   useEffect(() => {
     if (!showLights) {
       if (map.getLayer(CITY_LIGHTS_LAYER)) map.setLayoutProperty(CITY_LIGHTS_LAYER, 'visibility', 'none')
@@ -181,13 +183,18 @@ export function LiveSunlightLayer({ map, on }: Props) {
           id: CITY_LIGHTS_LAYER,
           type: 'raster',
           source: SOURCE,
-          paint: { 'raster-opacity': 0.95, 'raster-fade-duration': 0, 'raster-resampling': 'linear' },
+          paint: { 'raster-opacity': cityLightsOpacity.get() / 100, 'raster-fade-duration': 0, 'raster-resampling': 'linear' },
         },
         TERMINATOR_ANCHOR,
       )
     }
     map.setLayoutProperty(CITY_LIGHTS_LAYER, 'visibility', 'visible')
   }, [map, showLights])
+
+  // City Lights Glow: the slider sets the night-side raster's opacity.
+  useEffect(() => {
+    if (showLights && map.getLayer(CITY_LIGHTS_LAYER)) map.setPaintProperty(CITY_LIGHTS_LAYER, 'raster-opacity', glow / 100)
+  }, [map, showLights, glow])
 
   // Re-mask the lights every minute, or as the scrubber moves (throttled).
   useEffect(() => {

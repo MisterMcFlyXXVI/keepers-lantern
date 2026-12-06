@@ -30,11 +30,13 @@ import { Toggle } from './Toggle'
 import { ChartWorkbench, type WorkbenchProps } from './ChartWorkbench'
 import { SunScrubber } from './SunScrubber'
 import { useStore } from '../lib/persisted'
-import { cityLights, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
+import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { currentsOn } from '../lib/currents'
 import { dividers, toggleDividers } from '../lib/dividers'
 import { searchWorldSkins, skinSearch, worldSkin, type WorldSkin } from '../lib/worldSkins'
 import { VoyageDirectory } from './VoyageDirectory'
+import { VintageSkinGallery } from './VintageSkinGallery'
+import { VINTAGE_SKINS } from '../data/vintageGlobeSkins'
 import { TreasuresButton } from './ReaderTools'
 import { GlobalSearch, type SearchPick } from './GlobalSearch'
 
@@ -257,37 +259,18 @@ function VintageSkins(p: AtlasControls) {
     void searchWorldSkins()
   }, [])
   const antique = BASE_MAPS.find((b) => b.id === 'antique')!
-  const on = p.baseMap === 'antique'
   const note = skinNote(search)
   return (
     <section aria-label="Vintage Globe Skins" data-vintage-skins className="mt-1 flex flex-col gap-2 rounded-xl border border-hairline p-2.5">
       <div className="flex flex-col px-1">
         <span className="kl-eyebrow">Vintage Globe Skins</span>
-        <span className="font-serif text-[0.84rem] italic leading-snug text-muted">16th–19th century world maps, wrapped round the whole globe.</span>
+        <span className="font-serif text-[0.84rem] italic leading-snug text-muted">
+          {VINTAGE_SKINS.length} world maps from the 1500s to the 1890s, wrapped round the whole globe: the engraved globe built in, the rest georeferenced on Allmaps.
+        </span>
       </div>
-      <div role="radiogroup" aria-label="Vintage Globe Skins">
-        <button
-          type="button"
-          role="radio"
-          aria-checked={on}
-          onClick={() => p.setBaseMap(on ? 'satellite' : 'antique')}
-          className={`kl-touch kl-focus flex w-full items-center gap-2.5 rounded-xl border p-2 text-left transition-all active:scale-[0.98] ${
-            on ? 'border-accent bg-accent-soft shadow-[inset_0_0_0_1px_var(--kl-accent)]' : 'border-hairline hover:border-line hover:bg-accent-soft'
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className="h-9 w-9 shrink-0 rounded-full ring-1 ring-black/30 shadow-[inset_-4px_-5px_8px_rgba(0,0,0,0.35),0_1px_3px_rgba(0,0,0,0.4)]"
-            style={{ background: antique.swatch }}
-          />
-          <span className="flex min-w-0 flex-col">
-            <span className={`font-serif text-[0.9rem] leading-tight ${on ? 'text-accent' : 'text-ink'}`}>17th-Century {antique.label}</span>
-            <span className="truncate font-mono text-[0.56rem] uppercase tracking-[0.1em] text-faint">{antique.caption}</span>
-          </span>
-        </button>
-      </div>
+      <VintageSkinGallery baseMap={p.baseMap} setBaseMap={p.setBaseMap} current={current} onWrapSkin={p.onWrapSkin} antiqueSwatch={antique.swatch} />
       <div className="flex flex-col gap-1" role="group" aria-label="Historic World Charts">
-        <span className="px-1 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">Historic World Charts · Allmaps</span>
+        <span className="px-1 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">More world maps found on Allmaps</span>
         {search.state === 'done' && search.skins.length > 0 && (
           <ul className="flex flex-col gap-1">
             {search.skins.map((s) => {
@@ -382,6 +365,7 @@ const LIGHTS_TEXT = {
 /** Live Sunlight & City Lights, with Populated Night Lights and the Time-of-Day Scrubber. */
 function LiveSunlightControls(p: AtlasControls) {
   const lights = useStore(cityLights)
+  const glow = useStore(cityLightsOpacity)
   const status = useStore(lightsStatus)
   const set = (on: boolean) => {
     p.setTerminator(on)
@@ -395,7 +379,27 @@ function LiveSunlightControls(p: AtlasControls) {
           <div className="pl-9">
             <Toggle label="Populated Night Lights" hint="Coasts, ports and deltas glow after dusk" checked={lights} onChange={cityLights.set} />
           </div>
-          {lights && LIGHTS_TEXT[status] && (
+          {lights && (
+            <div className="flex flex-col gap-0.5 pl-11 pr-1" data-city-glow>
+              <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">City Lights Glow</span>
+              <div className="flex items-center gap-3">
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={glow}
+                  onChange={(e) => cityLightsOpacity.set(Number(e.target.value))}
+                  aria-label="City Lights Glow opacity"
+                  aria-valuetext={glow === 0 ? 'Off' : `${glow}%`}
+                  className="kl-range flex-1"
+                  style={{ '--kl-fill': `${glow}%` } as React.CSSProperties}
+                />
+                <span className="w-10 text-right font-mono text-[0.72rem] tabular-nums text-ink">{glow}%</span>
+              </div>
+            </div>
+          )}
+          {lights && glow > 0 && LIGHTS_TEXT[status] && (
             <p className="pl-11 pr-1 font-mono text-[0.66rem] leading-relaxed text-faint" aria-live="polite">
               {LIGHTS_TEXT[status]}
             </p>

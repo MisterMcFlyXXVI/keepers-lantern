@@ -52,7 +52,8 @@ import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
 import { DedicationBar } from './components/DedicationBar'
-import { WorldSkinLayer, WorldSkinPlaque } from './components/WorldSkin'
+import { AntiqueTintLayer, WorldSkinLayer, WorldSkinPlaque } from './components/WorldSkin'
+import { antiqueTint, forgetSkin } from './lib/vintageSkins'
 import { dropSkin, worldSkin, type WorldSkin } from './lib/worldSkins'
 import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
@@ -322,17 +323,34 @@ export default function App() {
 
   // A Historic World Chart skin and a regional chart are never on the globe together: one plaque at a time.
   const skin = useStore(worldSkin)
+  const tint = useStore(antiqueTint)
   const wrapSkin = useCallback(
     (s: WorldSkin | null) => {
       worldSkin.set(s)
+      // A gallery chart lies on the engraved globe in its era's palette, which shows
+      // through any tile Allmaps cannot draw; unwrapping restores the globe's own colours.
+      antiqueTint.set(s?.gallery?.palette ?? null)
+      if (s?.gallery) setBaseMap('antique')
       if (!s) return
       setChartId(null)
       // Stand back far enough to see the whole chart wrapped round the globe.
       map?.easeTo({ zoom: Math.min(map.getZoom(), 1.8), pitch: 0, bearing: 0, duration: 1400 })
     },
-    [map],
+    [map, setBaseMap],
   )
-  const onSkinFail = useCallback((id: string) => dropSkin(id), [])
+  const onSkinFail = useCallback(
+    (id: string) => {
+      const failed = worldSkin.get()
+      dropSkin(id)
+      // A gallery chart whose tiles will not load: the engraved globe stands in, in that era's palette.
+      if (failed?.id === id && failed.gallery) {
+        forgetSkin(failed.gallery.id)
+        setBaseMap('antique')
+        antiqueTint.set(failed.gallery.palette)
+      }
+    },
+    [setBaseMap],
+  )
 
   const flyToChart = useCallback(
     async (id: string) => {
@@ -735,6 +753,7 @@ export default function App() {
             }
           />
           {skin && <WorldSkinLayer key={skin.id} map={map} skin={skin} onFail={onSkinFail} />}
+          {baseMap === 'antique' && <AntiqueTintLayer map={map} palette={tint} />}
           <ChartLayer
             map={map}
             chart={activeChart}

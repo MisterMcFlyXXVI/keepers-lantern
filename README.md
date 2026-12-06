@@ -107,6 +107,10 @@ sw/sw.template.js      service worker, filled in with the build's file list
   alpha is scaled by how far the sun is below the horizon there, so lights show only
   on the night side, fading in through civil twilight, while the sunlit half keeps the
   base map. Where the tiles can't be read, nothing is drawn and the panel says so.
+  Its switch is remembered as `kl_night_lights_enabled_v1`, and a **City Lights Glow**
+  slider (0–100 %, a subtle 35 % by default, remembered as `kl_night_lights_opacity_v1`)
+  sets the lights' opacity. At 0 % no light tiles are requested; the day/night
+  terminator shadow stays either way.
   The **Time-of-Day Scrubber** (`components/SunScrubber.tsx`) moves the sun through
   today in UTC, five minutes a step; **Reset to Live** returns to the clock.
 - **Time Zones** (`components/TimeZonesLayer.tsx`, `lib/timeZones.ts`): Natural
@@ -130,7 +134,27 @@ sw/sw.template.js      service worker, filled in with the build's file list
   cannot be reached, or its tiles never arrive, Night Watch falls back to the bundled
   Natural Earth night globe and says so. Vellum Chart falls back to Esri's World Light
   Gray Base, washed in parchment.
-- **Vintage Globe Skins** (a section of the Chart & Imagery picker):
+- **Vintage Globe Skins** (a section of the Chart & Imagery picker): the **Vintage Globe
+  Gallery** (`components/VintageSkinGallery.tsx`, `data/vintageGlobeSkins.ts`,
+  `lib/vintageSkins.ts`) has 25 cards with era pills (All, 1500s, 1600s, 1700s,
+  1800s). Each card has a round preview, the cartographer and the year.
+  - Card 1 is the built-in engraved globe below.
+  - Cards 2–25 are Allmaps world maps: Ortelius 1570, Rumold Mercator 1587, Plancius 1594,
+    Hondius 1606, Speed 1626, Blaeu 1630, Sanson 1651, Visscher 1658, Blaeu 1665, De Wit
+    1670, Coronelli's globe 1688, Moll 1709, Homann 1716, Delisle 1720, Bellin 1755, Dunn
+    1774, Cassini's globe 1790, Arrowsmith 1811, Tanner 1823, Colton 1855, Johnston 1861,
+    Stieler 1875, Stanford 1885 and Bartholomew 1895.
+  - On first use a card asks `annotations.allmaps.org/maps?q=…` with its curated queries
+    and takes the first match that spans the world. The id, extent and native zoom are
+    cached in localStorage (`kl_vintage_skin_ids_v1`), and a miss is retried after a day.
+  - The chart is drawn from `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png` up to the scan's
+    native zoom, then overzoomed smoothly beyond it (`raster-resampling: linear`,
+    150 ms fade).
+  - It lies on the engraved globe tinted to its era's palette. Any tile Allmaps can't
+    draw shows that tint, and a chart that can't be found or loaded is replaced by the
+    tinted engraved globe.
+  - From zoom 7, faint antique-ink coast strokes (`#3B2F1E` over `#C8A252`, from the
+    bundled Natural Earth coastline) are laid over the chart.
   - *17th-Century Antiquarian Engraved Globe* (`lib/antique.ts`): built in, offline and
     instant. It is drawn from the bundled Natural Earth data:
     - aged vellum seas (`#E8DEC8`) and sepia-ink coastlines with two stippled
@@ -140,7 +164,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
       (traced straight on Mercator, so they keep a constant bearing). The eight winds
       are in ink, the half winds in green and the quarter winds in red;
     - engraved Latin sea names.
-  - *Historic World Charts* (`lib/worldSkins.ts`): the browser asks Allmaps
+  - *More world maps found on Allmaps* (`lib/worldSkins.ts`): the browser asks Allmaps
     (`maps?q=world+map` and `maps?q=nova+totius+terrarum`). It keeps only maps that
     span the world, carry a date from 1500 to 1899 in their title, and return a real
     tile. "Wrap" lays the chosen one round the whole globe from

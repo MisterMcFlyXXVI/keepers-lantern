@@ -1,9 +1,16 @@
 import type { ErrorEvent, Map as MLMap, MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect, type CSSProperties } from 'react'
-import { SKIN_ANCHOR } from '../lib/basemaps'
+import { tintAntique } from '../lib/antique'
+import { SKIN_ANCHOR, WIREFRAME_SOURCES } from '../lib/basemaps'
 import type { WorldSkin } from '../lib/worldSkins'
 
 const SOURCE = 'world-skin'
+const INK_HALO = 'world-skin-ink-halo'
+const INK = 'world-skin-ink'
+/** From this zoom, antique-ink shorelines are laid over the chart so coasts stay crisp. */
+const INK_ZOOM = 7
+/** Where an annotation does not say, Allmaps is asked for tiles up to this zoom. */
+const DEFAULT_MAXZOOM = 6
 
 /** Wraps a Historic World Chart round the whole globe, over the base map and under every overlay. */
 export function WorldSkinLayer({ map, skin, onFail }: { map: MLMap; skin: WorldSkin; onFail: (id: string) => void }) {
@@ -13,9 +20,35 @@ export function WorldSkinLayer({ map, skin, onFail }: { map: MLMap; skin: WorldS
       tiles: [skin.tiles],
       tileSize: 256,
       bounds: skin.bounds,
+      // Up to the scan's own resolution; MapLibre overzooms the last level beyond it.
+      maxzoom: skin.maxzoom ?? DEFAULT_MAXZOOM,
       attribution: `World chart: ${skin.title} (${skin.archive}), georeferenced with <a href="https://allmaps.org" target="_blank" rel="noopener">Allmaps</a>`,
     })
-    map.addLayer({ id: SOURCE, type: 'raster', source: SOURCE, paint: { 'raster-fade-duration': 300 } }, SKIN_ANCHOR)
+    map.addLayer({ id: SOURCE, type: 'raster', source: SOURCE, paint: { 'raster-fade-duration': 150, 'raster-resampling': 'linear' } }, SKIN_ANCHOR)
+    // Close in, a faint double stroke of antique ink along the coast: brass under, sepia over.
+    const fade = (max: number) => ['interpolate', ['linear'], ['zoom'], INK_ZOOM - 0.5, 0, INK_ZOOM + 0.5, max] as unknown as number
+    map.addLayer(
+      {
+        id: INK_HALO,
+        type: 'line',
+        source: WIREFRAME_SOURCES.coast,
+        minzoom: INK_ZOOM - 0.5,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#C8A252', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 2.4, 12, 4], 'line-blur': 1.2, 'line-opacity': fade(0.22) },
+      },
+      SKIN_ANCHOR,
+    )
+    map.addLayer(
+      {
+        id: INK,
+        type: 'line',
+        source: WIREFRAME_SOURCES.coast,
+        minzoom: INK_ZOOM - 0.5,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#3B2F1E', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.9, 12, 1.6], 'line-opacity': fade(0.5) },
+      },
+      SKIN_ANCHOR,
+    )
     let errors = 0
     let loads = 0
     let failed = false
@@ -34,7 +67,7 @@ export function WorldSkinLayer({ map, skin, onFail }: { map: MLMap; skin: WorldS
     return () => {
       map.off('error', onError)
       map.off('sourcedata', onData)
-      if (map.getLayer(SOURCE)) map.removeLayer(SOURCE)
+      for (const id of [INK, INK_HALO, SOURCE]) if (map.getLayer(id)) map.removeLayer(id)
       if (map.getSource(SOURCE)) map.removeSource(SOURCE)
     }
   }, [map, skin, onFail])
@@ -56,6 +89,7 @@ export function WorldSkinPlaque({ skin, onClose, style }: { skin: WorldSkin; onC
           <span className="kl-eyebrow truncate">Cartographer’s Plaque · World Chart</span>
           <span className="line-clamp-2 font-display text-[1.05rem] font-semibold leading-tight text-ink">{skin.title}</span>
           <span className="truncate font-mono text-[0.62rem] text-muted">
+            {skin.gallery ? `${skin.gallery.cartographer} · ` : ''}
             {skin.year} · {skin.archive}
           </span>
         </div>
@@ -70,4 +104,13 @@ export function WorldSkinPlaque({ skin, onClose, style }: { skin: WorldSkin; onC
       </div>
     </aside>
   )
+}
+
+/** Lays the chosen era's palette on the built-in engraved globe (and lifts it again). */
+export function AntiqueTintLayer({ map, palette }: { map: MLMap; palette: { sea: string; land: string; ink: string } | null }) {
+  useEffect(() => {
+    tintAntique(map, palette)
+  }, [map, palette])
+  useEffect(() => () => tintAntique(map, null), [map])
+  return null
 }

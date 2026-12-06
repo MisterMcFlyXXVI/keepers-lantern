@@ -29,6 +29,10 @@ export interface WorldSkin {
   archive: string
   tiles: string
   bounds: [number, number, number, number]
+  /** Native zoom of the scan: tiles are asked for up to here and overzoomed beyond. */
+  maxzoom?: number
+  /** Set for a Vintage Globe Gallery skin. */
+  gallery?: { id: string; cartographer: string; palette: { sea: string; land: string; ink: string } }
 }
 
 export type SkinSearch =
