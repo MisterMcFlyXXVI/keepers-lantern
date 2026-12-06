@@ -915,9 +915,9 @@ export default function App() {
               ? {
                   // Beside, not under, the tour or welcome card in the lower left.
                   left: (tourStop !== null && !panelOpen) || (!welcomeSeen && !suggestOpen && !drawerOpen && tourStop === null) ? 436 : 20,
-                  bottom: 'calc(var(--kl-ded-h, 0px) + 20px)',
+                  bottom: 'calc(var(--kl-ded-h, 0px) + var(--kl-attrib-h, 0px) + 20px)',
                 }
-              : { left: 12, bottom: 'calc(var(--kl-bottom-h, var(--kl-ded-h, 0px)) + 12px)' }
+              : { left: 12, bottom: 'calc(var(--kl-bottom-h, calc(var(--kl-ded-h, 0px) + var(--kl-attrib-h, 0px))) + 12px)' }
           }
         />
       )}

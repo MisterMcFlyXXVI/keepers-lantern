@@ -49,6 +49,48 @@ const DUSK = {
   vellum: { color: '#1C232B', opacity: 0.12 },
 } as const
 
+/**
+ * Keeps the map credits out of the compass rose's way. On a phone MapLibre opens the
+ * compact credits box at first load and only folds it on the first drag; here it is
+ * folded as soon as the map has settled, and while it is open its height is published
+ * as --kl-attrib-h so the compass (and the install banner) rise above it.
+ */
+function watchAttribution(map: MLMap): () => void {
+  const root = document.documentElement.style
+  const box = () => map.getContainer().querySelector<HTMLElement>('.maplibregl-ctrl-attrib')
+  const publish = () => {
+    const el = box()
+    const r = el?.getBoundingClientRect()
+    // Only a box that reaches the left-hand corner, where the compass stands, matters.
+    const h = el && r && r.height > 30 && r.left < 90 ? Math.ceil(r.height) + 10 : 0
+    if (h) root.setProperty('--kl-attrib-h', `${h}px`)
+    else root.removeProperty('--kl-attrib-h')
+  }
+  const fold = () => {
+    const el = box()
+    if (el && el.classList.contains('maplibregl-compact')) el.classList.remove('maplibregl-compact-show')
+    publish()
+  }
+  map.once('idle', fold)
+  const ro = new ResizeObserver(publish)
+  const mo = new MutationObserver(publish)
+  const attach = () => {
+    const el = box()
+    if (!el) return
+    ro.observe(el)
+    mo.observe(el, { attributes: true, attributeFilter: ['class', 'open'] })
+  }
+  map.once('load', attach)
+  attach()
+  window.addEventListener('resize', publish)
+  return () => {
+    ro.disconnect()
+    mo.disconnect()
+    window.removeEventListener('resize', publish)
+    root.removeProperty('--kl-attrib-h')
+  }
+}
+
 export function Globe(props: Props) {
   const { baseMap, sepia, weather, terminator, theme, selected } = props
   const containerRef = useRef<HTMLDivElement>(null)
@@ -81,6 +123,7 @@ export function Globe(props: Props) {
       canvasContextAttributes: { antialias: true },
     })
     mapRef.current = map
+    const stopAttribution = watchAttribution(map)
 
     map.on('style.load', () => {
       map.setProjection({ type: 'globe' })
@@ -172,6 +215,7 @@ export function Globe(props: Props) {
       readyRef.current = false
       latest.current.onReady?.(null)
       markerRef.current = null
+      stopAttribution()
       map.remove()
       mapRef.current = null
     }
