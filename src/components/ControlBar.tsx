@@ -21,6 +21,7 @@ import type { OverpassLoader } from '../lib/overpass'
 import { worldLighthouses } from '../utils/globalLighthouses'
 import { worldWrecks } from '../utils/globalShipwrecks'
 import { worldIslands } from '../utils/globalIslands'
+import { COASTAL_LANDMARKS } from '../data/coastalLandmarks'
 import { worldLandmarks } from '../utils/globalNauticalLandmarks'
 import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
@@ -551,26 +552,35 @@ function OsmToggle({
   loader,
   checked,
   onChange,
+  bundled = 0,
 }: {
   icon?: ReactNode
   label: string
   what: string
   loader: OverpassLoader
+  /** Bundled entries drawn at every zoom with no request. */
+  bundled?: number
   checked: boolean
   onChange: (v: boolean) => void
 }) {
   useSyncExternalStore(loader.subscribe, loader.version)
   const st = loader.status()
   const hint = !checked
-    ? 'OpenStreetMap · loads as you zoom to a coast'
+    ? bundled
+      ? `${bundled} famous sites at once · more from OpenStreetMap close to a coast`
+      : 'OpenStreetMap · loads as you zoom to a coast'
     : st.state === 'zoom-in'
-      ? 'Zoom in closer to a coast to chart them'
+      ? bundled
+        ? `${bundled} famous sites charted · zoom in closer to a coast for every one`
+        : 'Zoom in closer to a coast to chart them'
       : st.state === 'loading'
         ? 'Reading the coast from OpenStreetMap…'
         : st.state === 'busy'
-          ? `OpenStreetMap is busy · ${st.count.toLocaleString()} shown, trying again shortly`
+          ? bundled
+            ? `${(bundled + st.count).toLocaleString()} ${what} shown · more of this coast shortly`
+            : `OpenStreetMap is busy · ${st.count.toLocaleString()} shown, trying again shortly`
           : st.state === 'ready'
-            ? `${st.count.toLocaleString()} ${what} charted so far`
+            ? `${(bundled + st.count).toLocaleString()} ${what} charted so far`
             : 'OpenStreetMap'
   return <Toggle icon={icon} label={label} hint={hint} checked={checked} onChange={onChange} />
 }
@@ -840,6 +850,7 @@ function HistoricalSection(p: AtlasControls) {
           label="Coastal Landmarks & Forts"
           what="forts, harbours, locks & reefs"
           loader={worldLandmarks}
+          bundled={COASTAL_LANDMARKS.length}
           checked={p.layers.landmarks}
           onChange={(v) => set({ landmarks: v })}
         />

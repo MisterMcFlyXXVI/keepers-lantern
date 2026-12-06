@@ -1,7 +1,7 @@
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { prepareCoast } from '../lib/landLookup'
-import { OSM_LANDMARK_PIN, registerOsmLoader } from '../lib/osmHit'
+import { OSM_LANDMARK_BUNDLED, OSM_LANDMARK_PIN, registerOsmLoader } from '../lib/osmHit'
 import type { ViewState } from '../lib/overpass'
 import type { Selection } from '../state'
 import { LANDMARK_RANK, landmarkKind, worldLandmarks, type LandmarkKind } from '../utils/globalNauticalLandmarks'
@@ -18,6 +18,8 @@ registerOsmLoader('landmark', worldLandmarks)
 
 const SRC = 'osm-landmarks'
 const SELECTED = 'osm-landmarks-selected'
+/** Bundled landmarks are labelled from this zoom. */
+const LABEL_BUNDLED = 3.5
 /** Labels for forts, hazards, straits and lightships from this zoom; harbours and locks from LABEL_ALL. */
 const LABEL_MAIN = 8
 const LABEL_ALL = 9.5
@@ -29,6 +31,8 @@ const GLYPH: Record<LandmarkKind, string> = {
     '<circle cx="16" cy="8.6" r="2.2" fill="none"/><path d="M16 10.8v13.4M11.5 13.4h9M8.8 18.6c.6 3.8 3.6 5.8 7.2 5.8s6.6-2 7.2-5.8M8.8 18.6l-1.6 1.8M8.8 18.6l2.2.9M23.2 18.6l1.6 1.8M23.2 18.6l-2.2.9"/>',
   // A bastioned star fort.
   fort: '<path d="M16 5.5l2.6 5.2 5.8-1.2-1.6 5.6 4.3 3.9-5.6 1.7.2 5.8-5.7-2.5-5.7 2.5.2-5.8-5.6-1.7 4.3-3.9-1.6-5.6 5.8 1.2z" fill="var(--g)" fill-opacity=".22"/><circle cx="16" cy="16.4" r="2.2"/>',
+  // A ship canal: straight banks with a hull between them.
+  canal: '<path d="M8 6v20M24 6v20"/><path d="M16 9.5c2 1.6 2.6 4 2.6 6.5v6.5h-5.2V16c0-2.5.6-4.9 2.6-6.5z" fill="var(--g)" fill-opacity=".22"/>',
   // Mitre lock gates over water.
   lock: '<path d="M8.5 8v16M23.5 8v16M8.5 11l7.5 5 7.5-5M8.5 15l7.5 5 7.5-5"/><path d="M7 25.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0" opacity=".75"/>',
   // A lightship: hull, mast and a lantern at the masthead.
@@ -44,6 +48,7 @@ const RING: Record<LandmarkKind, string> = {
   harbour: '#E9C46A',
   fort: '#D9B062',
   lock: '#9FB3C8',
+  canal: '#8FB8D8',
   lightship: '#F4C95D',
   hazard: '#E0866A',
   strait: '#7FC8B8',
@@ -108,10 +113,25 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
     })
     void addIcons(map).then(() => {
       if (disposed || map.getLayer(OSM_LANDMARK_PIN)) return
+      // The bundled forts, dockyards and canals: at every zoom, sized down for the whole globe.
+      map.addLayer({
+        id: OSM_LANDMARK_BUNDLED,
+        type: 'symbol',
+        source: SRC,
+        filter: ['==', ['get', 'b'], true],
+        layout: {
+          'icon-image': ['concat', 'kl-landmark-', ['get', 'k']],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 4, 0.55, 7, 0.68, 10, 0.88, 14, 1],
+          'icon-allow-overlap': false,
+          'icon-padding': 1,
+          'symbol-sort-key': ['get', 'rank'],
+        },
+      })
       map.addLayer({
         id: OSM_LANDMARK_PIN,
         type: 'symbol',
         source: SRC,
+        filter: ['!=', ['get', 'b'], true],
         minzoom: 6.5,
         layout: {
           'icon-image': ['concat', 'kl-landmark-', ['get', 'k']],
@@ -133,18 +153,20 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
     const nodes = new Map<string, HTMLSpanElement>()
 
     const place = () => {
-      if (!map.getLayer(OSM_LANDMARK_PIN) || box.style.display === 'none') {
+      if (!map.getLayer(OSM_LANDMARK_PIN) || !map.getLayer(OSM_LANDMARK_BUNDLED) || box.style.display === 'none') {
         for (const n of nodes.values()) n.style.display = 'none'
         return
       }
       const zoom = map.getZoom()
-      const rendered = zoom >= LABEL_MAIN ? map.queryRenderedFeatures({ layers: [OSM_LANDMARK_PIN] }) : []
+      const rendered = zoom >= LABEL_BUNDLED ? map.queryRenderedFeatures({ layers: [OSM_LANDMARK_BUNDLED, OSM_LANDMARK_PIN] }) : []
       const seen = new Set<string>()
       const candidates = rendered
         .filter((f) => {
           const id = f.properties?.id as string
           if (!id || seen.has(id)) return false
           seen.add(id)
+          if (f.properties?.b) return true
+          if (zoom < LABEL_MAIN) return false
           return zoom >= LABEL_ALL || (f.properties?.rank as number) <= 3
         })
         .sort((a, b) => (a.properties!.rank as number) - (b.properties!.rank as number))
@@ -209,8 +231,10 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
 
     const enter = () => (map.getCanvas().style.cursor = 'pointer')
     const leave = () => (map.getCanvas().style.cursor = '')
-    map.on('mouseenter', OSM_LANDMARK_PIN, enter)
-    map.on('mouseleave', OSM_LANDMARK_PIN, leave)
+    for (const id of [OSM_LANDMARK_PIN, OSM_LANDMARK_BUNDLED]) {
+      map.on('mouseenter', id, enter)
+      map.on('mouseleave', id, leave)
+    }
 
     return () => {
       disposed = true
@@ -218,11 +242,13 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
       map.off('move', schedule)
       map.off('idle', schedule)
       map.off('sourcedata', onData)
-      map.off('mouseenter', OSM_LANDMARK_PIN, enter)
-      map.off('mouseleave', OSM_LANDMARK_PIN, leave)
+      for (const id of [OSM_LANDMARK_PIN, OSM_LANDMARK_BUNDLED]) {
+        map.off('mouseenter', id, enter)
+        map.off('mouseleave', id, leave)
+      }
       box.remove()
       labelsRef.current = null
-      for (const id of [OSM_LANDMARK_PIN, SELECTED]) if (map.getLayer(id)) map.removeLayer(id)
+      for (const id of [OSM_LANDMARK_PIN, OSM_LANDMARK_BUNDLED, SELECTED]) if (map.getLayer(id)) map.removeLayer(id)
       for (const id of [SRC, SELECTED]) if (map.getSource(id)) map.removeSource(id)
     }
   }, [map])
@@ -257,7 +283,7 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
         return [
           {
             type: 'Feature' as const,
-            properties: { id: f.id, name: f.name ?? '', k, rank: LANDMARK_RANK[k] - (f.tags.wikipedia || f.tags.wikidata ? 0.5 : 0) },
+            properties: { id: f.id, name: f.name ?? '', k, b: f.tags['kl:bundled'] === 'yes', rank: LANDMARK_RANK[k] - (f.tags.wikipedia || f.tags.wikidata ? 0.5 : 0) },
             geometry: { type: 'Point' as const, coordinates: [f.lon, f.lat] },
           },
         ]

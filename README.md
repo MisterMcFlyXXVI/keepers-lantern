@@ -224,7 +224,18 @@ C. Deep-Zoom Live Feeds).
   Wrecks Only** is on by default.
 - **Islands & Historic Capes** (`utils/globalIslands.ts`), from zoom 5.5.
 - **Nautical Landmarks & Ports** (`utils/globalNauticalLandmarks.ts`,
-  `components/NauticalLandmarksLayer.tsx`), on by default, from zoom 7: named coastal
+  `components/NauticalLandmarksLayer.tsx`, `data/coastalLandmarks.ts`), on by default.
+  90 famous coastal forts, sea batteries, historic naval dockyards and canals
+  (Fort Sumter, Fort McHenry, Castillo de San Marcos, Kronborg, Suomenlinna, Portsmouth
+  Historic Dockyard, Valletta's Grand Harbour, Elmina, Fort Jesus, Galle Fort, the
+  Miraflores, Kiel and Soo locks, the Suez Canal…) are bundled and drawn at every zoom
+  with no network request. From zoom 8.5, OpenStreetMap adds the rest for a box of at
+  most 1.5° × 1.5° about the view's centre. The query asks for nodes and ways only, at most 120 at a time
+  (`out center tags 120;`), through the shared Overpass queue, which rotates across three
+  mirrors (overpass-api.de, overpass.kumi.systems, maps.mail.ru) on HTTP 429/504,
+  errors or timeouts. If all three are busy, a light Wikidata SPARQL lookup of forts,
+  castles and harbours in the same box stands in, and Overpass is tried again shortly
+  after. OpenStreetMap's layer covers named coastal
   forts, castles and watchtowers (kept only within about 5 nm of the sea, measured on
   the device from Natural Earth's coastline), harbours and marinas, canal locks,
   lightships and museum ships, reefs, shoals and straits. Each kind has its own
@@ -347,6 +358,12 @@ point) has:
   approximate).
 - **Crossovers** (`utils/crossovers.ts`): every atlas entry, camera, ship and chart
   within 60 nautical miles, each a card that flies there.
+- **Reading order** (`components/ReadingContent.tsx`), the same for every entry: header
+  and crest (title, category, coordinates, Explored stamp; Save in the drawer's bar);
+  then the narrative, vessel or light specs and the Wikimedia gallery; then **Place,
+  Physiography & Historic Sovereignty** (`PlaceCard.tsx`); then Crossovers (nearby
+  landmarks, lights and wrecks) and the keeper's note; and last the live instruments
+  (horizon sightline, tide gauge, and Sky & Sea).
 - **Sky & Sea** (`components/SkyInspector.tsx`):
   - Open-Meteo conditions now: cloud decks, wind, barometer, visibility and the
     Beaufort force with its sea state and the man-of-war's canvas;
@@ -467,7 +484,7 @@ islands and wrecks along the ray clear it, and which stars rise or set on it ton
   Reality**: the tide, current, volcano, mirage or landmark that set the story there,
   beside live Open-Meteo wind, barometer and cloud genus, tonight's brightest stars,
   the nearest featured light and wreck, and photographs of the place today. The full
-  Sky & Sea instruments, the tide gauge (on coasts) and Crossovers follow.
+  place card, Crossovers, and then the tide gauge (on coasts) and Sky & Sea instruments follow.
 - Myths are in Global Search, Saved Treasures (as **Myth & Legend**), Surprise Me,
   Crossovers, Atlas Progress and the print dossier.
 

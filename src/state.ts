@@ -80,7 +80,7 @@ export interface AtlasLayerState {
   osmWrecksNamedOnly: boolean
   wreckHeatmap: boolean
   osmIslands: boolean
-  /** Coastal forts, harbours, locks, lightships, reefs and straits from OpenStreetMap (zoom 7+). */
+  /** 90 bundled coastal forts, dockyards and canals at any zoom, plus OpenStreetMap's forts, harbours, locks, lightships, reefs and straits from zoom 8.5. */
   landmarks: boolean
   /** The curated maritime history layers. */
   battles: boolean

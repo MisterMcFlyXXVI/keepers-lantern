@@ -880,6 +880,20 @@ const num = (v: string | undefined) => {
 }
 
 function OsmSource({ id }: { id: string }) {
+  if (id.startsWith('kl/')) {
+    return <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">From the Keeper’s Lantern atlas · bundled, no network needed</p>
+  }
+  if (id.startsWith('wikidata/')) {
+    return (
+      <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">
+        From{' '}
+        <a href={`https://www.wikidata.org/wiki/${id.slice(9)}`} target="_blank" rel="noopener noreferrer" className="kl-focus text-accent hover:underline">
+          Wikidata
+        </a>{' '}
+        · CC0
+      </p>
+    )
+  }
   return (
     <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">
       Charted in{' '}
@@ -1033,6 +1047,7 @@ const LANDMARK_LEDE: Record<LandmarkKind, string> = {
   fort: 'A coastal defence that watched these approaches.',
   harbour: 'A harbour, haven or marina on this coast.',
   lock: 'A lock that lifts vessels between two water levels.',
+  canal: 'A ship canal cut to join two seas or waterways.',
   lightship: 'A light vessel or preserved ship.',
   hazard: 'A charted danger to navigation.',
   strait: 'A narrow passage between two seas or shores.',
@@ -1172,13 +1187,24 @@ export function ReadingContent(props: Props) {
   }
   const at = selectionPosition(selection, vesselStore.get)
   const sight = sightFrom(selection)
+  // A moving ship only asks again for its place when it crosses into a new tenth of a degree.
+  const fix = placeKey(at)
   return (
-    <ReadingPlace.Provider value={placeKey(at)}>
+    <ReadingPlace.Provider value={fix}>
     <div ref={root} className="flex flex-col gap-1 pb-6">
       <ChartedStamp key={visitKey(selection) ?? 'none'} selection={selection} />
+      {/* 1–2. Header, narrative, specs and gallery */}
       <Reading key={selection.kind === 'ship' ? `ship:${selection.id}` : undefined} selection={selection} onSelect={onSelect} shipsOn={shipsOn} />
+      {/* 3. Place, physiography and historic sovereignty (a bare point carries it inside its reading) */}
+      {fix && selection.kind !== 'point' && <ReadingLocation lat={fix.lat} lon={fix.lon} />}
+      {/* 4. Nearby landmarks, lights and wrecks */}
+      <div className="h-2" />
+      <Crossovers {...props} selection={selection} />
+      <div className="h-5" />
+      <KeeperNote selection={selection} />
+      {/* 5. The live instruments last: horizon sightline, tide, sky, moon and cloud */}
       {at && sight && (
-        <div className="mb-6">
+        <div className="mt-6">
           <HorizonSightline
             key={JSON.stringify(selection)}
             lat={at.lat}
@@ -1189,13 +1215,23 @@ export function ReadingContent(props: Props) {
           />
         </div>
       )}
-      {at && <Instruments selection={selection} lat={at.lat} lon={at.lon} />}
-      <div className="h-5" />
-      <KeeperNote selection={selection} />
-      <div className="h-5" />
-      <Crossovers {...props} selection={selection} />
+      {at && (
+        <div className="mt-6">
+          <Instruments selection={selection} lat={at.lat} lon={at.lon} />
+        </div>
+      )}
     </div>
     </ReadingPlace.Provider>
+  )
+}
+
+/** The place card for any reading: waters, country, features, sovereignty and Wikipedia's history. */
+function ReadingLocation({ lat, lon }: { lat: number; lon: number }) {
+  const ctx = usePlace(lat, lon)
+  return (
+    <div className="mb-6">
+      <PlaceCard ctx={ctx} onRetry={ctx.retry} />
+    </div>
   )
 }
 
