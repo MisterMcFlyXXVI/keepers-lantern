@@ -238,14 +238,15 @@ interface Gcp {
 }
 
 /** Why a world map was not offered as a globe skin. */
-export type GeometryVerdict = { ok: true } | { ok: false; reason: 'too-few-points' | 'not-global' | 'folded' | 'rotated' | 'aspect' }
+export type GeometryVerdict = { ok: true } | { ok: false; reason: 'too-few-points' | 'folded' | 'rotated' }
 
-export const MIN_GCPS = 10
-/** More than this share of point pairs in the wrong left–right or up–down order means a fold or tear. */
-const MAX_INVERSIONS = 0.1
-const MAX_ROTATION_DEG = 15
-const ASPECT_MIN = 0.75
-const ASPECT_MAX = 3.2
+export const MIN_GCPS = 4
+/**
+ * More than this share of point pairs in the wrong left–right or up–down order means
+ * a severe twist (a pictorial map drawn out of geographic order), not a period projection.
+ */
+const MAX_INVERSIONS = 0.35
+const MAX_ROTATION_DEG = 45
 
 /** The control points of an annotation (Allmaps' GeoJSON `body.features`, or a `gcps` array). */
 export function readGcps(annotation: unknown): Gcp[] {
@@ -371,18 +372,14 @@ function affine(pts: Gcp[]): [number, number, number, number] | undefined {
 }
 
 /**
- * Whether a world map will wrap the globe cleanly: at least 10 control points
- * reaching both hemispheres east–west (beyond 60°W and 60°E) and north–south
- * (beyond 35°N and 35°S); no more than 10% of point pairs out of left–right or
- * up–down order (the folds that tear a diagonal seam across the Pacific); a fitted
- * rotation within 15°; and a pixel mask between 0.75 and 3.2 times as wide as tall.
+ * Whether a world map will wrap the globe without a severe twist: at least 4 control
+ * points; no more than 35% of point pairs out of left–right or up–down order; and a
+ * fitted rotation within 45°. Loose enough for every 16th–19th-century world map,
+ * whatever its projection; strict enough to catch heavily warped pictorial maps.
  */
 export function checkWorldGeometry(annotation: unknown): GeometryVerdict {
   const gcps = readGcps(annotation)
   if (gcps.length < MIN_GCPS) return { ok: false, reason: 'too-few-points' }
-  const lons = gcps.map((g) => g.lon)
-  const lats = gcps.map((g) => g.lat)
-  if (!(Math.min(...lons) < -60 && Math.max(...lons) > 60 && Math.max(...lats) > 35 && Math.min(...lats) < -35)) return { ok: false, reason: 'not-global' }
   const h = unwrap(gcps)
   const v = latInversions(gcps)
   if ((h.pairs && h.inversions / h.pairs > MAX_INVERSIONS) || (v.pairs && v.inversions / v.pairs > MAX_INVERSIONS)) return { ok: false, reason: 'folded' }
@@ -394,15 +391,13 @@ export function checkWorldGeometry(annotation: unknown): GeometryVerdict {
     const yTilt = Math.abs((Math.atan2(b, -e) * 180) / Math.PI)
     if (xTilt > MAX_ROTATION_DEG || yTilt > MAX_ROTATION_DEG) return { ok: false, reason: 'rotated' }
   }
-  const aspect = maskAspect(annotation)
-  if (aspect !== undefined && (aspect < ASPECT_MIN || aspect > ASPECT_MAX)) return { ok: false, reason: 'aspect' }
   return { ok: true }
 }
 
 /** Reads a map's full annotation and checks it; false when it cannot be read. */
 export async function worldGeometryOk(id: string, item?: unknown): Promise<boolean> {
   // The search reply may already carry the control points and mask; if not, ask for the annotation.
-  if (item && readGcps(item).length >= MIN_GCPS && maskAspect(item) !== undefined) return checkWorldGeometry(item).ok
+  if (item && readGcps(item).length >= MIN_GCPS) return checkWorldGeometry(item).ok
   try {
     const r = await fetchWithTimeout(`https://annotations.allmaps.org/maps/${id}`, { timeout: 15_000 })
     if (!r.ok) return false
@@ -417,7 +412,7 @@ export async function worldGeometryOk(id: string, item?: unknown): Promise<boole
  * globe and whose control points pass `checkWorldGeometry`.
  */
 export async function discoverWorldMaps(): Promise<AllmapsHit[]> {
-  const url = 'https://annotations.allmaps.org/maps?intersects=0.0000,0.0000&limit=50'
+  const url = 'https://annotations.allmaps.org/maps?intersects=0.0000,0.0000&limit=100'
   const r = await fetchWithTimeout(url, { timeout: 15_000 })
   if (!r.ok) throw new Error(`Allmaps answered ${r.status}`)
   const page: unknown = await r.json()

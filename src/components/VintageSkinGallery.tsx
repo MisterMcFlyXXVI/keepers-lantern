@@ -141,6 +141,15 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin }:
   }
 
   const finding = live.state === 'loading' || live.state === 'idle'
+  // Catalogue maps that are on Allmaps lead the list with the live finds (each map once);
+  // the ones Allmaps lacks wait in a closed section below the built-in styles.
+  const linked = catalogue.flatMap((v) => {
+    const skin = catalogueSkin(v)
+    return skin ? [{ v, skin }] : []
+  })
+  const unlinked = catalogue.filter((v) => !catalogueSkin(v))
+  const linkedIds = new Set(linked.map((l) => l.skin.id))
+  const liveRest = liveShown.filter((m) => !linkedIds.has(m.id))
 
   return (
     <div className="flex flex-col gap-2" data-skin-gallery>
@@ -161,9 +170,62 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin }:
         ))}
       </div>
       <div className="flex max-h-[420px] flex-col gap-1 overflow-y-auto overscroll-contain pr-0.5">
+        <span className={heading}>Live &amp; verified Allmaps world maps · wrap the globe</span>
+        {(linked.length > 0 || liveRest.length > 0) && (
+          <ul className="grid grid-cols-1 gap-1" aria-label="World maps on Allmaps">
+            {linked.map(({ v, skin }) => (
+              <Card
+                key={v.id}
+                id={v.id}
+                n={v.n}
+                on={current?.gallery?.id === v.id}
+                skin={skin}
+                palette={v.palette}
+                title={v.title}
+                line={`${v.year} | ${v.cartographer}`}
+                status="On Allmaps · ready to wrap"
+                onClick={() => chooseCatalogue(v)}
+              />
+            ))}
+            {liveRest.map((m) => (
+              <Card
+                key={m.id}
+                id={`live-${m.id}`}
+                on={current?.id === m.id}
+                skin={m}
+                palette={LIVE_SWATCH}
+                title={m.title}
+                line={yearMakerLine(details[m.id], m.year) || (details[m.id]?.state === 'pending' ? 'Reading the archive’s catalogue…' : 'World map · via Allmaps')}
+                status={coverageLine(details[m.id], m.archive, m.bounds)}
+                onClick={() => chooseMap(m)}
+              />
+            ))}
+          </ul>
+        )}
+        <p className="px-1 font-serif text-[0.82rem] italic leading-snug text-muted" aria-live="polite">
+          {finding
+            ? 'Asking Allmaps for world maps over 0°, 0°…'
+            : live.state === 'error'
+              ? 'Couldn’t reach Allmaps just now. The built-in styles below still work offline.'
+              : linked.length + liveRest.length === 0
+                ? liveMaps.length === 0
+                  ? 'No Allmaps world map over 0°, 0° passed the wrap check (at least 250° by 100°, 4+ control points, no severe twist).'
+                  : 'No Allmaps world map from this century.'
+                : `${linked.length + liveRest.length} world ${linked.length + liveRest.length === 1 ? 'map' : 'maps'} on Allmaps${live.state === 'done' && live.stale ? ' (from an earlier visit: Allmaps couldn’t be reached)' : ''}.`}
+        </p>
+        {live.state === 'error' && (
+          <button
+            type="button"
+            onClick={() => void loadLiveWorldMaps(true)}
+            className="kl-touch kl-focus self-start rounded-full border border-accent px-3 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-accent hover:bg-accent-soft"
+          >
+            Try Allmaps again
+          </button>
+        )}
+
         {builtins.length > 0 && (
           <>
-            <span className={heading}>Built-in period styles ({builtins.length}) · work offline</span>
+            <span className={`${heading} pt-2`}>Built-in offline period styles ({builtins.length})</span>
             <ul className="grid grid-cols-1 gap-1" aria-label="Built-in Vintage Globe Skins">
               {builtins.map((v) => (
                 <Card
@@ -183,75 +245,29 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin }:
           </>
         )}
 
-        {catalogue.length > 0 && (
-          <>
-            <span className={heading}>Curated world maps ({catalogue.length}) · 1570s–1890s</span>
-            <ul className="grid grid-cols-1 gap-1" aria-label="Catalogue of famous world maps">
-              {catalogue.map((v) => {
-                const skin = catalogueSkin(v)
-                const on = skin ? current?.gallery?.id === v.id : chosen === v.id && !current && baseMap === 'antique'
-                const status = skin
-                  ? 'On Allmaps · ready to wrap'
-                  : finding
-                    ? 'Looking among Allmaps’ world maps…'
-                    : `Not on Allmaps yet · drawn as ${builtinTitle(v.style).replace(/^\S+\s/, '')}`
-                return (
-                  <Card
-                    key={v.id}
-                    id={v.id}
-                    n={v.n}
-                    on={on}
-                    busy={finding && !skin}
-                    skin={skin}
-                    palette={v.palette}
-                    title={v.title}
-                    line={`${v.year} | ${v.cartographer}`}
-                    status={status}
-                    onClick={() => chooseCatalogue(v)}
-                  />
-                )
-              })}
+        {!finding && unlinked.length > 0 && (
+          <details className="group pt-1">
+            <summary className={`${heading} kl-focus cursor-pointer list-none`}>
+              <span className="mr-1 inline-block transition-transform group-open:rotate-90">›</span>
+              Famous world maps not on Allmaps yet ({unlinked.length})
+            </summary>
+            <ul className="mt-1 grid grid-cols-1 gap-1" aria-label="Famous world maps not yet on Allmaps">
+              {unlinked.map((v) => (
+                <Card
+                  key={v.id}
+                  id={v.id}
+                  n={v.n}
+                  on={chosen === v.id && !current && baseMap === 'antique'}
+                  skin={null}
+                  palette={v.palette}
+                  title={v.title}
+                  line={`${v.year} | ${v.cartographer}`}
+                  status={`Drawn as ${builtinTitle(v.style).replace(/^\S+\s/, '')}`}
+                  onClick={() => chooseCatalogue(v)}
+                />
+              ))}
             </ul>
-          </>
-        )}
-
-        <span className={heading}>Verified live Allmaps world skins</span>
-        {liveShown.length > 0 && (
-          <ul className="grid grid-cols-1 gap-1" aria-label="World maps found on Allmaps">
-            {liveShown.map((m) => (
-              <Card
-                key={m.id}
-                id={`live-${m.id}`}
-                on={current?.id === m.id}
-                skin={m}
-                palette={LIVE_SWATCH}
-                title={m.title}
-                line={yearMakerLine(details[m.id], m.year) || (details[m.id]?.state === 'pending' ? 'Reading the archive’s catalogue…' : 'World map · via Allmaps')}
-                status={coverageLine(details[m.id], m.archive, m.bounds)}
-                onClick={() => chooseMap(m)}
-              />
-            ))}
-          </ul>
-        )}
-        <p className="px-1 font-serif text-[0.82rem] italic leading-snug text-muted" aria-live="polite">
-          {finding
-            ? 'Asking Allmaps for world maps over 0°, 0°…'
-            : live.state === 'error'
-              ? 'Couldn’t reach Allmaps just now. The built-in skins above still work offline.'
-              : liveMaps.length === 0
-                ? 'No Allmaps world map over 0°, 0° passed the wrap check (at least 250° by 100°, 10+ control points in all four hemispheres, no folds or tilt).'
-                : liveShown.length === 0
-                  ? 'No Allmaps world map from this century.'
-                  : `${liveMaps.length} world ${liveMaps.length === 1 ? 'map' : 'maps'} from Allmaps${live.state === 'done' && live.stale ? ' (from an earlier visit: Allmaps couldn’t be reached)' : ''}.`}
-        </p>
-        {live.state === 'error' && (
-          <button
-            type="button"
-            onClick={() => void loadLiveWorldMaps(true)}
-            className="kl-touch kl-focus self-start rounded-full border border-accent px-3 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-accent hover:bg-accent-soft"
-          >
-            Try Allmaps again
-          </button>
+          </details>
         )}
       </div>
     </div>

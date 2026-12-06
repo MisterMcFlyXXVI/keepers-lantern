@@ -8,15 +8,15 @@ import { periodYear, skinTiles, type WorldSkin } from './worldSkins'
  * The live half of the Vintage Globe Gallery.
  *
  * On first use the browser asks Allmaps for every map over 0°, 0°
- * (`?intersects=0,0&limit=50`) and keeps the world maps: footprints at least
+ * (`?intersects=0,0&limit=100`) and keeps the world maps: footprints at least
  * 250° wide and 100° tall. The list is cached in localStorage for a week, so a
  * later visit shows it at once (and offline). The 24 catalogue maps are matched
  * against it by cartographer and keywords; one with a curated Allmaps id loads
  * directly.
  */
 
-// v2: lists from before the geometry check are not reused.
-const CACHE_KEY = 'kl_allmaps_world_maps_v2'
+// v3: lists kept by the stricter geometry check (v2) or none (v1) are not reused.
+const CACHE_KEY = 'kl_allmaps_world_maps_v3'
 const CACHE_TTL_MS = 7 * 24 * 60 * 60_000
 
 export type LiveState =
@@ -74,6 +74,7 @@ function writeCache(maps: WorldSkin[]) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), maps }))
     localStorage.removeItem('kl_allmaps_world_maps_v1')
+    localStorage.removeItem('kl_allmaps_world_maps_v2')
   } catch {
     // Private mode: ask again next visit.
   }
