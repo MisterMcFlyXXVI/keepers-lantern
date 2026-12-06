@@ -323,7 +323,7 @@ export function InstallBanner({ hidden }: { hidden?: boolean }) {
     <aside
       aria-label="Save Keeper’s Lantern to your Home Screen"
       className="fixed inset-x-3 z-20 mx-auto flex max-w-[520px] items-center gap-3 rounded-2xl border border-[#C8A252]/70 px-3.5 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
-      style={{ background: NAVY, bottom: 'calc(var(--kl-bottom-h, var(--kl-ded-h, 0px)) + 72px)' }}
+      style={{ background: NAVY, bottom: 'calc(var(--kl-bottom-h, calc(var(--kl-ded-h, 0px) + var(--kl-attrib-h, 0px))) + 72px)' }}
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#C8A252]/60 text-[#C8A252]">
         <InstallIcon />
