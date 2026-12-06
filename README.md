@@ -161,13 +161,26 @@ sw/sw.template.js      service worker, filled in with the build's file list
       lands `#D8C7A6`, brass graticule, pale-blue sounding stipple along the coasts.
     The chosen style is kept in localStorage (`kl_vintage_vector_skin_v1`) and drawn
     whenever the base map is the vintage globe.
-  - **Live from Allmaps · world maps**: when the gallery first opens, the browser asks
+  - **Order**: built-in period styles first, then the curated catalogue, then the live
+    Allmaps world maps.
+  - **Verified live Allmaps world skins**: when the gallery first opens, the browser asks
     `annotations.allmaps.org/maps?intersects=0,0&limit=50` and keeps maps whose
-    footprint spans at least 250° of longitude and 100° of latitude
-    (`discoverWorldMaps` in `utils/allmapsDiscovery.ts`), broadest first. The list is
-    cached in localStorage for a week (`kl_allmaps_world_maps_v1`); if Allmaps can't be
+    footprint spans at least 250° of longitude and 100° of latitude, then checks each
+    one's ground control points (`checkWorldGeometry` in `utils/allmapsDiscovery.ts`,
+    reading the full annotation when the search reply lacks them) and keeps it only if:
+    - it has at least 10 control points, reaching beyond 60°W and 60°E and beyond 35°N
+      and 35°S;
+    - no more than 10% of point pairs are out of left–right order (longitude against
+      pixel x, unwrapped at the best seam so Pacific-centred maps pass) or up–down order
+      (latitude against pixel y): more than that is a fold or tear, like a diagonal
+      seam across the Pacific;
+    - a least-squares affine fit of the points is rotated or sheared no more than 15°;
+    - its pixel mask (`target.selector.value`) is between 0.75 and 3.2 times as wide as
+      tall (when the annotation has a mask).
+    A catalogue map with a curated Allmaps id passes the same check. The list is cached
+    in localStorage for a week (`kl_allmaps_world_maps_v2`); if Allmaps can't be
     reached, an older cached list still serves, else the card says so with a retry.
-  - **Famous world maps · catalogue**: Ortelius 1570, Rumold Mercator 1587, Plancius 1594,
+  - **Curated world maps · 1570s–1890s**: Ortelius 1570, Rumold Mercator 1587, Plancius 1594,
     Hondius 1606, Speed 1626, Blaeu 1630, Sanson 1651, Visscher 1658, Blaeu 1665, De Wit
     1670, Coronelli's globe 1688, Moll 1709, Homann 1716, Delisle 1720, Bellin 1755, Dunn
     1774, Cassini's globe 1790, Arrowsmith 1811, Tanner 1823, Colton 1855, Johnston 1861,
@@ -383,7 +396,10 @@ C. Deep-Zoom Live Feeds).
     in `utils/allmapsDiscovery.ts` caches real titles in localStorage
     (`kl_allmaps_resolved_v3`); a map still without one is not cached and is asked
     again after five minutes. It asks, in order:
-    1. **The title proxy** `api/allmaps-title.ts`, a Vercel Serverless Function:
+    1. **The title proxy** `api/allmaps-title.ts`, a Vercel Serverless Function. For
+       each map it first reads the manifest the annotation names first, with a plain
+       JSON request; only if that gives no title does it try the other manifest
+       locations, Allmaps' image record and a browser-like request:
        `GET /api/allmaps-title?ids=<id>,<id>,…` (up to 12 maps a request; `?id=` for
        one). The app sends every uncached map it lists, in sequential batches of 10,
        and each batch's titles reach the cards as soon as it answers. On the server it reads each map's annotation from

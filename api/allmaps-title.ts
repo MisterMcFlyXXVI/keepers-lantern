@@ -68,8 +68,11 @@ function archiveOf(url: unknown): string | undefined {
   }
 }
 
-async function getJson(url: string): Promise<unknown> {
-  const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: HEADERS, redirect: 'follow' })
+/** The plain JSON request that resolved titles before the broader search was added. */
+const PLAIN_HEADERS = { accept: 'application/json, application/ld+json' }
+
+async function getJson(url: string, headers: Record<string, string> = PLAIN_HEADERS): Promise<unknown> {
+  const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers, redirect: 'follow' })
   if (!r.ok) throw new Error(`${url} answered ${r.status}`)
   return r.json()
 }
@@ -226,11 +229,38 @@ async function resolve(id: string): Promise<TitleResult> {
   const image = allmaps && isObj(allmaps.image) ? allmaps.image : undefined
   const imageUrl = idOf(source)
 
-  // Every place an annotation may name its parent manifest, most direct first.
-  const candidates: (string | undefined)[] = []
-  for (const c of image && Array.isArray(image.canvases) ? image.canvases : []) {
-    if (isObj(c) && Array.isArray(c.manifests)) for (const m of c.manifests) candidates.push(idOf(m))
+  out.title = embeddedLabel(source) ?? embeddedLabel(target) ?? embeddedLabel(body)
+  out.archive = archiveOf(imageUrl)
+  const tried = new Set<string>()
+  /** Reads one manifest into `out`; true once it gave a title. */
+  const read = async (m: string, headers?: Record<string, string>) => {
+    tried.add(m)
+    try {
+      const before = out.title
+      const found: TitleResult = { ...out, title: undefined }
+      readManifest(await getJson(m, headers), found)
+      Object.assign(out, found, { title: found.title ?? before })
+      out.archive ??= archiveOf(m)
+      return !!found.title
+    } catch {
+      // That manifest is down, slow or refuses this request.
+      return false
+    }
   }
+
+  // 1. The direct route: the manifest the annotation names first, asked with a plain JSON
+  //    request. This is the lookup that already resolved most titles; it runs first, alone.
+  const allmapsManifests: (string | undefined)[] = []
+  for (const c of image && Array.isArray(image.canvases) ? image.canvases : []) {
+    if (isObj(c) && Array.isArray(c.manifests)) for (const m of c.manifests) allmapsManifests.push(idOf(m))
+  }
+  const primary = allmapsManifests.find(Boolean) ?? manifestUp(source) ?? manifestUp(target) ?? derivedManifest(imageUrl)
+  if (primary && (await read(primary))) return clean(out)
+
+  // 2. Only if that gave no title: every other place an annotation may name its manifest,
+  //    Allmaps' image record for Luna images, and a browser-like request (some archives
+  //    answer that and not the plain one).
+  const candidates: (string | undefined)[] = [...allmapsManifests]
   const firstPart = (n: Json | undefined) => (n ? partsOf(n)[0] : undefined)
   const sp = firstPart(source)
   candidates.push(
@@ -242,8 +272,7 @@ async function resolve(id: string): Promise<TitleResult> {
     manifestUp(body),
     idOf(firstPart(body)),
   )
-  // Allmaps' image record lists the manifests that use an image (asked by image URL).
-  if (imageUrl && (/\/luna\/servlet\/iiif\//.test(imageUrl) || !candidates.some(Boolean))) {
+  if (imageUrl && inBudget() && (/\/luna\/servlet\/iiif\//.test(imageUrl) || !candidates.some(Boolean))) {
     try {
       candidates.push(...manifestsInImage(await getJson(`https://annotations.allmaps.org/images/${encodeURIComponent(imageUrl)}`)))
     } catch {
@@ -251,27 +280,18 @@ async function resolve(id: string): Promise<TitleResult> {
     }
   }
   candidates.push(derivedManifest(imageUrl))
-  // A canvas id is not a manifest; anything that names itself one is.
+  // A canvas id is not a manifest.
   const manifests = [...new Set(candidates.filter((c): c is string => !!c && !/\/canvas(es)?\//i.test(c)))]
-
-  out.title = embeddedLabel(source) ?? embeddedLabel(target) ?? embeddedLabel(body)
-  out.archive = archiveOf(imageUrl)
-  for (const m of manifests.slice(0, 3)) {
+  if (primary && inBudget()) await read(primary, HEADERS).then((ok) => ok && manifests.splice(0))
+  for (const m of manifests.filter((m) => !tried.has(m)).slice(0, 3)) {
     if (!inBudget()) break
-    try {
-      const before = out.title
-      const found: TitleResult = { ...out, title: undefined }
-      readManifest(await getJson(m), found)
-      Object.assign(out, found, { title: found.title ?? before })
-      out.archive ??= archiveOf(m)
-      if (found.title) break
-    } catch {
-      // That manifest is down or slow: try the next.
-    }
+    if (await read(m, HEADERS)) break
   }
-  out.archive ??= archiveOf(manifests[0])
-  return Object.fromEntries(Object.entries(out).filter(([, v]) => v)) as TitleResult
+  out.archive ??= archiveOf(primary)
+  return clean(out)
 }
+
+const clean = (out: TitleResult) => Object.fromEntries(Object.entries(out).filter(([, v]) => v)) as TitleResult
 
 export default async function handler(req: Req, res: Res) {
   const raw = [req.query.ids, req.query.id].flat().filter((v): v is string => typeof v === 'string').join(',')

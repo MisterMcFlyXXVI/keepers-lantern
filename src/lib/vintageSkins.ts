@@ -1,5 +1,5 @@
 import { BUILTIN_STYLES, nearestStyle, type VintageSkin } from '../data/vintageGlobeSkins'
-import { collectionOfHost, discoverWorldMaps, placeTitle, isWorldFootprint, resolveMapDetails, type AllmapsHit, type MapDetails } from '../utils/allmapsDiscovery'
+import { collectionOfHost, discoverWorldMaps, placeTitle, worldGeometryOk, isWorldFootprint, resolveMapDetails, type AllmapsHit, type MapDetails } from '../utils/allmapsDiscovery'
 import { fetchAllmapsMeta } from './allmaps'
 import { memoryStore, persistedStore } from './persisted'
 import { periodYear, skinTiles, type WorldSkin } from './worldSkins'
@@ -15,7 +15,8 @@ import { periodYear, skinTiles, type WorldSkin } from './worldSkins'
  * directly.
  */
 
-const CACHE_KEY = 'kl_allmaps_world_maps_v1'
+// v2: lists from before the geometry check are not reused.
+const CACHE_KEY = 'kl_allmaps_world_maps_v2'
 const CACHE_TTL_MS = 7 * 24 * 60 * 60_000
 
 export type LiveState =
@@ -72,6 +73,7 @@ function readCache(): { at: number; maps: WorldSkin[] } | null {
 function writeCache(maps: WorldSkin[]) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), maps }))
+    localStorage.removeItem('kl_allmaps_world_maps_v1')
   } catch {
     // Private mode: ask again next visit.
   }
@@ -168,8 +170,8 @@ export function curatedSkin(v: VintageSkin): Promise<WorldSkin | null> {
   const id = v.mapId
   let p = curated.get(id)
   if (!p) {
-    p = fetchAllmapsMeta(id).then((meta) => {
-      if (!meta.bounds || !isWorldFootprint(meta.bounds) || failedMaps.has(id)) return null
+    p = Promise.all([fetchAllmapsMeta(id), worldGeometryOk(id)]).then(([meta, clean]) => {
+      if (!clean || !meta.bounds || !isWorldFootprint(meta.bounds) || failedMaps.has(id)) return null
       return catalogueSkin(v, {
         id,
         title: meta.title ?? v.title,
