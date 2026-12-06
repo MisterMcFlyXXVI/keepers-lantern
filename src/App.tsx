@@ -5,6 +5,7 @@ import { CompassRose } from './components/CompassRose'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
 import { SumnerLineLayer } from './components/SumnerLineLayer'
+import { SkyOverlayGate } from './components/SkyOverlayGate'
 import { SightlineLayer } from './components/SightlineLayer'
 import { OsmLayers } from './components/OsmLayers'
 import { OceanCurrentsLayer } from './components/OceanCurrentsLayer'
@@ -724,6 +725,7 @@ export default function App() {
           <OceanCurrentsLayer map={map} on={currentsShown} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <SightlineLayer map={map} />
           <SumnerLineLayer map={map} />
+          <SkyOverlayGate map={map} />
           <BrassDividersTool
             map={map}
             style={

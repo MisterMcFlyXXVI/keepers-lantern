@@ -67,30 +67,57 @@ interface Props {
 }
 
 /** A pointed hull seen from above, drawn once into an icon. */
+/**
+ * A ship seen from above, bow up: rotated on the map to its true heading (or
+ * course over ground). Drawn at 2× for a crisp 20 px icon: a pointed bow, a
+ * square transom, a deck centreline, the bridge and a short bow wake.
+ */
 function hullIcon(fill: string, stroke: string, hollow: boolean) {
-  const size = 40
+  const size = 44
   const c = document.createElement('canvas')
   c.width = c.height = size
   const g = c.getContext('2d')!
   g.translate(size / 2, size / 2)
+  g.lineJoin = 'round'
+  g.lineCap = 'round'
+  // Bow wake: two short diverging lines off the stem.
   g.beginPath()
-  g.moveTo(0, -15)
-  g.quadraticCurveTo(7, -5, 6, 9)
-  g.lineTo(4, 13)
-  g.lineTo(-4, 13)
-  g.lineTo(-6, 9)
-  g.quadraticCurveTo(-7, -5, 0, -15)
-  g.closePath()
-  g.lineWidth = 2.4
-  g.strokeStyle = stroke
-  if (!hollow) {
-    g.fillStyle = fill
-    g.fill()
-  } else {
-    g.fillStyle = 'rgba(11,19,30,0.55)'
-    g.fill()
-  }
+  g.moveTo(-3.5, -19)
+  g.lineTo(-7.5, -12)
+  g.moveTo(3.5, -19)
+  g.lineTo(7.5, -12)
+  g.lineWidth = 1.6
+  g.strokeStyle = 'rgba(234,227,210,0.55)'
   g.stroke()
+  // Hull
+  g.beginPath()
+  g.moveTo(0, -17)
+  g.bezierCurveTo(5.5, -11, 7, -5, 7, 2)
+  g.lineTo(7, 13)
+  g.lineTo(5.2, 15.5)
+  g.lineTo(-5.2, 15.5)
+  g.lineTo(-7, 13)
+  g.lineTo(-7, 2)
+  g.bezierCurveTo(-7, -5, -5.5, -11, 0, -17)
+  g.closePath()
+  g.fillStyle = hollow ? 'rgba(11,19,30,0.55)' : fill
+  g.fill()
+  g.lineWidth = 2.2
+  g.strokeStyle = stroke
+  g.stroke()
+  // Deck centreline and bridge
+  g.beginPath()
+  g.moveTo(0, -11)
+  g.lineTo(0, 11)
+  g.moveTo(-4, 6)
+  g.lineTo(4, 6)
+  g.moveTo(-4, 9)
+  g.lineTo(4, 9)
+  g.lineWidth = 1.4
+  g.strokeStyle = hollow ? fill || stroke : stroke
+  g.globalAlpha = 0.75
+  g.stroke()
+  g.globalAlpha = 1
   return { width: size, height: size, data: new Uint8Array(g.getImageData(0, 0, size, size).data.buffer) }
 }
 

@@ -45,3 +45,22 @@ export function smoothLine(points: [number, number][], steps = 14): [number, num
 export function routeLine(route: RoutePoint[]): [number, number][] {
   return smoothLine(route.map(toLonLat))
 }
+
+/**
+ * True azimuth of the leg at a waypoint: the initial great-circle bearing on to
+ * the next point of the route (a control point counts), or, at the last stop,
+ * the bearing it was approached on. 0° = north, clockwise.
+ */
+export function legAzimuth(route: RoutePoint[], wp: Waypoint): number | undefined {
+  const i = route.indexOf(wp)
+  if (i < 0 || route.length < 2) return undefined
+  const [a, b] = i < route.length - 1 ? [route[i], route[i + 1]] : [route[i - 1], route[i]]
+  const [lon1, lat1] = toLonLat(a)
+  const [lon2, lat2] = toLonLat(b)
+  const r = Math.PI / 180
+  const dλ = (lon2 - lon1) * r
+  const y = Math.sin(dλ) * Math.cos(lat2 * r)
+  const x = Math.cos(lat1 * r) * Math.sin(lat2 * r) - Math.sin(lat1 * r) * Math.cos(lat2 * r) * Math.cos(dλ)
+  if (x === 0 && y === 0) return undefined
+  return ((Math.atan2(y, x) / r) + 360) % 360
+}

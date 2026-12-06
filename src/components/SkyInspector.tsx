@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { eventDateFor, type EventDate } from '../lib/eventDate'
 import { compassPoint } from '../lib/format'
-import { readSky, tonight, type SkyReading } from '../lib/sky'
+import { nightWindow, readSky, tonight, type NightWindow, type SkyReading } from '../lib/sky'
 import type { Selection } from '../state'
 import { CelestialDome, MoonGlyph } from './CelestialDome'
 import { SkyForecast } from './SkyForecast'
@@ -56,6 +56,78 @@ function whenText(d: Date, lon: number) {
   return `${day} · ${hm} local mean time · ${d.toISOString().slice(11, 16)} UTC`
 }
 
+const STEP_MIN = 10
+
+const hhmm = (d: Date, lon: number) => new Date(d.getTime() + (lon / 15) * 3600_000).toISOString().slice(11, 16)
+
+/**
+ * Tonight Hour-by-Hour: a slider from sunset to sunrise in 10-minute steps,
+ * with Play/Pause to run the sky round like a time-lapse.
+ */
+function NightScrubber({ win, minutes, onChange, lon }: { win: NightWindow; minutes: number; onChange: (m: number) => void; lon: number }) {
+  const total = Math.max(STEP_MIN, Math.round((win.end.getTime() - win.start.getTime()) / 60_000))
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return
+    const t = window.setInterval(() => onChange(minutes + STEP_MIN > total ? 0 : minutes + STEP_MIN), 260)
+    return () => window.clearInterval(t)
+  }, [playing, minutes, total, onChange])
+  const at = new Date(win.start.getTime() + minutes * 60_000)
+  const hours = Array.from({ length: Math.floor(total / 60) + 1 }, (_, i) => i * 60).filter((m) => m <= total)
+  const startLabel = win.kind === 'night' ? 'Sunset' : win.kind === 'polar-night' ? 'Polar night' : 'Midnight sun'
+  const endLabel = win.kind === 'night' ? 'Sunrise' : '+12 h'
+  return (
+    <div className="flex flex-col gap-1.5 rounded-lg border border-hairline px-3 py-2.5" data-night-scrubber data-minutes={minutes} data-total={total}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="kl-eyebrow">Tonight hour by hour</span>
+        <span className="font-mono text-[0.78rem] tabular-nums text-ink" data-scrub-time>
+          {hhmm(at, lon)} <span className="text-faint">LMT</span>
+        </span>
+      </div>
+      <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => setPlaying((p) => !p)}
+          aria-pressed={playing}
+          data-scrub-play
+          className="kl-touch kl-focus shrink-0 rounded-full border border-[#B08A47] px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          {playing ? '❚❚ Pause' : '▶ Play'}
+        </button>
+        <input
+          type="range"
+          className="kl-range min-w-0 flex-1"
+          min={0}
+          max={total}
+          step={STEP_MIN}
+          value={minutes}
+          aria-label="Time tonight"
+          aria-valuetext={`${hhmm(at, lon)} local mean time`}
+          onChange={(e) => {
+            setPlaying(false)
+            onChange(Number(e.target.value))
+          }}
+        />
+      </div>
+      <div className="relative h-3 font-mono text-[0.55rem] text-faint" aria-hidden="true">
+        {hours.map((m) => (
+          <span key={m} className="absolute -translate-x-1/2" style={{ left: `${(m / total) * 100}%` }}>
+            {m % 120 === 0 ? hhmm(new Date(win.start.getTime() + m * 60_000), lon).slice(0, 2) : '·'}
+          </span>
+        ))}
+      </div>
+      <div className="flex justify-between font-mono text-[0.6rem] text-faint">
+        <span>
+          {startLabel} {hhmm(win.start, lon)}
+        </span>
+        <span>
+          {endLabel} {hhmm(win.end, lon)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 interface Props {
   selection: Selection
   lat: number
@@ -69,7 +141,19 @@ export function SkyInspector({ selection, lat, lon }: Props) {
   const [mode, setMode] = useState<'tonight' | 'historical'>('tonight')
   const [now] = useState(() => new Date())
   const historical = mode === 'historical' && !!event
-  const date = useMemo(() => (historical ? event!.date : tonight(lat, lng, now)), [historical, event, lat, lng, now])
+  const base = useMemo(() => tonight(lat, lng, now), [lat, lng, now])
+  const win = useMemo(() => nightWindow(lat, lng, base), [lat, lng, base])
+  const baseMin = Math.max(0, Math.round((base.getTime() - win.start.getTime()) / 60_000 / STEP_MIN) * STEP_MIN)
+  const [scrub, setScrub] = useState<{ key: string; m: number } | null>(null)
+  // A new position starts again at tonight's default moment.
+  const key = `${lat.toFixed(3)},${lng.toFixed(3)}`
+  const scrubM = scrub && scrub.key === key ? scrub.m : null
+  const setScrubM = useCallback((m: number) => setScrub({ key, m }), [key])
+  const minutes = scrubM ?? baseMin
+  const date = useMemo(
+    () => (historical ? event!.date : scrubM == null ? base : new Date(win.start.getTime() + scrubM * 60_000)),
+    [historical, event, base, scrubM, win],
+  )
   const sky = useMemo(() => readSky(lat, lng, date), [lat, lng, date])
   const weather = useConditions(lat, lng)
 
@@ -121,6 +205,7 @@ export function SkyInspector({ selection, lat, lon }: Props) {
             ? `${event!.what} ${event!.approximate ? 'about ' : ''}${event!.label}: the sky over this position that night.`
             : 'Tonight’s sky at this coordinate.'}
         </p>
+        {!historical && <NightScrubber win={win} minutes={minutes} onChange={setScrubM} lon={lng} />}
         <CelestialDome sky={sky} lat={lat} lon={lng} />
         <p className="font-mono text-[0.62rem] leading-relaxed text-faint">
           {whenText(date, lng)}. Held overhead: north at the top, east on the left.

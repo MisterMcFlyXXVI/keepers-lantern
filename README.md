@@ -27,7 +27,8 @@ src/
   components/          Globe, ControlBar, ReadingDrawer/BottomSheet, ReadingContent,
                        PlaceCard, SkyInspector, CelestialDome, WeatherTelemetry,
                        CloudGeneraCard, TideGaugeCard, OnThisDayCard, MythReadingCard, SkyForecast,
-                       HorizonSightline,
+                       HorizonSightline, AtlasMarkers (engraved glyphs, chart key),
+                       GlobeCelestialLayer (sub-lunar point, night-sky projection),
                        GuidedVoyage, SavedTreasures, GlobalSearch, map layers
   data/                hand-written content (lights, wrecks, pirates, voyages, tours,
                        charts, cameras, stars) plus lookup tables (seas, continents)
@@ -146,15 +147,51 @@ sw/sw.template.js      service worker, filled in with the build's file list
     `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png`, over the base and under every overlay,
     with a Cartographer's Plaque giving its title, date and archive. A world chart and
     a regional Time-Travel Chart never show together.
+- **Sub-Lunar Point & Horizon Moonrise Arc** (`components/GlobeCelestialLayer.tsx`,
+  `lib/celestialOverlay.ts`): the point where the Moon stands in the zenith (from
+  astronomy-engine's geocentric Moon, latitude = declination, longitude = −GHA) in a
+  silver-brass medallion showing tonight's phase, and the great circle 90° from it
+  where the Moon is on the horizon. Along the half west of the sub-lunar point the
+  Moon is in the east, rising (solid silver); along the eastern half it is setting
+  (dashed brass). Parallax and refraction roughly cancel the Moon's semi-diameter at
+  globe scale, so the geometric circle is drawn.
+- **Night-Sky Constellation & Ecliptic Projection**: Orion, Ursa Major, Crux, Scorpius,
+  Cassiopeia, Cygnus, Leo, Taurus and Gemini drawn at their stars' geographical
+  positions, with the ecliptic (between the tropics) and the celestial equator (over
+  the equator), the deep-sky showpieces labelled, all clipped to where the Sun is more
+  than 6° below the horizon. Both overlays follow the Time-of-Day Scrubber when it is
+  set and otherwise advance each minute, and load (with the star catalogue) only when
+  switched on.
 - Weather & Sky Overlays (in A. Base Globe & Atmosphere): Live Sunlight, Time Zones,
-  and with opacity: Live Cloud Cover (Open-Meteo, falling back to
+  the two sky overlays above, Trade Winds & Currents, and with opacity: Live Cloud Cover (Open-Meteo, falling back to
   OpenWeatherMap if `VITE_OWM_KEY` is set, then NASA VIIRS), RainViewer radar,
   OpenSeaMap seamarks.
 - Night Watch (default) and Vellum Chart themes.
 
 ### Pins and the compass
+- **Engraved category glyphs** (`lib/markerGlyphs.ts`, `components/AtlasMarkers.tsx`):
+  each category has its own 24×24 vector silhouette, drawn to whole and half units so
+  it stays crisp at 20–24 px, and coloured through CSS variables for both themes:
+  a broken, tilted hull in a dashed depth ring for wrecks (crimson-brass for pirate
+  wrecks); crossed cannon for naval battles; two headlands framing a compass needle
+  for straits; an armillary sphere for observatories; a peaked island for islands; a
+  cable drum and spark for telegraph stations; a full-rigged three-master for
+  museums; a spectral hull with a swung needle for mysteries; a trident through a
+  scroll for myths. Lighthouses are a tapered banded tower with a gallery and a
+  Fresnel lantern whose lens and sector rays take the light's charted colour (white,
+  red, green, amber; a second colour lights the right-hand sector). The layer toggles
+  use the same glyphs, and a **Chart Key** in Historical & Nautical Layers pairs each
+  with its world-zoom beacon colour.
+- **Heading-rotated vessels**: live AIS hulls are drawn bow-up and turned to the
+  vessel's true heading (course over ground where no heading is sent) on the map
+  plane. Each Historic Voyage stop carries a small ship pointing along the leg's
+  initial great-circle azimuth (on to the next point, or in from the last at the final
+  stop), counter-rotating as the chart is turned.
 - **Zoom-responsive pins** (`components/AtlasLayers.tsx`). Zoomed out to the world
-  (below zoom 3.5) the featured pins are small glowing dots with no labels. At
+  (below zoom 3.5) the featured pins are small glowing beacons with no labels, coloured
+by category (amber lights in their own colour, steel-blue wrecks, crimson pirate
+wrecks, coral battles, teal straits, green islands, violet observatories, gold
+myths). At
   regional zoom (3.5–6.5) they become 18–24 px markers and their names are placed
   greedily on screen, the selected pin first, then landmarks, lights, wrecks and
   pirates. Each label keeps 6 px of clear space, and when two pins sit within 50 px
@@ -297,8 +334,20 @@ point) has:
     twilight for each evening in the window, computed on the device;
   - the **Polar Star Dome**: the 57 Nautical Almanac stars, Polaris, the planets and
     the Moon, with **Time-Travel Sky** for the night of a wreck, battle or landfall.
+    It also draws the stick figures of nine constellations (with their figure stars
+    beyond the Almanac's), a soft Milky Way band along the galactic equator, the
+    dashed ecliptic and four deep-sky showpieces (M45, M42, M31 and Omega Centauri).
+  - **Tonight Hour-by-Hour**: a slider from sunset to sunrise at the place in
+    10-minute steps (a 12-hour window in polar day or night), with Play/Pause to run
+    the sky round. The Historical Sky toggle stays beside it.
+  - **Tap card**: tapping a star, planet, the Moon, a constellation or a deep-sky
+    object shows its magnitude, distance (light-years for stars and deep-sky objects,
+    AU for planets, km for the Moon), wayfinding lore (Polaris and latitude, the
+    Southern Cross and the south pole, Arcturus as Hōkūleʻa, Sirius, and more), and
+    its live altitude Ho and azimuth Zn. For any star, almanac or figure star, a
+    **Plot Sextant Line of Position** switch works the sight and draws its Sumner line.
   - **Sextant sight reduction** (`components/CelestialDome.tsx`, `lib/sightReduction.ts`):
-    click (or focus and press Enter on) any of the 57 almanac stars. astronomy-engine
+    switch on **Plot Sextant Line of Position** in a star's card. astronomy-engine
     gives its Greenwich hour angle (GHA ♈ + SHA) and declination of date for the
     chronometer time (live, or the historical night), and the altitude and true
     azimuth from the place. The sight is taken from the place itself, so the observed
@@ -496,6 +545,7 @@ tour card.
 | `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `highlightsYoutubeId` offers a recorded highlights video for when the channel is off the air (E/V Nautilus); `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |
 | `seaRegions.ts`, `continents.ts` | Approximate named-water boxes and ocean rules; country code to continent. |
 | `navStars.ts`, `shipTraps.ts` | The navigational stars; weighted points for the heatmap. |
+| `starCatalog.ts` | Nine constellation stick figures with their figure stars (J2000 places, rounded), four deep-sky objects, rounded distances and wayfinding lore for the brighter stars, and generators for the ecliptic, celestial equator and the Milky Way band (galactic to equatorial, IAU 1958 frame). Distances to distant supergiants are uncertain and marked as approximate. |
 
 The narration in the tours, voyages and entries is written from standard histories
 and has not been checked line by line against sources; corrections are welcome.

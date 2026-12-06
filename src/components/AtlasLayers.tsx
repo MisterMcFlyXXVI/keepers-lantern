@@ -10,7 +10,7 @@ import { PIRATE_SITES, pirateChapter } from '../data/pirates'
 import type { PirateChapter } from '../data/types'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
-import { isWaypoint, routeLine, smoothLine } from '../lib/curves'
+import { isWaypoint, legAzimuth, routeLine, smoothLine } from '../lib/curves'
 import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { CATEGORY_LAYER, inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 
@@ -112,8 +112,12 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
     for (const v of VOYAGES) {
       v.route.filter(isWaypoint).forEach((wp, i) => {
-        const el = waypointPin(i + 1, `${v.ship}, stop ${i + 1}: ${wp.name}, ${wp.date}`, v.color, () =>
-          select({ kind: 'waypoint', voyageId: v.id, index: i }),
+        const el = waypointPin(
+          i + 1,
+          `${v.ship}, stop ${i + 1}: ${wp.name}, ${wp.date}`,
+          v.color,
+          () => select({ kind: 'waypoint', voyageId: v.id, index: i }),
+          legAzimuth(v.route, wp),
         )
         add(`waypoint:${v.id}:${i}`, { el, group: 'waypoint', voyageId: v.id, name: wp.name, sub: `${v.ship} · ${wp.date}` }, [wp.lon, wp.lat])
       })
@@ -222,6 +226,8 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     const occlude = () => {
       frame = 0
       const next = zoomBand(map.getZoom())
+      // Heading-rotated marks (voyage ships) counter-rotate with the chart.
+      container.style.setProperty('--kl-map-bearing', `${map.getBearing().toFixed(1)}deg`)
       if (next !== band) {
         if (band) container.classList.remove(`kl-zoom-${band}`)
         container.classList.add(`kl-zoom-${next}`)

@@ -1,3 +1,5 @@
+import { AtlasKey, MarkerGlyph } from './AtlasMarkers'
+import { moonArcOn, nightSkyOn } from '../lib/skyOverlays'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
@@ -409,6 +411,27 @@ function TimeZonesToggle() {
   return <Toggle label="Time Zones" hint="Boundaries, UTC offsets, date line · tap a zone for its clock" checked={on} onChange={timeZonesOn.set} />
 }
 
+function SkyOverlayToggles() {
+  const moon = useStore(moonArcOn)
+  const night = useStore(nightSkyOn)
+  return (
+    <>
+      <Toggle
+        label="Sub-Lunar Point & Horizon Moonrise Arc"
+        hint="Where the Moon is overhead now · the ring where it rises (silver) and sets (brass)"
+        checked={moon}
+        onChange={moonArcOn.set}
+      />
+      <Toggle
+        label="Night-Sky Constellation & Ecliptic Projection"
+        hint="Orion, the Plough, the Southern Cross… drawn beneath their stars on the night side"
+        checked={night}
+        onChange={nightSkyOn.set}
+      />
+    </>
+  )
+}
+
 function CurrentsToggle() {
   const on = useStore(currentsOn)
   return (
@@ -726,6 +749,7 @@ function BaseGlobeSection(p: AtlasControls) {
         <h4 className="kl-eyebrow px-1 pb-1 pt-2">Weather & Sky Overlays</h4>
         <LiveSunlightControls {...p} />
         <TimeZonesToggle />
+        <SkyOverlayToggles />
         <CurrentsToggle />
         <OverlayRow label="Live Cloud Cover" hint="Total cloud %, current hour · Open-Meteo" setting={p.weather.clouds} onChange={set('clouds')}>
           <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
@@ -775,17 +799,20 @@ function HistoricalSection(p: AtlasControls) {
           Hide All
         </button>
       </div>
+      <div className="px-1">
+        <AtlasKey />
+      </div>
       <div className="flex flex-col">
-        <Toggle icon={G.light} label={`Featured Lighthouses (${LIGHTHOUSES.length})`} hint="Brass lights flashing at their true cadence" checked={p.layers.lighthouses} onChange={(v) => set({ lighthouses: v })} />
-        <Toggle icon={G.wreck} label={`Featured Shipwrecks (${SHIPWRECKS.length})`} hint="Iconic wrecks, with vessel tables" checked={p.layers.shipwrecks} onChange={(v) => set({ shipwrecks: v })} />
-        <Toggle icon={G.battle} label={`Naval Battles (${MARITIME_COUNTS.battle})`} hint="Salamis and Actium to the Philippine Sea · sky on the day" checked={p.layers.battles} onChange={(v) => set({ battles: v })} />
-        <Toggle icon={G.strait} label={`Straits, Canals & Capes (${MARITIME_COUNTS.strait})`} hint="Gibraltar, Bosporus, Suez, Cape Horn…" checked={p.layers.straits} onChange={(v) => set({ straits: v })} />
-        <Toggle icon={G.island} label={`Remote & Historic Islands (${MARITIME_COUNTS.island})`} hint="Tristan da Cunha, Pitcairn, South Georgia…" checked={p.layers.islands} onChange={(v) => set({ islands: v })} />
-        <Toggle icon={G.observatory} label={`Maritime Observatories (${MARITIME_COUNTS.observatory})`} hint="Greenwich, Paris, San Fernando, Sydney…" checked={p.layers.observatories} onChange={(v) => set({ observatories: v })} />
-        <Toggle icon={G.cable} label={`Telegraph Cables & Wireless (${MARITIME_COUNTS.cable})`} hint="Valentia, Heart’s Content, Signal Hill · cable routes" checked={p.layers.cables} onChange={(v) => set({ cables: v })} />
-        <Toggle icon={G.museum} label={`Maritime Museums & Tall Ships (${MARITIME_COUNTS.museum})`} hint="Victory, Vasa, Cutty Sark, Constitution…" checked={p.layers.museums} onChange={(v) => set({ museums: v })} />
-        <Toggle icon={G.mystery} label={`Sea Mysteries & Ghost Ships (${MARITIME_COUNTS.mystery})`} hint="Mary Celeste, Waratah, Joyita · drift lines" checked={p.layers.mysteries} onChange={(v) => set({ mysteries: v })} />
-        <Toggle icon={G.myth} label={`Myths & Sea Legends (${MARITIME_COUNTS.myth})`} hint="Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman" checked={p.layers.myths} onChange={(v) => set({ myths: v })} />
+        <Toggle icon={<MarkerGlyph kind="lighthouse" />} label={`Featured Lighthouses (${LIGHTHOUSES.length})`} hint="Brass lights flashing at their true cadence" checked={p.layers.lighthouses} onChange={(v) => set({ lighthouses: v })} />
+        <Toggle icon={<MarkerGlyph kind="wreck" />} label={`Featured Shipwrecks (${SHIPWRECKS.length})`} hint="Iconic wrecks, with vessel tables" checked={p.layers.shipwrecks} onChange={(v) => set({ shipwrecks: v })} />
+        <Toggle icon={<MarkerGlyph kind="battle" />} label={`Naval Battles (${MARITIME_COUNTS.battle})`} hint="Salamis and Actium to the Philippine Sea · sky on the day" checked={p.layers.battles} onChange={(v) => set({ battles: v })} />
+        <Toggle icon={<MarkerGlyph kind="strait" />} label={`Straits, Canals & Capes (${MARITIME_COUNTS.strait})`} hint="Gibraltar, Bosporus, Suez, Cape Horn…" checked={p.layers.straits} onChange={(v) => set({ straits: v })} />
+        <Toggle icon={<MarkerGlyph kind="island" />} label={`Remote & Historic Islands (${MARITIME_COUNTS.island})`} hint="Tristan da Cunha, Pitcairn, South Georgia…" checked={p.layers.islands} onChange={(v) => set({ islands: v })} />
+        <Toggle icon={<MarkerGlyph kind="observatory" />} label={`Maritime Observatories (${MARITIME_COUNTS.observatory})`} hint="Greenwich, Paris, San Fernando, Sydney…" checked={p.layers.observatories} onChange={(v) => set({ observatories: v })} />
+        <Toggle icon={<MarkerGlyph kind="cable" />} label={`Telegraph Cables & Wireless (${MARITIME_COUNTS.cable})`} hint="Valentia, Heart’s Content, Signal Hill · cable routes" checked={p.layers.cables} onChange={(v) => set({ cables: v })} />
+        <Toggle icon={<MarkerGlyph kind="museum" />} label={`Maritime Museums & Tall Ships (${MARITIME_COUNTS.museum})`} hint="Victory, Vasa, Cutty Sark, Constitution…" checked={p.layers.museums} onChange={(v) => set({ museums: v })} />
+        <Toggle icon={<MarkerGlyph kind="mystery" />} label={`Sea Mysteries & Ghost Ships (${MARITIME_COUNTS.mystery})`} hint="Mary Celeste, Waratah, Joyita · drift lines" checked={p.layers.mysteries} onChange={(v) => set({ mysteries: v })} />
+        <Toggle icon={<MarkerGlyph kind="myth" />} label={`Myths & Sea Legends (${MARITIME_COUNTS.myth})`} hint="Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman" checked={p.layers.myths} onChange={(v) => set({ myths: v })} />
         {p.layers.myths && (
           <div className="mb-1 flex flex-col gap-1 px-1" data-myth-controls>
             <TraditionPills />
