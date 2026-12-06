@@ -260,9 +260,11 @@ function OverlayRow({
   setting,
   onChange,
   children,
+  icon,
 }: {
   label: string
   hint: string
+  icon?: ReactNode
   setting: OverlaySetting
   onChange: (s: OverlaySetting) => void
   children?: ReactNode
@@ -270,9 +272,9 @@ function OverlayRow({
   const pct = Math.round(setting.opacity * 100)
   return (
     <div className="flex flex-col">
-      <Toggle label={label} hint={hint} checked={setting.on} onChange={(on) => onChange({ ...setting, on })} />
+      <Toggle icon={icon} label={label} hint={hint} checked={setting.on} onChange={(on) => onChange({ ...setting, on })} />
       {setting.on && (
-        <div className="flex items-center gap-3 pl-2 pr-1">
+        <div className={`flex items-center gap-3 pr-1 ${icon ? 'pl-11' : 'pl-2'}`}>
           <input
             type="range"
             min={0}
@@ -309,7 +311,13 @@ function LiveSunlightControls(p: AtlasControls) {
   }
   return (
     <div className="flex flex-col">
-      <Toggle label="Live Sunlight & City Lights" hint="Sun position, twilight · updated every minute" checked={p.terminator} onChange={set} />
+      <Toggle
+        icon={G.sun}
+        label="Live Sunlight & Nighttime City Lights"
+        hint="Solar terminator & twilight · NASA Black Marble on the night side · 24-hour scrubber"
+        checked={p.terminator}
+        onChange={set}
+      />
       {p.terminator && (
         <div className="flex flex-col gap-1 pb-2">
           <div className="pl-9">
@@ -349,7 +357,15 @@ function LiveSunlightControls(p: AtlasControls) {
 
 function TimeZonesToggle() {
   const on = useStore(timeZonesOn)
-  return <Toggle label="Time Zones" hint="Boundaries, UTC offsets, date line · tap a zone for its clock" checked={on} onChange={timeZonesOn.set} />
+  return (
+    <Toggle
+      icon={G.meridian}
+      label="World Time Zones & Meridians"
+      hint="UTC offset boundaries, International Date Line · tap a zone for its ticking clock"
+      checked={on}
+      onChange={timeZonesOn.set}
+    />
+  )
 }
 
 function SkyOverlayToggles() {
@@ -358,12 +374,14 @@ function SkyOverlayToggles() {
   return (
     <>
       <Toggle
+        icon={G.moon}
         label="Sub-Lunar Point & Horizon Moonrise Arc"
         hint="Where the Moon is overhead now · the ring where it rises (silver) and sets (brass)"
         checked={moon}
         onChange={moonArcOn.set}
       />
       <Toggle
+        icon={G.stars}
         label="Night-Sky Constellation & Ecliptic Projection"
         hint="Orion, the Plough, the Southern Cross… drawn beneath their stars on the night side"
         checked={night}
@@ -540,6 +558,14 @@ const G = {
   heat: glyph(<path d="M10 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 0-7z" />),
   osm: glyph(<path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c2 2 3 4.5 3 7s-1 5-3 7c-2-2-3-4.5-3-7s1-5 3-7z" />),
   radar: glyph(<path d="M10 17a7 7 0 1 1 7-7M10 13a3 3 0 1 1 3-3M10 10l5-5" />),
+  cloud: glyph(<path d="M6 15.5h8.5a3 3 0 0 0 .3-6 4.5 4.5 0 0 0-8.7-1A3.5 3.5 0 0 0 6 15.5z" />),
+  rain: glyph(<path d="M6 11.5h8a2.6 2.6 0 0 0 .2-5.2 4 4 0 0 0-7.7-.8A3 3 0 0 0 6 11.5zM7 14l-1 2.5M10.5 14l-1 2.5M14 14l-1 2.5" />),
+  thermo: glyph(<path d="M10 3.5a1.8 1.8 0 0 0-1.8 1.8v6.8a3.3 3.3 0 1 0 3.6 0V5.3A1.8 1.8 0 0 0 10 3.5zM10 8v6M13.5 6h2M13.5 9h2" />),
+  sun: glyph(<path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" />),
+  meridian: glyph(<path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM10 3v14M6.5 4c-1.5 3.5-1.5 8.5 0 12M13.5 4c1.5 3.5 1.5 8.5 0 12M10 10l2.5-2" />),
+  buoy: glyph(<path d="M8 6h4l1.2 7H6.8zM10 6V3.5M8.6 3.5h2.8M7.5 9.5h5M3 16.5c1.2-.8 2.4-.8 3.6 0s2.4.8 3.6 0 2.4-.8 3.6 0" />),
+  moon: glyph(<path d="M13.5 4.2a6 6 0 1 0 2.3 8.6 5 5 0 0 1-2.3-8.6z" />),
+  stars: glyph(<path d="M5 6l1 1M5 7l1-1M14 4.5l.8.8M14 5.3l.8-.8M4 14l6-5 3 2 3.5-3M10 9v0M15 14.5l.8.8M15 15.3l.8-.8" />),
 }
 
 /* ------------------------------------------------------------ presets */
@@ -680,17 +706,9 @@ function Presets({ p, compact }: { p: AtlasControls; compact?: boolean }) {
 
 /** A. Base Globe & Atmosphere */
 function BaseGlobeSection(p: AtlasControls) {
-  const set = (key: keyof WeatherState) => (v: OverlaySetting) => p.setWeather((w) => ({ ...w, [key]: v }))
   return (
-    <Section title="Base Globe & Atmosphere" letter="A" count={`${BASE_MAPS.length} globes`}>
+    <Section title="Base Globe & Vintage Skins" letter="A" count={`${BASE_MAPS.length} globes`}>
       <ImageryPicker {...p} />
-      <div className="mt-2 flex flex-col">
-        <h4 className="kl-eyebrow px-1 pb-1 pt-2">Sky & Chart Overlays</h4>
-        <LiveSunlightControls {...p} />
-        <TimeZonesToggle />
-        <SkyOverlayToggles />
-        <OverlayRow label="OpenSeaMap Seamarks" hint="Buoys, lanes, light sectors · zoom 5+" setting={p.weather.seamarks} onChange={set('seamarks')} />
-      </div>
     </Section>
   )
 }
@@ -751,16 +769,41 @@ function ScientificSection(p: AtlasControls) {
   const liveStatus = useStore(liveCurrentsStatus)
   const sst = useStore(sstOverlay)
   const sstState = useStore(sstStatus)
+  const zones = useStore(timeZonesOn)
+  const moon = useStore(moonArcOn)
+  const night = useStore(nightSkyOn)
+  const active = [p.weather.clouds.on, p.weather.radar.on, currents.on, sst.on, p.terminator, zones, p.weather.seamarks.on, moon, night].filter(Boolean).length
+  const clear = () => {
+    p.setWeather((w) => ({ clouds: { ...w.clouds, on: false }, radar: { ...w.radar, on: false }, seamarks: { ...w.seamarks, on: false } }))
+    p.setRadarPlaying(false)
+    currentsOn.set(false)
+    sstOverlay.set((v) => ({ ...v, on: false }))
+    p.setTerminator(false)
+    sunTime.set(null)
+    timeZonesOn.set(false)
+    moonArcOn.set(false)
+    nightSkyOn.set(false)
+  }
   return (
-    <Section title="Live Scientific Overlays" letter="B" count="4 live feeds">
-      <div className="flex flex-col">
-        <OverlayRow label="Live Cloud Cover" hint="Total cloud %, current hour · Open-Meteo" setting={p.weather.clouds} onChange={set('clouds')}>
-          <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
+    <Section title="Live Scientific & Environmental Overlays" letter="B" count={active ? `${active} active` : '9 overlays'}>
+      <div className="flex flex-col" data-science-overlays data-active={active}>
+        {active > 0 && (
+          <button
+            type="button"
+            onClick={clear}
+            className="kl-focus mx-1 mb-1 min-h-[36px] self-start rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+          >
+            Clear Scientific Overlays ({active})
+          </button>
+        )}
+        <h4 className="kl-eyebrow px-1 pb-1 pt-1">Atmosphere</h4>
+        <OverlayRow icon={G.cloud} label="Live Global Cloud Cover" hint="Total cloud %, this hour · Open-Meteo, NASA GIBS fallback" setting={p.weather.clouds} onChange={set('clouds')}>
+          <span className="pl-11 font-mono text-[0.68rem] text-faint" aria-live="polite">
             {cloudText(p.cloudStatus)}
           </span>
         </OverlayRow>
-        <OverlayRow label="Rain Radar" hint="RainViewer · past 2 hours, 10-min frames" setting={p.weather.radar} onChange={set('radar')}>
-          <div className="flex items-center justify-between gap-2 pl-2">
+        <OverlayRow icon={G.rain} label="Live Weather & Precipitation Radar" hint="RainViewer · latest frame, past 2 hours in 10-min steps" setting={p.weather.radar} onChange={set('radar')}>
+          <div className="flex items-center justify-between gap-2 pl-11">
             <span className="font-mono text-[0.68rem] text-faint" aria-live="polite">
               {radarText(p.radarStatus)}
             </span>
@@ -770,30 +813,59 @@ function ScientificSection(p: AtlasControls) {
               disabled={p.radarStatus.state !== 'ready'}
               className="kl-touch kl-focus rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-40"
             >
-              {p.radarPlaying ? 'Pause loop' : 'Play loop'}
+              {p.radarPlaying ? '❚❚ Pause loop' : '▶ Play loop'}
             </button>
           </div>
         </OverlayRow>
+        <h4 className="kl-eyebrow px-1 pb-1 pt-2">Ocean</h4>
         <OverlayRow
-          label="Ocean Currents"
-          hint="Live surface currents (Open-Meteo Marine) over the great gyres & Gulf Stream · tap a line to read it"
+          icon={G.current}
+          label="Ocean Surface Currents & Gulf Stream Vectors"
+          hint="Animated streamlines, coloured by speed · tap a great current to read it"
           setting={currents}
           onChange={(v) => {
             currentsOn.set(v.on)
             currentsOpacity.set(v.opacity)
           }}
         >
-          <div className="pl-2">
-            <Toggle label="Live streamlines" hint="Sample this hour’s currents over the view" checked={live} onChange={liveCurrentsOn.set} />
+          <div className="pl-9">
+            <Toggle label="Live velocity & direction" hint="Sample this hour’s surface currents over the view · Open-Meteo Marine" checked={live} onChange={liveCurrentsOn.set} />
           </div>
-          {live ? <FeedLine s={liveStatus} /> : <FeedLine s={{ state: 'off' }} off="Bundled currents only" />}
+          {live && <CurrentSpeedKey />}
+          <div className="pl-9">{live ? <FeedLine s={liveStatus} /> : <FeedLine s={{ state: 'off' }} off="Bundled gyres & Gulf Stream only" />}</div>
         </OverlayRow>
-        <OverlayRow label="Sea Surface Temperature" hint="NASA GIBS · GHRSST MUR L4 daily analysis" setting={sst} onChange={sstOverlay.set}>
-          <SstLegend />
-          <FeedLine s={sstState} />
+        <OverlayRow icon={G.thermo} label="Sea Surface Temperature (SST)" hint="Thermal ocean layer · NASA GIBS GHRSST MUR L4 daily analysis" setting={sst} onChange={sstOverlay.set}>
+          <div className="pl-9">
+            <SstLegend />
+            <FeedLine s={sstState} />
+          </div>
         </OverlayRow>
+        <OverlayRow icon={G.buoy} label="OpenSeaMap Nautical Seamarks" hint="Buoys, shipping lanes & light sectors · zoom 5+" setting={p.weather.seamarks} onChange={set('seamarks')} />
+        <h4 className="kl-eyebrow px-1 pb-1 pt-2">Time, Sun &amp; Sky</h4>
+        <LiveSunlightControls {...p} />
+        <TimeZonesToggle />
+        <SkyOverlayToggles />
       </div>
     </Section>
+  )
+}
+
+/** The colour of the live streamlines, by speed. */
+function CurrentSpeedKey() {
+  return (
+    <div className="flex flex-col gap-0.5 pb-1 pl-11 pr-1" data-current-key>
+      <div
+        className="h-2 rounded-full"
+        aria-hidden="true"
+        style={{ background: 'linear-gradient(90deg, #9FC4E8 0%, #7FD1C7 17%, #F4D58D 50%, #F28C5B 100%)' }}
+      />
+      <div className="flex justify-between font-mono text-[0.6rem] tabular-nums text-faint">
+        <span>0 kn</span>
+        <span>0.5</span>
+        <span>1.5</span>
+        <span>3+ kn</span>
+      </div>
+    </div>
   )
 }
 
@@ -1060,7 +1132,7 @@ function LayerSections(p: AtlasControls) {
 
 function ChartsSection(p: AtlasControls) {
   return (
-    <Section title="Time-Travel Charts Workbench" letter="E" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'} · 6 collections`}>
+    <Section title="Time-Travel Antique Charts" letter="E" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'} · 6 collections`}>
       {p.charts.length === 0 && (
         <p className="mb-2 rounded-lg border border-hairline px-3 py-2 font-serif text-[0.92rem] italic text-muted">
           The chart room’s archives can’t be reached just now. The old charts will return when they can be read again.

@@ -133,9 +133,8 @@ export const MARITIME_ISLANDS: MaritimePoi[] = [
       { label: 'Nearest land', value: 'Queen Maud Land, Antarctica, about 1,700 km away' },
       { label: 'Belongs to', value: 'Norway, since 1927–1930' },
     ],
-    story:
-      'Bouvet sighted the island through fog on New Year’s Day 1739 and took it for a cape of the southern continent. He could not land, and his position was so far off that Cook failed to find it. It was not seen again until 1808.\n\nThe island is a volcano covered by an ice cap, with cliffs that make landing almost impossible. It is a nature reserve with no inhabitants.',
     wiki: 'Bouvet Island',
+    story: 'Bouvet sighted the island through fog on New Year’s Day 1739 and took it for a cape of the southern continent. He could not land, and his position was so far off that Cook failed to find it. It was not seen again until 1808, and Norway claimed it in 1927.\n\nThe island is a volcano covered by an ice cap, with cliffs that make landing almost impossible. Its nearest neighbour is Queen Maud Land in Antarctica, about 1,700 km away, which makes it the most remote island on Earth.\n\nIn 1964 a party from the British ship HMS Protector landed by helicopter and found, in a lagoon on a newly formed shelf of land, an abandoned lifeboat. There was no name on it and no trace of its crew, though some gear lay near it. No ship had been reported lost in those waters, and no one has ever explained how it got there.',
   },
   {
     id: 'macquarie-island',
@@ -553,5 +552,29 @@ export const MARITIME_ISLANDS: MaritimePoi[] = [
     story:
       'The medieval kingdom of Ormus was one of the great markets of the Indian Ocean, praised by Marco Polo and Ibn Battuta. Afonso de Albuquerque seized it for Portugal in 1507 and built a fortress that controlled the Gulf for a century.\n\nIn 1622 Shah Abbas I took it with the help of East India Company ships. Trade moved to the mainland port of Bandar Abbas, and the island’s great days were over.',
     wiki: 'Hormuz Island',
+  },
+  {
+    id: 'clipperton-island',
+    category: 'island',
+    name: 'Clipperton Island',
+    place: 'Eastern Pacific Ocean (France)',
+    lat: 10.3,
+    lon: -109.22,
+    date: '18 Jul 1917',
+    dateWhat: 'The last survivors are rescued by USS Yorktown',
+    lede: 'A ring of coral, a stagnant lagoon, and a forgotten garrison.',
+    facts: [
+      {
+        label: 'Nearest land',
+        value: 'Mexico, about 1,000 km to the north-east',
+      },
+      {
+        label: 'Belongs to',
+        value: 'France, by the arbitration of the King of Italy in 1931',
+      },
+    ],
+    story:
+      'Clipperton is an uninhabited coral atoll in the eastern Pacific, a narrow ring of land around a closed lagoon of brackish water, named, by tradition, after the English pirate John Clipperton. In the early 1900s it was held by Mexico, which kept a small garrison there to guard guano diggings, supplied by ship every few months.\n\nIn 1914 the Mexican Revolution broke out and the supply ship stopped coming. Cut off, the soldiers and their families fell sick with scurvy. The commander, Capt. Ramón Arnaud, drowned in 1915 with most of the remaining men trying to reach a passing ship. The lighthouse keeper, Victoriano Álvarez, then declared himself king of the island and terrorised the women and children left alive, until in July 1917 the women killed him.\n\nThe next day USS Yorktown, passing by chance, saw them and took off the survivors: three women and eight children. The island has been French since an arbitration in 1931, and is visited today only by scientists and radio amateurs.',
+    wiki: 'Clipperton Island',
   },
 ]

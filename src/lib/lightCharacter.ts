@@ -44,8 +44,8 @@ export function parseCharacter(character: string): LightPattern {
   const colourToken = tokens.find((t) => /^(?:[WRGY]|Bu)+$/.test(t) && t !== 'F') ?? 'W'
   const colours = colourToken.match(/Bu|[WRGY]/g) ?? ['W']
   const colourList = tokens.filter((t) => /^(?:[WRGY]|Bu)$/.test(t))
-  const groupMatch = ch.match(/\(([\d+]+)\)/)
-  const groups = groupMatch ? groupMatch[1].split('+').map(Number) : [1]
+  const groupMatch = ch.match(/\(([\d+-]+)\)/)
+  const groups = groupMatch ? groupMatch[1].split(/[+-]/).map(Number) : [1]
   const periodMatch = ch.match(/([\d.]+)\s*s\b/)
   const period = periodMatch ? Number(periodMatch[1]) : 4
   const c0 = LAMP[colours[0]] ?? LAMP.W

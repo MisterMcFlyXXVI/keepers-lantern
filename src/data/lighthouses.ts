@@ -65,12 +65,12 @@ export const LIGHTHOUSES: Lighthouse[] = [
     heightM: 49,
     focalPlaneM: 41,
     character: 'Fl (2) W 10s',
-    story:
-      'The present granite tower by James Douglass is the fourth light on the Eddystone reef. Henry Winstanley’s ornate wooden tower of 1698 was swept away in the Great Storm of 1703 with Winstanley inside it. John Smeaton’s 1759 tower, with dovetailed granite and hydraulic lime, became the model for every rock lighthouse after it. Its upper part was rebuilt on Plymouth Hoe, where it still stands.',
     wreckLore:
       'Before any light stood here, the red rocks fourteen miles from Plymouth claimed ships so often that mariners hugged the French coast to avoid them. Winstanley himself had lost a vessel on the reef, and that loss led him to build the first tower.',
     originalIlluminant: 'Twenty-four tallow candles in Smeaton’s tower (1759)',
     notableKeeper: 'Henry Hall, 94, who swallowed molten lead fighting the fire that destroyed Rudyerd’s tower in 1755, and died days later',
+    story: 'The Eddystone is a reef of red gneiss fourteen miles south-west of Plymouth, awash at high tide, and the present granite tower by James Douglass (1882) is the fourth light to stand on it. The first, built by Henry Winstanley from 1696, was an ornate timber tower hung with galleries, cranes and carved candlesticks. It was first lit in November 1698 and rebuilt taller a year later.\n\nIn November 1703 Winstanley went out to make repairs just as the Great Storm, the worst recorded in British history, swept across southern England. On the morning of 27 November nothing was left on the rock but a few iron stumps. Winstanley and everyone with him were gone. John Rudyerd’s tower of timber and stone followed in 1709 and stood for almost fifty years, until it burned down in 1755.\n\nJohn Smeaton then rethought the whole problem. Taking the oak tree as his model, he built a tower that widened at its base, of granite and Portland stone blocks dovetailed into each other and into the rock, and he developed a hydraulic lime that set under water: a forerunner of modern cement. Lit in 1759, his tower became the model for every rock lighthouse after it. When the rock beneath it began to crack, Douglass built the present tower beside it, and Smeaton’s upper part was taken down and rebuilt on Plymouth Hoe, where it still stands.',
+    keepers: 'Keepers lived in three-man crews in rooms stacked one above another inside the tower, reached by ladders. In 1755 the oldest of them, Henry Hall, aged 94, fought the fire in Rudyerd’s lantern with buckets of water thrown upwards. Molten lead from the roof poured into his open mouth. He died twelve days later, and the lump of lead taken from his stomach is in the National Museum of Scotland. The light was automated in 1982, its tower now topped by a helicopter pad.',
   },
   {
     id: 'cape-horn',
@@ -159,13 +159,13 @@ export const LIGHTHOUSES: Lighthouse[] = [
     heightM: 35,
     focalPlaneM: 28,
     character: 'Fl W 5s',
-    story:
-      'Built by Robert Stevenson on a reef covered by the sea at every high tide, Bell Rock is the oldest surviving sea-washed lighthouse in the world. Masons could only work for a few hours at each low water, sleeping between shifts on a barracks raised on stilts above the reef.',
     wreckLore:
       'Legend says an abbot of Arbroath hung a warning bell on the reef and a pirate cut it down, only to wreck himself on the rock a year later; Southey retold the tale in The Inchcape Rock. The real push for a lighthouse came after the warship HMS York was lost with all hands in 1804, very likely on this reef.',
     originalIlluminant: 'Argand oil lamps with silvered parabolic reflectors, turning red and white (1811)',
     fogSignal: 'Fog bells rung by the light’s clockwork',
     triggeringWreck: 'The loss of HMS York with all hands in 1804, widely blamed on the Inchcape Rock',
+    story: 'The Bell Rock, or Inchcape Rock, lies eleven miles off Arbroath on the main approach to the Firth of Forth and the Tay. It is covered by the sea for all but a few hours of each tide. Robert Stevenson, engineer to the Northern Lighthouse Board, proposed a stone tower like Smeaton’s, and many thought it impossible. Work began in August 1807.\n\nMasons could work only at the lowest tides, for a couple of hours at a time, often up to their waists in water. The first season was spent cutting the foundation pit into the rock by hand. To save the long row to and from the shore, Stevenson built a beacon house on timber legs, and the men slept in it above the waves. Each of the 2,835 granite and sandstone blocks was shaped ashore in Arbroath and dovetailed to its neighbours.\n\nThe light was first shown on 1 February 1811. More than two centuries later the masonry has never needed to be replaced, and Bell Rock is the oldest surviving sea-washed lighthouse in the world, one of the Seven Wonders of the Industrial World. Its signal tower in Arbroath is now a museum.',
+    keepers: 'Three keepers lived on the rock at a time, with a fourth ashore. Signals between the tower and the shore station in Arbroath were sent by ball and flag. In 1955 an RAF helicopter on a supply run crashed into the tower, killing its crew and setting the lantern alight, and in 1987 another fire damaged the interior. The light was automated in 1988.',
   },
   {
     id: 'hook-head',
@@ -192,10 +192,10 @@ export const LIGHTHOUSES: Lighthouse[] = [
     built: '1st–2nd century AD',
     heightM: 55,
     character: 'Fl (4) W 20s',
-    story:
-      'The only Roman lighthouse still in use, Farum Brigantium was raised in the second century AD and wrapped in a neoclassical stone shell in the 1790s. In legend Hercules buried the giant Geryon here. It is a UNESCO World Heritage Site.',
     wreckLore:
       'The Costa da Morte, the Coast of Death, runs west from here. In 1890 HMS Serpent was lost with all but three of her crew near Camariñas, and in 2002 the tanker Prestige broke apart off this coast, causing one of Spain’s worst oil spills.',
+    story: 'The Tower of Hercules, Farum Brigantium to the Romans, stands on a headland above A Coruña in Galicia. It was raised in the late first or early second century AD, probably under Trajan. A dedication stone at its foot names the architect, Gaius Sevius Lupus of Aeminium (Coimbra, in Portugal). It is the oldest lighthouse in the world still in use.\n\nThe Roman tower was a square stone core about 34 m high, wrapped in an outer wall with a spiral ramp that let ox carts carry fuel to the fire on top. In the Middle Ages the outer shell was robbed for stone. In 1788–1791 the engineer Eustaquio Giannini restored it, encasing the Roman core in a new neoclassical shell and adding a lantern.\n\nIn legend, Hercules killed the three-bodied giant Geryon here after three days of battle and buried his head beneath the tower, and the medieval Irish Book of Invasions says Breogán built it and that his son saw Ireland from its top. The tower has been a UNESCO World Heritage Site since 2009.',
+    keepers: 'Little is known of who kept the Roman fire, and for much of the Middle Ages the tower stood ruined. Since the 1790s restoration it has been tended as a modern lighthouse, burning oil and later electricity. Visitors can climb inside the eighteenth-century shell and see the Roman masonry of the core.',
   },
   {
     id: 'cape-agulhas',
@@ -559,12 +559,13 @@ export const LIGHTHOUSES: Lighthouse[] = [
     lon: -70.7592,
     built: 1860,
     heightM: 30,
-    character: 'Fl (1+4+3) W 45s',
     story:
       'Minot’s Ledge is a half-tide rock off Cohasset that wrecked dozens of ships on their way into Boston. The first lighthouse on it, finished in 1850, was an iron tower set on piles drilled into the rock. In the great gale of April 1851, the tower was torn from the ledge. Its two assistant keepers, Joseph Wilson and Joseph Antoine, were lost with it; they were heard ringing the fog bell until the end.\n\nThe present granite tower took five years to build because work could only be done at low water on calm days. Its interlocking granite blocks were cut ashore and fitted on the rock, and it was first lit in 1860.',
     wreckLore:
       'Since 1894 the light has flashed one, four and three in turn. Locals read the count as “I LOVE YOU”, and the light is known as the Lover’s Light.',
     notableKeeper: 'Assistant keepers Joseph Wilson and Joseph Antoine, who kept the light burning until the first iron-pile tower fell in the gale of April 1851',
+    character: 'Fl (1-4-3) W 45s',
+    keepers: 'The rock tower was one of the most dreaded postings in New England. Keepers lived in tiny round rooms stacked inside the granite, where storm waves broke over the lantern and made the whole tower tremble. Some resigned within weeks. The light was automated in 1947, and the tower was restored in 1987–89.',
   },
   {
     id: 'barnegat',
