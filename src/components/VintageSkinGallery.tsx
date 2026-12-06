@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { SKIN_ERAS, VINTAGE_SKINS, type SkinEra, type VintageSkin } from '../data/vintageGlobeSkins'
 import type { BaseMapId } from '../lib/basemaps'
 import { useStore } from '../lib/persisted'
-import { antiqueTint, cachedSkin, gallerySkinId, resolveSkin, skinResolution } from '../lib/vintageSkins'
+import { antiqueTint, cachedSkin, gallerySkinId, resolveSkin, skinResolution, type UnavailableReason } from '../lib/vintageSkins'
 import type { WorldSkin } from '../lib/worldSkins'
 
 type EraFilter = 'all' | SkinEra
@@ -14,6 +14,13 @@ interface Props {
   onWrapSkin: (s: WorldSkin | null) => void
   /** CSS background of the built-in globe's swatch. */
   antiqueSwatch: string
+}
+
+/** Why a card could not wrap the globe, in plain words. */
+const UNAVAILABLE_TEXT: Record<UnavailableReason, string> = {
+  unreachable: 'Couldn’t reach Allmaps',
+  'no-match': 'No world map found on Allmaps',
+  tiles: 'Found on Allmaps, but its tiles wouldn’t load',
 }
 
 const swatchFor = (v: VintageSkin) =>
@@ -110,13 +117,11 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin, a
               ? 'Instant · works offline'
               : st?.state === 'resolving'
                 ? 'Finding it on Allmaps…'
-                : standIn
-                  ? 'Allmaps unavailable · engraved stand-in, era palette'
+                : st?.state === 'unavailable'
+                  ? `${UNAVAILABLE_TEXT[st.reason]}${standIn ? ' · engraved stand-in shown' : ''}`
                   : skin
                     ? 'Allmaps · ready'
-                    : st?.state === 'unavailable'
-                      ? 'Not found on Allmaps · engraved stand-in'
-                      : 'Allmaps · found on first use'
+                    : 'Allmaps · found on first use'
           return (
             <li key={v.id}>
               <button

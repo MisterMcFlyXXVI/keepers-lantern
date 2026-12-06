@@ -61,7 +61,19 @@ export function nativeMaxZoom(width: number | undefined, bounds: [number, number
   return Math.max(3, Math.min(10, Math.ceil(z)))
 }
 
-export type ResolveState = { state: 'idle' } | { state: 'resolving' } | { state: 'ready'; skin: WorldSkin } | { state: 'unavailable' }
+/**
+ * Why a skin is not on the globe:
+ *  - unreachable: the Allmaps annotation server did not answer;
+ *  - no-match: it answered, but no map it offered covers most of the world;
+ *  - tiles: the map was found, but its tiles would not load.
+ */
+export type UnavailableReason = 'unreachable' | 'no-match' | 'tiles'
+
+export type ResolveState =
+  | { state: 'idle' }
+  | { state: 'resolving' }
+  | { state: 'ready'; skin: WorldSkin }
+  | { state: 'unavailable'; reason: UnavailableReason }
 
 /** What is known of each gallery skin this visit. */
 export const skinResolution = memoryStore<Record<string, ResolveState>>({})
@@ -84,7 +96,8 @@ function toWorldSkin(v: VintageSkin, h: Hit): WorldSkin {
 /** The cached map for a skin, if any (no network). */
 export function cachedSkin(v: VintageSkin): WorldSkin | null {
   const e = readCache()[v.id]
-  return e && 'mapId' in e ? toWorldSkin(v, e) : null
+  if (!e || !('mapId' in e) || (v.mapId && e.mapId !== v.mapId)) return null
+  return toWorldSkin(v, e)
 }
 
 const inFlight = new Map<string, Promise<WorldSkin | null>>()
@@ -92,14 +105,16 @@ const inFlight = new Map<string, Promise<WorldSkin | null>>()
 /** Finds the skin's map on Allmaps (cache first). Resolves to null when there is none. */
 export function resolveSkin(v: VintageSkin): Promise<WorldSkin | null> {
   if (v.source !== 'allmaps') return Promise.resolve(null)
-  const cached = readCache()[v.id]
+  let cached: Entry | undefined = readCache()[v.id]
+  // A map id curated into the gallery outranks anything an earlier search cached.
+  if (v.mapId && cached && !('mapId' in cached && cached.mapId === v.mapId)) cached = undefined
   if (cached && 'mapId' in cached) {
     const skin = toWorldSkin(v, cached)
     setState(v.id, { state: 'ready', skin })
     return Promise.resolve(skin)
   }
   if (cached && 'miss' in cached && Date.now() - cached.miss < MISS_TTL_MS) {
-    setState(v.id, { state: 'unavailable' })
+    setState(v.id, { state: 'unavailable', reason: 'no-match' })
     return Promise.resolve(null)
   }
   const running = inFlight.get(v.id)
@@ -109,12 +124,12 @@ export function resolveSkin(v: VintageSkin): Promise<WorldSkin | null> {
     .then((hit) => {
       writeCache(v.id, hit ?? { miss: Date.now() })
       const skin = hit ? toWorldSkin(v, hit) : null
-      setState(v.id, skin ? { state: 'ready', skin } : { state: 'unavailable' })
+      setState(v.id, skin ? { state: 'ready', skin } : { state: 'unavailable', reason: 'no-match' })
       return skin
     })
     .catch(() => {
       // Allmaps unreachable: say so for this visit, but do not remember a miss.
-      setState(v.id, { state: 'unavailable' })
+      setState(v.id, { state: 'unavailable', reason: 'unreachable' })
       return null
     })
     .finally(() => inFlight.delete(v.id))
@@ -122,7 +137,27 @@ export function resolveSkin(v: VintageSkin): Promise<WorldSkin | null> {
   return p
 }
 
+/** A map's annotation, read into a cache entry, if it covers most of the world. */
+async function hitFor(v: VintageSkin, id: string): Promise<Hit | null> {
+  const meta = await fetchAllmapsMeta(id)
+  if (!isWorldSpan(meta.bounds)) return null
+  return {
+    mapId: id,
+    title: meta.title ?? v.title,
+    archive: meta.archive ?? 'Allmaps · IIIF image',
+    bounds: meta.bounds,
+    maxzoom: nativeMaxZoom(meta.width, meta.bounds),
+  }
+}
+
 async function search(v: VintageSkin): Promise<Hit | null> {
+  // A map id curated into the gallery: no search needed.
+  if (v.mapId) {
+    const meta = await fetchAllmapsMeta(v.mapId)
+    if (!meta.bounds) throw new Error('Allmaps unreachable')
+    const hit = await hitFor(v, v.mapId)
+    if (hit) return hit
+  }
   let reached = false
   for (const q of v.queries) {
     let ids: string[]
@@ -135,15 +170,8 @@ async function search(v: VintageSkin): Promise<Hit | null> {
       continue
     }
     for (const id of ids) {
-      const meta = await fetchAllmapsMeta(id)
-      if (!isWorldSpan(meta.bounds)) continue
-      return {
-        mapId: id,
-        title: meta.title ?? v.title,
-        archive: meta.archive ?? 'Allmaps · IIIF image',
-        bounds: meta.bounds,
-        maxzoom: nativeMaxZoom(meta.width, meta.bounds),
-      }
+      const hit = await hitFor(v, id)
+      if (hit) return hit
     }
   }
   if (!reached) throw new Error('Allmaps unreachable')
@@ -153,7 +181,7 @@ async function search(v: VintageSkin): Promise<Hit | null> {
 /** Forget a skin's cached map (its tiles stopped loading), so it is looked up afresh next visit. */
 export function forgetSkin(galleryId: string) {
   writeCache(galleryId, null)
-  setState(galleryId, { state: 'unavailable' })
+  setState(galleryId, { state: 'unavailable', reason: 'tiles' })
 }
 
 /**
