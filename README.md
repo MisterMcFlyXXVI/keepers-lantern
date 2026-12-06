@@ -62,7 +62,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
 | Wikipedia REST, Wikidata | histories, lead pictures, who has held a place | failures are not cached; readings offer Retry |
 | Wikimedia Commons API | illustrated plates: photographs, engravings, plans | `utils/wikimediaGallery.ts`; images only, with caption, artist and licence |
 | Digitraffic, OpenWaters, AISStream.io | live AIS ships | OpenWaters works without a token (small window); AISStream needs the reader's own key |
-| Allmaps, USGS (Esri) | Time-Travel Charts, Historic World Chart skins | each chart is checked before it is offered |
+| Allmaps, USGS (Esri) | Time-Travel Charts, Historical Maps in View, Vintage Globe Skins | each chart is checked before it is offered |
 | YouTube | Nautilus Live player, on request | other cameras open on the broadcaster's page |
 
 ## Features
@@ -136,45 +136,53 @@ sw/sw.template.js      service worker, filled in with the build's file list
   Gray Base, washed in parchment.
 - **Vintage Globe Skins** (a section of the Chart & Imagery picker): the **Vintage Globe
   Gallery** (`components/VintageSkinGallery.tsx`, `data/vintageGlobeSkins.ts`,
-  `lib/vintageSkins.ts`) has 25 cards with era pills (All, 1500s, 1600s, 1700s,
-  1800s). Each card has a round preview, the cartographer and the year.
-  - Card 1 is the built-in engraved globe below.
-  - Cards 2–25 are Allmaps world maps: Ortelius 1570, Rumold Mercator 1587, Plancius 1594,
+  `lib/vintageSkins.ts`) has era pills (All, 1500s, 1600s, 1700s, 1800s) and three
+  groups. Each card has a round preview, a credit line and a status line. Allmaps has no
+  text search (`?q=` is not supported), so nothing here searches by name.
+  - **Built in · works offline** (`lib/antique.ts`, `styleAntique`): seven period styles,
+    drawn instantly on the device over the bundled Natural Earth land, coasts and
+    borders, with a 15° graticule, double-ruled equator and tropics, dotted polar
+    circles, compass roses with 32 rhumb lines each (traced straight on Mercator, so they
+    keep a constant bearing) and engraved Latin sea names. Each style sets its own sea,
+    land (one colour, or three washes alternating country by country), coast ink, shore
+    rules (stippled or hachured), graticule, prime meridian, rhumbs, borders and roses:
+    - *17th-Century Antiquarian Engraved Globe*: vellum `#E8DEC8`, sepia ink, stippled coasts;
+    - *1550s Portolan Vellum & Rhumb Lines*: sheepskin `#EFE4CC`, iron-gall coasts
+      `#2B2118`, crimson `#8B2626` and green `#26533D` rhumbs;
+    - *1630s Dutch Golden Age Copperplate*: buff sea `#E5D7B8`, sage and ochre lands,
+      double-ruled equator and tropics, coloured borders;
+    - *1680s Coronelli Celestial-Terrestrial Azure*: indigo sea `#14263D`, parchment
+      lands `#DFCFA8`, gold meridians and roses `#C8A252`;
+    - *1770s Enlightenment Admiralty Chart*: rag paper `#F3EFE4`, hachured slate coasts
+      `#1E2936`, crimson prime meridian, no rhumbs;
+    - *1850s Victorian Library Atlas*: ivory sea `#EAE1CE`, pastel rose, ochre and sage
+      washes, 15° graticule, rose-brown borders;
+    - *1890s Submarine Telegraph & Bathymetric Plate*: slate-blue sea `#182A3A`, sepia
+      lands `#D8C7A6`, brass graticule, pale-blue sounding stipple along the coasts.
+    The chosen style is kept in localStorage (`kl_vintage_vector_skin_v1`) and drawn
+    whenever the base map is the vintage globe.
+  - **Live from Allmaps · world maps**: when the gallery first opens, the browser asks
+    `annotations.allmaps.org/maps?intersects=0,0&limit=50` and keeps maps whose
+    footprint spans at least 250° of longitude and 100° of latitude
+    (`discoverWorldMaps` in `utils/allmapsDiscovery.ts`), broadest first. The list is
+    cached in localStorage for a week (`kl_allmaps_world_maps_v1`); if Allmaps can't be
+    reached, an older cached list still serves, else the card says so with a retry.
+  - **Famous world maps · catalogue**: Ortelius 1570, Rumold Mercator 1587, Plancius 1594,
     Hondius 1606, Speed 1626, Blaeu 1630, Sanson 1651, Visscher 1658, Blaeu 1665, De Wit
     1670, Coronelli's globe 1688, Moll 1709, Homann 1716, Delisle 1720, Bellin 1755, Dunn
     1774, Cassini's globe 1790, Arrowsmith 1811, Tanner 1823, Colton 1855, Johnston 1861,
-    Stieler 1875, Stanford 1885 and Bartholomew 1895.
-  - A card with a curated Allmaps map id (the optional sixth column in
-    `data/vintageGlobeSkins.ts`) loads that map directly. Any other asks
-    `annotations.allmaps.org/maps?q=…` with its curated queries on first use and takes
-    the first match that spans the world.
-  - A card that can't wrap the globe says why: "Couldn't reach Allmaps", "No world map
-    found on Allmaps", or "Found on Allmaps, but its tiles wouldn't load". The id, extent and native zoom are
-    cached in localStorage (`kl_vintage_skin_ids_v1`), and a miss is retried after a day.
-  - The chart is drawn from `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png` up to the scan's
-    native zoom, then overzoomed smoothly beyond it (`raster-resampling: linear`,
-    150 ms fade).
-  - It lies on the engraved globe tinted to its era's palette. Any tile Allmaps can't
-    draw shows that tint, and a chart that can't be found or loaded is replaced by the
-    tinted engraved globe.
-  - From zoom 7, faint antique-ink coast strokes (`#3B2F1E` over `#C8A252`, from the
-    bundled Natural Earth coastline) are laid over the chart.
-  - *17th-Century Antiquarian Engraved Globe* (`lib/antique.ts`): built in, offline and
-    instant. It is drawn from the bundled Natural Earth data:
-    - aged vellum seas (`#E8DEC8`) and sepia-ink coastlines with two stippled
-      engraving rules;
-    - a 15° graticule, a double-ruled equator and tropics, and dotted polar circles;
-    - compass roses in the Atlantic, Indian and Pacific, each with 32 rhumb lines
-      (traced straight on Mercator, so they keep a constant bearing). The eight winds
-      are in ink, the half winds in green and the quarter winds in red;
-    - engraved Latin sea names.
-  - *More world maps found on Allmaps* (`lib/worldSkins.ts`): the browser asks Allmaps
-    (`maps?q=world+map` and `maps?q=nova+totius+terrarum`). It keeps only maps that
-    span the world, carry a date from 1500 to 1899 in their title, and return a real
-    tile. "Wrap" lays the chosen one round the whole globe from
-    `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png`, over the base and under every overlay,
-    with a Cartographer's Plaque giving its title, date and archive. A world chart and
-    a regional Time-Travel Chart never show together.
+    Stieler 1875, Stanford 1885 and Bartholomew 1895. A card with a curated Allmaps map id
+    (the optional sixth column) loads that map directly; otherwise it is matched by the
+    cartographer's surname or its keywords against the titles of the live world maps.
+    Until Allmaps has it, the card says "Not on Allmaps yet" and draws the built-in style
+    nearest its date instead.
+  - A wrapped Allmaps map is drawn from `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png` up to the
+    scan's native zoom, then overzoomed smoothly (`raster-resampling: linear`, 150 ms
+    fade), over the base and under every overlay, with a Cartographer's Plaque. It lies
+    on the built-in style nearest its date, which shows through any tile Allmaps can't
+    draw; a map whose tiles won't load is taken off the list and that style stands in.
+    From zoom 7, faint antique-ink coast strokes (`#3B2F1E` over `#C8A252`) are laid over
+    it. A world map and a regional Time-Travel Chart never show together.
 - **Sub-Lunar Point & Horizon Moonrise Arc** (`components/GlobeCelestialLayer.tsx`,
   `lib/celestialOverlay.ts`): the point where the Moon stands in the zenith (from
   astronomy-engine's geocentric Moon, latitude = declination, longitude = −GHA) in a
@@ -359,6 +367,16 @@ C. Deep-Zoom Live Feeds).
     Allmaps (`annotations.allmaps.org/maps?intersects=lon,lat`) for maps over five of
     its old ports and adds the ones whose tiles load; **Discover Period Charts Near
     View** does the same for the centre of the view.
+  - **Historical Maps in View (Allmaps)** (`lib/inViewMaps.ts`,
+    `utils/allmapsDiscovery.ts`): a toggle (kept in `kl_allmaps_in_view_v1`) and a
+    **Scan Current View** button that ask Allmaps' live database for every map over the
+    centre of the view (`maps?intersects=lon,lat&limit=30`). Each map's 16-hex id, title
+    (the IIIF manifest or canvas label, else its archive, else its extent) and footprint
+    are read from the AnnotationPage. At zoom 6 and closer the most local maps come
+    first; further out, the broadest. Tapping one lays
+    `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png` over the globe with the opacity slider,
+    Spyglass and Split Curtain; **Fit Bounds** frames its footprint. Footprints are
+    outlined on the globe in dashed brass, the chosen one bold.
   - The **Cartographer's Plaque** (`components/ChartPlaque.tsx`) names the chart on
     the globe: title, date (from the title for Allmaps maps; the collection's
     1884–2006 range for USGS sheets), archive (the IIIF host for Allmaps maps) and a

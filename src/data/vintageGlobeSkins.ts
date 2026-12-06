@@ -1,59 +1,228 @@
+import { ENGRAVED_STYLE, type VectorStyle } from '../lib/antique'
+
 /**
- * The Vintage Globe Gallery: 25 world maps to wrap round the globe.
+ * The Vintage Globe Gallery.
  *
- * The first is the atlas's own Antiquarian Engraved Globe, drawn on the device
- * from bundled Natural Earth data and always available offline. The other 24
- * are historic world maps georeferenced on Allmaps. A map with a curated Allmaps
- * id (the optional sixth column below) loads directly; any other is found at
- * run time by asking Allmaps' annotation search for its curated query
- * (`https://annotations.allmaps.org/maps?q=…`), then drawn from Allmaps' XYZ
- * tiles (`https://allmaps.xyz/maps/{id}/{z}/{x}/{y}.png`). The ids found are
- * cached in the browser. Where Allmaps has no match, or its tiles fail, the
- * engraved globe stands in, tinted to that era's palette.
+ * Built in, offline: the Antiquarian Engraved Globe and six period styles, all
+ * drawn on the device over the bundled Natural Earth land, coasts, borders,
+ * graticule and rhumb lines, so they work at once with no network.
+ *
+ * Live from Allmaps: world maps found at run time with Allmaps' geospatial query
+ * (`https://annotations.allmaps.org/maps?intersects=0,0&limit=50`), keeping only
+ * footprints at least 250° wide and 100° tall (see src/lib/vintageSkins.ts).
+ *
+ * The catalogue: 24 famous world maps from 1570 to 1895. Allmaps has no text
+ * search, so each is matched by its cartographer and keywords against the world
+ * maps Allmaps returns; a map with a curated Allmaps id loads directly. Until
+ * one is on Allmaps, the nearest built-in period style stands in for it.
  */
 
 export type SkinEra = '1500s' | '1600s' | '1700s' | '1800s'
 
+/** Swatch colours for a gallery card. */
 export interface SkinPalette {
-  /** Open sea. */
   sea: string
-  /** Land fill. */
   land: string
-  /** Coastline and lettering ink. */
   ink: string
 }
 
 export interface VintageSkin {
   id: string
-  /** Gallery order, 1–24. */
+  /** Gallery order. */
   n: number
   title: string
   cartographer: string
   year: number
   era: SkinEra
-  /** 'builtin': the offline engraved globe; 'allmaps': resolved from Allmaps at run time. */
+  /** 'builtin': drawn on the device; 'allmaps': a catalogue map, from Allmaps when it is there. */
   source: 'builtin' | 'allmaps'
-  /** Allmaps annotation search terms, most specific first. */
-  queries: string[]
   /**
-   * The map's Allmaps id (16 hex digits), where it is known: the gallery then
-   * loads it directly and searches only if it no longer covers the world.
+   * Catalogue maps: words matched against the titles of Allmaps' world maps
+   * (every word of one keyword must appear), beside the cartographer's surname.
    */
+  keywords: string[]
+  /** The map's Allmaps id (16 hex digits), where it is known: it then loads directly. */
   mapId?: string
+  /** The built-in style drawn for this card, or beneath and in place of its Allmaps map. */
+  style: string
   palette: SkinPalette
 }
 
-const eraOf = (y: number): SkinEra => (y < 1600 ? '1500s' : y < 1700 ? '1600s' : y < 1800 ? '1700s' : '1800s')
+export const eraOf = (y: number): SkinEra => (y < 1600 ? '1500s' : y < 1700 ? '1600s' : y < 1800 ? '1700s' : '1800s')
 
-/** Engraved-globe palettes: warm vellum for the 1500s to cool lithograph tones for the 1800s. */
-export const ERA_PALETTE: Record<SkinEra, SkinPalette> = {
-  '1500s': { sea: '#E6D6B4', land: '#D2B583', ink: '#4A3420' },
-  '1600s': { sea: '#E8DEC8', land: '#DAC69C', ink: '#4A3420' },
-  '1700s': { sea: '#DCE2D4', land: '#E3D3A8', ink: '#3B2F1E' },
-  '1800s': { sea: '#D3DEE2', land: '#E8DCC0', ink: '#2F2A24' },
+interface BuiltinRow {
+  id: string
+  title: string
+  note: string
+  year: number
+  style: VectorStyle
 }
 
-type Row = [id: string, title: string, cartographer: string, year: number, queries: string[], mapId?: string]
+/** The six offline period styles, with the engraved globe first. */
+const BUILTINS: BuiltinRow[] = [
+  { id: 'antiquarian-engraved', title: '17th-Century Antiquarian Engraved Globe', note: 'Sepia ink, stippled coasts, compass roses', year: 1650, style: ENGRAVED_STYLE },
+  {
+    id: 'portolan-1550',
+    title: '1550s Portolan Vellum & Rhumb Lines',
+    note: 'Sheepskin, iron-gall coasts, crimson & green rhumbs',
+    year: 1550,
+    style: {
+      sea: '#EFE4CC',
+      land: '#E3D0A8',
+      landOpacity: 0.85,
+      coast: '#2B2118',
+      coastWidth: [1, 1.8],
+      shore: 'stipple',
+      shoreInk: '#2B2118',
+      graticule: '#2B2118',
+      graticuleOpacity: 0.12,
+      prime: '#2B2118',
+      rhumbs: { wind: '#2B2118', half: '#26533D', quarter: '#8B2626', opacity: 0.62 },
+      rules: '#2B2118',
+      rulesOpacity: 0.35,
+      borders: null,
+      rose: { ring: '#2B2118', star: '#8B2626' },
+      names: true,
+    },
+  },
+  {
+    id: 'dutch-1630',
+    title: '1630s Dutch Golden Age Copperplate',
+    note: 'Buff sea, sage & ochre lands, double-ruled tropics',
+    year: 1630,
+    style: {
+      sea: '#E5D7B8',
+      land: ['#B9C29A', '#D9B872', '#CDBB8C'],
+      landOpacity: 0.88,
+      coast: '#3A2C1C',
+      coastWidth: [0.9, 1.6],
+      shore: 'stipple',
+      shoreInk: '#5C4428',
+      graticule: '#5C4428',
+      graticuleOpacity: 0.38,
+      prime: '#5C4428',
+      rhumbs: { wind: '#3A2C1C', half: '#5E6B3E', quarter: '#8B4A2B', opacity: 0.3 },
+      rules: '#3A2C1C',
+      rulesOpacity: 0.9,
+      borders: '#8A6A3E',
+      rose: { ring: '#3A2C1C', star: '#C49A4A' },
+      names: true,
+    },
+  },
+  {
+    id: 'coronelli-1680',
+    title: '1680s Coronelli Celestial-Terrestrial Azure',
+    note: 'Indigo sea, parchment lands, gold meridians',
+    year: 1680,
+    style: {
+      sea: '#14263D',
+      land: '#DFCFA8',
+      landOpacity: 0.95,
+      coast: '#3A2A16',
+      coastWidth: [0.9, 1.6],
+      shore: 'stipple',
+      shoreInk: '#C8A252',
+      graticule: '#C8A252',
+      graticuleOpacity: 0.7,
+      prime: '#C8A252',
+      rhumbs: { wind: '#C8A252', half: '#C8A252', quarter: '#C8A252', opacity: 0.22 },
+      rules: '#C8A252',
+      rulesOpacity: 0.85,
+      borders: null,
+      rose: { ring: '#C8A252', star: '#C8A252' },
+      names: false,
+    },
+  },
+  {
+    id: 'admiralty-1770',
+    title: '1770s Enlightenment Admiralty Chart',
+    note: 'Rag paper, hachured slate coasts, crimson prime meridian',
+    year: 1770,
+    style: {
+      sea: '#F3EFE4',
+      land: '#E7DEC8',
+      landOpacity: 0.9,
+      coast: '#1E2936',
+      coastWidth: [0.8, 1.4],
+      shore: 'hachure',
+      shoreInk: '#1E2936',
+      graticule: '#1E2936',
+      graticuleOpacity: 0.32,
+      prime: '#A3262A',
+      rhumbs: null,
+      rules: '#1E2936',
+      rulesOpacity: 0.6,
+      borders: null,
+      rose: { ring: '#1E2936', star: '#A3262A' },
+      names: true,
+    },
+  },
+  {
+    id: 'victorian-1850',
+    title: '1850s Victorian Library Atlas',
+    note: 'Ivory sea, rose, ochre & sage washes, 15° graticule',
+    year: 1850,
+    style: {
+      sea: '#EAE1CE',
+      land: ['#E3B9B0', '#E3C98F', '#BFCDA6'],
+      landOpacity: 0.9,
+      coast: '#3D3326',
+      coastWidth: [0.8, 1.4],
+      shore: 'stipple',
+      shoreInk: '#6B7F8C',
+      graticule: '#6B5A44',
+      graticuleOpacity: 0.45,
+      prime: '#6B5A44',
+      rhumbs: null,
+      rules: '#3D3326',
+      rulesOpacity: 0.55,
+      borders: '#9A6B5B',
+      rose: null,
+      names: true,
+    },
+  },
+  {
+    id: 'telegraph-1890',
+    title: '1890s Submarine Telegraph & Bathymetric Plate',
+    note: 'Slate-blue sea, sepia lands, brass graticule',
+    year: 1890,
+    style: {
+      sea: '#182A3A',
+      land: '#D8C7A6',
+      landOpacity: 0.95,
+      coast: '#5B4630',
+      coastWidth: [0.9, 1.5],
+      shore: 'stipple',
+      shoreInk: '#8FA6B8',
+      graticule: '#B89A5A',
+      graticuleOpacity: 0.55,
+      prime: '#B89A5A',
+      rhumbs: null,
+      rules: '#B89A5A',
+      rulesOpacity: 0.7,
+      borders: '#8C7350',
+      rose: null,
+      names: false,
+    },
+  },
+]
+
+/** Every built-in style by id. */
+export const BUILTIN_STYLES: Record<string, VectorStyle> = Object.fromEntries(BUILTINS.map((b) => [b.id, b.style]))
+
+const paletteOf = (st: VectorStyle): SkinPalette => ({ sea: st.sea, land: typeof st.land === 'string' ? st.land : st.land[1], ink: st.coast })
+
+/** The built-in style nearest a year: drawn beneath an Allmaps map, and in place of a missing one. */
+export function nearestStyle(year: number | undefined): string {
+  if (!year) return 'antiquarian-engraved'
+  let best = BUILTINS[0]
+  for (const b of BUILTINS) if (Math.abs(b.year - year) < Math.abs(best.year - year)) best = b
+  return best.id
+}
+
+export const builtinTitle = (id: string) => BUILTINS.find((b) => b.id === id)?.title ?? BUILTINS[0].title
+
+type Row = [id: string, title: string, cartographer: string, year: number, keywords: string[], mapId?: string]
 
 const ROWS: Row[] = [
   ['ortelius-1570', 'Typus Orbis Terrarum (Theatrum Orbis Terrarum)', 'Abraham Ortelius', 1570, ['Ortelius Typus Orbis Terrarum', 'Theatrum Orbis Terrarum', 'Ortelius world']],
@@ -83,29 +252,34 @@ const ROWS: Row[] = [
 ]
 
 export const VINTAGE_SKINS: VintageSkin[] = [
-  {
-    id: 'antiquarian-engraved',
-    n: 1,
-    title: '17th-Century Antiquarian Engraved Globe',
-    cartographer: 'Keeper’s Lantern · built in, offline',
-    year: 1650,
-    era: '1600s',
+  ...BUILTINS.map((b, i): VintageSkin => ({
+    id: b.id,
+    n: i + 1,
+    title: b.title,
+    cartographer: i === 0 ? 'Keeper’s Lantern · built in, offline' : b.note,
+    year: b.year,
+    era: eraOf(b.year),
     source: 'builtin',
-    queries: [],
-    palette: ERA_PALETTE['1600s'],
-  },
-  ...ROWS.map(([id, title, cartographer, year, queries, mapId], i): VintageSkin => ({
-    id,
-    n: i + 2,
-    title,
-    cartographer,
-    year,
-    era: eraOf(year),
-    source: 'allmaps',
-    queries,
-    ...(mapId ? { mapId } : {}),
-    palette: ERA_PALETTE[eraOf(year)],
+    keywords: [],
+    style: b.id,
+    palette: paletteOf(b.style),
   })),
+  ...ROWS.map(([id, title, cartographer, year, keywords, mapId], i): VintageSkin => {
+    const style = nearestStyle(year)
+    return {
+      id,
+      n: BUILTINS.length + i + 1,
+      title,
+      cartographer,
+      year,
+      era: eraOf(year),
+      source: 'allmaps',
+      keywords,
+      ...(mapId ? { mapId } : {}),
+      style,
+      palette: paletteOf(BUILTIN_STYLES[style]),
+    }
+  }),
 ]
 
 export const SKIN_ERAS: SkinEra[] = ['1500s', '1600s', '1700s', '1800s']

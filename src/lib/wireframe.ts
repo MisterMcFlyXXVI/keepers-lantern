@@ -22,6 +22,10 @@ export function loadWireframe(): Promise<WireframeData> {
       }>
       const countries = atlas.objects.countries
       const land = topo.feature(atlas, countries) as unknown as FeatureCollection<Polygon | MultiPolygon>
+      // A wash index per country (0–2), so atlas-style skins can colour neighbours apart.
+      land.features.forEach((f, i) => {
+        f.properties = { ...f.properties, wash: i % 3 }
+      })
       const coastlines = {
         type: 'Feature',
         properties: {},

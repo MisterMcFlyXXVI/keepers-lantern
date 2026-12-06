@@ -1,6 +1,7 @@
 import type { ErrorEvent, Map as MLMap, MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect, type CSSProperties } from 'react'
-import { tintAntique } from '../lib/antique'
+import { BUILTIN_STYLES } from '../data/vintageGlobeSkins'
+import { styleAntique } from '../lib/antique'
 import { SKIN_ANCHOR, WIREFRAME_SOURCES } from '../lib/basemaps'
 import type { WorldSkin } from '../lib/worldSkins'
 
@@ -106,11 +107,11 @@ export function WorldSkinPlaque({ skin, onClose, style }: { skin: WorldSkin; onC
   )
 }
 
-/** Lays the chosen era's palette on the built-in engraved globe (and lifts it again). */
-export function AntiqueTintLayer({ map, palette }: { map: MLMap; palette: { sea: string; land: string; ink: string } | null }) {
+/** Draws the vintage globe in the chosen built-in period style (restored to the engraved globe on unmount). */
+export function AntiqueStyleLayer({ map, styleId }: { map: MLMap; styleId: string }) {
   useEffect(() => {
-    tintAntique(map, palette)
-  }, [map, palette])
-  useEffect(() => () => tintAntique(map, null), [map])
+    styleAntique(map, BUILTIN_STYLES[styleId] ?? null)
+  }, [map, styleId])
+  useEffect(() => () => styleAntique(map, null), [map])
   return null
 }

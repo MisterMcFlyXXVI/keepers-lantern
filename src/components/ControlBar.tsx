@@ -33,7 +33,7 @@ import { useStore } from '../lib/persisted'
 import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { currentsOn } from '../lib/currents'
 import { dividers, toggleDividers } from '../lib/dividers'
-import { searchWorldSkins, skinSearch, worldSkin, type WorldSkin } from '../lib/worldSkins'
+import { worldSkin, type WorldSkin } from '../lib/worldSkins'
 import { VoyageDirectory } from './VoyageDirectory'
 import { VintageSkinGallery } from './VintageSkinGallery'
 import { VINTAGE_SKINS } from '../data/vintageGlobeSkins'
@@ -236,84 +236,17 @@ function ImageryPicker(p: AtlasControls) {
   )
 }
 
-function skinNote(s: ReturnType<typeof skinSearch.get>) {
-  switch (s.state) {
-    case 'loading':
-      return 'Asking Allmaps for georeferenced world maps…'
-    case 'error':
-      return 'Allmaps could not be reached just now. The engraved globe above always works offline.'
-    case 'done':
-      if (!s.skins.length) return s.found ? `Allmaps offered ${s.found} maps, but none was a dated 16th–19th century world map whose tiles load.` : 'Allmaps has no world maps to offer just now.'
-      return null
-    default:
-      return null
-  }
-}
-
-/** Vintage Globe Skins: the built-in engraved globe, and Historic World Charts from Allmaps. */
 function VintageSkins(p: AtlasControls) {
-  const search = useStore(skinSearch)
   const current = useStore(worldSkin)
-  // The visitor's browser asks Allmaps once, the first time the picker opens.
-  useEffect(() => {
-    void searchWorldSkins()
-  }, [])
-  const antique = BASE_MAPS.find((b) => b.id === 'antique')!
-  const note = skinNote(search)
   return (
     <section aria-label="Vintage Globe Skins" data-vintage-skins className="mt-1 flex flex-col gap-2 rounded-xl border border-hairline p-2.5">
       <div className="flex flex-col px-1">
         <span className="kl-eyebrow">Vintage Globe Skins</span>
         <span className="font-serif text-[0.84rem] italic leading-snug text-muted">
-          {VINTAGE_SKINS.length} world maps from the 1500s to the 1890s, wrapped round the whole globe: the engraved globe built in, the rest georeferenced on Allmaps.
+          Seven period styles drawn on this device, world maps found live on Allmaps, and a catalogue of {VINTAGE_SKINS.filter((v) => v.source === 'allmaps').length} famous world maps from the 1570s to the 1890s.
         </span>
       </div>
-      <VintageSkinGallery baseMap={p.baseMap} setBaseMap={p.setBaseMap} current={current} onWrapSkin={p.onWrapSkin} antiqueSwatch={antique.swatch} />
-      <div className="flex flex-col gap-1" role="group" aria-label="Historic World Charts">
-        <span className="px-1 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">More world maps found on Allmaps</span>
-        {search.state === 'done' && search.skins.length > 0 && (
-          <ul className="flex flex-col gap-1">
-            {search.skins.map((s) => {
-              const wrapped = current?.id === s.id
-              return (
-                <li key={s.id} data-skin={s.id} className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${wrapped ? 'border-accent bg-accent-soft' : 'border-hairline'}`}>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className={`truncate font-serif text-[0.9rem] leading-tight ${wrapped ? 'text-accent' : 'text-ink'}`}>{s.title}</span>
-                    <span className="truncate font-mono text-[0.56rem] uppercase tracking-[0.1em] text-faint">
-                      {s.year} · {s.archive}
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    aria-pressed={wrapped}
-                    aria-label={wrapped ? `Unwrap ${s.title}` : `Wrap the globe in ${s.title}`}
-                    onClick={() => p.onWrapSkin(wrapped ? null : s)}
-                    className={`kl-touch kl-focus shrink-0 rounded-full border px-3 font-mono text-[0.58rem] uppercase tracking-[0.12em] hover:bg-accent-soft ${
-                      wrapped ? 'border-accent text-accent' : 'border-line text-ink'
-                    }`}
-                  >
-                    {wrapped ? 'Unwrap' : 'Wrap'}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-        {note && (
-          <p className="px-1 font-serif text-[0.84rem] italic leading-snug text-muted" aria-live="polite">
-            {note}
-          </p>
-        )}
-        {search.state === 'error' && (
-          <button
-            type="button"
-            onClick={() => void searchWorldSkins()}
-            className="kl-touch kl-focus self-start rounded-full border border-accent px-3 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-accent hover:bg-accent-soft"
-          >
-            Try Allmaps again
-          </button>
-        )}
-      </div>
+      <VintageSkinGallery baseMap={p.baseMap} setBaseMap={p.setBaseMap} current={current} onWrapSkin={p.onWrapSkin} />
     </section>
   )
 }

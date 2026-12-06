@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { CHART_COLLECTIONS, type ChartEntry, type ChartRegion } from '../data/historicCharts'
+import { inViewMaps, inViewOn } from '../lib/inViewMaps'
+import { useStore } from '../lib/persisted'
+import { extentLabel, type AllmapsHit } from '../utils/allmapsDiscovery'
 import type { ChartMode } from './ChartPlaque'
 import { ChevronIcon } from './icons'
+import { Toggle } from './Toggle'
 
 export type DiscoverStatus =
   | { state: 'idle' }
@@ -24,6 +28,14 @@ export interface WorkbenchProps {
   /** One-tap regional query: asks Allmaps for charts over a collection's ports. */
   onSearchRegion: (region: ChartRegion) => void
   regionStatus: Partial<Record<ChartRegion, DiscoverStatus>>
+  /** "Historical Maps in View": asks Allmaps for every map over the centre of the view. */
+  onScanInView: () => void
+  /** Lays a map from that list over the globe as the active chart. */
+  onPickInView: (hit: AllmapsHit) => void
+  /** Fits the view to a listed map's footprint. */
+  onFitInView: (hit: AllmapsHit) => void
+  /** Allmaps id of the chart on the globe now, if it is an Allmaps chart. */
+  activeAllmapsId: string | null
 }
 
 const MODES: { id: ChartMode; label: string; hint: string }[] = [
@@ -122,6 +134,8 @@ export function ChartWorkbench(p: WorkbenchProps) {
         )}
       </div>
 
+      <InViewMaps {...p} />
+
       {/* Regional collections */}
       <div className="flex flex-col gap-1" aria-label="Regional collections" role="group">
         {CHART_COLLECTIONS.map((col) => {
@@ -202,5 +216,88 @@ export function ChartWorkbench(p: WorkbenchProps) {
         </p>
       </div>
     </div>
+  )
+}
+
+/** Rough size of a footprint, for the list: the longer side in kilometres. */
+function sizeText([w, s, e, n]: [number, number, number, number]) {
+  const midLat = ((s + n) / 2) * (Math.PI / 180)
+  const km = Math.max((e - w) * 111.32 * Math.cos(midLat), (n - s) * 110.57)
+  if (km >= 5000) return 'Spans an ocean or more'
+  return `≈ ${km >= 100 ? Math.round(km / 10) * 10 : Math.max(1, Math.round(km))} km across`
+}
+
+function inViewText(s: ReturnType<typeof inViewMaps.get>) {
+  switch (s.state) {
+    case 'loading':
+      return 'Asking Allmaps for every map over the centre of your view…'
+    case 'error':
+      return 'Allmaps could not be reached just now. Try scanning again later.'
+    case 'done':
+      if (!s.hits.length) return 'Allmaps has no georeferenced maps over this spot yet. Try a busy coast, port or city.'
+      return `${s.hits.length} ${s.hits.length === 1 ? 'map covers' : 'maps cover'} this spot · ${s.zoom >= 6 ? 'most local first' : 'broadest first'}. Tap one to lay it over the globe.`
+    default:
+      return 'Scan to list every map Allmaps users have georeferenced over the centre of the view.'
+  }
+}
+
+/** "Historical Maps in View (Allmaps)": a live list of the maps over the view's centre. */
+function InViewMaps(p: WorkbenchProps) {
+  const on = useStore(inViewOn)
+  const st = useStore(inViewMaps)
+  const hits = st.state === 'idle' ? [] : st.hits
+  return (
+    <section aria-label="Historical Maps in View (Allmaps)" data-in-view className="flex flex-col gap-1.5 rounded-xl border border-hairline p-1.5">
+      <Toggle
+        label="Historical Maps in View (Allmaps)"
+        hint="Live from Allmaps’ geospatial database"
+        checked={on}
+        onChange={(v) => {
+          inViewOn.set(v)
+          if (v && st.state === 'idle') p.onScanInView()
+        }}
+      />
+      {on && (
+        <div className="flex flex-col gap-1.5 px-1 pb-1">
+          <button
+            type="button"
+            onClick={p.onScanInView}
+            disabled={st.state === 'loading'}
+            className="kl-focus min-h-[44px] rounded-full border border-accent px-4 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-50"
+          >
+            {st.state === 'loading' ? 'Scanning…' : 'Scan Current View'}
+          </button>
+          <p className="px-1 font-serif text-[0.84rem] italic leading-snug text-muted" aria-live="polite">
+            {inViewText(st)}
+          </p>
+          {hits.length > 0 && (
+            <ul className="flex max-h-[300px] flex-col gap-1 overflow-y-auto overscroll-contain pr-0.5" aria-label="Maps over the centre of the view">
+              {hits.map((h) => {
+                const active = h.id === p.activeAllmapsId
+                return (
+                  <li key={h.id} data-in-view-map={h.id} className={`flex items-center gap-1.5 rounded-lg border ${active ? 'border-accent bg-accent-soft' : 'border-hairline'}`}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => (active ? p.clearChart() : p.onPickInView(h))}
+                      className="kl-focus flex min-h-[48px] min-w-0 flex-1 flex-col justify-center rounded-lg px-2.5 py-1 text-left hover:bg-accent-soft"
+                    >
+                      <span className={`line-clamp-2 font-serif text-[0.9rem] leading-tight ${active ? 'text-accent' : 'text-ink'}`}>{h.title}</span>
+                      <span className="truncate font-mono text-[0.56rem] uppercase tracking-[0.1em] text-faint">
+                        {[sizeText(h.bounds), h.archive].filter(Boolean).join(' · ')}
+                      </span>
+                      <span className="truncate font-mono text-[0.52rem] tracking-[0.06em] text-faint">{extentLabel(h.bounds)}</span>
+                    </button>
+                    <button type="button" onClick={() => p.onFitInView(h)} aria-label={`Fit the view to ${h.title}`} className={`${pill} mr-1.5 border-line text-ink`}>
+                      Fit Bounds
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
   )
 }

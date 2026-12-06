@@ -1,58 +1,35 @@
-import type { SkinPalette, VintageSkin } from '../data/vintageGlobeSkins'
+import { BUILTIN_STYLES, nearestStyle, type VintageSkin } from '../data/vintageGlobeSkins'
+import { discoverWorldMaps, isWorldFootprint, type AllmapsHit } from '../utils/allmapsDiscovery'
 import { fetchAllmapsMeta } from './allmaps'
-import { memoryStore } from './persisted'
-import { isWorldSpan, mapIds, skinTiles, type WorldSkin } from './worldSkins'
-import { fetchWithTimeout } from './net'
+import { memoryStore, persistedStore } from './persisted'
+import { periodYear, skinTiles, type WorldSkin } from './worldSkins'
 
 /**
- * Finds each gallery skin's map on Allmaps and remembers it.
+ * The live half of the Vintage Globe Gallery.
  *
- * For a skin's curated queries, in turn, the browser asks
- * `https://annotations.allmaps.org/maps?q=…` and reads the map ids in the reply.
- * It reads each candidate's annotation and takes the first one that spans most
- * of the world. The id, title, extent and native zoom are cached in localStorage,
- * so the next visit wraps the globe at once. A skin with no match is remembered
- * for a day, then asked for again.
+ * On first use the browser asks Allmaps for every map over 0°, 0°
+ * (`?intersects=0,0&limit=50`) and keeps the world maps: footprints at least
+ * 250° wide and 100° tall. The list is cached in localStorage for a week, so a
+ * later visit shows it at once (and offline). The 24 catalogue maps are matched
+ * against it by cartographer and keywords; one with a curated Allmaps id loads
+ * directly.
  */
 
-const CACHE_KEY = 'kl_vintage_skin_ids_v1'
-const MISS_TTL_MS = 24 * 60 * 60_000
-const CANDIDATES_PER_QUERY = 6
+const CACHE_KEY = 'kl_allmaps_world_maps_v1'
+const CACHE_TTL_MS = 7 * 24 * 60 * 60_000
 
-interface Hit {
-  mapId: string
-  title: string
-  archive: string
-  bounds: [number, number, number, number]
-  maxzoom: number
-}
-type Entry = Hit | { miss: number }
+export type LiveState =
+  | { state: 'idle' }
+  | { state: 'loading'; maps: WorldSkin[] }
+  | { state: 'done'; maps: WorldSkin[]; stale?: boolean }
+  | { state: 'error'; maps: WorldSkin[] }
 
-function readCache(): Record<string, Entry> {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY)
-    const v: unknown = raw ? JSON.parse(raw) : {}
-    return v && typeof v === 'object' ? (v as Record<string, Entry>) : {}
-  } catch {
-    return {}
-  }
-}
-
-function writeCache(id: string, e: Entry | null) {
-  try {
-    const all = readCache()
-    if (e) all[id] = e
-    else delete all[id]
-    localStorage.setItem(CACHE_KEY, JSON.stringify(all))
-  } catch {
-    // Private mode: resolve again next visit.
-  }
-}
+/** Allmaps world maps found this visit (or cached from an earlier one). */
+export const liveWorldMaps = memoryStore<LiveState>({ state: 'idle' })
 
 /**
  * The zoom at which the scan's own pixels are drawn one-to-one: past this, the
- * tiles only magnify. Allmaps is asked up to here, and MapLibre overzooms the
- * last level smoothly beyond it.
+ * tiles only magnify. Allmaps is asked up to here, and MapLibre overzooms beyond.
  */
 export function nativeMaxZoom(width: number | undefined, bounds: [number, number, number, number]): number {
   const span = bounds[2] - bounds[0]
@@ -61,135 +38,136 @@ export function nativeMaxZoom(width: number | undefined, bounds: [number, number
   return Math.max(3, Math.min(10, Math.ceil(z)))
 }
 
-/**
- * Why a skin is not on the globe:
- *  - unreachable: the Allmaps annotation server did not answer;
- *  - no-match: it answered, but no map it offered covers most of the world;
- *  - tiles: the map was found, but its tiles would not load.
- */
-export type UnavailableReason = 'unreachable' | 'no-match' | 'tiles'
-
-export type ResolveState =
-  | { state: 'idle' }
-  | { state: 'resolving' }
-  | { state: 'ready'; skin: WorldSkin }
-  | { state: 'unavailable'; reason: UnavailableReason }
-
-/** What is known of each gallery skin this visit. */
-export const skinResolution = memoryStore<Record<string, ResolveState>>({})
-
-const setState = (id: string, st: ResolveState) => skinResolution.set({ ...skinResolution.get(), [id]: st })
-
-function toWorldSkin(v: VintageSkin, h: Hit): WorldSkin {
+function liveSkin(h: AllmapsHit): WorldSkin {
+  const year = periodYear(h.title) ?? ''
   return {
-    id: h.mapId,
-    title: h.title || v.title,
-    year: String(v.year),
-    archive: h.archive,
-    tiles: skinTiles(h.mapId),
+    id: h.id,
+    title: h.title,
+    year,
+    archive: h.archive ?? 'Allmaps · IIIF image',
+    tiles: skinTiles(h.id),
     bounds: h.bounds,
-    maxzoom: h.maxzoom,
-    gallery: { id: v.id, cartographer: v.cartographer, palette: v.palette },
+    maxzoom: nativeMaxZoom(h.width, h.bounds),
+    gallery: { id: `live-${h.id}`, cartographer: h.archive ? `${h.archive} · via Allmaps` : 'via Allmaps', style: nearestStyle(parseInt(year, 10) || undefined) },
   }
 }
 
-/** The cached map for a skin, if any (no network). */
-export function cachedSkin(v: VintageSkin): WorldSkin | null {
-  const e = readCache()[v.id]
-  if (!e || !('mapId' in e) || (v.mapId && e.mapId !== v.mapId)) return null
-  return toWorldSkin(v, e)
-}
-
-const inFlight = new Map<string, Promise<WorldSkin | null>>()
-
-/** Finds the skin's map on Allmaps (cache first). Resolves to null when there is none. */
-export function resolveSkin(v: VintageSkin): Promise<WorldSkin | null> {
-  if (v.source !== 'allmaps') return Promise.resolve(null)
-  let cached: Entry | undefined = readCache()[v.id]
-  // A map id curated into the gallery outranks anything an earlier search cached.
-  if (v.mapId && cached && !('mapId' in cached && cached.mapId === v.mapId)) cached = undefined
-  if (cached && 'mapId' in cached) {
-    const skin = toWorldSkin(v, cached)
-    setState(v.id, { state: 'ready', skin })
-    return Promise.resolve(skin)
+function readCache(): { at: number; maps: WorldSkin[] } | null {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null')
+    if (v && typeof v === 'object' && Array.isArray((v as { maps?: unknown }).maps)) return v as { at: number; maps: WorldSkin[] }
+  } catch {
+    // Unreadable: ask again.
   }
-  if (cached && 'miss' in cached && Date.now() - cached.miss < MISS_TTL_MS) {
-    setState(v.id, { state: 'unavailable', reason: 'no-match' })
-    return Promise.resolve(null)
-  }
-  const running = inFlight.get(v.id)
-  if (running) return running
-  setState(v.id, { state: 'resolving' })
-  const p = search(v)
-    .then((hit) => {
-      writeCache(v.id, hit ?? { miss: Date.now() })
-      const skin = hit ? toWorldSkin(v, hit) : null
-      setState(v.id, skin ? { state: 'ready', skin } : { state: 'unavailable', reason: 'no-match' })
-      return skin
-    })
-    .catch(() => {
-      // Allmaps unreachable: say so for this visit, but do not remember a miss.
-      setState(v.id, { state: 'unavailable', reason: 'unreachable' })
-      return null
-    })
-    .finally(() => inFlight.delete(v.id))
-  inFlight.set(v.id, p)
-  return p
-}
-
-/** A map's annotation, read into a cache entry, if it covers most of the world. */
-async function hitFor(v: VintageSkin, id: string): Promise<Hit | null> {
-  const meta = await fetchAllmapsMeta(id)
-  if (!isWorldSpan(meta.bounds)) return null
-  return {
-    mapId: id,
-    title: meta.title ?? v.title,
-    archive: meta.archive ?? 'Allmaps · IIIF image',
-    bounds: meta.bounds,
-    maxzoom: nativeMaxZoom(meta.width, meta.bounds),
-  }
-}
-
-async function search(v: VintageSkin): Promise<Hit | null> {
-  // A map id curated into the gallery: no search needed.
-  if (v.mapId) {
-    const meta = await fetchAllmapsMeta(v.mapId)
-    if (!meta.bounds) throw new Error('Allmaps unreachable')
-    const hit = await hitFor(v, v.mapId)
-    if (hit) return hit
-  }
-  let reached = false
-  for (const q of v.queries) {
-    let ids: string[]
-    try {
-      const r = await fetchWithTimeout(`https://annotations.allmaps.org/maps?q=${encodeURIComponent(q)}`, { timeout: 15_000 })
-      if (!r.ok) continue
-      reached = true
-      ids = mapIds(await r.text(), CANDIDATES_PER_QUERY)
-    } catch {
-      continue
-    }
-    for (const id of ids) {
-      const hit = await hitFor(v, id)
-      if (hit) return hit
-    }
-  }
-  if (!reached) throw new Error('Allmaps unreachable')
   return null
 }
 
-/** Forget a skin's cached map (its tiles stopped loading), so it is looked up afresh next visit. */
-export function forgetSkin(galleryId: string) {
-  writeCache(galleryId, null)
-  setState(galleryId, { state: 'unavailable', reason: 'tiles' })
+function writeCache(maps: WorldSkin[]) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), maps }))
+  } catch {
+    // Private mode: ask again next visit.
+  }
 }
 
-/**
- * The era tint laid on the built-in engraved globe: null for its own 17th-century
- * colours. Set when a gallery skin is chosen, so gaps in an Allmaps chart and a
- * chart that cannot load both show the engraved globe in that era's palette.
- */
-export const antiqueTint = memoryStore<SkinPalette | null>(null)
+/** Maps whose tiles would not load this visit: kept off the list. */
+const failedMaps = new Set<string>()
+const keep = (maps: WorldSkin[]) => maps.filter((m) => !failedMaps.has(m.id))
 
-/** The gallery card last chosen this visit (null: none, the built-in globe if it is showing). */
+let running: Promise<void> | null = null
+
+/** Finds Allmaps' world maps: once per visit (cache first), or again when `force`d. */
+export function loadLiveWorldMaps(force = false): Promise<void> {
+  if (running) return running
+  const cur = liveWorldMaps.get()
+  if (!force && (cur.state === 'done' || cur.state === 'loading')) return Promise.resolve()
+  const cached = readCache()
+  if (!force && cached && Date.now() - cached.at < CACHE_TTL_MS) {
+    liveWorldMaps.set({ state: 'done', maps: keep(cached.maps) })
+    return Promise.resolve()
+  }
+  liveWorldMaps.set({ state: 'loading', maps: keep(cached?.maps ?? []) })
+  running = discoverWorldMaps()
+    .then((hits) => {
+      const maps = hits.map(liveSkin)
+      writeCache(maps)
+      liveWorldMaps.set({ state: 'done', maps: keep(maps) })
+    })
+    .catch(() => {
+      // Unreachable: an older list, if there is one, still serves.
+      liveWorldMaps.set(cached?.maps.length ? { state: 'done', maps: keep(cached.maps), stale: true } : { state: 'error', maps: [] })
+    })
+    .finally(() => {
+      running = null
+    })
+  return running
+}
+
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+
+/** The Allmaps world map that a catalogue card names, if Allmaps has it. */
+export function matchCatalogue(v: VintageSkin, maps: WorldSkin[]): WorldSkin | null {
+  const surname = fold(v.cartographer).trim().split(' ').pop() ?? ''
+  const words = (k: string) => fold(k).split(' ').filter((w) => w.length > 3 && !/^\d+$/.test(w))
+  for (const m of maps) {
+    const t = ` ${fold(m.title)} `
+    const bySurname = surname.length > 3 && t.includes(` ${surname} `)
+    const byKeyword = v.keywords.some((k) => {
+      const ws = words(k)
+      return ws.length >= 2 && ws.every((w) => t.includes(` ${w} `))
+    })
+    if (bySurname || byKeyword) return catalogueSkin(v, m)
+  }
+  return null
+}
+
+const catalogueSkin = (v: VintageSkin, m: WorldSkin): WorldSkin => ({
+  ...m,
+  year: m.year || String(v.year),
+  gallery: { id: v.id, cartographer: v.cartographer, style: v.style },
+})
+
+/** Curated Allmaps ids, read once each. */
+const curated = new Map<string, Promise<WorldSkin | null>>()
+
+/** A catalogue map with a curated Allmaps id, if its annotation loads and spans the world. */
+export function curatedSkin(v: VintageSkin): Promise<WorldSkin | null> {
+  if (!v.mapId) return Promise.resolve(null)
+  const id = v.mapId
+  let p = curated.get(id)
+  if (!p) {
+    p = fetchAllmapsMeta(id).then((meta) => {
+      if (!meta.bounds || !isWorldFootprint(meta.bounds) || failedMaps.has(id)) return null
+      return catalogueSkin(v, {
+        id,
+        title: meta.title ?? v.title,
+        year: String(v.year),
+        archive: meta.archive ?? 'Allmaps · IIIF image',
+        tiles: skinTiles(id),
+        bounds: meta.bounds,
+        maxzoom: nativeMaxZoom(meta.width, meta.bounds),
+      })
+    })
+    curated.set(id, p)
+  }
+  return p
+}
+
+/** A map whose tiles would not load: off the live list, and its card falls back to its built-in style. */
+export function dropLiveMap(id: string) {
+  failedMaps.add(id)
+  curated.delete(id)
+  const s = liveWorldMaps.get()
+  if (s.state !== 'idle') liveWorldMaps.set({ ...s, maps: keep(s.maps) } as LiveState)
+}
+
+/** The built-in style on the globe when the base map is the vintage globe: persisted. */
+export const vectorSkin = persistedStore<string>('kl_vintage_vector_skin_v1', 'antiquarian-engraved', (v): v is string => typeof v === 'string' && v in BUILTIN_STYLES)
+
+/** The gallery card last chosen this visit (null: none chosen yet). */
 export const gallerySkinId = memoryStore<string | null>(null)
