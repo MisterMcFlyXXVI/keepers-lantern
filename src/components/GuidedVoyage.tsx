@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Tour } from '../data/voyageOfTheWeek'
 import { CloseIcon, CompassIcon } from './icons'
+import { VoyageDirectory } from './VoyageDirectory'
 
 interface Props {
   tour: Tour
@@ -11,6 +12,8 @@ interface Props {
   onPickTour: (id: string) => void
   onGo: (index: number) => void
   onClose: () => void
+  /** Leaves the tour and opens a historic voyage from the directory. */
+  onLaunchVoyage: (id: string) => void
   compact?: boolean
 }
 
@@ -18,7 +21,8 @@ const step =
   'kl-touch kl-focus inline-flex items-center justify-center rounded-full border border-line px-3 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ink transition-colors hover:bg-accent-soft disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent'
 
 /** A narrated Guided Voyage: one chapter at a time, with Previous and Next, and a picker for the others. */
-export function GuidedVoyage({ tour, tours, weekTourId, index, onGo, onPickTour, onClose, compact }: Props) {
+export function GuidedVoyage({ tour, tours, weekTourId, index, onGo, onPickTour, onClose, onLaunchVoyage, compact }: Props) {
+  const [browsing, setBrowsing] = useState(false)
   const stop = tour.stops[index]
   const last = index === tour.stops.length - 1
   const [expandedAt, setExpandedAt] = useState<number | null>(null)
@@ -91,6 +95,30 @@ export function GuidedVoyage({ tour, tours, weekTourId, index, onGo, onPickTour,
         >
           Read the whole chapter
         </button>
+      )}
+
+      <button
+        type="button"
+        aria-expanded={browsing}
+        onClick={() => setBrowsing((b) => !b)}
+        className="kl-focus -mt-1 self-start font-mono text-[0.62rem] uppercase tracking-[0.12em] text-accent"
+      >
+        {browsing ? 'Hide the directory' : 'Browse all tours & voyages'}
+      </button>
+      {browsing && (
+        <VoyageDirectory
+          initial="tours"
+          activeTourId={tour.id}
+          maxHeight={compact ? 'min(240px, 32vh)' : 'min(300px, 38vh)'}
+          onLaunchTour={(id) => {
+            setBrowsing(false)
+            onPickTour(id)
+          }}
+          onLaunchVoyage={(id) => {
+            setBrowsing(false)
+            onLaunchVoyage(id)
+          }}
+        />
       )}
 
       <div className="flex items-center justify-between gap-2">

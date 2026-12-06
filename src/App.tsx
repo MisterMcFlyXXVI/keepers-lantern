@@ -1,6 +1,7 @@
 import type { Map as MLMap, PaddingOptions } from 'maplibre-gl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AtlasLayers } from './components/AtlasLayers'
+import { CompassRose } from './components/CompassRose'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
 import { SightlineLayer } from './components/SightlineLayer'
@@ -28,7 +29,8 @@ import { VOYAGES } from './data/voyages'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { discoverAllmaps, fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
 import { checkChart, type ChartHealth } from './lib/chartHealth'
-import { dismissWelcome } from './lib/welcome'
+import { useStore } from './lib/persisted'
+import { dismissWelcome, welcomed } from './lib/welcome'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
 import { vesselStore } from './lib/vessels'
@@ -127,6 +129,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [view, setView] = useState<'reading' | 'treasures'>('reading')
   const [snap, setSnap] = useState<SheetSnap>('peek')
+  const welcomeSeen = useStore(welcomed)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -373,6 +376,11 @@ export default function App() {
           if (t) goTour(0, t)
         }}
         onClose={endTour}
+        onLaunchVoyage={(id) => {
+          endTour()
+          setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: true } }))
+          select({ kind: 'waypoint', voyageId: id, index: 0 }, true)
+        }}
         compact={!isDesktop}
       />
     ) : null
@@ -527,6 +535,11 @@ export default function App() {
     setPirateEra,
     onPanelOpen: setPanelOpen,
     onStartVoyage: () => (tourStop === null ? goTour(0) : endTour()),
+    onLaunchTour: (id) => {
+      const t = tourById(id)
+      if (t) goTour(0, t)
+    },
+    activeTourId: tourStop !== null ? tour.id : null,
     voyageActive: tourStop !== null,
     charts,
     chartId,
@@ -643,6 +656,20 @@ export default function App() {
         />
       )}
 
+      {map && (isDesktop || snap !== 'full') && (
+        <CompassRose
+          map={map}
+          style={
+            isDesktop
+              ? {
+                  // Beside, not under, the tour or welcome card in the lower left.
+                  left: (tourStop !== null && !panelOpen) || (!welcomeSeen && !suggestOpen && !drawerOpen && tourStop === null) ? 436 : 20,
+                  bottom: 'max(20px, env(safe-area-inset-bottom))',
+                }
+              : { left: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + env(safe-area-inset-bottom, 0px) + 12px)' }
+          }
+        />
+      )}
       {!suggestOpen && !drawerOpen && tourStop === null && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
 
       {suggestOpen && !panelOpen && tourStop === null && charts.some((c) => c.pirateNote) && (

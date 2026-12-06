@@ -5,6 +5,7 @@ import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
 import { MARITIME_COUNTS } from '../data/maritimeLandmarks'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
+import { TOURS } from '../data/voyageOfTheWeek'
 import { VOYAGES } from '../data/voyages'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from '../lib/basemaps'
 import { PIRATE_ERAS, type AtlasLayerState, type OverlaySetting, type PirateEra, type WeatherState } from '../state'
@@ -22,6 +23,7 @@ import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
 import { ChevronIcon, CloseIcon, CompassDieIcon, CompassIcon, LayersIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
 import { Toggle } from './Toggle'
+import { VoyageDirectory } from './VoyageDirectory'
 import { TreasuresButton } from './ReaderTools'
 import { GlobalSearch, type SearchPick } from './GlobalSearch'
 
@@ -56,6 +58,10 @@ export interface AtlasControls {
   layers: AtlasLayerState
   setLayers: (fn: (l: AtlasLayerState) => AtlasLayerState) => void
   onShowVoyage: (voyageId: string) => void
+  /** Starts a Guided Tour from its first stop. */
+  onLaunchTour: (tourId: string) => void
+  /** The Guided Tour now running, if any. */
+  activeTourId?: string | null
   pirateMode: boolean
   setPirateMode: (v: boolean) => void
   pirateEra: PirateEra
@@ -739,7 +745,7 @@ function discoverText(s: DiscoverStatus) {
   }
 }
 
-/** Every chart, A to D: the content of Explore & Layers. */
+/** Every chart, A to D, and the voyage directory (E): the content of Explore & Layers. */
 function LayerSections(p: AtlasControls) {
   return (
     <div className="flex flex-col gap-1">
@@ -747,6 +753,9 @@ function LayerSections(p: AtlasControls) {
       <HistoricalSection {...p} />
       <DeepZoomSection {...p} />
       <ChartsSection {...p} />
+      <Section title="Voyages & Tours Directory" letter="E" count={`${VOYAGES.length} voyages · ${TOURS.length} tours`}>
+        <VoyageDirectory onLaunchVoyage={p.onShowVoyage} onLaunchTour={p.onLaunchTour} activeTourId={p.activeTourId} />
+      </Section>
     </div>
   )
 }
@@ -1115,6 +1124,10 @@ export function DesktopControlBar(props: AtlasControls) {
                 setOpen('none')
                 props.onOpenRadar()
               }}
+              onLaunchTour={(id) => {
+                setOpen('none')
+                props.onLaunchTour(id)
+              }}
             />
           </div>
         )}
@@ -1240,6 +1253,10 @@ export function MobileControlBar(props: AtlasControls) {
               onShowVoyage={(id) => {
                 close()
                 props.onShowVoyage(id)
+              }}
+              onLaunchTour={(id) => {
+                close()
+                props.onLaunchTour(id)
               }}
               onOpenStream={(id) => {
                 close()

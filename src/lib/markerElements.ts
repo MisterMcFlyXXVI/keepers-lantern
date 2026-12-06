@@ -154,9 +154,36 @@ const ISLAND_SVG = `
 
 const MARITIME_PIN = { island: ['Island', ISLAND_SVG], battle: ['Naval battle', BATTLE_SVG], strait: ['Strait or canal', STRAIT_SVG], observatory: ['Observatory', OBSERVATORY_SVG] } as const
 
+/** The pin artwork, for the brass emblem at the head of a reading. */
+export function emblemSvg(kind: 'lighthouse' | 'wreck' | 'pirate' | keyof typeof MARITIME_PIN): string {
+  if (kind === 'lighthouse') return LANTERN_PIN
+  if (kind === 'wreck') return WRECK_SVG
+  if (kind === 'pirate') return PIRATE_SVG
+  return MARITIME_PIN[kind][1]
+}
+
 export function maritimePin(name: string, category: keyof typeof MARITIME_PIN, onActivate: () => void) {
   const [what, svg] = MARITIME_PIN[category]
   const el = baseButton(`kl-pin-maritime kl-pin-${category}`, `${what}: ${name}`, onActivate)
   el.innerHTML = svg
   return el
+}
+
+/**
+ * A text label beside a pin: the name, and a short subtitle shown at local zoom.
+ * Hidden by default; AtlasLayers shows it where it has room (kl-label-on).
+ */
+export function attachLabel(el: HTMLElement, name: string, sub?: string) {
+  const label = document.createElement('span')
+  label.className = 'kl-pin-label'
+  label.setAttribute('aria-hidden', 'true')
+  label.textContent = name
+  if (sub) {
+    const s = document.createElement('span')
+    s.className = 'kl-pin-sub'
+    s.textContent = sub
+    label.appendChild(s)
+  }
+  el.appendChild(label)
+  return label
 }

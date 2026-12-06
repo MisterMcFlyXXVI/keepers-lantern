@@ -364,8 +364,182 @@ body {
 .kl-pin.is-selected {
   z-index: 2;
 }
-.kl-pin.is-selected > * {
+.kl-pin.is-selected > :not(.kl-pin-label) {
   transform: scale(1.25);
+}
+
+/* Focused Beacon: a selected place whose layer is switched off still shows,
+   ringed in pulsing brass, until the selection moves on. */
+.kl-pin.kl-beacon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 9999px;
+  border: 2px solid var(--kl-pin-brass);
+  box-shadow:
+    0 0 14px 3px color-mix(in srgb, var(--kl-pin-brass) 55%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--kl-pin-brass) 35%, transparent);
+  pointer-events: none;
+  animation: kl-beacon 2.2s ease-in-out infinite;
+}
+.kl-pin-light.kl-beacon::after {
+  top: 37%;
+}
+@keyframes kl-beacon {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kl-pin.kl-beacon::after {
+    animation: none;
+  }
+}
+
+/* ---- Zoom bands (set on the map container by AtlasLayers) ----------------
+   world  (< 3.5):   small glowing dots, no labels
+   region (3.5–6.5): compact markers, collision-checked labels
+   local  (> 6.5):   full markers, light beams, labels with a subtitle        */
+.kl-pin-light {
+  --kl-dot: #ffd98a;
+}
+.kl-pin-wreck {
+  --kl-dot: var(--kl-wreck-ink);
+}
+.kl-pin-pirate,
+.kl-pin-wreck.is-pirate-wreck {
+  --kl-dot: var(--kl-pirate-brass);
+}
+.kl-pin-waypoint {
+  --kl-dot: var(--kl-voyage, var(--kl-accent));
+}
+.kl-zoom-world .kl-pin:not(.is-selected) {
+  width: 22px !important;
+  height: 22px !important;
+}
+.kl-zoom-world .kl-pin:not(.is-selected) > * {
+  display: none !important;
+}
+.kl-zoom-world .kl-pin:not(.is-selected)::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--kl-dot, var(--kl-pin-brass));
+  box-shadow:
+    0 0 7px 1px color-mix(in srgb, var(--kl-dot, var(--kl-pin-brass)) 65%, transparent),
+    0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+/* Lighthouse pins hang from their foot: keep the dot on the true position. */
+.kl-zoom-world .kl-pin-light:not(.is-selected)::before {
+  align-self: end;
+  margin-bottom: -4.5px;
+}
+
+.kl-zoom-region .kl-pin-light:not(.is-selected) {
+  width: 22px;
+  height: 22px;
+}
+.kl-zoom-region .kl-pin-light:not(.is-selected) .kl-pin-svg {
+  width: 17px;
+  height: 22px;
+}
+.kl-zoom-region .kl-beam {
+  display: none;
+}
+.kl-zoom-region .kl-pin-wreck:not(.is-selected),
+.kl-zoom-region .kl-pin-maritime:not(.is-selected),
+.kl-zoom-region .kl-pin-stream:not(.is-selected),
+.kl-zoom-region .kl-pin-waypoint:not(.is-selected) {
+  width: 24px !important;
+  height: 24px !important;
+}
+.kl-zoom-region .kl-pin-pirate:not(.is-selected),
+.kl-zoom-region .kl-pin-wreck.is-pirate-wreck:not(.is-selected) {
+  width: 26px !important;
+  height: 26px !important;
+}
+.kl-zoom-region .kl-pin:not(.is-selected) .kl-wreck-svg,
+.kl-zoom-region .kl-pin:not(.is-selected) .kl-stream-svg {
+  width: 20px;
+  height: 20px;
+}
+.kl-zoom-region .kl-pin:not(.is-selected) .kl-maritime-svg {
+  width: 21px;
+  height: 21px;
+}
+.kl-zoom-region .kl-pin:not(.is-selected) .kl-pirate-svg {
+  width: 22px;
+  height: 22px;
+}
+.kl-zoom-region .kl-pin:not(.is-selected) .kl-waypoint-disc {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  font-size: 8.5px;
+}
+.kl-zoom-region .kl-stream-pulse {
+  display: none;
+}
+
+/* Labels: shown only where AtlasLayers found room for them (kl-label-on). */
+.kl-pin-label {
+  display: none;
+  position: absolute;
+  left: calc(100% + 1px);
+  top: 50%;
+  margin-top: -0.62em;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  pointer-events: none;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--kl-text);
+  text-shadow:
+    0 0 2px var(--kl-panel-solid),
+    0 0 4px var(--kl-panel-solid),
+    0 0 7px var(--kl-panel-solid);
+}
+.kl-pin-light .kl-pin-label {
+  top: 42%;
+}
+.kl-pin.kl-label-left .kl-pin-label {
+  left: auto;
+  right: calc(100% + 1px);
+  text-align: right;
+}
+.kl-pin-sub {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--kl-muted);
+}
+.kl-zoom-region .kl-pin.kl-label-on .kl-pin-label,
+.kl-zoom-local .kl-pin.kl-label-on .kl-pin-label {
+  display: block;
+}
+.kl-zoom-local .kl-pin.kl-label-on .kl-pin-sub {
+  display: block;
+}
+.kl-zoom-local .kl-pin.kl-label-on .kl-pin-label {
+  margin-top: -1.2em;
 }
 
 /* Lighthouse lantern with its flashing beam */
@@ -649,4 +823,67 @@ body {
   background: rgba(244, 235, 208, 0.88);
   border-color: rgba(122, 90, 38, 0.55);
   text-shadow: none;
+}
+
+/* Compass rose (components/CompassRose.tsx) */
+.kl-compass {
+  opacity: 0.8;
+  transition:
+    bottom 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    box-shadow 200ms ease;
+}
+.kl-compass:hover,
+.kl-compass.is-off {
+  opacity: 1;
+}
+.kl-compass.is-off {
+  box-shadow: 0 0 0 1px var(--kl-pin-brass), 0 0 14px color-mix(in srgb, var(--kl-pin-brass) 45%, transparent);
+}
+/* While the sheet is dragged, follow it at once rather than easing behind it. */
+html[style*='--kl-sheet-drag: 1'] .kl-compass {
+  transition: none;
+}
+.kl-compass:active {
+  transform: scale(0.94);
+}
+
+/* Brass emblem and place badges at the head of a reading */
+.kl-emblem {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  margin-top: 2px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--kl-brass);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--kl-brass) 22%, transparent), transparent 70%), var(--kl-panel-solid);
+  box-shadow:
+    inset 0 0 0 3px var(--kl-panel-solid),
+    inset 0 0 0 4px color-mix(in srgb, var(--kl-brass) 45%, transparent),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.kl-emblem svg {
+  width: 34px !important;
+  height: 34px !important;
+  filter: none !important;
+}
+.kl-emblem-lighthouse svg {
+  width: 26px !important;
+  height: 34px !important;
+}
+.kl-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--kl-brass) 55%, transparent);
+  background: color-mix(in srgb, var(--kl-brass) 8%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--kl-text);
 }

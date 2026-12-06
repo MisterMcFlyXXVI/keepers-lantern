@@ -2,13 +2,13 @@ import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
-import { MARITIME_LANDMARKS, type MaritimeCategory } from '../data/maritimeLandmarks'
+import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory } from '../data/maritimeLandmarks'
 import { PIRATE_SITES, pirateChapter } from '../data/pirates'
 import type { PirateChapter } from '../data/types'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint, routeLine, smoothLine } from '../lib/curves'
-import { lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
+import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 
 interface Props {
@@ -31,6 +31,22 @@ interface PinEntry {
   /** Years covered, for the Pirate Era filter. */
   years?: [number, number]
   chapter?: PirateChapter
+  /** Label text, for the collision estimate. */
+  name: string
+  sub?: string
+}
+
+type ZoomBand = 'world' | 'region' | 'local'
+const zoomBand = (z: number): ZoomBand => (z < 3.5 ? 'world' : z <= 6.5 ? 'region' : 'local')
+
+/** Rough on-screen half-sizes of each pin in the region and local bands, for label placement. */
+const PIN_HALF: Record<PinEntry['group'], [number, number]> = {
+  lighthouse: [11, 22],
+  wreck: [12, 12],
+  pirate: [13, 13],
+  waypoint: [12, 12],
+  stream: [12, 12],
+  maritime: [12, 12],
 }
 
 const VOYAGE_SOURCE = 'atlas-voyages'
@@ -39,6 +55,7 @@ const PIRATE_ROUTE_SOURCE = 'atlas-pirate-routes'
 /** Owns every curated pin and line on the globe; renders no React DOM itself. */
 export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onSelect }: Props) {
   const pins = useRef(new Map<string, PinEntry>())
+  const relabel = useRef<() => void>(() => {})
   const onSelectRef = useRef(onSelect)
   useEffect(() => {
     onSelectRef.current = onSelect
@@ -48,36 +65,37 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
   useEffect(() => {
     const select = (s: Selection) => onSelectRef.current(s)
     const add = (key: string, entry: Omit<PinEntry, 'marker' | 'lngLat'>, lngLat: [number, number], anchor: 'center' | 'bottom' = 'center') => {
+      attachLabel(entry.el, entry.name, entry.sub)
       const marker = new Marker({ element: entry.el, anchor, opacityWhenCovered: 0 }).setLngLat(lngLat).addTo(map)
       pins.current.set(key, { ...entry, marker, lngLat })
     }
 
     for (const l of LIGHTHOUSES) {
-      add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id })), group: 'lighthouse' }, [l.lon, l.lat], 'bottom')
+      add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id })), group: 'lighthouse', name: l.name, sub: l.character ?? `First lit ${l.built}` }, [l.lon, l.lat], 'bottom')
     }
     for (const w of SHIPWRECKS) {
       const y = Number(String(w.date).match(/\d{4}/)?.[0])
       add(
         `wreck:${w.id}`,
-        { el: wreckPin(w.name, !!w.isPirate, () => select({ kind: 'wreck', id: w.id })), group: 'wreck', isPirate: w.isPirate, years: y ? [y, y] : undefined },
+        { el: wreckPin(w.name, !!w.isPirate, () => select({ kind: 'wreck', id: w.id })), group: 'wreck', isPirate: w.isPirate, years: y ? [y, y] : undefined, name: w.name, sub: `Lost ${w.date}` },
         [w.lon, w.lat],
       )
     }
     for (const p of PIRATE_SITES) {
-      add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years, chapter: pirateChapter(p) }, [p.lon, p.lat])
+      add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years, chapter: pirateChapter(p), name: p.name, sub: p.era }, [p.lon, p.lat])
     }
     for (const m of MARITIME_LANDMARKS) {
-      add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category }, [m.lon, m.lat])
+      add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category, name: m.name, sub: `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` }, [m.lon, m.lat])
     }
     for (const c of LIVESTREAMS) {
-      add(`stream:${c.id}`, { el: streamPin(c.name, () => select({ kind: 'stream', id: c.id })), group: 'stream' }, [c.lon, c.lat])
+      add(`stream:${c.id}`, { el: streamPin(c.name, () => select({ kind: 'stream', id: c.id })), group: 'stream', name: c.name, sub: 'Livestream' }, [c.lon, c.lat])
     }
     for (const v of VOYAGES) {
       v.route.filter(isWaypoint).forEach((wp, i) => {
         const el = waypointPin(i + 1, `${v.ship}, stop ${i + 1}: ${wp.name}, ${wp.date}`, v.color, () =>
           select({ kind: 'waypoint', voyageId: v.id, index: i }),
         )
-        add(`waypoint:${v.id}:${i}`, { el, group: 'waypoint', voyageId: v.id }, [wp.lon, wp.lat])
+        add(`waypoint:${v.id}:${i}`, { el, group: 'waypoint', voyageId: v.id, name: wp.name, sub: `${v.ship} · ${wp.date}` }, [wp.lon, wp.lat])
       })
     }
 
@@ -139,9 +157,18 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
 
     // Hide pins on the far side of the globe. A point that projects to the screen
     // and unprojects back to somewhere else is behind the visible hemisphere.
+    // The same pass sets the zoom band and, once the camera rests, places labels.
+    const container = map.getContainer()
+    let band: ZoomBand | null = null
     let frame = 0
     const occlude = () => {
       frame = 0
+      const next = zoomBand(map.getZoom())
+      if (next !== band) {
+        if (band) container.classList.remove(`kl-zoom-${band}`)
+        container.classList.add(`kl-zoom-${next}`)
+        band = next
+      }
       for (const p of pins.current.values()) {
         const [lon, lat] = p.lngLat
         const back = map.unproject(map.project(p.lngLat))
@@ -156,15 +183,90 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(occlude)
     }
+
+    /**
+     * Greedy label placement: selected pin first, then in data order. A label is
+     * shown only if its box clears every visible pin and every label already placed.
+     */
+    let labelFrame = 0
+    const placeLabels = () => {
+      labelFrame = 0
+      occlude()
+      const local = band === 'local'
+      const { clientWidth: W, clientHeight: H } = container
+      const shown: { key: string; p: PinEntry; x: number; y: number }[] = []
+      for (const [key, p] of pins.current) {
+        p.el.classList.remove('kl-label-on', 'kl-label-left')
+        if (band === 'world' || p.el.classList.contains('kl-hidden') || p.el.classList.contains('kl-occluded')) continue
+        const pt = map.project(p.lngLat)
+        if (pt.x < -40 || pt.y < -40 || pt.x > W + 40 || pt.y > H + 40) continue
+        // Lighthouse pins hang above their point; centre the box on the lantern.
+        const y = p.group === 'lighthouse' ? pt.y - PIN_HALF.lighthouse[1] * (local ? 1 : 0.5) : pt.y
+        shown.push({ key, p, x: pt.x, y })
+      }
+      if (band === 'world') return
+      const CELL = 80
+      const grid = new Map<string, number[][]>()
+      const cells = (b: number[]) => {
+        const out: string[] = []
+        for (let cx = Math.floor(b[0] / CELL); cx <= Math.floor(b[2] / CELL); cx++)
+          for (let cy = Math.floor(b[1] / CELL); cy <= Math.floor(b[3] / CELL); cy++) out.push(`${cx},${cy}`)
+        return out
+      }
+      const insert = (b: number[]) => {
+        for (const c of cells(b)) {
+          const list = grid.get(c)
+          if (list) list.push(b)
+          else grid.set(c, [b])
+        }
+      }
+      const hits = (b: number[]) =>
+        cells(b).some((c) => grid.get(c)?.some((o) => o !== b && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]))
+      const scale = local ? 1 : 0.62
+      for (const s of shown) {
+        const [hw, hh] = PIN_HALF[s.p.group]
+        insert([s.x - hw * scale, s.y - hh * scale, s.x + hw * scale, s.y + hh * scale])
+      }
+      const selected = shown.filter((s) => s.p.el.classList.contains('is-selected'))
+      const rest = shown.filter((s) => !s.p.el.classList.contains('is-selected'))
+      for (const s of [...selected, ...rest]) {
+        const [hw] = PIN_HALF[s.p.group]
+        const text = Math.max(s.p.name.length * 6.4, local && s.p.sub ? s.p.sub.length * 5.9 : 0)
+        const w = Math.min(190, text) + 4
+        const h = local && s.p.sub ? 28 : 15
+        const right = [s.x + hw * scale + 1, s.y - h / 2, s.x + hw * scale + 1 + w, s.y + h / 2]
+        const left = [s.x - hw * scale - 1 - w, s.y - h / 2, s.x - hw * scale - 1, s.y + h / 2]
+        // The selected place is always labelled; others only where there is room, right side first.
+        const fitsRight = right[2] < W - 4 && !hits(right)
+        const fitsLeft = !fitsRight && left[0] > 4 && !hits(left)
+        if (fitsRight || fitsLeft || selected.includes(s)) {
+          insert(fitsLeft ? left : right)
+          s.p.el.classList.add('kl-label-on')
+          s.p.el.classList.toggle('kl-label-left', fitsLeft)
+        }
+      }
+    }
+    const scheduleLabels = () => {
+      if (!labelFrame) labelFrame = requestAnimationFrame(placeLabels)
+    }
+    relabel.current = scheduleLabels
     map.on('move', schedule)
     map.on('resize', schedule)
+    map.on('moveend', scheduleLabels)
+    map.on('resize', scheduleLabels)
     schedule()
+    scheduleLabels()
 
     const current = pins.current
     return () => {
       map.off('move', schedule)
       map.off('resize', schedule)
+      map.off('moveend', scheduleLabels)
+      map.off('resize', scheduleLabels)
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(labelFrame)
+      relabel.current = () => {}
+      if (band) container.classList.remove(`kl-zoom-${band}`)
       for (const p of current.values()) p.marker.remove()
       current.clear()
       for (const id of ['voyage-glow', 'voyage-line', 'pirate-route-glow', 'pirate-route-line']) {
@@ -216,9 +318,15 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           dim = pirateMode
           break
       }
+      // A place reached by search, Surprise Me, the chest or a crossover while its
+      // layer is off still shows, as a Focused Beacon, for as long as it is selected.
+      const isSelected = key === selected
+      const beacon = isSelected && !visible
+      if (beacon) visible = true
       p.el.classList.toggle('kl-hidden', !visible)
-      p.el.classList.toggle('kl-dim', visible && dim)
-      p.el.classList.toggle('is-selected', key === selected)
+      p.el.classList.toggle('kl-dim', visible && dim && !beacon)
+      p.el.classList.toggle('is-selected', isSelected)
+      p.el.classList.toggle('kl-beacon', beacon)
       p.el.setAttribute('tabindex', visible ? '0' : '-1')
     }
 
@@ -228,6 +336,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
     map.setPaintProperty('voyage-line', 'line-opacity', pirateMode ? 0.3 : 0.95)
     map.setPaintProperty('voyage-glow', 'line-opacity', pirateMode ? 0.08 : 0.35)
+    relabel.current()
     const routes = PIRATE_SITES.filter((r) => r.path && pirateSiteInEra(pirateChapter(r), r.years, pirateEra)).map((r) => r.id)
     for (const id of ['pirate-route-glow', 'pirate-route-line']) {
       map.setLayoutProperty(id, 'visibility', pirateMode ? 'visible' : 'none')
