@@ -35,6 +35,7 @@ import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } fro
 import { currentsOn } from '../lib/currents'
 import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsStatus, sstOverlay, sstStatus, sstUnit, type FeedStatus } from '../lib/scienceOverlays'
 import { ERA_MAX, ERA_MIN, ERA_TICKS, eraOn, eraYear } from '../lib/historicEra'
+import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel } from '../lib/historicBorders'
 import { dividers, toggleDividers } from '../lib/dividers'
 import { worldSkin, type WorldSkin } from '../lib/worldSkins'
 import { VoyageDirectory } from './VoyageDirectory'
@@ -661,6 +662,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
       break
     case 'clean':
       p.setPirateMode(false)
+      bordersOn.set(false)
       clearScience(p)
       p.setShipsOn(false)
       p.clearChart()
@@ -873,6 +875,7 @@ function CurrentSpeedKey() {
 function HistoricEraSlider() {
   const on = useStore(eraOn)
   const year = useStore(eraYear)
+  const borders = useStore(bordersOn)
   const pct = ((year - ERA_MIN) / (ERA_MAX - ERA_MIN)) * 100
   const pill = (active: boolean) =>
     `kl-focus min-h-[36px] rounded-full border px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.1em] ${active ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink'}`
@@ -909,6 +912,16 @@ function HistoricEraSlider() {
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              className={pill(borders)}
+              aria-pressed={borders}
+              onClick={() => bordersOn.set(!borders)}
+              title="Draw the world's borders and empires of this year"
+              data-borders-chip
+            >
+              ⚑ Borders {borders ? 'on' : 'off'}
+            </button>
             {ERA_TICKS.map((t) => (
               <button key={t.label} type="button" className={pill(year === t.year)} onClick={() => jump(t.year)}>
                 {t.label}
@@ -922,6 +935,20 @@ function HistoricEraSlider() {
       )}
     </div>
   )
+}
+
+function HistoricBordersToggle() {
+  const on = useStore(bordersOn)
+  const era = useStore(eraOn)
+  const year = useStore(eraYear)
+  const status = useStore(bordersStatus)
+  const snap = currentSnapshot(era, year)
+  const hint = !on
+    ? 'Empires, colonies and kingdoms of the slider’s year · tap a territory for its name'
+    : status === 'offline'
+      ? 'Could not load these borders (offline?) · try again when back online'
+      : `Drawing ${snapshotLabel(snap)}${era ? '' : ' · turn on the Era Slider to go back in time'}`
+  return <Toggle icon={<span aria-hidden="true">⚑</span>} label="Historic Borders & Empires" hint={hint} checked={on} onChange={bordersOn.set} />
 }
 
 /** C. Historical & Nautical Layers */
@@ -950,6 +977,7 @@ function HistoricalSection(p: AtlasControls) {
         <AtlasKey />
       </div>
       <HistoricEraSlider />
+      <HistoricBordersToggle />
       <div className="flex flex-col">
         <Toggle icon={<MarkerGlyph kind="lighthouse" />} label={`Featured Lighthouses (${LIGHTHOUSES.length})`} hint="Brass lights flashing at their true cadence" checked={p.layers.lighthouses} onChange={(v) => set({ lighthouses: v })} />
         <Toggle icon={<MarkerGlyph kind="wreck" />} label={`Featured Shipwrecks (${SHIPWRECKS.length})`} hint="Iconic wrecks, with vessel tables" checked={p.layers.shipwrecks} onChange={(v) => set({ shipwrecks: v })} />

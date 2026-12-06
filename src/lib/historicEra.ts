@@ -7,7 +7,8 @@ import { persistedStore } from './persisted'
  */
 
 export const ERA_MIN = 1500
-export const ERA_MAX = 1950
+/** The present year: the slider runs from 1500 to today. */
+export const ERA_MAX = new Date().getFullYear()
 
 export const eraOn = persistedStore<boolean>('kl.era.on', false, (v): v is boolean => typeof v === 'boolean')
 export const eraYear = persistedStore<number>(

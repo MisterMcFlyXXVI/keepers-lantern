@@ -8,25 +8,25 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.06.3',
+  version: '2026.12.06.4',
   date: 'December 2026',
-  title: 'The 1609 Tempest Update',
+  title: 'The Borders & Empires Update',
   highlights: [
     {
-      lead: 'New Guided Tour: 1609 Tempest',
-      text: 'Follow the Sea Venture from Plymouth Sound through the July 1609 hurricane to the reef off St. George’s, Bermuda, the building of Deliverance & Patience, and on to Cape Henry and Jamestown Island.',
+      lead: 'Historic Borders & Empires',
+      text: 'A new overlay in Explore & Layers draws the world’s kingdoms, colonies and empires in a muted atlas wash with brass-and-sepia borders, from 1500 to today, from the open historical-basemaps project.',
     },
     {
-      lead: 'Sky & Chart at the Wreck',
-      text: 'At the Bermuda stop the star dome opens on the Historical Sky of that night, and the atlas looks for a georeferenced Bermuda chart on Allmaps to lay over the reef.',
+      lead: 'In Step with the Era Slider',
+      text: 'Borders follow the Historic Era Slider to the nearest of 17 snapshots (1500, 1715, 1815, 1914… and modern Natural Earth), with a Borders chip right on the slider and a badge naming the year drawn.',
     },
     {
-      lead: 'One-Tap Atlas Scene Presets',
-      text: 'A new strip in Explore & Layers: Full Atlas, Age of Sail (era set to 1750, with voyages, pirates and wrecks), Live Weather & Ocean, and Clean Globe.',
+      lead: 'Whose Land Was This?',
+      text: 'Hover or tap anywhere for the territory and the power it belonged to, and every reading opens with the polity it stood in that year.',
     },
     {
-      lead: 'A Faster Start on Phones',
-      text: 'The Reading Room now loads on first use and the encyclopedia is cached on its own, so the globe appears sooner, and the compass and install banner no longer sit under the welcome or chart cards.',
+      lead: 'The Slider Now Reaches the Present',
+      text: 'The Historic Era Slider runs from 1500 to today, so you can step through decolonisation and the end of the Cold War too.',
     },
   ],
 }
