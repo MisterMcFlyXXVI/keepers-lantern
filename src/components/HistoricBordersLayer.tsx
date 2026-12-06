@@ -1,7 +1,7 @@
 import type { Map as MLMap, MapMouseEvent, MapStyleImageMissingEvent } from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 import { RADAR_ANCHOR } from '../lib/basemaps'
-import { bordersOn, bordersStatus, currentSnapshot, loadBorders, polityAt, SNAPSHOTS, snapshotLabel, type BordersData, type PolityProps } from '../lib/historicBorders'
+import { bordersOn, bordersStatus, currentSnapshot, loadBorders, polityAt, scrubberHidden, scrubberPulse, SNAPSHOTS, snapshotLabel, type BordersData, type PolityProps } from '../lib/historicBorders'
 import { eraOn, eraYear } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
 
@@ -208,19 +208,27 @@ export function HistoricBordersLayer({ map }: { map: MLMap }) {
   const W = 240
   return (
     <>
-      <div
-        role="status"
-        aria-live="polite"
+      <button
+        type="button"
         data-borders-badge
-        className="kl-glass pointer-events-none fixed left-1/2 z-[25] max-w-[92vw] -translate-x-1/2 truncate rounded-full px-3 py-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink"
+        onClick={() => {
+          // Bring the year scrubber up (if minimised) and put its slider in hand.
+          scrubberHidden.set(false)
+          scrubberPulse.set(scrubberPulse.get() + 1)
+        }}
+        aria-label={`Borders: ${snapshotLabel(snap)}. Change the year`}
+        className="kl-glass kl-focus fixed left-1/2 z-[25] flex max-w-[92vw] -translate-x-1/2 flex-col items-center rounded-full px-3.5 py-1 text-ink"
         style={{ top: 'calc(env(safe-area-inset-top, 0px) + 62px)', borderColor: `${BRASS}99` }}
       >
-        {status === 'offline'
-          ? `Borders c. ${snap.id === 'modern' ? 'today' : snap.id} unavailable · offline?`
-          : status === 'loading'
-            ? `Borders: loading ${snapshotLabel(snap)}…`
-            : `Borders: ${snapshotLabel(snap)}`}
-      </div>
+        <span className="max-w-full truncate font-mono text-[0.6rem] uppercase tracking-[0.1em]" aria-live="polite">
+          {status === 'offline'
+            ? `Borders c. ${snap.id === 'modern' ? 'today' : snap.id} unavailable · offline?`
+            : status === 'loading'
+              ? `Borders: loading ${snapshotLabel(snap)}…`
+              : `Borders: ${snapshotLabel(snap)}`}
+        </span>
+        <span className="font-serif text-[0.68rem] italic leading-tight text-faint">Tap or drag slider to change year</span>
+      </button>
       {hud && hud.snap === snapId && (
         <div
           role="status"
