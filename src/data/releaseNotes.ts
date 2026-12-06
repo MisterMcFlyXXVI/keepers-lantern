@@ -8,25 +8,29 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.06',
+  version: '2026.12.06.2',
   date: 'December 2026',
-  title: 'The Maritime Almanac & Device Sync Update',
+  title: 'The Live Sea & Survival Voyages Update',
   highlights: [
     {
-      lead: 'Passwordless Device Sync',
-      text: 'Share a short nautical sync code in Saved Treasures to keep your bookmarks, field notes, and explored stamps synced across phone, tablet, and PC.',
+      lead: 'One Home for Live Science Overlays',
+      text: 'Clouds, radar, ocean currents, new Sea Surface Temperature (°C/°F), seamarks, sunlight & city lights, time zones and sky projections now sit together in Explore & Layers, with an active count and a one-tap Clear.',
     },
     {
-      lead: 'Richer Maritime Encyclopedia',
-      text: 'Full Admiralty flash rhythms on every active lighthouse, recovered cargo & artifact spotlights on shipwrecks, and authentic Pirate Ship Articles & ciphers.',
+      lead: 'Live Ocean Currents & Sea State',
+      text: 'Animated streamlines from this hour’s marine model, coloured by speed, and a new Water Temp, Current & Swell card in every Sky & Sea reading.',
     },
     {
-      lead: 'Streamlined Explore & Layers Menu',
-      text: 'Calm initial globe view with a clean 3-zone drawer and verified antique world maps right at the top of Vintage Globe Skins.',
+      lead: 'Travel Through Time',
+      text: 'A Historic Era Slider (1500–1950) filters wrecks, voyages, lights, pirates and battles by year, and the star dome now scrubs 12 hours either side of tonight or the event.',
     },
     {
-      lead: 'Mobile Bottom-Sheet & Dedication Polish',
-      text: 'Cleaner bottom framing on phones and faster loading across mobile and desktop.',
+      lead: 'Six New Voyages of Survival & Discovery',
+      text: 'The Sea Venture and Jamestown, Shackleton’s James Caird, Bligh’s Bounty launch, the Jeannette, Hōkūleʻa’s 1976 wayfinding voyage and the Trieste’s dive to the Challenger Deep.',
+    },
+    {
+      lead: 'More Wrecks, Pirates, Lights & Battles',
+      text: 'The Sea Venture, Méduse, Essex, Wager, Flor de la Mar and Baychimo; richer pirate chapters with Roberts’ full Articles; Stannard Rock; Samar, the Glorious First of June and Clipperton.',
     },
   ],
 }
