@@ -1,4 +1,4 @@
-import type { GeoJSONSource, Map as MLMap, MapMouseEvent } from 'maplibre-gl'
+import type { ExpressionSpecification, GeoJSONSource, Map as MLMap, MapMouseEvent, PointLike } from 'maplibre-gl'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { aisSettings, OPENWATERS_MIN_ZOOM, streamPlan } from '../lib/aisSettings'
 import { useStore } from '../lib/persisted'
@@ -9,9 +9,12 @@ import type { Selection } from '../state'
  * Live Vessel Radar.
  *
  * Off by default. Every ship it draws is a genuine AIS transmission; there is no
- * simulated traffic. When on, the globe carries the real Baltic and northern
- * European traffic from Digitraffic at any zoom. Zoomed in, it also opens an
- * AIS stream for the area in view:
+ * simulated traffic. When on, the globe carries:
+ *  - OpenWaters' global AIS vector tiles at every zoom, as brass-gold dots, so
+ *    the world's shipping lanes show even with the whole Earth in view (no key);
+ *  - the real Baltic and northern European traffic from Digitraffic at any zoom.
+ * Zoomed in (from zoom 4) it also polls OpenWaters' vessel snapshot for the view,
+ * and opens an AIS stream for the area in view:
  *  - OpenWaters (the primary worldwide feed), from zoom 3.5: the view itself,
  *    clamped to 18° × 18° with a saved or built-in token, or 4° × 4° anonymously;
  *  - AISStream.io, with a key the reader has saved in this browser: the view
@@ -23,9 +26,33 @@ import type { Selection } from '../state'
  *
  * A followed vessel keeps the camera on it as it moves, with its wake drawn
  * behind it; the reader's first drag ends the follow.
+ *
+ * A ship already drawn as a detailed hull (from the stream, the snapshot or
+ * Digitraffic) is hidden from the tile dots by MMSI, so no ship shows twice.
  */
 
 const OPENWATERS_URL = 'wss://ais.openwaters.io/v1/stream'
+/** Regional REST snapshot (`?bbox=w,s,e,n`) and single-ship lookup (`?mmsi=`). */
+const OPENWATERS_VESSELS_URL = 'https://ais.openwaters.io/v1/vessels'
+const SNAPSHOT_MIN_ZOOM = 4
+const SNAPSHOT_MS = 60_000
+
+/** OpenWaters' worldwide vessel positions as vector tiles: the zoomed-out radar. */
+const TILE_SRC = 'openwaters-global-tiles'
+const TILE_URL = 'https://ais.openwaters.io/v1/vessels/tiles/{z}/{x}/{y}'
+const TILE_ATTRIBUTION = 'Open Waters AIS (openwaters.io/ais)'
+/**
+ * The vector layer inside each tile. Its name is not something this code could
+ * check against the live service, so the likeliest names are each drawn (a name
+ * the tiles don't carry simply draws nothing).
+ */
+const TILE_SOURCE_LAYERS = ['vessels', 'ships', 'ais']
+const tileLayerId = (sourceLayer: string) => `${TILE_SRC}-${sourceLayer}`
+const TILE_LAYERS = TILE_SOURCE_LAYERS.map(tileLayerId)
+/** The MMSI of a tile feature, as text, whichever property carries it. */
+const TILE_MMSI: ExpressionSpecification = ['to-string', ['coalesce', ['get', 'mmsi'], ['get', 'MMSI'], ['get', 'userid'], ['get', 'id'], '']]
+/** How often the tile dots' de-duplication filter may be rebuilt. */
+const DEDUP_MS = 1_000
 const AISSTREAM_URL = 'wss://stream.aisstream.io/v0/stream'
 
 const SHIP_HALO = 'live-ships-halo'
@@ -157,6 +184,24 @@ function countInView(map: MLMap): number {
   return count
 }
 
+/** The global-tile ship under the pointer, read from its vector-tile properties. */
+function tileShipAt(map: MLMap, point: { x: number; y: number }): Vessel | undefined {
+  const layers = TILE_LAYERS.filter((id) => map.getLayer(id))
+  if (!layers.length) return undefined
+  const r = 8
+  const box: [PointLike, PointLike] = [
+    [point.x - r, point.y - r],
+    [point.x + r, point.y + r],
+  ]
+  for (const f of map.queryRenderedFeatures(box, { layers })) {
+    if (f.geometry.type !== 'Point') continue
+    const [lon, lat] = f.geometry.coordinates as [number, number]
+    const v = parseAisMessage({ ...f.properties, lon, lat }, 'openwaters')[0]
+    if (v) return v
+  }
+  return undefined
+}
+
 function toGeoJSON(list: Vessel[]): GeoJSON.FeatureCollection {
   return {
     type: 'FeatureCollection',
@@ -225,6 +270,26 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
   useEffect(() => {
     if (!on) return
     if (!map.hasImage(ICON_LIVE)) map.addImage(ICON_LIVE, hullIcon('#E9C46A', '#1A140C'), { pixelRatio: 2 })
+    // The global tiles go underneath: detailed hulls and wakes draw over them.
+    map.addSource(TILE_SRC, { type: 'vector', tiles: [TILE_URL], minzoom: 0, maxzoom: 14, attribution: TILE_ATTRIBUTION })
+    for (const sourceLayer of TILE_SOURCE_LAYERS) {
+      map.addLayer({
+        id: tileLayerId(sourceLayer),
+        type: 'circle',
+        source: TILE_SRC,
+        'source-layer': sourceLayer,
+        minzoom: 0,
+        maxzoom: 24,
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1.8, 3, 2.4, 6, 3.4, 10, 4.6],
+          'circle-color': '#E9C46A',
+          'circle-opacity': 0.92,
+          'circle-stroke-color': '#1A140C',
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 0, 0.4, 6, 1],
+          'circle-pitch-alignment': 'map',
+        },
+      })
+    }
     map.addSource(TRAIL_SRC, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
     map.addLayer({
       id: TRAIL_LAYER,
@@ -267,23 +332,48 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
       paint: { 'icon-opacity': ['case', ['get', 'moving'], 1, 0.7] },
     })
 
+    let details: AbortController | null = null
     const click = (e: MapMouseEvent) => {
       const v = shipAt(map, e.point)
-      if (v) onSelectRef.current({ kind: 'ship', id: v.id, lng: v.lon, lat: v.lat })
+      if (v) {
+        onSelectRef.current({ kind: 'ship', id: v.id, lng: v.lon, lat: v.lat })
+        return
+      }
+      // A zoomed-out tile dot: take its MMSI and properties, then ask for the full record.
+      const tiled = tileShipAt(map, e.point)
+      if (!tiled) return
+      const known = vesselStore.get(tiled.id)
+      const ship = known ?? tiled
+      if (!known) vesselStore.upsert('openwaters', [tiled])
+      onSelectRef.current({ kind: 'ship', id: ship.id, lng: ship.lon, lat: ship.lat })
+      details?.abort()
+      details = new AbortController()
+      fetch(`${OPENWATERS_VESSELS_URL}?mmsi=${tiled.mmsi}`, { signal: details.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          const full = parseAisMessage(json, 'openwaters').filter((x) => x.mmsi === tiled.mmsi)
+          if (full.length) vesselStore.upsert('openwaters', full)
+        })
+        .catch(() => {})
     }
     const enter = () => (map.getCanvas().style.cursor = 'pointer')
     const leave = () => (map.getCanvas().style.cursor = '')
     map.on('click', click)
-    map.on('mouseenter', SHIP_LAYER, enter)
-    map.on('mouseleave', SHIP_LAYER, leave)
+    for (const id of [SHIP_LAYER, ...TILE_LAYERS]) {
+      map.on('mouseenter', id, enter)
+      map.on('mouseleave', id, leave)
+    }
 
     return () => {
+      details?.abort()
       map.off('click', click)
-      map.off('mouseenter', SHIP_LAYER, enter)
-      map.off('mouseleave', SHIP_LAYER, leave)
+      for (const id of [SHIP_LAYER, ...TILE_LAYERS]) {
+        map.off('mouseenter', id, enter)
+        map.off('mouseleave', id, leave)
+      }
       leave()
-      for (const id of [SHIP_LAYER, SHIP_HALO, TRAIL_LAYER]) if (map.getLayer(id)) map.removeLayer(id)
-      for (const id of [SOURCE, TRAIL_SRC]) if (map.getSource(id)) map.removeSource(id)
+      for (const id of [SHIP_LAYER, SHIP_HALO, TRAIL_LAYER, ...TILE_LAYERS]) if (map.getLayer(id)) map.removeLayer(id)
+      for (const id of [SOURCE, TRAIL_SRC, TILE_SRC]) if (map.getSource(id)) map.removeSource(id)
     }
   }, [map, on])
 
@@ -304,6 +394,74 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
   useEffect(() => {
     if (map.getLayer(SHIP_HALO)) map.setFilter(SHIP_HALO, ['==', ['get', 'id'], followId ?? selectedId ?? ''])
   }, [map, on, selectedId, followId])
+
+  // Hide the tile dot of any ship already drawn as a detailed hull (at most once a second).
+  const dedupKey = useRef('')
+  const dedupTimer = useRef(0)
+  useEffect(() => {
+    if (!on) {
+      dedupKey.current = ''
+      return
+    }
+    if (dedupTimer.current) return
+    dedupTimer.current = window.setTimeout(() => {
+      dedupTimer.current = 0
+      const mmsis = vesselStore
+        .all()
+        .map((v) => String(v.mmsi))
+        .sort()
+      const key = mmsis.join(',')
+      if (key === dedupKey.current) return
+      dedupKey.current = key
+      const filter: ExpressionSpecification = ['!', ['in', TILE_MMSI, ['literal', mmsis]]]
+      for (const id of TILE_LAYERS) if (map.getLayer(id)) map.setFilter(id, filter)
+    }, DEDUP_MS)
+  }, [map, on, version])
+  useEffect(() => () => window.clearTimeout(dedupTimer.current), [])
+
+  // ---- OpenWaters regional snapshot (zoom 4 and in) -------------------------------
+  useEffect(() => {
+    if (!on) return
+    const { key } = streamPlan(aisSettings.get())
+    // Same window as the stream: 18° × 18° with a token, 4° × 4° without.
+    const maxHalf = key ? 9 : 2
+    let ctrl = new AbortController()
+    let debounce = 0
+    const load = () => {
+      ctrl.abort()
+      if (map.getZoom() < SNAPSHOT_MIN_ZOOM) return
+      ctrl = new AbortController()
+      const c = map.getCenter().wrap()
+      const b = map.getBounds()
+      const halfLon = Math.min(maxHalf, Math.max(0.5, (b.getEast() - b.getWest()) / 2))
+      const halfLat = Math.min(maxHalf, Math.max(0.5, (b.getNorth() - b.getSouth()) / 2))
+      const [w, s, e, n] = [c.lng - halfLon, Math.max(-90, c.lat - halfLat), c.lng + halfLon, Math.min(90, c.lat + halfLat)].map((x) => +x.toFixed(4))
+      const url = `${OPENWATERS_VESSELS_URL}?bbox=${w},${s},${e},${n}${key ? `&key=${encodeURIComponent(key)}` : ''}`
+      fetch(url, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          const list = parseAisMessage(json, 'openwaters')
+          if (list.length) {
+            vesselStore.upsert('openwaters', list)
+            reportRef.current({})
+          }
+        })
+        .catch(() => {})
+    }
+    const settled = () => {
+      window.clearTimeout(debounce)
+      debounce = window.setTimeout(load, RESUBSCRIBE_DEBOUNCE_MS)
+    }
+    load()
+    map.on('moveend', settled)
+    const t = window.setInterval(load, SNAPSHOT_MS)
+    return () => {
+      ctrl.abort()
+      window.clearTimeout(debounce)
+      window.clearInterval(t)
+      map.off('moveend', settled)
+    }
+  }, [map, on, planKey])
 
   // ---- follow mode -------------------------------------------------------------------
   useEffect(() => {

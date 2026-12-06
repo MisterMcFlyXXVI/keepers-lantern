@@ -273,6 +273,16 @@ C. Deep-Zoom Live Feeds).
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
   Vessel Radar** (off by default). Every ship on the globe and in the console is a
   genuine AIS transmission; nothing is simulated. Sources:
+  - **OpenWaters global AIS vector tiles**
+    (`https://ais.openwaters.io/v1/vessels/tiles/{z}/{x}/{y}`, vector source
+    `openwaters-global-tiles`, attribution "Open Waters AIS (openwaters.io/ais)"): brass-gold
+    dots at every zoom, so the world's shipping lanes show with the whole Earth in view.
+    No key is needed. Tap a dot to open the ship's reading. Its MMSI and properties come from
+    the tile, and full details are then asked for at `/v1/vessels?mmsi=…`. A ship already drawn as a
+    detailed hull is hidden from the dots by MMSI. The tiles' internal layer name could
+    not be checked from the build sandbox, so `vessels`, `ships` and `ais` are each drawn.
+  - **OpenWaters regional snapshot** (`https://ais.openwaters.io/v1/vessels?bbox=w,s,e,n`)
+    from zoom 4: the view's box (same clamp as the stream), fetched after the map comes to rest and each minute.
   - **OpenWaters** (`wss://ais.openwaters.io/v1/stream`), the primary worldwide feed,
     opens from zoom 3.5. It subscribes to the view's bounding box, clamped to
     18° × 18° with a token (`VITE_OPENWATERS_TOKEN` or one saved in the console) or
