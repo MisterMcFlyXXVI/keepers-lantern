@@ -1,5 +1,5 @@
 import { BUILTIN_STYLES, nearestStyle, type VintageSkin } from '../data/vintageGlobeSkins'
-import { discoverWorldMaps, isWorldFootprint, type AllmapsHit } from '../utils/allmapsDiscovery'
+import { collectionOfHost, discoverWorldMaps, isWorldFootprint, resolveMapDetails, type AllmapsHit, type MapDetails } from '../utils/allmapsDiscovery'
 import { fetchAllmapsMeta } from './allmaps'
 import { memoryStore, persistedStore } from './persisted'
 import { periodYear, skinTiles, type WorldSkin } from './worldSkins'
@@ -48,6 +48,7 @@ function liveSkin(h: AllmapsHit): WorldSkin {
     tiles: skinTiles(h.id),
     bounds: h.bounds,
     maxzoom: nativeMaxZoom(h.width, h.bounds),
+    ...(h.manifestId ? { manifestId: h.manifestId } : {}),
     gallery: { id: `live-${h.id}`, cartographer: h.archive ? `${h.archive} · via Allmaps` : 'via Allmaps', style: nearestStyle(parseInt(year, 10) || undefined) },
   }
 }
@@ -84,6 +85,7 @@ export function loadLiveWorldMaps(force = false): Promise<void> {
   const cached = readCache()
   if (!force && cached && Date.now() - cached.at < CACHE_TTL_MS) {
     liveWorldMaps.set({ state: 'done', maps: keep(cached.maps) })
+    resolveMapDetails(cached.maps)
     return Promise.resolve()
   }
   liveWorldMaps.set({ state: 'loading', maps: keep(cached?.maps ?? []) })
@@ -92,6 +94,7 @@ export function loadLiveWorldMaps(force = false): Promise<void> {
       const maps = hits.map(liveSkin)
       writeCache(maps)
       liveWorldMaps.set({ state: 'done', maps: keep(maps) })
+      resolveMapDetails(maps)
     })
     .catch(() => {
       // Unreachable: an older list, if there is one, still serves.
@@ -101,6 +104,24 @@ export function loadLiveWorldMaps(force = false): Promise<void> {
       running = null
     })
   return running
+}
+
+/**
+ * A live world map with what its archive's catalogue says: the real title, date,
+ * maker and collection, once its IIIF manifest has been read.
+ */
+export function withDetails(m: WorldSkin, d: MapDetails | undefined): WorldSkin {
+  if (!d || (!d.title && !d.date && !d.creator && !d.collection)) return m
+  const year = (d.date && periodYear(d.date)) || m.year || (d.date?.match(/\b1[0-9]{3}\b/)?.[0] ?? '')
+  const collection = d.collection ?? collectionOfHost(m.archive)
+  const credit = [d.creator, collection ?? `${m.archive} · via Allmaps`].filter(Boolean).join(' · ')
+  return {
+    ...m,
+    title: d.title ?? m.title,
+    year,
+    archive: collection ?? m.archive,
+    gallery: m.gallery && m.gallery.id.startsWith('live-') ? { ...m.gallery, cartographer: credit, style: nearestStyle(parseInt(year, 10) || undefined) } : m.gallery,
+  }
 }
 
 const fold = (s: string) =>

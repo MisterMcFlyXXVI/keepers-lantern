@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CHART_COLLECTIONS, type ChartEntry, type ChartRegion } from '../data/historicCharts'
 import { inViewMaps, inViewOn } from '../lib/inViewMaps'
 import { useStore } from '../lib/persisted'
-import { extentLabel, type AllmapsHit } from '../utils/allmapsDiscovery'
+import { detailLine, extentLabel, mapDetails, titleOf, type AllmapsHit } from '../utils/allmapsDiscovery'
 import type { ChartMode } from './ChartPlaque'
 import { ChevronIcon } from './icons'
 import { Toggle } from './Toggle'
@@ -245,6 +245,7 @@ function inViewText(s: ReturnType<typeof inViewMaps.get>) {
 function InViewMaps(p: WorkbenchProps) {
   const on = useStore(inViewOn)
   const st = useStore(inViewMaps)
+  const details = useStore(mapDetails)
   const hits = st.state === 'idle' ? [] : st.hits
   return (
     <section aria-label="Historical Maps in View (Allmaps)" data-in-view className="flex flex-col gap-1.5 rounded-xl border border-hairline p-1.5">
@@ -274,6 +275,9 @@ function InViewMaps(p: WorkbenchProps) {
             <ul className="flex max-h-[300px] flex-col gap-1 overflow-y-auto overscroll-contain pr-0.5" aria-label="Maps over the centre of the view">
               {hits.map((h) => {
                 const active = h.id === p.activeAllmapsId
+                const d = details[h.id]
+                const title = titleOf(h.title, d)
+                const reading = d?.state === 'pending'
                 return (
                   <li key={h.id} data-in-view-map={h.id} className={`flex items-center gap-1.5 rounded-lg border ${active ? 'border-accent bg-accent-soft' : 'border-hairline'}`}>
                     <button
@@ -282,13 +286,15 @@ function InViewMaps(p: WorkbenchProps) {
                       onClick={() => (active ? p.clearChart() : p.onPickInView(h))}
                       className="kl-focus flex min-h-[48px] min-w-0 flex-1 flex-col justify-center rounded-lg px-2.5 py-1 text-left hover:bg-accent-soft"
                     >
-                      <span className={`line-clamp-2 font-serif text-[0.9rem] leading-tight ${active ? 'text-accent' : 'text-ink'}`}>{h.title}</span>
-                      <span className="truncate font-mono text-[0.56rem] uppercase tracking-[0.1em] text-faint">
-                        {[sizeText(h.bounds), h.archive].filter(Boolean).join(' · ')}
+                      <span className={`line-clamp-2 font-serif text-[0.9rem] leading-tight transition-opacity ${active ? 'text-accent' : 'text-ink'} ${reading && h.placeholder ? 'opacity-60' : ''}`}>{title}</span>
+                      <span className="truncate font-mono text-[0.56rem] uppercase tracking-[0.1em] text-muted">
+                        {reading && !d?.title ? 'Reading the archive’s catalogue…' : detailLine(d, h.archive) || h.archive}
                       </span>
-                      <span className="truncate font-mono text-[0.52rem] tracking-[0.06em] text-faint">{extentLabel(h.bounds)}</span>
+                      <span className="truncate font-mono text-[0.52rem] tracking-[0.06em] text-faint">
+                        {sizeText(h.bounds)} · {extentLabel(h.bounds)}
+                      </span>
                     </button>
-                    <button type="button" onClick={() => p.onFitInView(h)} aria-label={`Fit the view to ${h.title}`} className={`${pill} mr-1.5 border-line text-ink`}>
+                    <button type="button" onClick={() => p.onFitInView(h)} aria-label={`Fit the view to ${title}`} className={`${pill} mr-1.5 border-line text-ink`}>
                       Fit Bounds
                     </button>
                   </li>

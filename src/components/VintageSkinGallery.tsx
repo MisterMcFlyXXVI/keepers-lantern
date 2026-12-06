@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { builtinTitle, eraOf, SKIN_ERAS, VINTAGE_SKINS, type SkinEra, type SkinPalette, type VintageSkin } from '../data/vintageGlobeSkins'
 import type { BaseMapId } from '../lib/basemaps'
 import { useStore } from '../lib/persisted'
-import { curatedSkin, gallerySkinId, liveWorldMaps, loadLiveWorldMaps, matchCatalogue, vectorSkin } from '../lib/vintageSkins'
+import { curatedSkin, gallerySkinId, liveWorldMaps, loadLiveWorldMaps, matchCatalogue, vectorSkin, withDetails } from '../lib/vintageSkins'
+import { mapDetails } from '../utils/allmapsDiscovery'
 import type { WorldSkin } from '../lib/worldSkins'
 
 type EraFilter = 'all' | SkinEra
@@ -84,7 +85,9 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin }:
     for (const v of VINTAGE_SKINS) if (v.mapId) void curatedSkin(v).then((s) => setCurated((m) => ({ ...m, [v.id]: s })))
   }, [])
 
-  const liveMaps = useMemo(() => (live.state === 'idle' ? [] : live.maps), [live])
+  const details = useStore(mapDetails)
+  // Each live map with its real title, date and maker once its IIIF manifest is read.
+  const liveMaps = useMemo(() => (live.state === 'idle' ? [] : live.maps).map((m) => withDetails(m, details[m.id])), [live, details])
   const inEra = (year: number | undefined) => era === 'all' || (!!year && eraOf(year) === era)
   const builtins = VINTAGE_SKINS.filter((v) => v.source === 'builtin' && inEra(v.year))
   const catalogue = VINTAGE_SKINS.filter((v) => v.source === 'allmaps' && inEra(v.year))
@@ -191,8 +194,12 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin }:
                 skin={m}
                 palette={LIVE_SWATCH}
                 title={m.title}
-                line={[m.year, m.archive].filter(Boolean).join(' · ')}
-                status={`Allmaps · ${Math.round(m.bounds[2] - m.bounds[0])}° × ${Math.round(m.bounds[3] - m.bounds[1])}° footprint`}
+                line={[m.gallery?.cartographer ?? m.archive, m.year].filter(Boolean).join(' · ')}
+                status={
+                  details[m.id]?.state === 'pending'
+                    ? 'Reading the archive’s catalogue…'
+                    : `Allmaps · ${Math.round(m.bounds[2] - m.bounds[0])}° × ${Math.round(m.bounds[3] - m.bounds[1])}° footprint`
+                }
                 onClick={() => chooseMap(m)}
               />
             ))}

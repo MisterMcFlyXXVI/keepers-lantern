@@ -20,6 +20,8 @@ export interface WorldSkin {
   bounds: [number, number, number, number]
   /** Native zoom of the scan: tiles are asked for up to here and overzoomed beyond. */
   maxzoom?: number
+  /** The map's IIIF Presentation Manifest, for its real title and date. */
+  manifestId?: string
   /** Set for a Vintage Globe Gallery skin: its card, a credit line, and the built-in style drawn beneath. */
   gallery?: { id: string; cartographer: string; style: string }
 }
