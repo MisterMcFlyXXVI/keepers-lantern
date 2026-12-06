@@ -23,6 +23,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'First lit in January 1791 with sixteen whale-oil lamps, Portland Head is the oldest lighthouse in Maine and was completed under the new federal government that George Washington had only just formed. Its tower has been raised and lowered several times as keepers argued over whether it stood too short to clear the headland, and it became one of the most painted and photographed lights in America.',
     wreckLore:
       'On Christmas Eve 1886 the barque Annie C. Maguire drove onto the ledge directly beneath the station in a snow squall. Keeper Joshua Strout and his family rigged a ladder to the rocks and brought every soul ashore; the date of the wreck is still painted on the ledge.',
+    originalIlluminant: 'Sixteen whale-oil lamps (1791)',
   },
   {
     id: 'cape-hatteras',
@@ -38,6 +39,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'The black-and-white barber-pole spiral guards Diamond Shoals, where the Gulf Stream meets the Labrador Current and sandbars reach fourteen miles out to sea. It is the tallest brick lighthouse in the United States. In 1999 the whole tower was rolled 2,900 feet inland on hydraulic rails to escape an eroding shoreline.',
     wreckLore:
       'These waters are called the Graveyard of the Atlantic, with well over a thousand recorded losses. The ironclad USS Monitor foundered under tow off the cape on the last night of 1862, and German U-boats sank so many tankers here in 1942 that locals called the stretch Torpedo Junction.',
+    lensOrder: 'First-order Fresnel lens (1870)',
   },
   {
     id: 'la-jument',
@@ -67,6 +69,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'The present granite tower by James Douglass is the fourth light on the Eddystone reef. Henry Winstanley’s ornate wooden tower of 1698 was swept away in the Great Storm of 1703 with Winstanley inside it. John Smeaton’s 1759 tower, with dovetailed granite and hydraulic lime, became the model for every rock lighthouse after it. Its upper part was rebuilt on Plymouth Hoe, where it still stands.',
     wreckLore:
       'Before any light stood here, the red rocks fourteen miles from Plymouth claimed ships so often that mariners hugged the French coast to avoid them. Winstanley himself had lost a vessel on the reef, and that loss led him to build the first tower.',
+    originalIlluminant: 'Twenty-four tallow candles in Smeaton’s tower (1759)',
+    notableKeeper: 'Henry Hall, 94, who swallowed molten lead fighting the fire that destroyed Rudyerd’s tower in 1755, and died days later',
   },
   {
     id: 'cape-horn',
@@ -96,6 +100,9 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'The Mataafa Storm of November 1905 wrecked or damaged nearly thirty ships on Lake Superior. In its wake, Split Rock was built on a 130-foot cliff, with every brick and bag of cement hoisted up from the lake by derrick because no road reached the site. Its Fresnel lens floats on a bath of mercury.',
     wreckLore:
       'Every 10 November the beacon is relit at dusk and the bell is rung 29 times, once for each crewman of the Edmund Fitzgerald, which went down in a gale on the same date in 1975.',
+    lensOrder: 'Third-order bivalve (“clamshell”) Fresnel lens',
+    originalIlluminant: 'Incandescent oil-vapour (kerosene) lamp',
+    triggeringWreck: 'The Mataafa Storm of November 1905, which wrecked or damaged some 29 ships on Lake Superior',
   },
   {
     id: 'peggys-cove',
@@ -125,6 +132,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'The present tower of interlocking Cornish granite replaced a cast-iron tower of 1854 that shook in storms. For emigrants sailing to America it was the last piece of Ireland they saw, and they called it Ireland’s Teardrop. It is the tallest lighthouse in Ireland.',
     wreckLore:
       'The rock gives its name to the Fastnet Race. In August 1979 a violent storm struck the racing fleet; 15 sailors died, and the largest peacetime rescue in Irish and British waters followed.',
+    triggeringWreck: 'The American packet ship Stephen Whitney, wrecked near the Fastnet in fog in November 1847 with the loss of some 92 lives',
   },
   {
     id: 'cape-leeuwin',
@@ -155,6 +163,9 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Built by Robert Stevenson on a reef covered by the sea at every high tide, Bell Rock is the oldest surviving sea-washed lighthouse in the world. Masons could only work for a few hours at each low water, sleeping between shifts on a barracks raised on stilts above the reef.',
     wreckLore:
       'Legend says an abbot of Arbroath hung a warning bell on the reef and a pirate cut it down, only to wreck himself on the rock a year later; Southey retold the tale in The Inchcape Rock. The real push for a lighthouse came after the warship HMS York was lost with all hands in 1804, very likely on this reef.',
+    originalIlluminant: 'Argand oil lamps with silvered parabolic reflectors, turning red and white (1811)',
+    fogSignal: 'Fog bells rung by the light’s clockwork',
+    triggeringWreck: 'The loss of HMS York with all hands in 1804, widely blamed on the Inchcape Rock',
   },
   {
     id: 'hook-head',
@@ -170,6 +181,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'A medieval keep with walls up to four metres thick, Hook Tower is one of the oldest lighthouses in the world still working. Its light has guided ships into Waterford Harbour for some eight hundred years. Tradition says monks kept a beacon on the headland even before the tower was built.',
     wreckLore:
       'The saying “by Hook or by Crooke” is often linked to this headland and the village of Crooke across the harbour, where a ship could shelter depending on the wind. The rocky approaches to Waterford have wrecked ships from Norman cogs to Victorian steamers.',
+    originalIlluminant: 'A beacon fire kept by monks, by tradition from the fifth century',
   },
   {
     id: 'tower-of-hercules',
@@ -259,6 +271,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'The first lighthouse in America was lit here in 1716. British troops blew it up as they left Boston in 1776, and the present tower was rebuilt in 1783. Boston Light was the last lighthouse in the United States to have an official keeper.',
     wreckLore:
       'George Worthylake, the first keeper, drowned with his wife and daughter in 1718 when their boat capsized near the island. Young Benjamin Franklin wrote a ballad about the tragedy, The Lighthouse Tragedy, and sold it on the streets of Boston.',
+    notableKeeper: 'George Worthylake, the first keeper, drowned with his wife and daughter in 1718; the young Benjamin Franklin wrote a ballad about it',
+    fogSignal: 'A cannon, installed in 1719: the first fog signal in America',
   },
   {
     id: 'heceta-head',
@@ -274,6 +288,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Set on a headland 205 feet above the Pacific, Heceta Head shows what is often called the strongest light on the Oregon coast. It still uses its original British-made first-order Fresnel lens. The headland is named after Bruno de Heceta, a Spanish explorer who sailed this coast in 1775.',
     wreckLore:
       'The keeper’s house is said to be haunted by “Rue”, a grey lady thought to be a keeper’s wife grieving for a lost child. The rocks offshore are home to sea lions and nesting seabirds.',
+    lensOrder: 'First-order Fresnel lens (1894)',
   },
   {
     id: 'st-augustine',
@@ -289,6 +304,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Painted in black-and-white spirals with a red lantern, the tower replaced a Spanish-era watchtower that was being undermined by the sea. Spanish watchmen kept a lookout over the oldest continuously occupied European port in the United States.',
     wreckLore:
       'In 2009 the lighthouse’s maritime archaeologists found the “Storm Wreck” offshore: a British vessel lost in 1782 carrying Loyalist families fleeing Charleston at the end of the American Revolution.',
+    lensOrder: 'First-order Fresnel lens (1874)',
   },
   {
     id: 'cabo-sao-vicente',
@@ -319,6 +335,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Alan Stevenson, uncle of Robert Louis Stevenson, built Skerryvore on a wave-swept reef twelve miles out in the Atlantic. Its granite was brought from the Ross of Mull. Its graceful curving profile is often called the most beautiful of all rock lighthouses.',
     wreckLore:
       'Before it was lit, the Skerryvore reef was said to have claimed more than thirty ships in forty years. The work itself was perilous: a gale in the first season swept away the masons’ barracks before anyone had slept in it.',
+    lensOrder: 'First-order dioptric (Fresnel) lens (1844)',
   },
   {
     id: 'cordouan',
@@ -334,6 +351,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Called the King of Lighthouses, Cordouan is a Renaissance monument at sea, with a royal apartment and a chapel inside the tower. It was begun under Henri III and finished under Henri IV. The tower was later raised, and it became a UNESCO World Heritage Site in 2021. It is the oldest lighthouse still working in France.',
     wreckLore:
       'The shifting sandbanks at the mouth of the Gironde, the gateway to Bordeaux and its wine trade, have wrecked ships for centuries. Coloured sectors of the light still guide ships through the passes.',
+    lensOrder: 'The first Fresnel lens ever installed in a lighthouse (1823)',
   },
   {
     id: 'lizard',
@@ -364,6 +382,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Bishop Rock stands on a ledge so small that the lighthouse occupies almost all of it. A first iron tower was swept away by a storm before it could be lit. Its granite successor was later encased and raised, and a helideck was added on top. For transatlantic liners chasing the Blue Riband, the run ended here.',
     wreckLore:
       'In October 1707 Admiral Sir Cloudesley Shovell’s fleet, unsure of its longitude, ran onto the Western Rocks of Scilly. Four warships were lost along with some 1,400 men. The disaster led to the Longitude Act of 1714.',
+    triggeringWreck: 'The Scilly naval disaster of 1707, when Sir Cloudesley Shovell’s fleet ran onto the western rocks with the loss of about 1,400 men',
   },
   {
     id: 'morro-havana',
@@ -407,6 +426,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Lindesnes is the southernmost point of mainland Norway and the site of the country’s first lighthouse. A light was first built here in 1655. That light was soon put out, and a coal fire burning in an open grate was lit again in 1725.\n\nThe present cast-iron tower dates from 1915. The old coal-fire beacon was rebuilt beside it, so the two ages of lighting stand together on the headland. The station is now a lighthouse museum.',
     wreckLore:
       'Here the Skagerrak meets the North Sea, and the meeting of currents and winds made this cape the turning point of every voyage along the Norwegian coast. Old sailors called the passage around it the hardest on the coast.',
+    originalIlluminant: 'A coal fire in an open grate (1725)',
   },
   {
     id: 'skagen',
@@ -466,6 +486,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Keepers’ logs here are full of complaints about the wind and endless fog. Weeks of grey and the long climbs up and down the cliff to wind the clockwork took a heavy toll. Some keepers resigned, and the Lighthouse Board treated Point Reyes as one of its hardest postings.',
     wreckLore:
       'The headland sits across the approaches to San Francisco, and a long list of ships piled onto its cliffs and beaches, from Spanish galleons onwards. The Manila galleon San Agustín was wrecked in Drakes Bay just to the east in 1595.',
+    lensOrder: 'First-order Fresnel lens, made in Paris',
   },
   {
     id: 'pigeon-point',
@@ -481,6 +502,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'At 35 metres, Pigeon Point is one of the tallest lighthouses on the west coast of the United States. It was first lit in 1872 with a first-order Fresnel lens of 1,008 prisms, a lens that had already served at Cape Hatteras.\n\nThe station is now a state historic park, and its old keepers’ houses are a hostel.',
     wreckLore:
       'The point takes its name from a wreck: the Boston clipper Carrier Pigeon struck the rocks here in 1853 on her maiden voyage to San Francisco. Several more ships were lost on the same stretch before the light was built.',
+    lensOrder: 'First-order Fresnel lens of 1,008 prisms',
+    triggeringWreck: 'The clipper Carrier Pigeon, wrecked here on her maiden voyage in 1853',
   },
   {
     id: 'cape-blanco',
@@ -497,6 +520,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'In 1903 Mabel Bretherton was appointed assistant keeper here, the first woman to keep a light on the Oregon coast. Keeper James Langlois served at Cape Blanco for more than forty years.',
     wreckLore:
       'Offshore reefs and the rocks of Orford Reef lie across the coastal sailing route, and the cape’s winds are some of the strongest on the Pacific coast.',
+    notableKeeper: 'Mabel Bretherton, appointed in 1903, the first woman keeper on the Oregon coast',
+    lensOrder: 'First-order Fresnel lens',
   },
   {
     id: 'ponce-inlet',
@@ -539,6 +564,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Minot’s Ledge is a half-tide rock off Cohasset that wrecked dozens of ships on their way into Boston. The first lighthouse on it, finished in 1850, was an iron tower set on piles drilled into the rock. In the great gale of April 1851, the tower was torn from the ledge. Its two assistant keepers, Joseph Wilson and Joseph Antoine, were lost with it; they were heard ringing the fog bell until the end.\n\nThe present granite tower took five years to build because work could only be done at low water on calm days. Its interlocking granite blocks were cut ashore and fitted on the rock, and it was first lit in 1860.',
     wreckLore:
       'Since 1894 the light has flashed one, four and three in turn. Locals read the count as “I LOVE YOU”, and the light is known as the Lover’s Light.',
+    notableKeeper: 'Assistant keepers Joseph Wilson and Joseph Antoine, who kept the light burning until the first iron-pile tower fell in the gale of April 1851',
   },
   {
     id: 'barnegat',
@@ -554,6 +580,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       '“Old Barney” was designed by George Gordon Meade, an Army engineer who later led the Union army at Gettysburg. It was first lit in 1859 and stands 52 metres tall at the north tip of Long Beach Island, marking the treacherous Barnegat Shoals.\n\nThe inlet’s currents ate away at the shore so steadily that the tower was nearly undermined. Jetties built in the 20th century finally held the beach.',
     wreckLore:
       'The shoals off Barnegat were among the worst on the New Jersey coast, which was itself one of the most dangerous stretches in the American Atlantic. Many sailing ships bound for New York were lost here.',
+    lensOrder: 'First-order Fresnel lens (1859)',
   },
   {
     id: 'assateague',
@@ -671,6 +698,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Cape Race is the southeastern tip of Newfoundland, the landfall for ships on the great circle between Europe and North America. A light was first shown here in 1856. The present concrete tower of 1907 carries a hyperradiant lens, one of the largest lighthouse lenses ever made.\n\nIn April 1912 the Marconi wireless station at Cape Race heard Titanic’s distress calls and relayed the news of her sinking to the world.',
     wreckLore:
       'Fog, currents and the rocky coast made Cape Race one of the most dreaded landfalls in the North Atlantic. In April 1863 the emigrant steamer Anglo Saxon ran onto the rocks near the cape in fog; more than 230 people died.',
+    lensOrder: 'Hyperradiant Fresnel lens (1907), one of the largest optics ever built',
+    triggeringWreck: 'The steamship Anglo Saxon, lost near the cape in fog in April 1863 with some 237 lives',
   },
   {
     id: 'tourlitis',
@@ -714,6 +743,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Before dawn on 7 September 1838, the paddle steamer Forfarshire struck Big Harcar rock in a gale. Grace Darling, the keeper’s 22-year-old daughter, saw survivors clinging to the rock, and she and her father rowed a coble almost a mile through the storm to reach them. They brought five people back to the lighthouse; William and two of the rescued crewmen then returned for four more.\n\nGrace became a national heroine overnight. She died of tuberculosis only four years later and is buried at Bamburgh, near the RNLI museum that bears her name.',
     wreckLore:
       'The Farnes are a maze of reefs and tide races. The Forfarshire’s boiler had failed, and she drifted helplessly onto Big Harcar; more than forty people died.',
+    notableKeeper: 'William Darling and his daughter Grace, who rowed out in a storm in September 1838',
+    triggeringWreck: 'Remembered for the paddle steamer Forfarshire, wrecked on Big Harcar in 1838',
   },
   {
     id: 'flannan-isles',
@@ -730,6 +761,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'On 15 December 1900 a passing steamer noticed the light was dark. Storms delayed the relief boat Hesperus until 26 December. When it arrived, the three keepers, James Ducat, Thomas Marshall and Donald MacArthur, were gone. The station was in order and the clock had stopped.\n\nThe investigation found storm damage at the west landing and concluded that the men had probably been swept away by a huge wave while securing equipment. Wilfrid Gibson’s 1912 poem “Flannan Isle” made the mystery famous.',
     wreckLore:
       'The Flannans were known to Hebridean islanders as a holy and haunted place, the “Seven Hunters”, where a chapel to St Flannan stood long before the light.',
+    notableKeeper: 'James Ducat, Thomas Marshall and Donald MacArthur, who vanished from the station in December 1900',
   },
   {
     id: 'muckle-flugga',
@@ -819,6 +851,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Roter Sand was the first lighthouse built on a caisson sunk into the open sea floor, a technique later used around the world. The first attempt failed in 1881, when the caisson was damaged in a storm. A second, larger caisson was sunk in 1883, and the light was first lit in 1885.\n\nIts red, white and black tower with three little turrets became an emblem of the German North Sea coast.',
     wreckLore:
       'The Weser’s shifting sands guarded the approach to Bremen and Bremerhaven, and the lighthouse marked the way for emigrant ships bound for America.',
+    extinguished: true,
   },
   {
     id: 'cape-spear',
@@ -848,6 +881,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Cape Disappointment was named in 1788 by the fur trader John Meares, who failed to find the river behind it. Robert Gray crossed the bar four years later and named it the Columbia. Lewis and Clark reached the cape in 1805 at the end of their journey west.\n\nThe lighthouse, first lit in 1856, is the oldest working lighthouse in the Pacific Northwest.',
     wreckLore:
       'The Columbia River Bar, where the river meets Pacific swells, is called the Graveyard of the Pacific; well over a thousand vessels have been wrecked there. The Coast Guard’s National Motor Lifeboat School trains its crews in the surf beneath the light.',
+    lensOrder: 'First-order Fresnel lens (1856), moved to North Head in 1898',
+    fogSignal: 'A fog bell (1856), soon found to be lost in the roar of the surf',
   },
   {
     id: 'kilauea-point',
@@ -862,6 +897,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'The light on Kīlauea Point, the northernmost tip of the main Hawaiian Islands, was first lit in 1913. It was the landfall light for ships arriving from Asia. Its second-order Fresnel “clamshell” lens is one of only a handful of its kind.\n\nIn 1927 the Army aviators Lester Maitland and Albert Hegenberger made the first flight from California to Hawaiʻi. Lost over the Pacific in their Fokker, the Bird of Paradise, they picked up the beam of Kīlauea Point and followed it to land.',
     wreckLore:
       'The point is now a national wildlife refuge, home to red-footed boobies, Laysan albatross and nēnē geese.',
+    lensOrder: 'Second-order clamshell Fresnel lens',
+    extinguished: true,
   },
   {
     id: 'inubosaki',
@@ -876,6 +913,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Inubōsaki was designed by the Scottish engineer Richard Henry Brunton, who built some thirty lighthouses for Meiji Japan and is remembered as the father of Japanese lighthouses. It was first lit in 1874.\n\nThe brick tower was built of Japanese-made bricks. It stands at the eastern tip of the Kantō plain, where the warm Kuroshio current meets the cold Oyashio, and it is one of the few Japanese lights whose gallery is open to visitors.',
     wreckLore:
       'The meeting of the two currents off the cape makes for rich fishing grounds and rough, foggy seas. Shipping bound for Tokyo Bay passes close by.',
+    lensOrder: 'First-order Fresnel lens, the first in Japan',
   },
   {
     id: 'cape-bruny',
@@ -890,6 +928,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Cape Bruny lighthouse was built by convict labour and first lit in 1838 to guard the approach to the D’Entrecasteaux Channel and Hobart. It was one of the earliest lights in Australia and served for more than 150 years before an automated light on a nearby headland took over.\n\nThe station is now part of South Bruny National Park, and its tower is open for tours.',
     wreckLore:
       'Ships bound for Hobart had to find the channel past this rugged coast, often after months at sea and in Southern Ocean gales. Wrecks such as the convict ship George III, lost in the channel in 1835, led to the light being built.',
+    extinguished: true,
   },
   {
     id: 'makapuu',
@@ -904,6 +943,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
       'Makapuʻu Point marks the eastern tip of Oʻahu, the landfall for ships from the American west coast bound for Honolulu. Its small tower, first lit in 1909, holds a hyperradiant Fresnel lens about 12 feet tall, the largest lighthouse lens in the United States.\n\nA paved trail leads up to an overlook above the light, popular for watching humpback whales in winter.',
     wreckLore:
       'Before the light was built, ships making for Honolulu came on Oʻahu’s rocky east coast in the dark. The great lens made the light visible far out to sea.',
+    lensOrder: 'Hyperradiant Fresnel lens, the largest lighthouse lens in the United States',
   },
   // The southern and northern additions, kept in their own files.
   ...LIGHTHOUSES_SOUTH,

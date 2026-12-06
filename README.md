@@ -735,6 +735,20 @@ tour card.
 | `navStars.ts`, `shipTraps.ts` | The navigational stars; weighted points for the heatmap. |
 | `starCatalog.ts` | Nine constellation stick figures with their figure stars (J2000 places, rounded), four deep-sky objects, rounded distances and wayfinding lore for the brighter stars, and generators for the ecliptic, celestial equator and the Milky Way band (galactic to equatorial, IAU 1958 frame). Distances to distant supergiants are uncertain and marked as approximate. |
 
+**Encyclopedia depth.** Featured lights carry `lensOrder`, `originalIlluminant`,
+`fogSignal`, `notableKeeper` and `triggeringWreck`, shown in an *Optical & Engineering
+Profile* card with the geometric range 2.08 × (√focal plane + √5 m eye) in nautical miles;
+retired lights set `extinguished`. Wrecks add `specs.propulsion`, a `vesselRigType`
+(drawn as a silhouette badge) and `notableArtifacts` (the *Recovered Cargo & Museum
+Artifacts* callout). Pirate entries add `approximateLocation` for broad seas and routes,
+a `periodExcerpt` printed as a parchment quotation, and a `wikiQuery` (Wikipedia article
+and Commons search) that the gallery uses in place of the name. Voyage stops add
+`prevailingWindOrCurrent` (season-typical climatology from latitude, ocean and month),
+`legDistanceNm` (measured along the drawn track from the previous stop), `navigationMethod`
+and, for a few legs, a verbatim `primaryQuote` with its source. The Sky & Sea panel reads
+the live glass, its three-hour tendency (Open-Meteo hourly `pressure_msl` with
+`past_days=1`), humidity and the cloud decks against traditional sailors' weather rules.
+
 The narration in the tours, voyages and entries is written from standard histories
 and has not been checked line by line against sources; corrections are welcome.
 
