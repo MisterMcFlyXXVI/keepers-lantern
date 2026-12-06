@@ -26,7 +26,7 @@ src/
   state.ts             the Selection type (what a reading is about) and layer settings
   components/          Globe, ControlBar, ReadingDrawer/BottomSheet, ReadingContent,
                        PlaceCard, SkyInspector, CelestialDome, WeatherTelemetry,
-                       CloudGeneraCard, TideGaugeCard, OnThisDayCard, SkyForecast,
+                       CloudGeneraCard, TideGaugeCard, OnThisDayCard, MythReadingCard, SkyForecast,
                        HorizonSightline,
                        GuidedVoyage, SavedTreasures, GlobalSearch, map layers
   data/                hand-written content (lights, wrecks, pirates, voyages, tours,
@@ -375,6 +375,30 @@ point) has:
 point; see the geometric and refracted horizon for an eye height, which lights,
 islands and wrecks along the ray clear it, and which stars rise or set on it tonight.
 
+### Myths & Legends of the Sea
+`data/maritimeMyths.ts`, `components/MythReadingCard.tsx`, `lib/mythFilter.ts`
+- **40 myths and sea legends**, each pinned to the real island, strait, cliff or shoal
+  where it is set, in five traditions: Greek & Mediterranean (14), Norse, Celtic &
+  North Atlantic (9), Polynesian & Pacific (6), Arabian, Indian Ocean & East Asian (6),
+  and Maritime Folklore & Phantom Waters (5). Where a story's place is a later
+  identification rather than the source's own, the entry says so.
+- **Myths & Sea Legends** in Explore & Layers, with a brass scroll-and-trident pin and
+  tradition pills (All Traditions, Greek & Med, Norse & Celtic, Polynesian, Eastern &
+  Arabian, Phantom Seas); the chosen pill is remembered.
+- **Mythic Voyages**: Odysseus' Homecoming (Nostos) and Jason & the Argonauts' Voyage
+  to Colchis, drawn as dashed lines (generalised: the Odyssey gives no map). A myth on a
+  voyage shows its stop, the way to the stops before and after, and the whole list; its
+  voyage glows while it is open.
+- The reading has two halves. **The Myth & Classical Lore**: the story, the primary
+  source (Homer, Apollonius, Plato, the Navigatio, the Ramayana, oral tradition) and
+  **Classical Art & Engravings** from Wikipedia and Wikimedia Commons. **The Mariner's
+  Reality**: the tide, current, volcano, mirage or landmark that set the story there,
+  beside live Open-Meteo wind, barometer and cloud genus, tonight's brightest stars,
+  the nearest featured light and wreck, and photographs of the place today. The full
+  Sky & Sea instruments, the tide gauge (on coasts) and Crossovers follow.
+- Myths are in Global Search, Saved Treasures (as **Myth & Legend**), Surprise Me,
+  Crossovers, Atlas Progress and the print dossier.
+
 ### On This Day
 `lib/onThisDay.ts`, `components/OnThisDayCard.tsx`
 - The **Morning Dispatch** at the bottom left of the globe (desktop) and inside Saved
@@ -466,6 +490,7 @@ tour card.
 | `oceanCurrents.ts` | Six currents, three wind belts and two belts of calms: generalised lines in the direction of flow, typical speed and temperature, and their history. |
 | `voyages.ts` | Sixteen expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki; and in `voyagesMore.ts` Pytheas, Zheng He, Vasco da Gama, Flinders' Investigator, Nansen's Fram and the Carpathia. All with paraphrased log précis. |
 | `voyageOfTheWeek.ts`, `toursMore.ts` | The twelve Guided Voyages. |
+| `maritimeMyths.ts` | 40 myths and sea legends in five traditions, each with its story, primary source, the Mariner's Reality and a Wikipedia/Commons art query; the two mythic voyages with their stops. |
 | `historicCharts.ts` | 18 Time-Travel Charts (three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes) and the six regional collections with their Allmaps query ports. Add a chart from anywhere with `allmapsChart('<map id>')` after georeferencing it on allmaps.org. |
 | `timeZones.topo.json` | Natural Earth `ne_10m_time_zones` (public domain), 120 zones, shared borders simplified once (0.08°) and the date line extracted. |
 | `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `highlightsYoutubeId` offers a recorded highlights video for when the channel is off the air (E/V Nautilus); `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |

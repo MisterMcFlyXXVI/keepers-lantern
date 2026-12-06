@@ -93,12 +93,16 @@ export interface AtlasLayerState {
   museums: boolean
   /** Great sea mysteries & ghost ships, with drift lines. */
   mysteries: boolean
+  /** Myths & sea legends, filtered by tradition (lib/mythFilter). */
+  myths: boolean
+  /** Odysseus' and the Argonauts' voyages, dashed. */
+  mythVoyages: boolean
   /** Voyage id → shown on the globe. */
   voyages: Record<string, boolean>
 }
 
 /** The Explore & Layers switch for each curated maritime category. */
-export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries'> = {
+export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths'> = {
   battle: 'battles',
   strait: 'straits',
   island: 'islands',
@@ -106,6 +110,7 @@ export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'i
   cable: 'cables',
   museum: 'museums',
   mystery: 'mysteries',
+  myth: 'myths',
 }
 
 export function selectionKey(s: Selection | null): string | null {

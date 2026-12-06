@@ -194,7 +194,7 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
     consider({ key, kind: 'pirate', selection: { kind: 'pirate', id: p.id }, title: p.name, subtitle: `${PIRATE_KIND[p.kind] ?? 'Pirate history'} · ${p.era}`, ...at })
   }
   for (const m of MARITIME_LANDMARKS) {
-    consider({ key: `maritime:${m.id}`, kind: 'maritime', selection: { kind: 'maritime', id: m.id }, title: m.name, subtitle: `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`, lat: m.lat, lon: m.lon })
+    consider({ key: `maritime:${m.id}`, kind: 'maritime', selection: { kind: 'maritime', id: m.id }, title: m.name, subtitle: m.myth ? `Sea legend · ${m.myth.figures}` : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`, lat: m.lat, lon: m.lon })
   }
   for (const v of VOYAGES) {
     v.route.filter(isWaypoint).forEach((wp, i) => {

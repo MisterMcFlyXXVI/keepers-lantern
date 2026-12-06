@@ -1,6 +1,7 @@
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream } from '../data/livestreams'
 import { MARITIME_CATEGORY_LABEL, findMaritime } from '../data/maritimeLandmarks'
+import { MYTH_TRADITION_LABEL, voyagesThrough } from '../data/maritimeMyths'
 import { FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
@@ -129,6 +130,17 @@ export function dossierFor(s: Selection): DossierEntry {
       Object.assign(base, { lat: m.lat, lon: m.lon })
       base.eyebrow = `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.place}`
       base.specs = spec([[m.dateWhat || 'Date', m.date], ...m.facts.map((f) => [f.label, f.value] as [string, string]), ['Weather', m.weather], ['Position', m.approx ? 'approximate' : null]])
+      if (m.myth) {
+        base.eyebrow = `${MARITIME_CATEGORY_LABEL[m.category]} · ${MYTH_TRADITION_LABEL[m.myth.tradition]} · ${m.place}`
+        base.specs = spec([[m.dateWhat || 'Date', m.date], ['Primary source', m.myth.source], ...m.facts.map((f) => [f.label, f.value] as [string, string]), ['Position', m.approx ? 'approximate' : null]])
+        base.sections = [
+          { heading: 'In brief', paras: paras(m.lede) },
+          { heading: 'The myth & classical lore', paras: [...paras(m.story), ...(m.myth.sourceNote ? [m.myth.sourceNote] : [])] },
+          { heading: 'The mariner’s reality', paras: paras(m.myth.reality) },
+          ...voyagesThrough(m.id).map(({ voyage: v, index }) => ({ heading: `On the mythic voyage: ${v.name}`, paras: [`Stop ${index + 1} of ${v.stops.length}: ${v.stops[index].name}. ${v.stops[index].note}`] })),
+        ]
+        break
+      }
       base.sections = [
         { heading: 'In brief', paras: paras(m.lede) },
         { heading: 'The story', paras: paras(m.story) },

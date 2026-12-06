@@ -47,6 +47,7 @@ import {
 // Code-split instrument panels (kept out of the main chunk); see hooks/useModule.
 const loadSky = () => import('./SkyInspector')
 const loadTide = () => import('./TideGaugeCard')
+const loadMyth = () => import('./MythReadingCard')
 
 interface Props {
   selection: Selection | null
@@ -333,13 +334,15 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   cable: 'The Line',
   museum: 'The Ship & Collection',
   mystery: 'The Mystery',
+  myth: 'The Myth',
 }
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
 
 /** A curated maritime place: battle, strait, island, observatory, cable, museum or sea mystery (data/maritimeLandmarks). */
-function MaritimeReading({ id }: { id: string }) {
+function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'] }) {
   const m = findMaritime(id)
   if (!m) return null
+  if (m.myth) return <MythReading m={m} onSelect={onSelect} />
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header
@@ -390,6 +393,22 @@ function MaritimeReading({ id }: { id: string }) {
           <span aria-hidden="true" className="inline-block w-6 border-t-2 border-dashed" style={{ borderColor: ROUTE_SWATCH[m.routeKind ?? 'course'] }} />
           On the globe: {m.routeNote}
         </p>
+      )}
+      <Position lat={m.lat} lon={m.lon} approx={m.approx} />
+    </article>
+  )
+}
+
+/** A myth or sea legend: the header here, the two halves from MythReadingCard (loaded on first use). */
+function MythReading({ m, onSelect }: { m: NonNullable<ReturnType<typeof findMaritime>>; onSelect: Props['onSelect'] }) {
+  const card = useModule(loadMyth)
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={`${MARITIME_CATEGORY_LABEL[m.category]} · ${m.place}`} title={m.name} lede={m.lede} emblem="myth" at={{ lat: m.lat, lon: m.lon, approx: m.approx }} />
+      {card ? (
+        <card.MythReadingCard key={m.id} m={m} onSelect={onSelect} />
+      ) : (
+        <div className="h-64 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Unrolling the scroll…" />
       )}
       <Position lat={m.lat} lon={m.lon} approx={m.approx} />
     </article>
@@ -1045,7 +1064,7 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
     case 'pirate':
       return <PirateReading id={selection.id} />
     case 'maritime':
-      return <MaritimeReading id={selection.id} />
+      return <MaritimeReading id={selection.id} onSelect={onSelect} />
     case 'waypoint':
       return <VoyageReading voyageId={selection.voyageId} index={selection.index} onSelect={onSelect} />
     case 'stream':
@@ -1065,10 +1084,12 @@ function tideFor(s: Selection): 'always' | 'if-coastal' | null {
     case 'lighthouse':
     case 'wreck':
     case 'pirate':
-    case 'maritime':
     case 'waypoint':
     case 'osm':
       return 'always'
+    case 'maritime':
+      // Myths stand on volcano rims and headlands as well as at sea.
+      return findMaritime(s.id)?.myth ? 'if-coastal' : 'always'
     case 'point':
     case 'stream':
       return 'if-coastal'

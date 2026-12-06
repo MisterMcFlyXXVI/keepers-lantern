@@ -623,6 +623,27 @@ body {
   filter: drop-shadow(0 0 6px var(--kl-flame)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
 
+/* Myths & sea legends: a brass scroll and trident, warmed with a gold glow */
+.kl-pin-myth .kl-maritime-svg {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--kl-pin-brass) 60%, transparent)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+.kl-myth-badge {
+  border-color: color-mix(in srgb, var(--kl-brass) 65%, transparent);
+  background: color-mix(in srgb, var(--kl-brass) 14%, transparent);
+  color: var(--kl-text);
+}
+.kl-myth-source {
+  border-color: color-mix(in srgb, var(--kl-brass) 55%, transparent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--kl-brass) 10%, transparent), transparent 70%),
+    var(--kl-panel-solid);
+  border-left-width: 3px;
+}
+.kl-myth-voyage {
+  border-color: color-mix(in srgb, #e2be78 55%, transparent);
+  border-style: dashed;
+}
+
 /* Livestream cameras */
 .kl-pin-stream {
   width: 34px;

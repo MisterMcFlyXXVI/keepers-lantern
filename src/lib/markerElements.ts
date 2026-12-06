@@ -184,6 +184,19 @@ const MYSTERY_SVG = `
   </g>
 </svg>`
 
+/** Myth & sea legend: an antique brass scroll with a trident across it. */
+const MYTH_SVG = `
+<svg class="kl-maritime-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M8 5.5h15.5a3.2 3.2 0 0 1 0 6.4H23v13a3.6 3.6 0 0 1-3.6 3.6H6.5a3.2 3.2 0 0 1 0-6.4H8z" fill="var(--kl-wreck-fill)" stroke="var(--kl-pin-brass)" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M23.5 11.9a3.2 3.2 0 0 1-3.2-3.2 3.2 3.2 0 0 1 3.2-3.2M6.5 22.1a3.2 3.2 0 0 1 3.2 3.2 3.2 3.2 0 0 1-3.2 3.2" fill="none" stroke="var(--kl-pin-brass)" stroke-width="1.2"/>
+  <g fill="none" stroke="var(--kl-pin-brass)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15.5 9v15.5"/>
+    <path d="M11.5 10v3.4a4 4 0 0 0 8 0V10"/>
+    <path d="M10.6 11.2l.9-1.2.9 1.2M14.6 10.2l.9-1.2.9 1.2M18.6 11.2l.9-1.2.9 1.2"/>
+  </g>
+  <path d="M10.5 18.5h2.5M18 18.5h2.5M10.5 21h2.5M18 21h2.5" stroke="var(--kl-maritime-ink)" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+</svg>`
+
 const MARITIME_PIN = {
   island: ['Island', ISLAND_SVG],
   battle: ['Naval battle', BATTLE_SVG],
@@ -192,6 +205,7 @@ const MARITIME_PIN = {
   cable: ['Telegraph cable or wireless station', CABLE_SVG],
   museum: ['Maritime museum or tall ship', MUSEUM_SVG],
   mystery: ['Sea mystery', MYSTERY_SVG],
+  myth: ['Myth or sea legend', MYTH_SVG],
 } as const
 
 /** The pin artwork, for the brass emblem at the head of a reading. */

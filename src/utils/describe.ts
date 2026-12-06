@@ -32,7 +32,7 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
     }
     case 'maritime': {
       const m = findMaritime(s.id)
-      return { title: m?.name ?? 'Maritime history', subtitle: m ? `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` : 'Maritime history' }
+      return { title: m?.name ?? 'Maritime history', subtitle: m ? (m.myth ? `Sea legend · ${m.myth.figures}` : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`) : 'Maritime history' }
     }
     case 'waypoint': {
       const v = VOYAGES.find((x) => x.id === s.voyageId)

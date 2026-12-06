@@ -126,6 +126,8 @@ export default function App() {
     cables: true,
     museums: true,
     mysteries: true,
+    myths: true,
+    mythVoyages: false,
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
   const [pirateMode, setPirateModeRaw] = useState(false)

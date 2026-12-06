@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
 import { MARITIME_COUNTS } from '../data/maritimeLandmarks'
+import { MARITIME_MYTHS, MYTHIC_VOYAGES, MYTH_TRADITIONS } from '../data/maritimeMyths'
+import { mythFilter, type MythFilter } from '../lib/mythFilter'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { TOURS } from '../data/voyageOfTheWeek'
@@ -490,6 +492,35 @@ function EraPills({ era, setEra, inline }: { era: PirateEra; setEra: (e: PirateE
   )
 }
 
+/** The Myths & Sea Legends tradition filter, remembered between visits. */
+function TraditionPills() {
+  const f = useStore(mythFilter)
+  const pills: { id: MythFilter; short: string; label: string }[] = [{ id: 'all', short: 'All Traditions', label: 'All traditions' }, ...MYTH_TRADITIONS]
+  return (
+    <div role="radiogroup" aria-label="Myth tradition" className="flex flex-wrap justify-center gap-1 rounded-2xl border border-hairline p-1">
+      {pills.map((t) => {
+        const on = t.id === f
+        const n = t.id === 'all' ? MARITIME_COUNTS.myth : MARITIME_MYTHS.filter((m) => m.myth?.tradition === t.id).length
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={`${t.label} (${n})`}
+            onClick={() => mythFilter.set(t.id)}
+            className={`kl-focus min-h-[34px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
+              on ? 'bg-[#D9B062] text-[#1A140C]' : 'text-muted hover:bg-accent-soft hover:text-ink'
+            }`}
+          >
+            {t.short}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /** A switch for a layer streamed from OpenStreetMap, with its loading state as the hint. */
 function OsmToggle({
   icon,
@@ -539,6 +570,7 @@ const G = {
   cable: glyph(<path d="M3 13c1.7-2 3.3-2 5 0s3.3 2 5 0 3-2 4-.5M10.5 3.5 8 8h3l-2 4" />),
   museum: glyph(<path d="M3.5 7.5 10 3.5l6.5 4M5 8v6M10 8v6M15 8v6M3 16.5h14" />),
   mystery: glyph(<path d="M4.5 13.5h11l-1.8 2.8H6.3zM10 5v8.5M10 6l4 5h-4M3 18h3M8.5 18h3M14 18h3" />),
+  myth: glyph(<path d="M5.5 3.5h10a2 2 0 0 1 0 4H15v8a2.5 2.5 0 0 1-2.5 2.5h-8a2 2 0 0 1 0-4h1zM10 6v9M7.5 6.5v2a2.5 2.5 0 0 0 5 0v-2" />),
   current: glyph(<path d="M3 7c2-2 4-2 6 0s4 2 6 0M3 12c2-2 4-2 6 0s4 2 6 0M14 10.2l2 1.8-2 1.8" />),
   dividers: glyph(<path d="M10 3v2.5M10 5.5 5 17M10 5.5 15 17M7.2 12h5.6" />),
   voyage: glyph(<path d="M3 14c3-6 6 2 9-4s4-4 5-3" strokeDasharray="2 2" />),
@@ -565,6 +597,8 @@ function activeLayerCount(p: AtlasControls): number {
     l.cables,
     l.museums,
     l.mysteries,
+    l.myths,
+    l.myths && l.mythVoyages,
     Object.values(l.voyages).some(Boolean),
     l.livestreams,
     l.landmarks,
@@ -588,7 +622,7 @@ function activeLayerCount(p: AtlasControls): number {
 type PresetId = 'atlas' | 'pirates' | 'live' | 'clean'
 
 const PRESETS: { id: PresetId; label: string; hint: string }[] = [
-  { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, islands, cables, museums, mysteries' },
+  { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, islands, cables, museums, mysteries, myths' },
   { id: 'pirates', label: 'Golden Age Pirates', hint: 'Pirate filter, treasure fleet lanes, pirate wrecks' },
   { id: 'live', label: 'Live Sea & Sky', hint: 'Live sunlight, clouds, rain radar, seamarks, ships' },
   { id: 'clean', label: 'Clean Globe', hint: 'Every pin and overlay hidden' },
@@ -603,7 +637,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
   switch (id) {
     case 'atlas':
       p.setPirateMode(false)
-      p.setLayers((l) => ({ ...l, lighthouses: true, shipwrecks: true, battles: true, straits: true, observatories: true, islands: true, cables: true, museums: true, mysteries: true, livestreams: true, landmarks: true, voyages: allVoyages(true) }))
+      p.setLayers((l) => ({ ...l, lighthouses: true, shipwrecks: true, battles: true, straits: true, observatories: true, islands: true, cables: true, museums: true, mysteries: true, myths: true, livestreams: true, landmarks: true, voyages: allVoyages(true) }))
       break
     case 'pirates':
       p.setPirateMode(true)
@@ -632,6 +666,8 @@ function applyPreset(p: AtlasControls, id: PresetId) {
         cables: false,
         museums: false,
         mysteries: false,
+        myths: false,
+        mythVoyages: false,
         livestreams: false,
         landmarks: false,
         wreckHeatmap: false,
@@ -725,7 +761,7 @@ function HistoricalSection(p: AtlasControls) {
   const voyagesOn = Object.values(p.layers.voyages).filter(Boolean).length
   const all = (on: boolean) => {
     if (!on) p.setPirateMode(false)
-    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
+    set({ lighthouses: on, shipwrecks: on, battles: on, straits: on, observatories: on, islands: on, cables: on, museums: on, mysteries: on, myths: on, livestreams: on, landmarks: on, voyages: allVoyages(on) })
   }
   const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
   const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
@@ -749,6 +785,13 @@ function HistoricalSection(p: AtlasControls) {
         <Toggle icon={G.cable} label={`Telegraph Cables & Wireless (${MARITIME_COUNTS.cable})`} hint="Valentia, Heart’s Content, Signal Hill · cable routes" checked={p.layers.cables} onChange={(v) => set({ cables: v })} />
         <Toggle icon={G.museum} label={`Maritime Museums & Tall Ships (${MARITIME_COUNTS.museum})`} hint="Victory, Vasa, Cutty Sark, Constitution…" checked={p.layers.museums} onChange={(v) => set({ museums: v })} />
         <Toggle icon={G.mystery} label={`Sea Mysteries & Ghost Ships (${MARITIME_COUNTS.mystery})`} hint="Mary Celeste, Waratah, Joyita · drift lines" checked={p.layers.mysteries} onChange={(v) => set({ mysteries: v })} />
+        <Toggle icon={G.myth} label={`Myths & Sea Legends (${MARITIME_COUNTS.myth})`} hint="Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman" checked={p.layers.myths} onChange={(v) => set({ myths: v })} />
+        {p.layers.myths && (
+          <div className="mb-1 flex flex-col gap-1 px-1" data-myth-controls>
+            <TraditionPills />
+            <Toggle icon={G.voyage} label={`Mythic Voyages (${MYTHIC_VOYAGES.length})`} hint="Odysseus’ homecoming · the Argo to Colchis · dashed" checked={p.layers.mythVoyages} onChange={(v) => set({ mythVoyages: v })} />
+          </div>
+        )}
         <Toggle
           icon={G.voyage}
           label={`Historic Voyages (${VOYAGES.length})`}
