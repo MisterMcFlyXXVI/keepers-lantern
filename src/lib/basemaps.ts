@@ -1,7 +1,11 @@
 import type { StyleSpecification } from 'maplibre-gl'
+import { antiqueLayers, antiqueSources } from './antique'
 import { WORLD_POLYGON, graticule, specialParallels } from './wireframe'
 
-export type BaseMapId = 'satellite' | 'archive' | 'dark' | 'voyager' | 'wireframe' | 'ocean'
+export type BaseMapId = 'satellite' | 'archive' | 'dark' | 'voyager' | 'wireframe' | 'ocean' | 'antique'
+
+/** OpenFreeMap's zero-key vector styles, fetched and tinted at runtime (see lib/vectorBase.ts). */
+export type VectorBaseId = 'dark' | 'positron'
 
 export interface BaseMapOption {
   id: BaseMapId
@@ -9,8 +13,14 @@ export interface BaseMapOption {
   caption: string
   /** CSS background for the selector swatch. */
   swatch: string
-  /** Raster layer id, or null for the bundled vector wireframe. */
+  /** Raster layer id, or null for a vector or bundled base. */
   raster: string | null
+  /** OpenFreeMap vector style drawn for this base. */
+  vector?: VectorBaseId
+  /** Raster layer shown if the vector style cannot load. */
+  fallbackRaster?: string
+  /** Vintage Globe Skins are listed in their own part of the picker. */
+  skin?: boolean
 }
 
 export const BASE_MAPS: BaseMapOption[] = [
@@ -31,16 +41,19 @@ export const BASE_MAPS: BaseMapOption[] = [
   {
     id: 'dark',
     label: 'Night Watch',
-    caption: 'CartoDB Dark Matter',
-    swatch: 'radial-gradient(circle at 30% 30%, #3a3f46, #16191d 60%, #0a0b0d)',
-    raster: 'base-dark',
+    caption: 'OpenFreeMap · zero-key vector',
+    swatch: 'radial-gradient(circle at 30% 30%, #2a3a4e, #111B29 58%, #0B131E)',
+    raster: null,
+    vector: 'dark',
   },
   {
     id: 'voyager',
     label: 'Vellum Chart',
-    caption: 'CartoDB Voyager · parchment',
-    swatch: 'radial-gradient(circle at 30% 30%, #f6eedb, #d9cdb0 60%, #b9c7cc)',
-    raster: 'base-voyager',
+    caption: 'OpenFreeMap Positron · parchment',
+    swatch: 'radial-gradient(circle at 30% 30%, #fbf7ef, #F4EFE6 55%, #cfd3c8)',
+    raster: null,
+    vector: 'positron',
+    fallbackRaster: 'base-lightgray',
   },
   {
     id: 'wireframe',
@@ -57,6 +70,15 @@ export const BASE_MAPS: BaseMapOption[] = [
     swatch: 'radial-gradient(circle at 30% 30%, #b8d4e3, #5f8fb0 55%, #24476b)',
     raster: 'base-ocean',
   },
+  {
+    id: 'antique',
+    label: 'Antiquarian Engraved Globe',
+    caption: '17th-century style · built in, offline',
+    swatch:
+      'repeating-linear-gradient(45deg, transparent 0 9px, rgba(90,62,34,.35) 9px 10px), radial-gradient(circle at 35% 35%, #F1E8D2, #E8DEC8 55%, #c9b48a)',
+    raster: null,
+    skin: true,
+  },
 ]
 
 export const SEAMARK_LAYER_ID = 'seamarks'
@@ -67,16 +89,17 @@ export const TERMINATOR_ANCHOR = 'anchor-terminator'
 /** Live cloud cover is inserted directly beneath this layer; historic charts go beneath the clouds. */
 export const CLOUD_ANCHOR = 'anchor-clouds'
 export const WAYBACK_RELEASE = 10
+/** OpenFreeMap vector base map layers are inserted directly beneath this layer. */
+export const VECTOR_ANCHOR = 'anchor-vector'
+/** A Historic World Chart skin is inserted directly beneath this layer, above every base. */
+export const SKIN_ANCHOR = 'anchor-skin'
+/** Glyphs for OpenFreeMap's labels (only requested once a vector base is drawn). */
+export const OFM_GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'
 
 export const WIREFRAME_SOURCES = { land: 'wire-land', coast: 'wire-coast', borders: 'wire-borders' } as const
 /** Lines drawn only in Brass & Slate mode (coastline and land always draw underneath as a fallback). */
 export const WIREFRAME_ONLY_LAYERS = ['wire-graticule', 'wire-parallels', 'wire-borders'] as const
 
-const carto = (style: string) =>
-  ['a', 'b', 'c', 'd'].map((s) => `https://${s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}@2x.png`)
-
-const CARTO_ATTRIBUTION =
-  '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
 const ESRI = 'Esri, Maxar, Earthstar Geographics, and the GIS User Community'
 
 const empty = { type: 'FeatureCollection' as const, features: [] }
@@ -93,6 +116,7 @@ export function buildAtlasStyle(initial: BaseMapId): StyleSpecification {
   return {
     version: 8,
     projection: { type: 'globe' },
+    glyphs: OFM_GLYPHS,
     sky: {
       'sky-color': '#0B131E',
       'horizon-color': '#2B4A6F',
@@ -119,14 +143,15 @@ export function buildAtlasStyle(initial: BaseMapId): StyleSpecification {
         maxzoom: 19,
         attribution: 'Archive imagery: Esri World Imagery Wayback',
       },
-      'src-dark': { type: 'raster', tiles: carto('dark_all'), tileSize: 256, maxzoom: 20, attribution: CARTO_ATTRIBUTION },
-      'src-voyager': {
+      // Vellum Chart's second fallback, if OpenFreeMap cannot be reached.
+      'src-lightgray': {
         type: 'raster',
-        tiles: carto('rastertiles/voyager'),
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
-        maxzoom: 20,
-        attribution: CARTO_ATTRIBUTION,
+        maxzoom: 16,
+        attribution: 'Light gray canvas © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community',
       },
+      ...antiqueSources(),
       'src-ocean': {
         type: 'raster',
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}'],
@@ -170,9 +195,17 @@ export function buildAtlasStyle(initial: BaseMapId): StyleSpecification {
 
       { id: 'base-satellite', type: 'raster', source: 'src-satellite', layout: { visibility: vis('satellite') } },
       { id: 'base-archive', type: 'raster', source: 'src-archive', layout: { visibility: vis('archive') } },
-      { id: 'base-dark', type: 'raster', source: 'src-dark', layout: { visibility: vis('dark') } },
-      { id: 'base-voyager', type: 'raster', source: 'src-voyager', layout: { visibility: vis('voyager') } },
+      { id: 'base-lightgray', type: 'raster', source: 'src-lightgray', layout: { visibility: 'none' } },
       { id: 'base-ocean', type: 'raster', source: 'src-ocean', layout: { visibility: vis('ocean') } },
+
+      // Night Watch and Vellum Chart: OpenFreeMap vector layers go beneath this anchor.
+      { id: VECTOR_ANCHOR, type: 'background', layout: { visibility: 'none' } },
+
+      // The 17th-century Antiquarian Engraved Globe, drawn from the bundled Natural Earth data.
+      ...antiqueLayers(vis('antique')),
+
+      // A Historic World Chart skin goes beneath this anchor, over every base.
+      { id: SKIN_ANCHOR, type: 'background', layout: { visibility: 'none' } },
 
       // Parchment wash for Vellum Chart, sepia wash for the archival plate filter.
       { id: 'base-tint', type: 'fill', source: 'base-tint', layout: { visibility: 'none' }, paint: { 'fill-antialias': false } },

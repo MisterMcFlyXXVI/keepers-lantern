@@ -49,7 +49,8 @@ sw/sw.template.js      service worker, filled in with the build's file list
 
 | Service | Used for | Notes |
 | --- | --- | --- |
-| Esri, CartoDB | base imagery and charts | Satellite, Archive (Wayback), Night Watch, Vellum, Ocean Floor |
+| Esri | base imagery | Satellite, Archive (Wayback), Ocean Floor; World Light Gray Base as Vellum Chart's fallback |
+| OpenFreeMap (`tiles.openfreemap.org`) | Night Watch and Vellum Chart vector maps | no key; styles `dark` and `positron`, re-inked at runtime (`lib/vectorBase.ts`) |
 | Open-Meteo | current conditions, 48-hour hourly forecast, cloud layer | no key |
 | RainViewer, NASA GIBS, OpenSeaMap | radar, satellite cloud fallback, Black Marble night lights, seamarks | |
 | Overpass API (`overpass-api.de`, backup `overpass.kumi.systems`) | OpenStreetMap lighthouses, wrecks, islands, nautical landmarks, nearby physiography | `utils/overpassQueue.ts`: 1.2 s apart, 10 s timeout, mirror failover, LRU cache |
@@ -57,7 +58,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
 | Wikipedia REST, Wikidata | histories, lead pictures, who has held a place | failures are not cached; readings offer Retry |
 | Wikimedia Commons API | illustrated plates: photographs, engravings, plans | `utils/wikimediaGallery.ts`; images only, with caption, artist and licence |
 | Digitraffic, OpenWaters, AISStream.io | live AIS ships | OpenWaters works without a token (small window); AISStream needs the reader's own key |
-| Allmaps, USGS (Esri) | Time-Travel Charts | each chart is checked before it is offered |
+| Allmaps, USGS (Esri) | Time-Travel Charts, Historic World Chart skins | each chart is checked before it is offered |
 | YouTube | Nautilus Live player, on request | other cameras open on the broadcaster's page |
 
 ## Features
@@ -114,6 +115,32 @@ sw/sw.template.js      service worker, filled in with the build's file list
 - Chart & Imagery: Satellite, Archive Imagery (optional sepia), Night Watch, Vellum
   Chart, Brass & Slate (offline Natural Earth wireframe) and Ocean Floor. Bundled
   coastlines always draw beneath, so the globe is never blank.
+- **Night Watch and Vellum Chart need no API key.** The visitor's browser fetches
+  OpenFreeMap's `dark` and `positron` vector styles; `lib/vectorBase.ts` adds their
+  layers to the globe re-inked to the atlas palette. Night Watch has a deep-slate sea
+  (`#0B131E`), dark-navy land (`#111B29`) and a fine antique-brass shoreline. Vellum
+  Chart has archival parchment (`#F4EFE6`) with iron-gall ink lettering. Sprites are
+  not loaded, so icon-only layers (POIs, road shields) are left out. If OpenFreeMap
+  cannot be reached, or its tiles never arrive, Night Watch falls back to the bundled
+  Natural Earth night globe and says so. Vellum Chart falls back to Esri's World Light
+  Gray Base, washed in parchment.
+- **Vintage Globe Skins** (a section of the Chart & Imagery picker):
+  - *17th-Century Antiquarian Engraved Globe* (`lib/antique.ts`): built in, offline and
+    instant. It is drawn from the bundled Natural Earth data:
+    - aged vellum seas (`#E8DEC8`) and sepia-ink coastlines with two stippled
+      engraving rules;
+    - a 15° graticule, a double-ruled equator and tropics, and dotted polar circles;
+    - compass roses in the Atlantic, Indian and Pacific, each with 32 rhumb lines
+      (traced straight on Mercator, so they keep a constant bearing). The eight winds
+      are in ink, the half winds in green and the quarter winds in red;
+    - engraved Latin sea names.
+  - *Historic World Charts* (`lib/worldSkins.ts`): the browser asks Allmaps
+    (`maps?q=world+map` and `maps?q=nova+totius+terrarum`). It keeps only maps that
+    span the world, carry a date from 1500 to 1899 in their title, and return a real
+    tile. "Wrap" lays the chosen one round the whole globe from
+    `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png`, over the base and under every overlay,
+    with a Cartographer's Plaque giving its title, date and archive. A world chart and
+    a regional Time-Travel Chart never show together.
 - Weather & Sky Overlays (in A. Base Globe & Atmosphere): Live Sunlight, Time Zones,
   and with opacity: Live Cloud Cover (Open-Meteo, falling back to
   OpenWeatherMap if `VITE_OWM_KEY` is set, then NASA VIIRS), RainViewer radar,
@@ -124,7 +151,10 @@ sw/sw.template.js      service worker, filled in with the build's file list
 - **Zoom-responsive pins** (`components/AtlasLayers.tsx`). Zoomed out to the world
   (below zoom 3.5) the featured pins are small glowing dots with no labels. At
   regional zoom (3.5–6.5) they become 18–24 px markers and their names are placed
-  greedily on screen, the selected pin first, so no two labels overlap. Closer in,
+  greedily on screen, the selected pin first, then landmarks, lights, wrecks and
+  pirates. Each label keeps 6 px of clear space, and when two pins sit within 50 px
+  of each other (Cape Horn and Cape Horn Light) only the selected or higher-ranked
+  one keeps its name until zooming in pulls them apart. Closer in,
   pins draw at full size with light beams and a subtitle under each name.
 - **Focused Beacon**: a pin reached by Surprise Me, search, Saved Treasures or a
   crossover card is always drawn, even if its layer is switched off, with a pulsing
@@ -136,7 +166,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
 - **Dedication bar** (`components/DedicationBar.tsx`) along the bottom edge: a slim
   navy strip with a brass hairline, the dedication in Cormorant Garamond italic and
   a small golden Jolly Roger at each end. It covers the home-indicator strip and sits
-  under the reading drawer and modals. Below 640 px it wraps into two centred lines.
+  under the reading drawer and modals. Below 640 px it wraps into two centred lines. Its bottom padding clears the home indicator (22 px, not the full 34 px inset). In an iOS 26 home-screen app that leaves a blank strip below the page, it drops to 8 px, since the strip already covers the indicator.
   It publishes its height as `--kl-ded-h`, so the reading sheet, compass rose,
   Cartographer's Plaque, cards and map attribution all sit just above it.
 
@@ -377,5 +407,5 @@ is compiled into the JavaScript the browser downloads, so anyone can read it.
 Map data © OpenStreetMap contributors (ODbL), via Overpass and Nominatim. Natural
 Earth outlines via world-atlas (public domain). Wikipedia text CC BY-SA 4.0;
 Wikidata CC0. Pictures from Wikimedia Commons under the licence shown with each.
-Weather by Open-Meteo. Live AIS from Digitraffic (Fintraffic), OpenWaters and AISStream.io. Imagery by Esri and CARTO; historical maps by
+Weather by Open-Meteo. Live AIS from Digitraffic (Fintraffic), OpenWaters and AISStream.io. Imagery by Esri; vector maps by OpenFreeMap (© OpenMapTiles, data © OpenStreetMap contributors); historical maps by
 the USGS and Allmaps contributors.

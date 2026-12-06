@@ -48,3 +48,21 @@ export function persistedStore<T>(key: string, fallback: T, valid: (v: unknown) 
 export function useStore<T>(store: { get: () => T; subscribe: (fn: () => void) => () => void }): T {
   return useSyncExternalStore(store.subscribe, store.get)
 }
+
+/** The same shape as a persisted store, kept in memory only (forgotten on reload). */
+export function memoryStore<T>(initial: T) {
+  let value = initial
+  const listeners = new Set<() => void>()
+  return {
+    get: () => value,
+    set(next: T) {
+      if (Object.is(next, value)) return
+      value = next
+      for (const l of listeners) l()
+    },
+    subscribe(fn: () => void) {
+      listeners.add(fn)
+      return () => void listeners.delete(fn)
+    },
+  }
+}

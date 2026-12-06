@@ -980,7 +980,13 @@ html[style*='--kl-sheet-drag: 1'] .kl-compass {
   justify-content: center;
   gap: 10px;
   padding-top: 8px;
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  /*
+   * Clear of the home indicator (its top sits about 13px above the edge) without the
+   * full 34px inset, and capped so an over-reported inset cannot open a gap. Where
+   * iOS leaves a blank strip below a home-screen web app (iOS 26), the strip already
+   * covers the indicator and DedicationBar sets --kl-ded-pad-b to 8px.
+   */
+  padding-bottom: var(--kl-ded-pad-b, clamp(8px, calc(env(safe-area-inset-bottom) - 12px), 22px));
   padding-left: max(12px, env(safe-area-inset-left));
   padding-right: max(12px, env(safe-area-inset-right));
   background: rgba(11, 19, 30, 0.94);

@@ -49,6 +49,17 @@ const PIN_HALF: Record<PinEntry['group'], [number, number]> = {
   maritime: [12, 12],
 }
 
+/** Which label wins when two pins crowd each other: named landmarks first, then lights, wrecks, pirates. */
+const LABEL_RANK: Record<PinEntry['group'], number> = { maritime: 0, lighthouse: 1, wreck: 2, pirate: 3, waypoint: 4, stream: 5 }
+/** Clear space kept around every text pill, in px. */
+const LABEL_PAD = 6
+/**
+ * Two pins closer than this on screen (Cape Horn and Cape Horn Light) share one
+ * label: the selected or higher-ranked pin keeps its text until zooming in
+ * pulls them apart.
+ */
+const NEIGHBOUR_PX = 50
+
 const VOYAGE_SOURCE = 'atlas-voyages'
 const PIRATE_ROUTE_SOURCE = 'atlas-pirate-routes'
 
@@ -185,8 +196,9 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
 
     /**
-     * Greedy label placement: selected pin first, then in data order. A label is
-     * shown only if its box clears every visible pin and every label already placed.
+     * Greedy label placement: selected pin first, then by rank. A label is shown
+     * only if its padded box clears every visible pin and every label already
+     * placed, and no labelled pin sits within NEIGHBOUR_PX of its own pin.
      */
     let labelFrame = 0
     const placeLabels = () => {
@@ -228,8 +240,13 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         insert([s.x - hw * scale, s.y - hh * scale, s.x + hw * scale, s.y + hh * scale])
       }
       const selected = shown.filter((s) => s.p.el.classList.contains('is-selected'))
-      const rest = shown.filter((s) => !s.p.el.classList.contains('is-selected'))
+      const rest = shown
+        .filter((s) => !s.p.el.classList.contains('is-selected'))
+        .sort((a, b) => LABEL_RANK[a.p.group] - LABEL_RANK[b.p.group] || a.p.name.length - b.p.name.length)
+      const labelled: { x: number; y: number }[] = []
       for (const s of [...selected, ...rest]) {
+        const isSel = selected.includes(s)
+        if (!isSel && labelled.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < NEIGHBOUR_PX)) continue
         const [hw] = PIN_HALF[s.p.group]
         const text = Math.max(s.p.name.length * 6.4, local && s.p.sub ? s.p.sub.length * 5.9 : 0)
         const w = Math.min(190, text) + 4
@@ -237,10 +254,14 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         const right = [s.x + hw * scale + 1, s.y - h / 2, s.x + hw * scale + 1 + w, s.y + h / 2]
         const left = [s.x - hw * scale - 1 - w, s.y - h / 2, s.x - hw * scale - 1, s.y + h / 2]
         // The selected place is always labelled; others only where there is room, right side first.
-        const fitsRight = right[2] < W - 4 && !hits(right)
-        const fitsLeft = !fitsRight && left[0] > 4 && !hits(left)
-        if (fitsRight || fitsLeft || selected.includes(s)) {
-          insert(fitsLeft ? left : right)
+        // Padding on every side but the one against the label's own pin.
+        const padR = [right[0], right[1] - LABEL_PAD, right[2] + LABEL_PAD, right[3] + LABEL_PAD]
+        const padL = [left[0] - LABEL_PAD, left[1] - LABEL_PAD, left[2], left[3] + LABEL_PAD]
+        const fitsRight = right[2] < W - 4 && !hits(padR)
+        const fitsLeft = !fitsRight && left[0] > 4 && !hits(padL)
+        if (fitsRight || fitsLeft || isSel) {
+          insert(fitsLeft ? padL : padR)
+          labelled.push({ x: s.x, y: s.y })
           s.p.el.classList.add('kl-label-on')
           s.p.el.classList.toggle('kl-label-left', fitsLeft)
         }
