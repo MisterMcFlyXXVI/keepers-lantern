@@ -165,7 +165,7 @@ export function parseMapItem(item: unknown): AllmapsHit | null {
 
   const archive = hostOf(source?.id ?? target?.service)
   const label = partOfLabel(source) ?? labelText(item.label)
-  const title = label ?? placeTitle(bounds, archive, id)
+  const title = label ?? placeTitle(bounds, id)
   const manifestId = manifestOf(source) ?? manifestOf(target) ?? manifestOf(body)
   const px = (v: unknown) => (typeof v === 'number' && v > 0 ? v : undefined)
   const [w, s, e, n] = bounds
@@ -255,63 +255,60 @@ export function collectionOfHost(host: string | undefined): string | undefined {
   return undefined
 }
 
-/** An archive's proper name, else its host without the leading subdomain. */
-const archiveName = (host: string | undefined) => collectionOfHost(host) ?? host
 
 const latText = (v: number) => `${Math.abs(Math.round(v))}°${v >= 0 ? 'N' : 'S'}`
 
 /**
- * A world map named by what its footprint shows: symmetric and tall reads as a
- * full-hemisphere chart, tall in the north as a Mercator projection, anything else
- * as a planisphere. The latitude range and a short id badge tell apart several
- * world maps from one archive.
+ * A world map named by what its footprint shows: tall and symmetric about the
+ * equator reads as a double-hemisphere world chart, reaching far north as a
+ * Mercator projection, anything else as a planisphere. The latitude range and a
+ * short id badge tell apart several world maps from one archive; the archive's
+ * name goes on the card's badge line, not in the title.
  */
-export function worldTitle([, s, , n]: [number, number, number, number], host: string | undefined, id: string): string {
+export function worldTitle([, s, , n]: [number, number, number, number], id: string): string {
   const span = n - s
-  const kind = span >= 140 && Math.abs(n + s) <= 12 ? 'Full-Hemisphere World Chart' : n >= 75 && n + s > 12 ? 'Mercator World Projection' : 'Antique World Planisphere'
-  const name = archiveName(host)
-  return `${kind} (${latText(n)}–${latText(s)})${name ? ` · ${name}` : ''} #${id.slice(0, 4)}`
+  const kind = span >= 140 && Math.abs(n + s) <= 12 ? 'Double-Hemisphere / World Chart' : n >= 75 && n + s > 8 ? 'Mercator World Projection' : 'Antique World Planisphere'
+  return `${kind} (${latText(n)}–${latText(s)}) #${id.slice(0, 4)}`
 }
 
 /** "the Gulf of Mexico" but "Hudson Bay", "Torres Strait". */
 const withArticle = (name: string) => (/^\S+ (Bay|Strait|Sound|Passage)$/.test(name) || /^Bab-/.test(name) ? name : `the ${name}`)
 
+const badge = (title: string, id: string) => `${title} · #${id.slice(0, 4)}`
+
 /**
- * A title from the footprint alone (no network, no async data): the named sea or
- * strait at its centre, else the ocean for a chart of open water, else its extent.
- * `landTitle` improves on it once the bundled country outlines are loaded.
+ * A title from the footprint alone (no network, no async data): the named bay,
+ * strait or sea at its centre, else the ocean for a chart of open water, else its
+ * extent. `landTitle` improves on it once the bundled country outlines are loaded
+ * (the same on-device sea and land lookups that placeContext.ts uses).
  */
-export function placeTitle(bounds: [number, number, number, number], host: string | undefined, id: string): string {
+export function placeTitle(bounds: [number, number, number, number], id: string): string {
   const [w, s, e, n] = bounds
-  if (e - w >= WORLD_MIN_LON_SPAN) return worldTitle(bounds, host, id)
-  const name = archiveName(host)
+  if (e - w >= WORLD_MIN_LON_SPAN) return worldTitle(bounds, id)
   const lat = (s + n) / 2
   const lon = (w + e) / 2
   const sea = seaAt(lat, lon)
   let title: string
-  if (sea && ['strait', 'channel', 'bay', 'gulf'].includes(sea.kind) && e - w < 12) title = `Antique Coastal Chart · ${sea.name}`
+  if (sea && ['strait', 'channel'].includes(sea.kind) && e - w < 12) title = `Antique Coastal Chart · ${sea.name}`
   else if (sea) title = `Historical Chart of ${withArticle(sea.name)}`
   else if (e - w >= 40) title = `Antique Chart of the ${oceanAt(lat, lon)}`
   else title = `Antique Regional Map · ${extentLabel(bounds)}`
-  return name ? `${title} (${name})` : title
+  return badge(title, id)
 }
 
 /** The place title, using the bundled land outlines: a country on land, a coast close inshore. */
-async function landTitle(bounds: [number, number, number, number], host: string | undefined, id: string): Promise<string> {
+async function landTitle(bounds: [number, number, number, number], id: string): Promise<string> {
   const [w, s, e, n] = bounds
-  const quick = placeTitle(bounds, host, id)
+  const quick = placeTitle(bounds, id)
   if (e - w >= WORLD_MIN_LON_SPAN) return quick
   const lat = (s + n) / 2
   const lon = (w + e) / 2
-  const name = archiveName(host)
   const sea = seaAt(lat, lon)
   const fix = await landAt(lat, lon, 60)
-  let title: string | undefined
   const local = e - w < 3 && n - s < 3
-  if (fix.onLand) title = `${local ? 'Historical Local Map' : 'Historical Map'} · ${fix.onLand}`
-  else if (!sea && fix.nearest) title = `Antique Coastal Chart · Coast of ${fix.nearest.country}`
-  if (!title) return quick
-  return name ? `${title} (${name})` : title
+  if (fix.onLand) return badge(`${local ? 'Historical Local Map' : 'Historical Map'} · ${fix.onLand}`, id)
+  if (!sea && fix.nearest) return badge(`Antique Coastal Chart · Coast of ${fix.nearest.country}`, id)
+  return quick
 }
 
 // ---------------------------------------------------------------------------
@@ -335,8 +332,10 @@ export interface MapDetails {
 const META_KEY = 'kl_allmaps_resolved_v3'
 /** Earlier caches of this, cleared once the new one is written. */
 const OLD_KEYS = ['kl_allmaps_titles_v1', 'kl_allmaps_meta_v2']
-/** A map with no catalogue label is asked again after a day. */
-const RETRY_MS = 24 * 60 * 60_000
+/** A map with no title yet is asked again after five minutes (never cached in localStorage). */
+const RETRY_MS = 5 * 60_000
+/** When each unresolved map may be asked again, this visit. */
+const retryAt = new Map<string, number>()
 const BATCH = 4
 
 type Stored = Omit<MapDetails, 'state'> & { at: number; none?: boolean }
@@ -364,9 +363,12 @@ function writeStored(id: string, d: Stored) {
 function initialDetails(): Record<string, MapDetails> {
   const out: Record<string, MapDetails> = {}
   for (const [id, d] of Object.entries(readStored())) {
-    const { at: _at, none, ...rest } = d
+    // Only real titles are kept; anything older without one is asked again.
+    if (d.none || !d.title) continue
+    const { at: _at, none: _none, ...rest } = d
     void _at
-    out[id] = { state: none ? 'none' : 'done', ...rest }
+    void _none
+    out[id] = { state: 'done', ...rest }
   }
   return out
 }
@@ -556,9 +558,10 @@ async function resolveOne(job: Job) {
   found.collection ??= collectionOfHost(job.host)
   // 4. A place title from the footprint and the bundled country outlines, for maps with no label.
   let place: string | undefined
-  if (!found.title && job.bounds) place = await landTitle(job.bounds, job.host, job.id).catch(() => placeTitle(job.bounds!, job.host, job.id))
+  if (!found.title && job.bounds) place = await landTitle(job.bounds, job.id).catch(() => placeTitle(job.bounds!, job.id))
   const labelled = !!found.title
-  writeStored(job.id, { ...found, placeTitle: place, at: Date.now(), ...(labelled ? {} : { none: true }) })
+  if (labelled) writeStored(job.id, { ...found, at: Date.now() })
+  else retryAt.set(job.id, Date.now() + RETRY_MS)
   setDetails(job.id, { state: labelled ? 'done' : 'none', ...found, placeTitle: place })
 }
 
@@ -567,7 +570,10 @@ function pump() {
     const job = queue.shift()!
     active++
     void resolveOne(job)
-      .catch(() => setDetails(job.id, { state: 'none', collection: collectionOfHost(job.host) }))
+      .catch(() => {
+        retryAt.set(job.id, Date.now() + RETRY_MS)
+        setDetails(job.id, { ...mapDetails.get()[job.id], state: 'none', collection: collectionOfHost(job.host) })
+      })
       .finally(() => {
         active--
         queued.delete(job.id)
@@ -577,12 +583,16 @@ function pump() {
 }
 
 // ---------------------------------------------------------------------------
-// The title proxy (`api/allmaps-title.ts`): one request resolves up to 12 maps,
+// The title proxy (`api/allmaps-title.ts`): one request resolves 10 maps,
 // reading archives' manifests on the server where CORS does not apply.
 // ---------------------------------------------------------------------------
 
 const PROXY = '/api/allmaps-title'
-const PROXY_BATCH = 12
+const PROXY_BATCH = 10
+/** A little over the function's own 60 s limit (vercel.json). */
+const PROXY_TIMEOUT_MS = 65_000
+/** After this many failed batches in a row, the browser resolves the rest alone. */
+const PROXY_MAX_FAILURES = 3
 
 interface ProxyResult {
   title?: string
@@ -593,8 +603,14 @@ interface ProxyResult {
 
 const proxyQueue: Job[] = []
 let proxyTimer: ReturnType<typeof setTimeout> | null = null
-/** Set once the proxy is found missing (offline, or a dev server without it): the browser resolves alone. */
+/**
+ * Set once the proxy is found missing (a dev server or host without `/api`), or
+ * after several failed batches in a row: the browser then resolves alone.
+ */
 let proxyDown = false
+let proxyFailures = 0
+/** One batch loop at a time: ids queued while it runs join its later batches. */
+let flushing = false
 
 function finish(job: Job, found: Found) {
   found.collection ??= collectionOfHost(job.host)
@@ -611,48 +627,61 @@ function toBrowser(jobs: Job[]) {
 
 async function flushProxy() {
   proxyTimer = null
-  while (proxyQueue.length) {
-    const batch = proxyQueue.splice(0, PROXY_BATCH)
-    if (proxyDown) {
-      toBrowser(batch)
-      continue
-    }
-    let results: Record<string, ProxyResult> | null = null
-    try {
-      const r = await fetchWithTimeout(`${PROXY}?ids=${batch.map((j) => j.id).join(',')}`, { timeout: 20_000 })
-      const type = r.headers.get('content-type') ?? ''
-      if (r.ok && type.includes('json')) {
-        const body: unknown = await r.json()
-        if (isObj(body) && isObj(body.results)) results = body.results as Record<string, ProxyResult>
+  if (flushing) return
+  flushing = true
+  try {
+    // Sequential batches of 10 until every queued map has been asked: each batch's
+    // titles reach the cards as soon as it answers.
+    while (proxyQueue.length) {
+      const batch = proxyQueue.splice(0, PROXY_BATCH)
+      if (proxyDown) {
+        toBrowser(batch)
+        continue
       }
-    } catch {
-      // Unreachable: fall through to the browser.
+      let results: Record<string, ProxyResult> | null = null
+      try {
+        const r = await fetchWithTimeout(`${PROXY}?ids=${batch.map((j) => j.id).join(',')}`, { timeout: PROXY_TIMEOUT_MS })
+        const type = r.headers.get('content-type') ?? ''
+        if (r.ok && type.includes('json')) {
+          const body: unknown = await r.json()
+          if (isObj(body) && isObj(body.results)) results = body.results as Record<string, ProxyResult>
+        } else if (r.status === 404 || !type.includes('json')) {
+          // No such endpoint here (npm run dev, or a host without serverless functions).
+          proxyDown = true
+        }
+      } catch {
+        // Timed out or offline: this batch goes to the browser; the next one tries the proxy again.
+      }
+      if (!results) {
+        if (++proxyFailures >= PROXY_MAX_FAILURES) proxyDown = true
+        toBrowser(batch)
+        continue
+      }
+      proxyFailures = 0
+      const rest: Job[] = []
+      for (const job of batch) {
+        const r = results[job.id]
+        const found: Found = { title: r?.title, date: r?.year, creator: r?.creator, collection: r?.archive }
+        if (found.title) finish(job, found)
+        else rest.push({ ...job, seed: Object.fromEntries(Object.entries(found).filter(([, v]) => v)) as Found })
+      }
+      // No manifest found on the server: the browser tries Allmaps' records, then a place title.
+      toBrowser(rest)
     }
-    if (!results) {
-      proxyDown = true
-      toBrowser(batch)
-      continue
-    }
-    const rest: Job[] = []
-    for (const job of batch) {
-      const r = results[job.id]
-      const found: Found = { title: r?.title, date: r?.year, creator: r?.creator, collection: r?.archive }
-      if (found.title) finish(job, found)
-      else rest.push({ ...job, seed: Object.fromEntries(Object.entries(found).filter(([, v]) => v)) as Found })
-    }
-    // No parent manifest found on the server: the browser tries Allmaps' records, then a place title.
-    toBrowser(rest)
+  } finally {
+    flushing = false
   }
 }
 
 /**
  * Resolves each map's real title, year, cartographer and archive. First the
- * title proxy (`/api/allmaps-title?ids=…`, 12 maps a request, cached by Vercel's
+ * title proxy (`/api/allmaps-title?ids=…`, in sequential batches of 10 until every
+ * map has been asked, cached by Vercel's
  * CDN); for any it cannot name, the browser reads Allmaps' own annotation and
  * image record, then the archive's manifest if CORS allows, four at a time; a map
  * with no label at all gets a place title from its footprint. Results are cached
- * in localStorage (`kl_allmaps_resolved_v3`); one with no label is asked again a
- * day later.
+ * in localStorage (`kl_allmaps_resolved_v3`) only once a real title is found; a map
+ * still without one is asked again after five minutes.
  */
 export function resolveMapDetails(maps: { id: string; manifestId?: string; archive?: string; bounds?: [number, number, number, number]; imageUrl?: string }[]) {
   const stored = readStored()
@@ -660,9 +689,15 @@ export function resolveMapDetails(maps: { id: string; manifestId?: string; archi
   for (const m of maps) {
     if (queued.has(m.id) || now[m.id]?.state === 'done') continue
     const s = stored[m.id]
-    if (s?.none && Date.now() - s.at < RETRY_MS) continue
+    if (s?.title) {
+      if (!now[m.id]) setDetails(m.id, { state: 'done', title: s.title, date: s.date, creator: s.creator, collection: s.collection })
+      continue
+    }
+    if ((retryAt.get(m.id) ?? 0) > Date.now()) continue
     queued.add(m.id)
-    setDetails(m.id, { ...now[m.id], state: 'pending' })
+    // Until the catalogue answers, the card shows a title made from its footprint.
+    const quick = m.bounds ? placeTitle(m.bounds, m.id) : undefined
+    setDetails(m.id, { ...now[m.id], ...(quick && !now[m.id]?.placeTitle ? { placeTitle: quick } : {}), state: 'pending' })
     proxyQueue.push({ id: m.id, manifestId: m.manifestId, host: m.archive, bounds: m.bounds, imageUrl: m.imageUrl })
   }
   // Gather the ids asked for in one moment into as few requests as possible.

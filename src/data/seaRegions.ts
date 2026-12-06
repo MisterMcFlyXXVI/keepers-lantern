@@ -46,6 +46,8 @@ export const SEA_REGIONS: SeaRegion[] = [
   { name: 'Hudson Bay', kind: 'bay', boxes: [[-95, 51, -76, 64]], enclosed: true },
   { name: 'Gulf of St. Lawrence', kind: 'gulf', boxes: [[-66.5, 45.5, -58.5, 51.5]] },
   { name: 'Gulf of Maine', kind: 'gulf', boxes: [[-71, 42, -65.5, 45]] },
+  { name: 'Chesapeake Bay', kind: 'bay', boxes: [[-77.4, 36.9, -75.9, 39.6]] },
+  { name: 'Delaware Bay', kind: 'bay', boxes: [[-75.6, 38.8, -74.8, 39.5]] },
   { name: 'Sargasso Sea', kind: 'sea', boxes: [[-70, 22, -40, 35]] },
   { name: 'Gulf of Mexico', kind: 'gulf', boxes: [[-98, 23, -81, 30.5], [-97.5, 18, -89.5, 23]] },
   { name: 'Caribbean Sea', kind: 'sea', boxes: [[-88, 9, -74, 21.5], [-74, 9, -61, 18.2]] },
