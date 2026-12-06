@@ -22,6 +22,7 @@ import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { LiveSunlightLayer } from './components/LiveSunlightLayer'
 import { TimeZonesLayer } from './components/TimeZonesLayer'
 import { HistoricBordersLayer, HistoricTerritoryBanner } from './components/HistoricBordersLayer'
+import { HistoricYearScrubberBar } from './components/HistoricEraSlider'
 import { ChartSuggestion } from './components/ChartSuggestion'
 import { WelcomeCard } from './components/WelcomeCard'
 import { OnThisDayCard } from './components/OnThisDayCard'
@@ -969,6 +970,8 @@ export default function App() {
           }
         />
       )}
+      {/* The year control for Historic Borders & Empires, shown whenever the borders are on. */}
+      {(isDesktop || !drawerOpen || snap !== 'full') && <HistoricYearScrubberBar isDesktop={isDesktop} drawerOpen={drawerOpen} />}
       {showWelcome && <WelcomeCard compact={!isDesktop} />}
       {isDesktop && map && welcomeSeen && tourStop === null && !panelOpen && !suggestOpen && (
         <OnThisDayCard key={drawerOpen ? 'beside-reading' : 'free'} autoFold={drawerOpen} onSail={sailTo} style={{ left: 20, bottom: 'calc(var(--kl-ded-h, 0px) + 82px)' }} />

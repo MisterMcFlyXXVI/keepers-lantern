@@ -27,7 +27,7 @@ export const SNAPSHOTS: Snapshot[] = [
   { id: 1600, year: 1600, era: 'Iberian Union' },
   { id: 1650, year: 1650, era: 'Peace of Westphalia' },
   { id: 1700, year: 1700, era: 'Eve of the Spanish Succession' },
-  { id: 1715, year: 1715, era: 'Treaty of Utrecht Era' },
+  { id: 1715, year: 1715, era: 'Age of Sail & Treaty of Utrecht' },
   { id: 1783, year: 1783, era: 'Treaty of Paris' },
   { id: 1815, year: 1815, era: 'Congress of Vienna' },
   { id: 1880, year: 1880, era: 'High Imperialism' },
@@ -61,6 +61,11 @@ export function snapshotLabel(s: Snapshot): string {
 }
 
 export const bordersOn = persistedStore<boolean>('kl.borders.on', false, (v): v is boolean => typeof v === 'boolean')
+
+/** The floating Historic Year Scrubber is minimised. Remembered; switching the borders on shows it again. */
+export const scrubberHidden = persistedStore<boolean>('kl.borders.scrubberHidden', false, (v): v is boolean => typeof v === 'boolean')
+/** Bumped to draw the eye to the floating scrubber (the borders badge does this). */
+export const scrubberPulse = memoryStore<number>(0)
 
 export type BordersStatus = 'idle' | 'loading' | 'ok' | 'offline'
 export const bordersStatus = memoryStore<BordersStatus>('idle')

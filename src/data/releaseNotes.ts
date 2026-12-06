@@ -8,25 +8,21 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.06.6',
+  version: '2026.12.06.7',
   date: 'December 2026',
-  title: 'The Sacred Sites & Four Tabs Update',
+  title: 'The Year Scrubber Update',
   highlights: [
     {
-      lead: 'Explore & Layers, in Four Tabs',
-      text: 'Atlas, Live Sea & Sky, Time & Maps and Tours, each with a count of what is on. The Atlas tab gathers the curated layers into four cards with a master switch each.',
+      lead: 'A Year Bar for Borders & Empires',
+      text: 'Switch on Historic Borders and a brass year bar appears at the foot of the globe: the map’s year and era, Prev and Next Era, a slider from Antiquity to the present, and one-tap years from 1500 to Today. Hide it any time.',
     },
     {
-      lead: 'Speculated Biblical Sites',
-      text: 'Seven sites from Sinai and Solomon’s Temple to Ararat, Babel and the Red Sea crossing, each candidate drawn as its own dotted, hatched zone, with a reading callout on the text and the evidence.',
+      lead: 'Right in the Menu, Too',
+      text: 'Under the Borders switch in Time & Maps, the same year controls open as soon as you turn it on.',
     },
     {
-      lead: 'Tours, Searchable',
-      text: 'Every guided tour and historic voyage in one list you can search and filter (Maritime, Pirates, Ancient & Biblical, Polar), with a new tour: Ancient Wonders & Biblical Crossroads.',
-    },
-    {
-      lead: 'Ancient & Biblical Preset',
-      text: 'One tap sets the Era Slider before 1500 and shows the wonders, sacred sites, ancient battles and myths.',
+      lead: 'Tap the Badge',
+      text: 'The Borders badge at the top of the globe now brings the year bar back and puts the slider in your hand.',
     },
   ],
 }
