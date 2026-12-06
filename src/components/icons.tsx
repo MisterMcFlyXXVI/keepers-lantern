@@ -140,3 +140,16 @@ export const LanternViewIcon = () => (
     <path d="M3 8.5 7 9.5M21 8.5 17 9.5M3 13.5l4-1M21 13.5l-4-1" opacity="0.6" />
   </svg>
 )
+
+export const BellIcon = () => (
+  <svg {...base}>
+    <path d="M12 3v1.5M7 16.5c1-1.2 1-3 1-6a4 4 0 0 1 8 0c0 3 0 4.8 1 6zM5.5 16.5h13M10.5 19a1.5 1.5 0 0 0 3 0" />
+  </svg>
+)
+
+export const PrinterIcon = () => (
+  <svg {...base}>
+    <path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17M7 14h10v6.5H7z" />
+    <path d="M9.5 17h5" opacity="0.6" />
+  </svg>
+)

@@ -16,6 +16,16 @@ export interface Conditions {
   windFrom: number
   /** Surface pressure, hPa (= mb). */
   pressureHpa: number
+  /** Pressure reduced to mean sea level, hPa: what a ship's barometer is read against. */
+  pressureMslHpa: number
+  /** Relative humidity at 2 m, %. */
+  humidity: number
+  /** WMO present-weather code (0 clear … 95–99 thunderstorm), or NaN. */
+  weatherCode: number
+  /** Precipitation in the last hour, mm. */
+  precipMm: number
+  /** Air temperature at 2 m, °C. */
+  tempC: number
   /** Metres. */
   visibilityM: number | null
   /** The next 48 hours, hour by hour (empty if the forecast could not be read). */
@@ -59,11 +69,23 @@ const FIELDS = [
   'wind_speed_10m',
   'wind_direction_10m',
   'surface_pressure',
+  'pressure_msl',
+  'relative_humidity_2m',
+  'weather_code',
+  'precipitation',
+  'temperature_2m',
   'visibility',
 ] as const
 
 const cache = new Map<string, { at: number; value: Conditions }>()
 const TTL = 10 * 60 * 1000
+
+/** Conditions already fetched for this position in the last few minutes, without asking the network. */
+export function peekConditions(lat: number, lon: number): Conditions | null {
+  const key = `${lat.toFixed(2)},${(((((lon + 180) % 360) + 360) % 360) - 180).toFixed(2)}`
+  const hit = cache.get(key)
+  return hit && Date.now() - hit.at < TTL ? hit.value : null
+}
 
 export async function fetchConditions(lat: number, lon: number, signal?: AbortSignal): Promise<Conditions> {
   const la = lat.toFixed(2)
@@ -90,6 +112,11 @@ export async function fetchConditions(lat: number, lon: number, signal?: AbortSi
     windKn: n('wind_speed_10m'),
     windFrom: n('wind_direction_10m'),
     pressureHpa: n('surface_pressure'),
+    pressureMslHpa: n('pressure_msl'),
+    humidity: n('relative_humidity_2m'),
+    weatherCode: n('weather_code'),
+    precipMm: n('precipitation'),
+    tempC: n('temperature_2m'),
     visibilityM: typeof c.visibility === 'number' ? c.visibility : null,
     hourly: readHourly(json.hourly, Date.now()),
   }

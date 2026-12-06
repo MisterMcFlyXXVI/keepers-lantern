@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ambience } from '../lib/ambience'
+import { createPortal } from 'react-dom'
+import { CHANNELS, ambience, bellsName, lastBells, mixer, ringShipsBell, setLevel, watchName } from '../utils/coastalAudio'
 import { Toggle } from './Toggle'
 import { saveTreasure, toggleTreasure, treasureKey, treasures } from '../lib/treasures'
 import { useStore } from '../lib/persisted'
 import { readerPrefs, TEXT_SIZES } from '../lib/readerPrefs'
 import type { Selection } from '../state'
-import { ChestIcon, StarIcon, TextSizeIcon } from './icons'
+import { BellIcon, ChestIcon, PrinterIcon, StarIcon, TextSizeIcon } from './icons'
 
 const iconButton =
   'kl-touch kl-focus inline-flex items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink'
@@ -15,10 +16,15 @@ export function ReaderSettings() {
   const prefs = useStore(readerPrefs)
   const ambienceOn = useSyncExternalStore(ambience.subscribe, ambience.get)
   const [open, setOpen] = useState(false)
+  const [place, setPlace] = useState<{ upward: boolean; maxH: number; edge: number; right: number }>({ upward: false, maxH: 640, edge: 0, right: 0 })
   const ref = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const close = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false)
+    const close = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (!ref.current?.contains(t) && !panel.current?.contains(t)) setOpen(false)
+    }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     window.addEventListener('pointerdown', close)
     window.addEventListener('keydown', esc)
@@ -29,11 +35,39 @@ export function ReaderSettings() {
   }, [open])
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-label="Reading comfort: text size, typeface and ambience" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`${iconButton} ${open ? 'bg-accent-soft text-ink' : ''}`}>
+      <button type="button" aria-label="Reading comfort: text size, typeface and ambience" aria-expanded={open} onClick={(e) => {
+          // Open toward the larger free space (upward from a phone sheet low on the screen), and no taller than it.
+          const r = e.currentTarget.getBoundingClientRect()
+          // The dedication bar along the foot of the screen covers what lies under it.
+          const ded = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kl-ded-h')) || 0
+          const below = window.innerHeight - r.bottom - 16 - ded
+          // …and the notch at the top.
+          const probe = document.createElement('div')
+          probe.style.cssText = 'position:fixed;top:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden'
+          document.body.appendChild(probe)
+          const notch = parseFloat(getComputedStyle(probe).paddingTop) || 0
+          probe.remove()
+          const above = r.top - 16 - notch
+          const upward = below < 420 && above > below
+          setPlace({
+            upward,
+            maxH: Math.max(220, Math.min(640, upward ? above : below)),
+            edge: upward ? window.innerHeight - r.top + 6 : r.bottom + 6,
+            right: Math.max(8, window.innerWidth - r.right),
+          })
+          setOpen((o) => !o)
+        }} className={`${iconButton} ${open ? 'bg-accent-soft text-ink' : ''}`}>
         <TextSizeIcon />
       </button>
-      {open && (
-        <div className="kl-glass absolute right-0 top-[calc(100%+6px)] z-40 flex w-[260px] flex-col gap-3 rounded-xl p-3 shadow-xl">
+      {open &&
+        createPortal(
+        <div
+          ref={panel}
+          className="kl-glass fixed z-[60] flex w-[280px] flex-col gap-3 overflow-y-auto overscroll-contain rounded-xl p-3 shadow-xl"
+          // On the body, so a phone sheet's clipping cannot cut it off.
+          style={{ maxHeight: place.maxH, right: place.right, ...(place.upward ? { bottom: place.edge } : { top: place.edge }) }}
+          data-reader-settings
+        >
           <div role="radiogroup" aria-label="Text size" className="flex flex-col gap-1">
             <span className="kl-eyebrow px-1">Text size</span>
             {TEXT_SIZES.map((s) => (
@@ -76,14 +110,74 @@ export function ReaderSettings() {
               ))}
             </div>
           </div>
-          {ambience.supported() && (
-            <div className="-mx-1 flex flex-col gap-1 border-t border-hairline pt-2">
-              <Toggle label="Coastal Ambience" hint="Surf & a distant foghorn" checked={ambienceOn} onChange={(v) => ambience.set(v)} />
-              <p className="px-2 font-serif text-[0.8rem] italic leading-snug text-faint">Synthesised in your browser. No sound files are downloaded.</p>
-            </div>
-          )}
-        </div>
+          {ambience.supported() && <SoundscapeMixer on={ambienceOn} />}
+        </div>,
+        document.body,
       )}
+    </div>
+  )
+}
+
+/** The Nautical Watch Soundscape: on/off, four channel faders and the ship's bell. */
+function SoundscapeMixer({ on }: { on: boolean }) {
+  const m = useStore(mixer)
+  const rung = useSyncExternalStore(ambience.subscribe, lastBells)
+  const [now, setNow] = useState(() => new Date())
+  return (
+    <div className="-mx-1 flex flex-col gap-2 border-t border-hairline pt-2" data-soundscape>
+      <Toggle label="Coastal Ambience" hint="The Nautical Watch soundscape" checked={on} onChange={(v) => ambience.set(v)} />
+      <div className={`flex flex-col gap-2 px-2 ${on ? '' : 'opacity-60'}`} role="group" aria-label="Soundscape mixer">
+        {CHANNELS.map((c) => (
+          <label key={c.id} className="flex flex-col gap-0.5">
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="font-serif text-[0.92rem] text-ink">{c.label}</span>
+              <span className="font-mono text-[0.6rem] tabular-nums text-faint">{Math.round(m[c.id] * 100)}%</span>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(m[c.id] * 100)}
+              onChange={(e) => setLevel(c.id, Number(e.target.value) / 100)}
+              aria-label={`${c.label} volume`}
+              aria-describedby={`kl-mix-${c.id}`}
+              className="kl-range"
+              style={{ '--kl-fill': `${m[c.id] * 100}%` } as React.CSSProperties}
+              data-channel={c.id}
+            />
+            <span id={`kl-mix-${c.id}`} className="font-serif text-[0.75rem] italic text-faint">
+              {c.hint}
+            </span>
+          </label>
+        ))}
+        <label className="flex items-center gap-2 font-serif text-[0.88rem] text-ink">
+          <input
+            type="checkbox"
+            checked={m.watchBells}
+            onChange={(e) => mixer.set((x) => ({ ...x, watchBells: e.target.checked }))}
+            className="kl-focus h-4 w-4 accent-[#B08A47]"
+          />
+          Strike the watch on the half-hour
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            setNow(new Date())
+            ringShipsBell()
+          }}
+          className="kl-touch kl-focus inline-flex items-center justify-center gap-2 rounded-full border border-[#B08A47] px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          <span aria-hidden="true" className="text-[#E2BF6E]">
+            <BellIcon />
+          </span>
+          Ring Ship’s Bell
+        </button>
+        <p className="font-serif text-[0.78rem] italic leading-snug text-faint" aria-live="polite" data-bells-rung={rung?.n ?? ''}>
+          {rung ? `${bellsName(rung.n)} in ${watchName(now)}.` : 'Rung in pairs: one bell each half-hour into a watch, up to eight bells at its end.'}
+        </p>
+        <p className="font-serif text-[0.75rem] italic leading-snug text-faint">Synthesised in your browser. No sound files are downloaded.</p>
+      </div>
     </div>
   )
 }
@@ -131,6 +225,23 @@ export function SaveTreasureButton({ selection, compact }: { selection: Selectio
   )
 }
 
+/** "Print / Save Dossier": a printer-friendly almanac page for one place or a collection. */
+export function PrintDossierButton({ selections, label = 'Print / Save Dossier', heading }: { selections: Selection[]; label?: string; heading?: string }) {
+  return (
+    <button
+      type="button"
+      disabled={!selections.length}
+      onClick={() => void import('../utils/printDossier').then((m) => m.openDossier(selections, heading))}
+      className="kl-touch kl-focus inline-flex items-center gap-2 rounded-full border border-[#B08A47] px-4 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-35"
+    >
+      <span aria-hidden="true" className="text-[#E2BF6E]">
+        <PrinterIcon />
+      </span>
+      {label}
+    </button>
+  )
+}
+
 /** The reader's own note on this place, kept with its Saved Treasure. */
 export function KeeperNote({ selection }: { selection: Selection }) {
   const key = treasureKey(selection)
@@ -171,6 +282,10 @@ export function KeeperNote({ selection }: { selection: Selection }) {
         >
           Save note
         </button>
+      </div>
+      <div className="flex flex-col items-start gap-1 pt-2">
+        <PrintDossierButton selections={[selection]} />
+        <span className="font-serif text-[0.8rem] italic text-faint">A clean almanac page with the history, particulars, live sky, cloud and tide, and your note.</span>
       </div>
     </section>
   )
