@@ -144,8 +144,12 @@ sw/sw.template.js      service worker, filled in with the build's file list
     1670, Coronelli's globe 1688, Moll 1709, Homann 1716, Delisle 1720, Bellin 1755, Dunn
     1774, Cassini's globe 1790, Arrowsmith 1811, Tanner 1823, Colton 1855, Johnston 1861,
     Stieler 1875, Stanford 1885 and Bartholomew 1895.
-  - On first use a card asks `annotations.allmaps.org/maps?q=…` with its curated queries
-    and takes the first match that spans the world. The id, extent and native zoom are
+  - A card with a curated Allmaps map id (the optional sixth column in
+    `data/vintageGlobeSkins.ts`) loads that map directly. Any other asks
+    `annotations.allmaps.org/maps?q=…` with its curated queries on first use and takes
+    the first match that spans the world.
+  - A card that can't wrap the globe says why: "Couldn't reach Allmaps", "No world map
+    found on Allmaps", or "Found on Allmaps, but its tiles wouldn't load". The id, extent and native zoom are
     cached in localStorage (`kl_vintage_skin_ids_v1`), and a miss is retried after a day.
   - The chart is drawn from `allmaps.xyz/maps/{id}/{z}/{x}/{y}.png` up to the scan's
     native zoom, then overzoomed smoothly beyond it (`raster-resampling: linear`,

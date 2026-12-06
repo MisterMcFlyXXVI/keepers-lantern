@@ -1,10 +1,11 @@
 /**
- * The Vintage Globe Gallery: 24 world maps to wrap round the globe.
+ * The Vintage Globe Gallery: 25 world maps to wrap round the globe.
  *
  * The first is the atlas's own Antiquarian Engraved Globe, drawn on the device
- * from bundled Natural Earth data and always available offline. The other 23
- * are historic world maps georeferenced on Allmaps. Each is found at run time
- * by asking Allmaps' annotation search for its curated query
+ * from bundled Natural Earth data and always available offline. The other 24
+ * are historic world maps georeferenced on Allmaps. A map with a curated Allmaps
+ * id (the optional sixth column below) loads directly; any other is found at
+ * run time by asking Allmaps' annotation search for its curated query
  * (`https://annotations.allmaps.org/maps?q=…`), then drawn from Allmaps' XYZ
  * tiles (`https://allmaps.xyz/maps/{id}/{z}/{x}/{y}.png`). The ids found are
  * cached in the browser. Where Allmaps has no match, or its tiles fail, the
@@ -34,6 +35,11 @@ export interface VintageSkin {
   source: 'builtin' | 'allmaps'
   /** Allmaps annotation search terms, most specific first. */
   queries: string[]
+  /**
+   * The map's Allmaps id (16 hex digits), where it is known: the gallery then
+   * loads it directly and searches only if it no longer covers the world.
+   */
+  mapId?: string
   palette: SkinPalette
 }
 
@@ -47,7 +53,7 @@ export const ERA_PALETTE: Record<SkinEra, SkinPalette> = {
   '1800s': { sea: '#D3DEE2', land: '#E8DCC0', ink: '#2F2A24' },
 }
 
-type Row = [id: string, title: string, cartographer: string, year: number, queries: string[]]
+type Row = [id: string, title: string, cartographer: string, year: number, queries: string[], mapId?: string]
 
 const ROWS: Row[] = [
   ['ortelius-1570', 'Typus Orbis Terrarum (Theatrum Orbis Terrarum)', 'Abraham Ortelius', 1570, ['Ortelius Typus Orbis Terrarum', 'Theatrum Orbis Terrarum', 'Ortelius world']],
@@ -88,7 +94,7 @@ export const VINTAGE_SKINS: VintageSkin[] = [
     queries: [],
     palette: ERA_PALETTE['1600s'],
   },
-  ...ROWS.map(([id, title, cartographer, year, queries], i): VintageSkin => ({
+  ...ROWS.map(([id, title, cartographer, year, queries, mapId], i): VintageSkin => ({
     id,
     n: i + 2,
     title,
@@ -97,6 +103,7 @@ export const VINTAGE_SKINS: VintageSkin[] = [
     era: eraOf(year),
     source: 'allmaps',
     queries,
+    ...(mapId ? { mapId } : {}),
     palette: ERA_PALETTE[eraOf(year)],
   })),
 ]
