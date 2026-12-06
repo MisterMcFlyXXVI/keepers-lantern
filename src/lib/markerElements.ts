@@ -114,6 +114,7 @@ const MARITIME_PIN = {
   museum: ['Maritime museum or tall ship', glyphSvg('museum')],
   mystery: ['Sea mystery', glyphSvg('mystery')],
   myth: ['Myth or sea legend', glyphSvg('myth')],
+  wonder: ['World wonder or monument', glyphSvg('wonder')],
 } as const
 
 /** The pin artwork, for the brass emblem at the head of a reading. */

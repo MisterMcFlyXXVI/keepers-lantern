@@ -16,6 +16,7 @@ import { currentsOn } from './lib/currents'
 import { VesselRadarDrawer } from './components/VesselRadarDrawer'
 import { FollowPill } from './components/FollowPill'
 import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
+import { WondersLayer } from './components/WondersLayer'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { LiveSunlightLayer } from './components/LiveSunlightLayer'
 import { TimeZonesLayer } from './components/TimeZonesLayer'
@@ -162,6 +163,7 @@ export default function App() {
     museums: true,
     mysteries: true,
     myths: true,
+    wonders: true,
     mythVoyages: false,
     voyages: Object.fromEntries(VOYAGES.map((v) => [v.id, v.id === 'beagle'])),
   }))
@@ -878,6 +880,7 @@ export default function App() {
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
+          <WondersLayer map={map} on={layers.wonders} selection={selection} onSelect={select} />
           <OceanCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <LiveCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} />
           <SstLayer map={map} />

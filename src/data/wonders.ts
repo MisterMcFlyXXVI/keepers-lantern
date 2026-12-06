@@ -1,0 +1,776 @@
+import type { MaritimePoi } from './maritimeLandmarks'
+
+/**
+ * Wonders of the World — Ancient, Modern & Lost: 24 curated monuments, inland
+ * and coastal, drawn by components/WondersLayer.tsx.
+ *
+ * Each entry says how sure the map can be of where the wonder stood:
+ * - `exact`: the monument stands, or its excavated footprint is known.
+ * - `destroyed-known`: the wonder is gone, but its site is known (or narrowed to
+ *   a few candidate spots, drawn as `uncertaintyPolygons`).
+ * - `estimated-zone`: no one has found it; the map draws a dotted, cross-hatched
+ *   search zone for each serious candidate instead of pretending to a pin.
+ *
+ * The wonders join the curated maritime atlas as the `wonder` category, so
+ * search, Spatial Crossovers, Saved Treasures, Surprise Me, On This Day and the
+ * sky on the event date all reach them. Dates before AD 100 use `ancient`
+ * (a proleptic Julian date with an astronomical year: 2560 BC is -2559); where
+ * only the era is known the sky is shown for 1 July, and the note says so.
+ */
+
+export type WonderCertainty = 'exact' | 'destroyed-known' | 'estimated-zone'
+
+/** Which sub-pill the wonder answers to. */
+export type WonderGroup = 'ancient' | 'modern' | 'lost'
+
+/** One dotted, cross-hatched candidate zone: a GeoJSON Polygon's rings ([lon, lat]). */
+export interface UncertaintyPolygon {
+  /** The candidate, e.g. "Babylon / Hillah, Iraq — traditional site". */
+  label: string
+  coordinates: [number, number][][]
+}
+
+export interface Wonder extends MaritimePoi {
+  category: 'wonder'
+  group: WonderGroup
+  certainty: WonderCertainty
+  /** The year the Historic Era Slider files it under (negative for BC). */
+  built: number
+  /** Why the boundary is drawn as it is: shown under the Cartographic Certainty badge. */
+  certaintyNote: string
+  uncertaintyPolygons?: UncertaintyPolygon[]
+  /** The zoom search and Surprise Me fly to (wide zones need more sky). */
+  zoom: number
+}
+
+/** A closed elliptical ring about a centre, radii in kilometres. */
+function ellipse(lon: number, lat: number, rxKm: number, ryKm: number, steps = 48): [number, number][][] {
+  const dLat = ryKm / 111.32
+  const dLon = rxKm / (111.32 * Math.cos((lat * Math.PI) / 180))
+  const ring: [number, number][] = []
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * 2 * Math.PI
+    ring.push([+(lon + dLon * Math.cos(a)).toFixed(5), +(lat + dLat * Math.sin(a)).toFixed(5)])
+  }
+  ring.push(ring[0])
+  return [ring]
+}
+
+const ERA_ONLY = 'Only the era is known: the sky is shown for 1 July of the traditional year, as a proleptic Julian date.'
+
+export const WONDERS: Wonder[] = [
+  // --- The Seven Wonders of the Ancient World ------------------------------------
+  {
+    id: 'great-pyramid',
+    category: 'wonder',
+    group: 'ancient',
+    certainty: 'exact',
+    built: -2560,
+    zoom: 13,
+    name: 'Great Pyramid of Giza',
+    place: 'Giza Plateau, Cairo, Egypt',
+    lat: 29.9792,
+    lon: 31.1342,
+    date: 'c. 2560 BC',
+    dateWhat: 'Completed (traditional date)',
+    ancient: { year: -2559, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'The oldest of the Seven Wonders, and the only one still standing.',
+    facts: [
+      { label: 'Built for', value: 'Khufu (Cheops), second king of the Fourth Dynasty' },
+      { label: 'Size', value: 'About 146.6 m tall when finished; roughly 2.3 million limestone and granite blocks' },
+      { label: 'Alignment', value: 'Sides set to the cardinal points to within a fraction of a degree' },
+    ],
+    story:
+      'For nearly four thousand years the Great Pyramid was the tallest thing people had built. Its sides face north, south, east and west with an accuracy that still impresses surveyors, probably set by watching stars turn about the pole. In Khufu’s day the pole star was Thuban, in Draco, and the long descending passage points up toward where it circled.\n\nThe narrow shafts that leave the King’s Chamber have been read as aimed at stars too: the southern one at about where Orion’s Belt crossed the meridian around 2500 BC, a star group the Egyptians tied to Osiris. Egyptologists still debate whether those shafts were meant as star sights or served the king’s soul in a more general way. Open the sky on the event date to see Thuban near the pole and Orion low in the south.',
+    wiki: 'Great Pyramid of Giza',
+    certaintyNote: 'The pyramid stands. Its footprint is surveyed to the centimetre, so the marker is drawn solid.',
+  },
+  {
+    id: 'hanging-gardens',
+    category: 'wonder',
+    group: 'ancient',
+    certainty: 'estimated-zone',
+    built: -600,
+    zoom: 6,
+    name: 'Hanging Gardens of Babylon',
+    place: 'Babylon (Hillah) or Nineveh (Mosul), Iraq',
+    lat: 32.5422,
+    lon: 44.4209,
+    approx: true,
+    date: 'c. 600 BC',
+    dateWhat: 'Built (traditional date)',
+    ancient: { year: -599, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'The one ancient wonder no one has ever found.',
+    facts: [
+      { label: 'Traditionally built by', value: 'Nebuchadnezzar II, for a homesick Median queen (Amytis, in later Greek sources)' },
+      { label: 'Described by', value: 'Berossus, Diodorus, Strabo, Philo of Byzantium and others, all writing centuries later' },
+      { label: 'Rival theory', value: 'Sennacherib’s palace garden at Nineveh, about 700 BC (Stephanie Dalley, 2013)' },
+    ],
+    story:
+      'Greek and Roman writers describe terraces of trees rising like a theatre beside a royal palace, watered by machines that lifted water from the river below. Yet Babylonian records, which list Nebuchadnezzar’s building works in detail, never mention a garden, and excavators at Babylon have found nothing that settles it. Robert Koldewey’s vaulted rooms in the Southern Palace were once a favourite candidate, but they now look more like storerooms.\n\nThe Oxford Assyriologist Stephanie Dalley argues that the gardens were at Nineveh, 450 km to the north. King Sennacherib boasted in his inscriptions of a palace garden and of casting great bronze screws to raise water, and he built a canal system whose stone aqueduct at Jerwan still stands. Later writers, she suggests, confused one Mesopotamian capital for another. Both candidate zones are drawn on the globe.',
+    wiki: 'Hanging Gardens of Babylon',
+    certaintyNote:
+      'No remains have been identified anywhere. The map shows two search zones: the traditional site in Babylon’s palace quarter, and Sennacherib’s Nineveh, where Dalley places the gardens.',
+    uncertaintyPolygons: [
+      { label: 'Babylon / Hillah — traditional site', coordinates: ellipse(44.4209, 32.5422, 2.6, 2.2) },
+      { label: 'Nineveh / Mosul — Sennacherib’s water-screw garden', coordinates: ellipse(43.1528, 36.3594, 2.8, 2.4) },
+    ],
+  },
+  {
+    id: 'pharos-alexandria',
+    category: 'wonder',
+    group: 'ancient',
+    certainty: 'destroyed-known',
+    built: -280,
+    zoom: 13,
+    name: 'Lighthouse of Alexandria (Pharos)',
+    place: 'Eastern Harbour, Alexandria, Egypt',
+    lat: 31.214,
+    lon: 29.8856,
+    date: 'c. 280 BC',
+    dateWhat: 'Completed',
+    ancient: { year: -279, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'The first great lighthouse, and the one every later light was named after.',
+    facts: [
+      { label: 'Built under', value: 'Ptolemy I Soter and Ptolemy II Philadelphus; architect Sostratus of Cnidus' },
+      { label: 'Height', value: 'Perhaps 100 m or more, in three tiers: square, octagonal and round' },
+      { label: 'Fate', value: 'Ruined by earthquakes in the 10th–14th centuries; its stones went into the Citadel of Qaitbay (1477)' },
+    ],
+    story:
+      'On the island of Pharos, guarding the entrance to Alexandria’s harbours, the Ptolemies raised a tower so famous that its name became the word for lighthouse in Greek, Latin and the Romance languages. A fire burned at its top, and later writers claimed a great mirror threw its light far out to sea.\n\nEarthquakes cracked and toppled it over several centuries; the Arab traveller Ibn Battuta found it too ruined to enter in 1349. In 1994 divers led by Jean-Yves Empereur mapped thousands of blocks, colossal statues and sphinxes on the harbour floor beside Fort Qaitbay. This is a coastal crossover: the reading links the Pharos light, the Citadel of Qaitbay, the harbour floor’s wrecks and the Battle of the Nile in Aboukir Bay, all within a few miles.',
+    wiki: 'Lighthouse of Alexandria',
+    certaintyNote:
+      'The tower is gone, but its site is known: the eastern tip of Pharos, under and beside the Citadel of Qaitbay. The dashed ring marks where it stood.',
+  },
+  {
+    id: 'colossus-rhodes',
+    category: 'wonder',
+    group: 'ancient',
+    certainty: 'destroyed-known',
+    built: -280,
+    zoom: 12,
+    name: 'Colossus of Rhodes',
+    place: 'Rhodes, Dodecanese, Greece',
+    lat: 36.4511,
+    lon: 28.227,
+    approx: true,
+    date: 'c. 280 BC',
+    dateWhat: 'Completed',
+    ancient: { year: -279, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'A bronze sun god taller than a lighthouse, standing for only 54 years.',
+    facts: [
+      { label: 'Sculptor', value: 'Chares of Lindos, a pupil of Lysippos' },
+      { label: 'Height', value: 'About 70 cubits, roughly 33 m' },
+      { label: 'Fate', value: 'Snapped at the knees by an earthquake in 226 BC; its fragments lay on the ground for some 900 years' },
+    ],
+    story:
+      'The Rhodians built the statue of their sun god Helios to celebrate surviving the siege of Demetrius Poliorcetes, paying for it, the story goes, by selling the siege engines he left behind. Twelve years in the making, it was cast in bronze plates over an iron frame weighted with stone.\n\nThe famous picture of the Colossus straddling the harbour mouth is a medieval invention: a statue that size could not have stood with its legs across the entrance, and it would have fallen into the sea. Scholars now argue between two sites, the harbour of Mandraki and the acropolis on Monte Smith, near the temple of Helios. Both candidates are drawn on the globe.',
+    wiki: 'Colossus of Rhodes',
+    certaintyNote:
+      'The statue is gone and its exact footing has never been found. Its city is certain, so the ring is dashed; two candidate sites are hatched: Mandraki Harbour and the acropolis.',
+    uncertaintyPolygons: [
+      { label: 'Mandraki Harbour — traditional site', coordinates: ellipse(28.227, 36.4511, 0.45, 0.4) },
+      { label: 'Acropolis (Monte Smith) — temple of Helios', coordinates: ellipse(28.2105, 36.4402, 0.5, 0.42) },
+    ],
+  },
+  {
+    id: 'temple-artemis',
+    category: 'wonder',
+    group: 'ancient',
+    certainty: 'destroyed-known',
+    built: -550,
+    zoom: 14,
+    name: 'Temple of Artemis at Ephesus',
+    place: 'Selçuk, İzmir Province, Turkey',
+    lat: 37.9497,
+    lon: 27.3639,
+    date: 'c. 550 BC',
+    dateWhat: 'Begun',
+    ancient: { year: -549, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'A forest of marble columns that Antipater rated above all the others.',
+    facts: [
+      { label: 'Patron', value: 'King Croesus of Lydia paid for many of the columns of the archaic temple' },
+      { label: 'Size', value: 'About 115 by 46 m, with some 127 columns in the rebuilt temple, said Pliny' },
+      { label: 'Fate', value: 'Burned by Herostratus in 356 BC, rebuilt, damaged by Goths in AD 268, then quarried away' },
+    ],
+    story:
+      'Antipater of Sidon, who drew up one of the earliest lists of wonders, wrote that once he had seen the house of Artemis rising to the clouds, the others were put in the shade. The first great marble temple was begun around 550 BC; on the night in 356 BC when a man named Herostratus burned it to make his name immortal, Alexander the Great was said to be born.\n\nThe Ephesians rebuilt it even larger. Its stones were carried off over the centuries, and the site was lost in a marsh until the engineer John Turtle Wood found it in 1869, after six years of digging. A single column, pieced together from fragments, now stands in a reedy pool.',
+    wiki: 'Temple of Artemis',
+    certaintyNote: 'Only foundations and one re-erected column remain, but the footprint was excavated. The dashed ring marks the temple platform.',
+  },
+  {
+    id: 'mausoleum-halicarnassus',
+    category: 'wonder',
+    group: 'ancient',
+    certainty: 'destroyed-known',
+    built: -351,
+    zoom: 14,
+    name: 'Mausoleum at Halicarnassus',
+    place: 'Bodrum, Muğla Province, Turkey',
+    lat: 37.0379,
+    lon: 27.4241,
+    date: 'c. 351 BC',
+    dateWhat: 'Completed',
+    ancient: { year: -350, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'A tomb so grand that every great tomb since has borne its owner’s name.',
+    facts: [
+      { label: 'Built for', value: 'Mausolus, satrap of Caria, and his sister-wife Artemisia II' },
+      { label: 'Sculptors', value: 'Scopas, Bryaxis, Timotheus and Leochares, one to each side' },
+      { label: 'Fate', value: 'Brought down by earthquakes; the Knights of St John burned and reused its stones for Bodrum Castle' },
+    ],
+    story:
+      'Rising perhaps 45 m above the harbour town, the tomb stacked a stepped pyramid on a colonnade on a tall base, crowned by a four-horse chariot in marble. Four of the finest sculptors of Greece each took a side, and the story goes they kept working after their patrons died, for their own glory.\n\nBy the 15th century earthquakes had left little standing, and the Knights Hospitaller took the remaining blocks to strengthen their Castle of St Peter across the bay; carved slabs can still be seen in its walls. Charles Newton excavated the site in 1856–57, and the great statues he shipped home are in the British Museum.',
+    wiki: 'Mausoleum at Halicarnassus',
+    certaintyNote: 'The foundations are excavated and open to visitors. The building itself is gone, so its ring is dashed.',
+  },
+  {
+    id: 'zeus-olympia',
+    category: 'wonder',
+    group: 'ancient',
+    certainty: 'destroyed-known',
+    built: -435,
+    zoom: 14,
+    name: 'Statue of Zeus at Olympia',
+    place: 'Olympia, Elis, Greece',
+    lat: 37.6379,
+    lon: 21.63,
+    date: 'c. 435 BC',
+    dateWhat: 'Completed',
+    ancient: { year: -434, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'A seated god of ivory and gold, so large his head nearly touched the roof.',
+    facts: [
+      { label: 'Sculptor', value: 'Phidias, who had made the Athena Parthenos in Athens' },
+      { label: 'Height', value: 'About 12 m, seated on a cedar throne inlaid with ebony, gold and precious stones' },
+      { label: 'Fate', value: 'Lost in the 5th century AD, at Olympia or in a palace fire at Constantinople' },
+    ],
+    story:
+      'Inside the temple of Zeus, the god sat enthroned with a figure of Victory in one hand and a sceptre in the other, his skin of ivory and his robe of beaten gold. Visitors said the statue made the temple seem too small: had Zeus stood up, he would have lifted the roof.\n\nIn the 1950s German archaeologists dug up Phidias’s workshop beside the temple, with moulds for the golden drapery and a little cup inscribed “I belong to Pheidias”. What became of the statue is uncertain: one account says it was carried to Constantinople and burned in the Palace of Lausus around AD 475.',
+    wiki: 'Statue of Zeus at Olympia',
+    certaintyNote: 'The statue is lost, but the temple that held it and Phidias’s workshop are excavated. The dashed ring marks the temple.',
+  },
+
+  // --- The New Seven Wonders & iconic inland landmarks ----------------------------
+  {
+    id: 'petra',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 1,
+    zoom: 13,
+    name: 'Petra',
+    place: 'Ma’an Governorate, Jordan',
+    lat: 30.3222,
+    lon: 35.4515,
+    date: 'c. AD 1',
+    dateWhat: 'Treasury carved (reign of Aretas IV)',
+    ancient: { year: 1, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'A rose-red caravan city cut into the cliffs of a desert canyon.',
+    facts: [
+      { label: 'Built by', value: 'The Nabataeans, Arab traders who ran the incense roads' },
+      { label: 'Best known', value: 'Al-Khazneh, the Treasury, at the end of the narrow gorge of the Siq' },
+      { label: 'Reached by Europeans', value: 'Johann Ludwig Burckhardt, in disguise, in 1812' },
+    ],
+    story:
+      'Petra grew rich on frankincense, myrrh and spice carried by camel from Arabia to the Mediterranean. Its people carved temples and tombs into the soft sandstone and caught every flash flood in dams, channels and cisterns, so a city of perhaps 20,000 could live in the desert.\n\nThe Treasury’s facade, probably a royal tomb of the time of Aretas IV, greets visitors at the end of the Siq. Rome annexed the kingdom in AD 106, trade moved to the sea, and earthquakes did the rest. Petra was named one of the New Seven Wonders in 2007.',
+    wiki: 'Petra',
+    certaintyNote: 'The city stands and is mapped. The marker is drawn solid.',
+  },
+  {
+    id: 'chichen-itza',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 1000,
+    zoom: 14,
+    name: 'Chichén Itzá (El Castillo)',
+    place: 'Yucatán, Mexico',
+    lat: 20.6829,
+    lon: -88.5686,
+    date: 'c. 1000',
+    dateWhat: 'El Castillo’s last phase built',
+    lede: 'A step pyramid where a shadow serpent crawls down the stair at the equinox.',
+    facts: [
+      { label: 'Built by', value: 'The Maya, with strong ties to central Mexico' },
+      { label: 'Temple of Kukulcán', value: '91 steps on each of four sides, plus the top platform: 365, one for each day' },
+      { label: 'Alignment', value: 'Near the equinoxes, the afternoon sun casts a serpent of light and shadow down the north stair' },
+    ],
+    story:
+      'Chichén Itzá was one of the great cities of the Maya lowlands, growing around a sacred sinkhole, the Cenote Sagrado, into which offerings and people were thrown. El Castillo, the pyramid of the feathered serpent Kukulcán, holds an older pyramid inside it, and perhaps an older one still.\n\nOn spring and autumn afternoons the corners of its nine terraces throw a row of triangles of light onto the side of the northern stair, joining the stone serpent head at its foot. Whether the builders meant it is debated, but thousands come to watch. It was named one of the New Seven Wonders in 2007.',
+    wiki: 'El Castillo, Chichen Itza',
+    certaintyNote: 'The pyramid stands. The marker is drawn solid.',
+  },
+  {
+    id: 'machu-picchu',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 1450,
+    zoom: 13,
+    name: 'Machu Picchu',
+    place: 'Cusco Region, Peru',
+    lat: -13.1631,
+    lon: -72.545,
+    date: 'c. 1450',
+    dateWhat: 'Built for Pachacuti',
+    lede: 'An Inca royal estate on a saddle of mountain above the Urubamba.',
+    facts: [
+      { label: 'Built for', value: 'Probably the emperor Pachacuti, as a royal estate' },
+      { label: 'Altitude', value: 'About 2,430 m' },
+      { label: 'Made known abroad', value: 'By Hiram Bingham in 1911, guided by local farmers who lived there' },
+    ],
+    story:
+      'Inca masons shaped granite blocks to fit without mortar so closely that a blade will not go between them, and built in a way that let walls ride out earthquakes. Terraces climb the slopes on every side, and the Intihuatana stone and the Temple of the Sun track the sun’s turning points.\n\nThe Spanish never found it. It was abandoned around the time of the conquest and known only to local people until Bingham’s expedition brought it to the world. It was named one of the New Seven Wonders in 2007.',
+    wiki: 'Machu Picchu',
+    certaintyNote: 'The citadel stands. The marker is drawn solid.',
+  },
+  {
+    id: 'colosseum',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 80,
+    zoom: 15,
+    name: 'The Colosseum',
+    place: 'Rome, Italy',
+    lat: 41.8902,
+    lon: 12.4922,
+    date: 'AD 80',
+    dateWhat: 'Inaugurated by Titus',
+    ancient: { year: 80, month: 7, day: 1, note: 'Only the year of the opening games is recorded: the sky is shown for 1 July AD 80.' },
+    lede: 'The largest amphitheatre the Romans ever built.',
+    facts: [
+      { label: 'Built by', value: 'Vespasian, finished by his son Titus; Domitian added the underground' },
+      { label: 'Crowd', value: 'Perhaps 50,000 spectators, shaded by a vast awning worked by sailors' },
+      { label: 'Opening', value: '100 days of games in AD 80' },
+    ],
+    story:
+      'The Flavian Amphitheatre rose on the site of Nero’s private lake, a gift of public entertainment from a new dynasty. Its 80 arched entrances let a full crowd leave in minutes. Below the arena a maze of passages and lifts brought animals and scenery up through trapdoors.\n\nEarthquakes, and centuries of use as a quarry, took away the southern side. It was named one of the New Seven Wonders in 2007.',
+    wiki: 'Colosseum',
+    certaintyNote: 'The amphitheatre stands. The marker is drawn solid.',
+  },
+  {
+    id: 'taj-mahal',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 1632,
+    zoom: 15,
+    name: 'Taj Mahal',
+    place: 'Agra, Uttar Pradesh, India',
+    lat: 27.1751,
+    lon: 78.0421,
+    date: '1632',
+    dateWhat: 'Construction begun',
+    lede: 'A marble tomb raised by an emperor for his wife.',
+    facts: [
+      { label: 'Built for', value: 'Mumtaz Mahal, by her husband the Mughal emperor Shah Jahan' },
+      { label: 'Built', value: 'Begun 1632; the whole complex finished around 1653' },
+      { label: 'Workforce', value: 'About 20,000 craftsmen, under the architect Ustad Ahmad Lahauri' },
+    ],
+    story:
+      'Mumtaz Mahal died in 1631 giving birth to her fourteenth child. Shah Jahan built her tomb on the bank of the Yamuna in white Makrana marble inlaid with jasper, jade and lapis lazuli, set in a garden laid out as an image of paradise.\n\nThe minarets lean very slightly outward, so that in an earthquake they would fall away from the tomb. Shah Jahan, deposed by his son, is said to have spent his last years looking at it from the Agra Fort. It was named one of the New Seven Wonders in 2007.',
+    wiki: 'Taj Mahal',
+    certaintyNote: 'The tomb stands. The marker is drawn solid.',
+  },
+  {
+    id: 'great-wall',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: -220,
+    zoom: 11,
+    name: 'Great Wall of China (Badaling & Jinshanling)',
+    place: 'North of Beijing, China',
+    lat: 40.3597,
+    lon: 116.02,
+    date: '1505',
+    dateWhat: 'Badaling section built (Ming)',
+    lede: 'Walls of rammed earth and brick strung for thousands of kilometres along the northern frontier.',
+    facts: [
+      { label: 'First walls', value: 'From the 7th century BC; Qin Shi Huang linked them after 221 BC' },
+      { label: 'The wall you see', value: 'Mostly Ming: Badaling in 1505, Jinshanling under Qi Jiguang from 1567' },
+      { label: 'Length', value: 'About 21,196 km of walls of every age, by China’s 2012 survey' },
+    ],
+    story:
+      'There is no single Great Wall but many, built and abandoned over two thousand years to hold the steppe peoples at bay. The brick wall with watchtowers that visitors climb today is the Ming dynasty’s, built after the Mongols had been driven out and feared to return.\n\nBadaling, the most visited stretch, guarded the pass to Beijing. Jinshanling, 130 km to the north-east, was rebuilt by the general Qi Jiguang and keeps its rugged towers and obstacle walls. The pin marks Badaling. The Era Slider files the wall under its first walls; the sky is shown for Badaling’s building.',
+    wiki: 'Great Wall of China',
+    certaintyNote: 'The wall stands. The marker is drawn solid at Badaling.',
+  },
+  {
+    id: 'christ-redeemer',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 1931,
+    zoom: 14,
+    name: 'Christ the Redeemer',
+    place: 'Corcovado, Rio de Janeiro, Brazil',
+    lat: -22.9519,
+    lon: -43.2105,
+    date: '12 Oct 1931',
+    dateWhat: 'Inaugurated',
+    lede: 'A concrete Christ with open arms, 700 m above Guanabara Bay.',
+    facts: [
+      { label: 'Designed by', value: 'Heitor da Silva Costa, with the sculptor Paul Landowski and the engineer Albert Caquot' },
+      { label: 'Height', value: '30 m, on an 8 m pedestal; arms spanning 28 m' },
+      { label: 'Built of', value: 'Reinforced concrete faced with a mosaic of soapstone tiles' },
+    ],
+    story:
+      'The statue was built over nine years on the granite peak of Corcovado, its parts carried up by the mountain railway. Its face was sculpted in France by the Romanian sculptor Gheorghe Leonida. The soapstone skin was chosen because it weathers well, but lightning still chips the head and fingers several times a year.\n\nFrom the top, the view takes in the whole of Rio and the entrance to its bay, which sailors have used as a landmark since the 16th century. It was named one of the New Seven Wonders in 2007.',
+    wiki: 'Christ the Redeemer (statue)',
+    certaintyNote: 'The statue stands. The marker is drawn solid.',
+  },
+  {
+    id: 'angkor-wat',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 1113,
+    zoom: 13,
+    name: 'Angkor Wat',
+    place: 'Siem Reap, Cambodia',
+    lat: 13.4125,
+    lon: 103.867,
+    date: 'c. 1113',
+    dateWhat: 'Begun under Suryavarman II',
+    lede: 'The largest religious monument in the world, a temple-mountain in a moat.',
+    facts: [
+      { label: 'Built for', value: 'King Suryavarman II, first as a temple to Vishnu' },
+      { label: 'Size', value: 'About 162 hectares, within a moat 190 m wide' },
+      { label: 'Alignment', value: 'Faces west; at the spring equinox the sun rises over the central tower from the causeway' },
+    ],
+    story:
+      'Angkor Wat is a model of the universe in stone: the central tower is Mount Meru, the home of the gods, the walls are the mountains at the edge of the world and the moat is the ocean. Its galleries hold some of the longest continuous bas-reliefs anywhere, including the Churning of the Sea of Milk.\n\nIt was never wholly abandoned and became a Buddhist temple, which is why it survived when much of Angkor fell to the forest.',
+    wiki: 'Angkor Wat',
+    certaintyNote: 'The temple stands. The marker is drawn solid.',
+  },
+  {
+    id: 'stonehenge',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: -2500,
+    zoom: 15,
+    name: 'Stonehenge',
+    place: 'Salisbury Plain, Wiltshire, England',
+    lat: 51.1789,
+    lon: -1.8262,
+    date: 'c. 2500 BC',
+    dateWhat: 'Sarsen circle raised',
+    ancient: { year: -2499, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'A ring of standing stones framing the midsummer sunrise and the midwinter sunset.',
+    facts: [
+      { label: 'First phase', value: 'A circular bank and ditch, about 3000 BC' },
+      { label: 'Stones', value: 'Sarsens from about 25 km away; bluestones from the Preseli Hills in Wales, 240 km away' },
+      { label: 'Alignment', value: 'The axis runs to the midsummer sunrise and the midwinter sunset' },
+    ],
+    story:
+      'Stonehenge was built and rebuilt over some 1,500 years. Its builders dragged sarsen blocks of up to 25 tonnes across Salisbury Plain and shaped them with joints borrowed from carpentry: mortise and tenon, tongue and groove.\n\nIts main axis follows the Avenue to the north-east, where the sun rises on midsummer morning, and the opposite way to the midwinter sunset, which may have mattered more to its makers. Thousands gather inside it at both solstices.',
+    wiki: 'Stonehenge',
+    certaintyNote: 'The stones stand. The marker is drawn solid.',
+  },
+  {
+    id: 'hagia-sophia',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 537,
+    zoom: 15,
+    name: 'Hagia Sophia',
+    place: 'Istanbul, Turkey',
+    lat: 41.0086,
+    lon: 28.9802,
+    date: '27 Dec 537',
+    dateWhat: 'Dedicated',
+    lede: 'A dome that seemed, said Procopius, to hang from heaven on a golden chain.',
+    facts: [
+      { label: 'Built for', value: 'The emperor Justinian I; architects Anthemius of Tralles and Isidore of Miletus' },
+      { label: 'Built in', value: 'Under six years, 532–537' },
+      { label: 'Since', value: 'Cathedral, mosque from 1453, museum from 1934, mosque again from 2020' },
+    ],
+    story:
+      'After riots burned the old church in 532, Justinian rebuilt it on a scale no one had tried. The dome, ringed with forty windows, seems to float on light; it fell in an earthquake in 558 and was rebuilt higher.\n\nFor nearly a thousand years it was the largest cathedral in the world. When Constantinople fell in 1453 Mehmed II made it a mosque, adding minarets; its mosaics were covered, and some have since been uncovered again.',
+    wiki: 'Hagia Sophia',
+    certaintyNote: 'The building stands. The marker is drawn solid.',
+  },
+  {
+    id: 'borobudur',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: 800,
+    zoom: 14,
+    name: 'Borobudur',
+    place: 'Magelang, Central Java, Indonesia',
+    lat: -7.6079,
+    lon: 110.2038,
+    date: 'c. 800',
+    dateWhat: 'Built under the Sailendra kings',
+    lede: 'A Buddhist mountain of stone, climbed as a pilgrimage from earth to enlightenment.',
+    facts: [
+      { label: 'Built by', value: 'The Sailendra dynasty of Java, 8th–9th century' },
+      { label: 'Form', value: 'Nine stacked platforms crowned by a great stupa; 72 pierced stupas each hold a Buddha' },
+      { label: 'Reliefs', value: 'About 2,670 carved panels' },
+    ],
+    story:
+      'Pilgrims walk clockwise up through Borobudur’s terraces, past reliefs of the world of desire, the life of the Buddha and the search for wisdom, to the open circular platforms at the top. Seen from the air, the monument is a mandala.\n\nBuried under volcanic ash and jungle for centuries, it was brought back to notice under Thomas Stamford Raffles in 1814, and saved by a great UNESCO restoration in 1975–82.',
+    wiki: 'Borobudur',
+    certaintyNote: 'The monument stands. The marker is drawn solid.',
+  },
+  {
+    id: 'abu-simbel',
+    category: 'wonder',
+    group: 'modern',
+    certainty: 'exact',
+    built: -1264,
+    zoom: 14,
+    name: 'Abu Simbel',
+    place: 'Lake Nasser, Nubia, Egypt',
+    lat: 22.3372,
+    lon: 31.6258,
+    date: 'c. 1264 BC',
+    dateWhat: 'Begun under Ramesses II',
+    ancient: { year: -1263, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'Two temples cut from a cliff, then cut apart and lifted to save them from a lake.',
+    facts: [
+      { label: 'Built for', value: 'Ramesses II and his queen Nefertari' },
+      { label: 'Sun festival', value: 'About 22 February and 22 October, the sunrise reaches the gods in the inner sanctuary' },
+      { label: 'Moved', value: '1964–68, in over 1,000 blocks, 65 m higher and 200 m back from the river' },
+    ],
+    story:
+      'Four colossal seated figures of Ramesses, 20 m high, guard the Great Temple, carved to impress the Nubians on Egypt’s southern frontier. Twice a year the rising sun shines down the length of the temple onto statues of Ramesses and the gods, leaving Ptah, god of the underworld, in shadow.\n\nWhen the Aswan High Dam was to drown the valley, UNESCO led a rescue: the temples were sawn into blocks and rebuilt on an artificial hill above the new Lake Nasser. Because of the move, the sun festival now falls about a day later than it once did.',
+    wiki: 'Abu Simbel',
+    certaintyNote: 'The temples stand, at their new site. The marker is drawn solid.',
+  },
+
+  // --- Legendary & disputed sites --------------------------------------------------
+  {
+    id: 'library-alexandria',
+    category: 'wonder',
+    group: 'lost',
+    certainty: 'estimated-zone',
+    built: -285,
+    zoom: 13,
+    name: 'Royal Library of Alexandria',
+    place: 'Brucheion (Royal Quarter), Alexandria, Egypt',
+    lat: 31.2085,
+    lon: 29.909,
+    approx: true,
+    date: 'c. 285 BC',
+    dateWhat: 'Founded under the Ptolemies',
+    ancient: { year: -284, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'The ancient world’s great collection of books, and not one stone of it identified.',
+    facts: [
+      { label: 'Founded by', value: 'Ptolemy I or Ptolemy II, perhaps on the advice of Demetrius of Phalerum' },
+      { label: 'Scholars', value: 'Euclid, Eratosthenes, Aristarchus of Samothrace, Callimachus’ catalogue, the Pinakes' },
+      { label: 'Decline', value: 'Fire in Caesar’s war (48 BC), purges of scholars, and the sack of the Brucheion in the 270s AD' },
+    ],
+    story:
+      'The library was part of the Mouseion, a royal research institute in the palace quarter. The Ptolemies are said to have had every ship entering the harbour searched for books, which were copied, with the copies returned. Here Eratosthenes measured the size of the earth.\n\nThe library did not end in a single fire but faded over centuries. Its buildings lay in the Brucheion, the royal quarter by the eastern harbour, much of which is now under the modern city or the sea. In 2004 a Polish-Egyptian team found lecture halls at Kom el-Dikka, but they belong to a later university. The new Bibliotheca Alexandrina stands near the old royal quarter.',
+    wiki: 'Library of Alexandria',
+    certaintyNote:
+      'No building of the library has been found. The hatched zone covers the royal Brucheion quarter where ancient writers place it, partly under the modern city and the eastern harbour.',
+    uncertaintyPolygons: [
+      {
+        label: 'Royal Brucheion Quarter — search zone',
+        coordinates: [
+          [
+            [29.8995, 31.2118],
+            [29.9065, 31.2155],
+            [29.9165, 31.2135],
+            [29.9215, 31.2075],
+            [29.9165, 31.2018],
+            [29.9045, 31.2012],
+            [29.8975, 31.2055],
+            [29.8995, 31.2118],
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'lake-guatavita',
+    category: 'wonder',
+    group: 'lost',
+    certainty: 'estimated-zone',
+    built: 1537,
+    zoom: 12,
+    name: 'Lake Guatavita (El Dorado)',
+    place: 'Cundinamarca, Colombia',
+    lat: 4.9775,
+    lon: -73.777,
+    date: '1537',
+    dateWhat: 'Spaniards reach the Muisca highlands',
+    lede: 'The crater lake where a gilded chief became a legend of a city of gold.',
+    facts: [
+      { label: 'The rite', value: 'A new Muisca ruler, covered in gold dust, cast offerings into the lake from a raft' },
+      { label: 'Drained', value: 'Antonio de Sepúlveda cut a notch in the rim about 1580; a British company tried again in 1898–1910' },
+      { label: 'The raft', value: 'A gold model of the ceremony was found at Pasca in 1969 (Museo del Oro, Bogotá)' },
+    ],
+    story:
+      'El Dorado was first a person, el hombre dorado, the gilded man. The chronicler Juan Rodríguez Freyle described how the heir of Guatavita was stripped, covered in sticky earth and gold dust, and rowed out with offerings of gold and emeralds to the middle of the lake.\n\nSpanish treasure hunters lowered the water more than once and found gold, but never the hoard they dreamed of. As the legend grew it moved, into a lost city and a lost kingdom, and sent expeditions into the Orinoco and the Amazon for a century. Colombia has protected the lake since 1965.',
+    wiki: 'Lake Guatavita',
+    certaintyNote:
+      'The lake is known, but the legend’s El Dorado is not a place anyone has found. The hatched zone covers the crater lake and its basin, where the Muisca rite is set.',
+    uncertaintyPolygons: [{ label: 'Muisca crater lake & basin', coordinates: ellipse(-73.777, 4.9775, 1.6, 1.8) }],
+  },
+  {
+    id: 'roanoke-colony',
+    category: 'wonder',
+    group: 'lost',
+    certainty: 'estimated-zone',
+    built: 1587,
+    zoom: 8,
+    name: 'Lost Colony of Roanoke',
+    place: 'Roanoke Island & Hatteras Island, North Carolina, USA',
+    lat: 35.939,
+    lon: -75.71,
+    approx: true,
+    date: '22 Jul 1587',
+    dateWhat: 'Colonists reach Roanoke',
+    lede: 'A hundred English settlers, and a single word carved on a post.',
+    facts: [
+      { label: 'Led by', value: 'John White, governor; his granddaughter Virginia Dare was the first English child born in the Americas' },
+      { label: 'Colonists', value: 'About 115 men, women and children' },
+      { label: 'The clue', value: '“CROATOAN” carved on a palisade post, found by White on 18 August 1590' },
+    ],
+    story:
+      'White sailed home for supplies in 1587, and the war with Spain kept him away for three years. When he finally returned the settlement was dismantled, with no sign of a fight, and the agreed distress cross was not carved beside the word.\n\nCroatoan was the island (now part of Hatteras) where the friendly Croatoan people lived. Digs near Buxton have found 16th-century English objects; others argue that some colonists went inland to “Site X” near the Chowan River. Both the island fort and the Croatoan search area are drawn on the globe.',
+    wiki: 'Roanoke Colony',
+    certaintyNote:
+      'Where the colony went is unknown. The hatched zones cover the north end of Roanoke Island, where the settlement stood, and the Croatoan (Hatteras) search area.',
+    uncertaintyPolygons: [
+      { label: 'Roanoke Island — settlement site', coordinates: ellipse(-75.705, 35.935, 4.5, 6) },
+      {
+        label: 'Croatoan / Hatteras Island — search bounds',
+        coordinates: [
+          [
+            [-75.75, 35.21],
+            [-75.62, 35.21],
+            [-75.47, 35.28],
+            [-75.5, 35.31],
+            [-75.6, 35.27],
+            [-75.73, 35.25],
+            [-75.75, 35.21],
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vinland',
+    category: 'wonder',
+    group: 'lost',
+    certainty: 'exact',
+    built: 1021,
+    zoom: 5,
+    name: 'Vinland & L’Anse aux Meadows',
+    place: 'Newfoundland and the Gulf of St Lawrence, Canada',
+    lat: 51.5958,
+    lon: -55.5331,
+    date: '1021',
+    dateWhat: 'Norse timber felled (tree-ring date)',
+    lede: 'The one proven Norse settlement in the Americas, and the wider Vinland of the sagas.',
+    facts: [
+      { label: 'Found', value: 'By Helge and Anne Stine Ingstad in 1960' },
+      { label: 'Dated', value: 'Wood cut with metal tools in 1021, fixed by a solar storm in the tree rings (2021)' },
+      { label: 'Sagas', value: 'The Saga of the Greenlanders and Erik the Red’s Saga: Leif Eriksson, Thorfinn Karlsefni' },
+    ],
+    story:
+      'At L’Anse aux Meadows, on the northern tip of Newfoundland, eight Norse turf buildings were excavated, with iron rivets, a bronze cloak pin and a forge. It was probably a gateway camp rather than Vinland itself, a place to repair ships and gather timber.\n\nButternuts found there do not grow in Newfoundland, so the Norse sailed further south and west, at least to the coasts of the Gulf of St Lawrence, where wild grapes grew. The sagas’ Vinland lay somewhere in that wider zone, drawn on the globe as dotted bounds.',
+    wiki: "L'Anse aux Meadows",
+    certaintyNote:
+      'L’Anse aux Meadows is excavated and certain, so its marker is solid. The Vinland of the sagas is not: the hatched zone covers the Gulf of St Lawrence coasts where butternuts and wild grapes grow.',
+    uncertaintyPolygons: [
+      {
+        label: 'Vinland coast — Gulf of St Lawrence',
+        coordinates: [
+          [
+            [-66.6, 48.3],
+            [-64.2, 49.1],
+            [-61.2, 48.1],
+            [-59.9, 46.6],
+            [-61.4, 45.6],
+            [-64.0, 45.7],
+            [-66.0, 46.5],
+            [-66.6, 48.3],
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ophir-solomon',
+    category: 'wonder',
+    group: 'lost',
+    certainty: 'estimated-zone',
+    built: -950,
+    zoom: 5,
+    name: 'King Solomon’s Mines & Ophir',
+    place: 'Timna Valley, Israel, and the Red Sea coasts',
+    lat: 29.787,
+    lon: 34.989,
+    approx: true,
+    date: 'c. 950 BC',
+    dateWhat: 'Solomon’s reign (traditional)',
+    ancient: { year: -949, month: 7, day: 1, note: ERA_ONLY },
+    lede: 'The land of gold that Solomon’s ships sailed to, and copper mines that bear his name.',
+    facts: [
+      { label: 'Source', value: '1 Kings 9–10: ships from Ezion-geber, on the Red Sea, bring 420 talents of gold from Ophir' },
+      { label: 'Timna', value: 'Copper smelting at “Slaves’ Hill” dated to the 10th century BC, probably run by the Edomites' },
+      { label: 'Candidates', value: 'Southern Arabia, the Eritrean and Somali coast, Sofala in Mozambique, even India' },
+    ],
+    story:
+      'The Bible tells how Solomon and Hiram of Tyre sent a fleet from the head of the Gulf of Aqaba to Ophir, returning with gold, almug wood and precious stones. No one knows where Ophir was. Most scholars look to the coasts of the southern Red Sea, on either side of the Bab-el-Mandeb; others to East Africa, whose gold reached the sea at Sofala.\n\nThe copper mines in Israel’s Timna Valley were dubbed King Solomon’s Mines in the 1930s. Later digs dated them to Egyptian times and doubted the link, but Erez Ben-Yosef’s work since 2013 shows heavy smelting in the 10th century BC, in Solomon’s era if not under his rule.',
+    wiki: 'Ophir',
+    certaintyNote:
+      'Ophir has never been identified. The hatched zones cover Timna’s copper valley and the southern Red Sea coasts most scholars favour; East Africa’s Sofala coast is a further candidate.',
+    uncertaintyPolygons: [
+      { label: 'Timna Valley — copper mines', coordinates: ellipse(34.989, 29.787, 6, 8) },
+      {
+        label: 'Southern Red Sea coasts — Ophir candidate',
+        coordinates: [
+          [
+            [38.6, 18.0],
+            [41.0, 18.4],
+            [43.1, 15.6],
+            [44.4, 12.7],
+            [43.2, 11.8],
+            [41.8, 13.7],
+            [39.5, 15.7],
+            [38.6, 18.0],
+          ],
+        ],
+      },
+    ],
+  },
+]
+
+export const findWonder = (id: string) => WONDERS.find((w) => w.id === id)
+
+export const WONDER_CERTAINTY_LABEL: Record<WonderCertainty, string> = {
+  exact: 'Verified Site',
+  'destroyed-known': 'Ruins Verified / Destroyed',
+  'estimated-zone': 'Estimated Zone — Archaeological Bounds Uncertain',
+}
+
+export const WONDER_GROUP_LABEL: Record<WonderGroup, string> = {
+  ancient: 'Ancient Wonder',
+  modern: 'New Wonder & Landmark',
+  lost: 'Legendary & Disputed Site',
+}
+
+/** The Wonders sub-pill: all, the ancient and lost, or the modern and standing. Remembered. */
+export type WonderFilter = 'all' | 'ancient-lost' | 'modern'
+
+export const WONDER_FILTERS: { id: WonderFilter; label: string }[] = [
+  { id: 'all', label: 'All Wonders' },
+  { id: 'ancient-lost', label: 'Ancient & Lost' },
+  { id: 'modern', label: 'Modern & Standing' },
+]
+
+export const inWonderFilter = (w: Pick<Wonder, 'group'>, f: WonderFilter) =>
+  f === 'all' || (f === 'modern' ? w.group === 'modern' : w.group !== 'modern')
+
+/** Whether a curated maritime entry is one of the wonders. */
+export const isWonder = (m: MaritimePoi): m is Wonder => m.category === 'wonder'
