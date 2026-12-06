@@ -225,10 +225,210 @@ export const WORLD_MIN_LAT_SPAN = 100
 
 export const isWorldFootprint = (b: [number, number, number, number]) => b[2] - b[0] >= WORLD_MIN_LON_SPAN && b[3] - b[1] >= WORLD_MIN_LAT_SPAN
 
-/** World maps on Allmaps: every map over 0°, 0° whose footprint wraps most of the globe. */
+// ---------------------------------------------------------------------------
+// Geometry checks for world maps worn as a globe skin.
+// ---------------------------------------------------------------------------
+
+/** A ground control point: where a pixel of the scan lies on the Earth. */
+interface Gcp {
+  x: number
+  y: number
+  lon: number
+  lat: number
+}
+
+/** Why a world map was not offered as a globe skin. */
+export type GeometryVerdict = { ok: true } | { ok: false; reason: 'too-few-points' | 'not-global' | 'folded' | 'rotated' | 'aspect' }
+
+export const MIN_GCPS = 10
+/** More than this share of point pairs in the wrong left–right or up–down order means a fold or tear. */
+const MAX_INVERSIONS = 0.1
+const MAX_ROTATION_DEG = 15
+const ASPECT_MIN = 0.75
+const ASPECT_MAX = 3.2
+
+/** The control points of an annotation (Allmaps' GeoJSON `body.features`, or a `gcps` array). */
+export function readGcps(annotation: unknown): Gcp[] {
+  const root = isObj(annotation) && Array.isArray(annotation.items) && annotation.items.length ? annotation.items[0] : annotation
+  if (!isObj(root)) return []
+  const out: Gcp[] = []
+  const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
+  const body = isObj(root.body) ? root.body : undefined
+  for (const f of Array.isArray(body?.features) ? body.features : []) {
+    if (!isObj(f) || !isObj(f.geometry) || !isObj(f.properties)) continue
+    const geo = f.geometry.coordinates
+    const px = f.properties.resourceCoords ?? f.properties.pixelCoords ?? f.properties.resource
+    if (Array.isArray(geo) && Array.isArray(px) && num(geo[0]) && num(geo[1]) && num(px[0]) && num(px[1]))
+      out.push({ x: px[0] as number, y: px[1] as number, lon: geo[0] as number, lat: geo[1] as number })
+  }
+  for (const g of Array.isArray(root.gcps) ? root.gcps : []) {
+    if (!isObj(g)) continue
+    const px = g.resource ?? g.pixel
+    const geo = g.geo
+    if (Array.isArray(px) && Array.isArray(geo) && num(px[0]) && num(px[1]) && num(geo[0]) && num(geo[1]))
+      out.push({ x: px[0] as number, y: px[1] as number, lon: geo[0] as number, lat: geo[1] as number })
+  }
+  return out
+}
+
+/** The pixel mask's width ÷ height, from the SVG in `target.selector.value`. */
+export function maskAspect(annotation: unknown): number | undefined {
+  const root = isObj(annotation) && Array.isArray(annotation.items) && annotation.items.length ? annotation.items[0] : annotation
+  const target = isObj(root) && isObj(root.target) ? root.target : undefined
+  const selector = target && isObj(target.selector) ? target.selector : undefined
+  const svg = typeof selector?.value === 'string' ? selector.value : undefined
+  if (!svg) return undefined
+  // Every number pair in the points or path data.
+  const data = [...svg.matchAll(/\b(?:points|d)="([^"]+)"/g)].map((m) => m[1]).join(' ')
+  const nums = (data.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number)
+  if (nums.length < 6) return undefined
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = Infinity
+  let maxY = -Infinity
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    minX = Math.min(minX, nums[i])
+    maxX = Math.max(maxX, nums[i])
+    minY = Math.min(minY, nums[i + 1])
+    maxY = Math.max(maxY, nums[i + 1])
+  }
+  const w = maxX - minX
+  const h = maxY - minY
+  return w > 0 && h > 0 ? w / h : undefined
+}
+
+/**
+ * Longitudes unwrapped at the seam that leaves the fewest left–right inversions:
+ * a map centred on the Pacific runs 150°E … 180° … 150°W left to right, which is
+ * in order once the western longitudes are read as 210° and beyond.
+ */
+function unwrap(gcps: Gcp[]): { pts: Gcp[]; inversions: number; pairs: number } {
+  let best = { pts: gcps, inversions: Infinity, pairs: 0 }
+  for (let cut = -180; cut < 180; cut += 15) {
+    const pts = gcps.map((g) => ({ ...g, lon: g.lon < cut ? g.lon + 360 : g.lon }))
+    let inv = 0
+    let pairs = 0
+    for (let i = 0; i < pts.length; i++)
+      for (let j = i + 1; j < pts.length; j++) {
+        const dLon = pts[j].lon - pts[i].lon
+        const dX = pts[j].x - pts[i].x
+        if (Math.abs(dLon) < 5 || dX === 0) continue
+        pairs++
+        if (Math.sign(dLon) !== Math.sign(dX)) inv++
+      }
+    if (inv < best.inversions) best = { pts, inversions: inv, pairs }
+  }
+  return best
+}
+
+/** Up–down inversions: pixel y grows downwards, latitude upwards. */
+function latInversions(pts: Gcp[]): { inversions: number; pairs: number } {
+  let inv = 0
+  let pairs = 0
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++) {
+      const dLat = pts[j].lat - pts[i].lat
+      const dY = pts[j].y - pts[i].y
+      if (Math.abs(dLat) < 5 || dY === 0) continue
+      pairs++
+      if (Math.sign(dLat) !== -Math.sign(dY)) inv++
+    }
+  return { inversions: inv, pairs }
+}
+
+/** Least-squares affine fit lon, lat = A·[x, y, 1]: returns the 2×2 linear part. */
+function affine(pts: Gcp[]): [number, number, number, number] | undefined {
+  const n = pts.length
+  const mx = pts.reduce((a, p) => a + p.x, 0) / n
+  const my = pts.reduce((a, p) => a + p.y, 0) / n
+  const mlon = pts.reduce((a, p) => a + p.lon, 0) / n
+  const mlat = pts.reduce((a, p) => a + p.lat, 0) / n
+  let sxx = 0
+  let sxy = 0
+  let syy = 0
+  let sxl = 0
+  let syl = 0
+  let sxt = 0
+  let syt = 0
+  for (const p of pts) {
+    const x = p.x - mx
+    const y = p.y - my
+    sxx += x * x
+    sxy += x * y
+    syy += y * y
+    sxl += x * (p.lon - mlon)
+    syl += y * (p.lon - mlon)
+    sxt += x * (p.lat - mlat)
+    syt += y * (p.lat - mlat)
+  }
+  const det = sxx * syy - sxy * sxy
+  if (!det) return undefined
+  const a = (sxl * syy - syl * sxy) / det
+  const b = (syl * sxx - sxl * sxy) / det
+  const d = (sxt * syy - syt * sxy) / det
+  const e = (syt * sxx - sxt * sxy) / det
+  return [a, b, d, e]
+}
+
+/**
+ * Whether a world map will wrap the globe cleanly: at least 10 control points
+ * reaching both hemispheres east–west (beyond 60°W and 60°E) and north–south
+ * (beyond 35°N and 35°S); no more than 10% of point pairs out of left–right or
+ * up–down order (the folds that tear a diagonal seam across the Pacific); a fitted
+ * rotation within 15°; and a pixel mask between 0.75 and 3.2 times as wide as tall.
+ */
+export function checkWorldGeometry(annotation: unknown): GeometryVerdict {
+  const gcps = readGcps(annotation)
+  if (gcps.length < MIN_GCPS) return { ok: false, reason: 'too-few-points' }
+  const lons = gcps.map((g) => g.lon)
+  const lats = gcps.map((g) => g.lat)
+  if (!(Math.min(...lons) < -60 && Math.max(...lons) > 60 && Math.max(...lats) > 35 && Math.min(...lats) < -35)) return { ok: false, reason: 'not-global' }
+  const h = unwrap(gcps)
+  const v = latInversions(gcps)
+  if ((h.pairs && h.inversions / h.pairs > MAX_INVERSIONS) || (v.pairs && v.inversions / v.pairs > MAX_INVERSIONS)) return { ok: false, reason: 'folded' }
+  const fit = affine(h.pts)
+  if (fit) {
+    const [a, b, d, e] = fit
+    // The scan's x axis should point east and its y axis south.
+    const xTilt = Math.abs((Math.atan2(d, a) * 180) / Math.PI)
+    const yTilt = Math.abs((Math.atan2(b, -e) * 180) / Math.PI)
+    if (xTilt > MAX_ROTATION_DEG || yTilt > MAX_ROTATION_DEG) return { ok: false, reason: 'rotated' }
+  }
+  const aspect = maskAspect(annotation)
+  if (aspect !== undefined && (aspect < ASPECT_MIN || aspect > ASPECT_MAX)) return { ok: false, reason: 'aspect' }
+  return { ok: true }
+}
+
+/** Reads a map's full annotation and checks it; false when it cannot be read. */
+export async function worldGeometryOk(id: string, item?: unknown): Promise<boolean> {
+  // The search reply may already carry the control points and mask; if not, ask for the annotation.
+  if (item && readGcps(item).length >= MIN_GCPS && maskAspect(item) !== undefined) return checkWorldGeometry(item).ok
+  try {
+    const r = await fetchWithTimeout(`https://annotations.allmaps.org/maps/${id}`, { timeout: 15_000 })
+    if (!r.ok) return false
+    return checkWorldGeometry(await r.json()).ok
+  } catch {
+    return false
+  }
+}
+
+/**
+ * World maps on Allmaps: every map over 0°, 0° whose footprint wraps most of the
+ * globe and whose control points pass `checkWorldGeometry`.
+ */
 export async function discoverWorldMaps(): Promise<AllmapsHit[]> {
-  const hits = await fetchMapsAt(0, 0, 50)
-  return hits.filter((h) => isWorldFootprint(h.bounds)).sort((a, b) => b.area - a.area)
+  const url = 'https://annotations.allmaps.org/maps?intersects=0.0000,0.0000&limit=50'
+  const r = await fetchWithTimeout(url, { timeout: 15_000 })
+  if (!r.ok) throw new Error(`Allmaps answered ${r.status}`)
+  const page: unknown = await r.json()
+  const items = isObj(page) && Array.isArray(page.items) ? page.items : Array.isArray(page) ? page : []
+  const candidates: { hit: AllmapsHit; item: unknown }[] = []
+  for (const item of items) {
+    const hit = parseMapItem(item)
+    if (hit && isWorldFootprint(hit.bounds) && !candidates.some((c) => c.hit.id === hit.id)) candidates.push({ hit, item })
+  }
+  const checked = await Promise.all(candidates.map(async (c) => ((await worldGeometryOk(c.hit.id, c.item)) ? c.hit : null)))
+  return checked.filter((h): h is AllmapsHit => !!h).sort((a, b) => b.area - a.area)
 }
 
 

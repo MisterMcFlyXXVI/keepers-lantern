@@ -243,7 +243,7 @@ function VintageSkins(p: AtlasControls) {
       <div className="flex flex-col px-1">
         <span className="kl-eyebrow">Vintage Globe Skins</span>
         <span className="font-serif text-[0.84rem] italic leading-snug text-muted">
-          Seven period styles drawn on this device, world maps found live on Allmaps, and a catalogue of {VINTAGE_SKINS.filter((v) => v.source === 'allmaps').length} famous world maps from the 1570s to the 1890s.
+          Seven period styles drawn on this device, {VINTAGE_SKINS.filter((v) => v.source === 'allmaps').length} curated world maps from the 1570s to the 1890s, then live Allmaps world maps that pass a check of their control points.
         </span>
       </div>
       <VintageSkinGallery baseMap={p.baseMap} setBaseMap={p.setBaseMap} current={current} onWrapSkin={p.onWrapSkin} />
