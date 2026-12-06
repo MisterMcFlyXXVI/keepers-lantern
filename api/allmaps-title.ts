@@ -2,7 +2,7 @@
  * Allmaps title proxy: a Vercel Serverless Function.
  *
  *   GET /api/allmaps-title?id=<16 hex>
- *   GET /api/allmaps-title?ids=<id>,<id>,…   (up to 12)
+ *   GET /api/allmaps-title?ids=<id>,<id>,…   (up to 12; the app sends 10)
  *
  * For each Allmaps map id it reads the Georeference Annotation from
  * annotations.allmaps.org, finds the parent IIIF Presentation Manifest, and reads
@@ -34,7 +34,14 @@ export interface TitleResult {
 type Json = Record<string, unknown>
 
 const MAX_IDS = 12
-const TIMEOUT_MS = 5000
+/** Per request to Allmaps or an archive: David Rumsey's Luna and NYPL often take 4–7 s on a cold cache. */
+const TIMEOUT_MS = 9000
+/** Stop starting new fetches for one map after this long, so a batch finishes inside the function's limit. */
+const BUDGET_MS = 40_000
+const HEADERS = {
+  accept: 'application/ld+json, application/json;q=0.9, */*;q=0.5',
+  'user-agent': 'Mozilla/5.0 (compatible; KeepersLanternAtlas/1.0; IIIF metadata lookup)',
+}
 const ID = /^[0-9a-f]{16}$/
 
 const isObj = (v: unknown): v is Json => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -62,7 +69,7 @@ function archiveOf(url: unknown): string | undefined {
 }
 
 async function getJson(url: string): Promise<unknown> {
-  const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: 'application/json, application/ld+json' } })
+  const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: HEADERS, redirect: 'follow' })
   if (!r.ok) throw new Error(`${url} answered ${r.status}`)
   return r.json()
 }
@@ -172,11 +179,42 @@ function readManifest(m: unknown, out: TitleResult) {
   }
   out.year ??= yearIn(typeof m.navDate === 'string' ? m.navDate : undefined)
   if (!out.archive && Array.isArray(m.provider)) out.archive = m.provider.map((p) => (isObj(p) ? text(p.label) : undefined)).find((t) => t && t.length <= 70)
+  // IIIF v2 fields beyond metadata: `within` (the collection), `attribution` and `description`.
+  const within = Array.isArray(m.within) ? m.within[0] : m.within
+  const withinLabel = isObj(within) ? text(within.label) : undefined
+  if (!out.archive && withinLabel && withinLabel.length <= 70) out.archive = withinLabel
+  const attribution = text(m.attribution) ?? (isObj(m.requiredStatement) ? text(m.requiredStatement.value) : undefined)
+  if (!out.archive && attribution && attribution.length <= 70) out.archive = attribution
+  const description = text(m.description) ?? text(m.summary)
+  out.year ??= yearIn(description) ?? yearIn(withinLabel)
+  if (!out.creator && description) {
+    const by = description.match(/\b(?:by|drawn by|engraved by|published by)\s+([A-Z][^.;,()]{2,60})/)
+    if (by) out.creator = by[1].trim()
+  }
   out.title = cleanTitle(text(m.label)) ?? out.title
   out.year ??= yearIn(out.title)
 }
 
+/** Manifest ids listed in an Allmaps image record: `canvases[].manifests[]`, and any `partOf` Manifest. */
+function manifestsInImage(rec: unknown): string[] {
+  const out: string[] = []
+  const root = isObj(rec) && Array.isArray(rec.items) && rec.items.length ? rec.items[0] : rec
+  if (!isObj(root)) return out
+  for (const c of Array.isArray(root.canvases) ? root.canvases : []) {
+    if (!isObj(c)) continue
+    for (const m of Array.isArray(c.manifests) ? c.manifests : []) {
+      const id = idOf(m)
+      if (id) out.push(id)
+    }
+  }
+  const up = manifestUp(root)
+  if (up) out.push(up)
+  return out
+}
+
 async function resolve(id: string): Promise<TitleResult> {
+  const started = Date.now()
+  const inBudget = () => Date.now() - started < BUDGET_MS
   const out: TitleResult = {}
   const ann = await getJson(`https://annotations.allmaps.org/maps/${id}`)
   const a = isObj(ann) && Array.isArray(ann.items) && ann.items.length ? ann.items[0] : ann
@@ -186,20 +224,52 @@ async function resolve(id: string): Promise<TitleResult> {
   const source = target && isObj(target.source) ? target.source : undefined
   const allmaps = body && isObj(body._allmaps) ? body._allmaps : undefined
   const image = allmaps && isObj(allmaps.image) ? allmaps.image : undefined
-  const canvas = image && Array.isArray(image.canvases) ? image.canvases[0] : undefined
-  const fromAllmaps = isObj(canvas) && Array.isArray(canvas.manifests) ? idOf(canvas.manifests[0]) : undefined
   const imageUrl = idOf(source)
-  const manifest = fromAllmaps ?? manifestUp(source) ?? manifestUp(target) ?? derivedManifest(imageUrl)
-  out.title = embeddedLabel(source) ?? embeddedLabel(target)
-  out.archive = archiveOf(imageUrl) ?? archiveOf(manifest)
-  if (manifest) {
+
+  // Every place an annotation may name its parent manifest, most direct first.
+  const candidates: (string | undefined)[] = []
+  for (const c of image && Array.isArray(image.canvases) ? image.canvases : []) {
+    if (isObj(c) && Array.isArray(c.manifests)) for (const m of c.manifests) candidates.push(idOf(m))
+  }
+  const firstPart = (n: Json | undefined) => (n ? partsOf(n)[0] : undefined)
+  const sp = firstPart(source)
+  candidates.push(
+    manifestUp(source),
+    idOf(sp),
+    isObj(sp) ? idOf(partsOf(sp)[0]) : undefined,
+    manifestUp(target),
+    idOf(firstPart(target)),
+    manifestUp(body),
+    idOf(firstPart(body)),
+  )
+  // Allmaps' image record lists the manifests that use an image (asked by image URL).
+  if (imageUrl && (/\/luna\/servlet\/iiif\//.test(imageUrl) || !candidates.some(Boolean))) {
     try {
-      readManifest(await getJson(manifest), out)
+      candidates.push(...manifestsInImage(await getJson(`https://annotations.allmaps.org/images/${encodeURIComponent(imageUrl)}`)))
     } catch {
-      // The archive's manifest is down or slow: keep what the annotation gave.
+      // No record for this image: carry on.
     }
   }
-  out.archive ??= archiveOf(manifest)
+  candidates.push(derivedManifest(imageUrl))
+  // A canvas id is not a manifest; anything that names itself one is.
+  const manifests = [...new Set(candidates.filter((c): c is string => !!c && !/\/canvas(es)?\//i.test(c)))]
+
+  out.title = embeddedLabel(source) ?? embeddedLabel(target) ?? embeddedLabel(body)
+  out.archive = archiveOf(imageUrl)
+  for (const m of manifests.slice(0, 3)) {
+    if (!inBudget()) break
+    try {
+      const before = out.title
+      const found: TitleResult = { ...out, title: undefined }
+      readManifest(await getJson(m), found)
+      Object.assign(out, found, { title: found.title ?? before })
+      out.archive ??= archiveOf(m)
+      if (found.title) break
+    } catch {
+      // That manifest is down or slow: try the next.
+    }
+  }
+  out.archive ??= archiveOf(manifests[0])
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v)) as TitleResult
 }
 

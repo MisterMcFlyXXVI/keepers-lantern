@@ -1,5 +1,5 @@
 import { BUILTIN_STYLES, nearestStyle, type VintageSkin } from '../data/vintageGlobeSkins'
-import { collectionOfHost, discoverWorldMaps, isWorldFootprint, resolveMapDetails, type AllmapsHit, type MapDetails } from '../utils/allmapsDiscovery'
+import { collectionOfHost, discoverWorldMaps, placeTitle, isWorldFootprint, resolveMapDetails, type AllmapsHit, type MapDetails } from '../utils/allmapsDiscovery'
 import { fetchAllmapsMeta } from './allmaps'
 import { memoryStore, persistedStore } from './persisted'
 import { periodYear, skinTiles, type WorldSkin } from './worldSkins'
@@ -56,7 +56,13 @@ function liveSkin(h: AllmapsHit): WorldSkin {
 function readCache(): { at: number; maps: WorldSkin[] } | null {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null')
-    if (v && typeof v === 'object' && Array.isArray((v as { maps?: unknown }).maps)) return v as { at: number; maps: WorldSkin[] }
+    if (v && typeof v === 'object' && Array.isArray((v as { maps?: unknown }).maps)) {
+      const c = v as { at: number; maps: WorldSkin[] }
+      // Lists saved by earlier versions may hold stand-in titles ("Map from <domain>", or the
+      // archive inside a world title): give those the footprint title now made instead.
+      const stale = (t: string) => /^Map (from|of) /.test(t) || /World (Chart|Projection|Planisphere) \(.*\) · .*#[0-9a-f]{4}$/.test(t)
+      return { at: c.at, maps: c.maps.map((m) => (stale(m.title) ? { ...m, title: placeTitle(m.bounds, m.id) } : m)) }
+    }
   } catch {
     // Unreadable: ask again.
   }
@@ -111,13 +117,13 @@ export function loadLiveWorldMaps(force = false): Promise<void> {
  * maker and collection, once its IIIF manifest has been read.
  */
 export function withDetails(m: WorldSkin, d: MapDetails | undefined): WorldSkin {
-  if (!d || (!d.title && !d.date && !d.creator && !d.collection)) return m
+  if (!d || (!d.title && !d.placeTitle && !d.date && !d.creator && !d.collection)) return m
   const year = (d.date && periodYear(d.date)) || m.year || (d.date?.match(/\b1[0-9]{3}\b/)?.[0] ?? '')
   const collection = d.collection ?? collectionOfHost(m.archive)
   const credit = [d.creator, collection ?? `${m.archive} · via Allmaps`].filter(Boolean).join(' · ')
   return {
     ...m,
-    title: d.title ?? m.title,
+    title: d.title ?? d.placeTitle ?? m.title,
     year,
     archive: collection ?? m.archive,
     gallery: m.gallery && m.gallery.id.startsWith('live-') ? { ...m.gallery, cartographer: credit, style: nearestStyle(parseInt(year, 10) || undefined) } : m.gallery,
