@@ -1,6 +1,6 @@
 import type { PaddingOptions } from 'maplibre-gl'
 import type { SheetSnap } from '../components/BottomSheet'
-import { bottomInset, PEEK_PX } from './sheetMetrics'
+import { PEEK_PX, sheetBase } from './sheetMetrics'
 
 /** The desktop Reading Drawer: 440 px wide, 12 px from the right edge. */
 const DRAWER_PX = 440 + 12
@@ -27,7 +27,7 @@ export function cameraPadding(desktop: boolean, panelOpen: boolean, snap: SheetS
   }
   const bar = document.querySelector('main > header .kl-glass')?.getBoundingClientRect().bottom ?? 0
   const top = Math.max(64, Math.round(bar))
-  const inset = bottomInset()
+  const inset = sheetBase()
   const sheet = snap === 'peek' ? PEEK_PX + inset : snap === 'half' ? Math.max(h * 0.52, h * 0.5 + inset) : h * 0.72
   // Leave at least 120 px of globe between the bar and the sheet.
   const bottom = Math.round(Math.max(0, Math.min(sheet, h - top - 120)))

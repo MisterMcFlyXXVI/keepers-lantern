@@ -878,7 +878,7 @@ export default function App() {
         />
       )}
 
-      {activeChart && (isDesktop || snap !== 'full') && (
+      {activeChart && (isDesktop || !drawerOpen || snap !== 'full') && (
         <ChartPlaque
           key={isDesktop ? activeChart.id : `${activeChart.id}:${chartMode}`}
           chart={activeChart}
@@ -888,24 +888,24 @@ export default function App() {
           style={
             isDesktop
               ? { right: drawerOpen ? 468 : 20, bottom: 'calc(var(--kl-ded-h, 0px) + 52px)', width: 340 }
-              : { left: 72, right: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + var(--kl-ded-h, 0px) + 12px)' }
+              : { left: 72, right: 12, bottom: 'calc(var(--kl-bottom-h, var(--kl-ded-h, 0px)) + 12px)' }
           }
         />
       )}
 
-      {skin && !activeChart && (isDesktop || snap !== 'full') && (
+      {skin && !activeChart && (isDesktop || !drawerOpen || snap !== 'full') && (
         <WorldSkinPlaque
           skin={skin}
           onClose={() => wrapSkin(null)}
           style={
             isDesktop
               ? { right: drawerOpen ? 468 : 20, bottom: 'calc(var(--kl-ded-h, 0px) + 52px)', width: 340 }
-              : { left: 72, right: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + var(--kl-ded-h, 0px) + 12px)' }
+              : { left: 72, right: 12, bottom: 'calc(var(--kl-bottom-h, var(--kl-ded-h, 0px)) + 12px)' }
           }
         />
       )}
 
-      {map && (isDesktop || snap !== 'full') && (
+      {map && (isDesktop || !drawerOpen || snap !== 'full') && (
         <CompassRose
           map={map}
           style={
@@ -915,11 +915,11 @@ export default function App() {
                   left: (tourStop !== null && !panelOpen) || (!welcomeSeen && !suggestOpen && !drawerOpen && tourStop === null) ? 436 : 20,
                   bottom: 'calc(var(--kl-ded-h, 0px) + 20px)',
                 }
-              : { left: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + var(--kl-ded-h, 0px) + 12px)' }
+              : { left: 12, bottom: 'calc(var(--kl-bottom-h, var(--kl-ded-h, 0px)) + 12px)' }
           }
         />
       )}
-      {!suggestOpen && !drawerOpen && tourStop === null && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
+      {!suggestOpen && !drawerOpen && tourStop === null && <WelcomeCard compact={!isDesktop} />}
       {isDesktop && map && welcomeSeen && tourStop === null && !panelOpen && !suggestOpen && (
         <OnThisDayCard key={drawerOpen ? 'beside-reading' : 'free'} autoFold={drawerOpen} onSail={sailTo} style={{ left: 20, bottom: 'calc(var(--kl-ded-h, 0px) + 82px)' }} />
       )}
@@ -955,18 +955,21 @@ export default function App() {
       ) : (
         <>
           <MobileControlBar {...controls} />
-          <BottomSheet
-            snap={snap}
-            onSnapChange={setSnap}
-            header={
-              <div className="flex items-center justify-between gap-1">
-                <span className="kl-eyebrow pl-2">{view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}</span>
-                <div className="flex items-center">{tools}</div>
-              </div>
-            }
-          >
-            {drawerBody}
-          </BottomSheet>
+          {/* Only with something to read: no empty "The atlas awaits" sheet over the globe. */}
+          {drawerOpen && (
+            <BottomSheet
+              snap={snap}
+              onSnapChange={setSnap}
+              header={
+                <div className="flex items-center justify-between gap-1">
+                  <span className="kl-eyebrow pl-2">{view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}</span>
+                  <div className="flex items-center">{tools}</div>
+                </div>
+              }
+            >
+              {drawerBody}
+            </BottomSheet>
+          )}
         </>
       )}
     </main>
