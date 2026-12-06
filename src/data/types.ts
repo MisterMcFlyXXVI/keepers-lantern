@@ -50,6 +50,8 @@ export interface Waypoint {
   navigationMethod?: string
   /** A verbatim line from a journal or account of this leg, with its source. */
   primaryQuote?: { text: string; source: string }
+  /** A wreck (data/shipwrecks) made at this stop, for a link to it. */
+  wreckId?: string
 }
 
 /** A bare [lon, lat] steers the drawn line around land without becoming a numbered stop. */
@@ -130,6 +132,8 @@ export interface Shipwreck {
   /** What has been raised from the wreck and where it can be seen. */
   notableArtifacts?: string[]
   vesselRigType?: VesselRigType
+  /** The voyage (data/voyages) this ship was making, for a link to it. */
+  voyageId?: string
 }
 
 /** The encyclopedia's chapters of pirate and privateer history. */

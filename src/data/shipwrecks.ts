@@ -1503,6 +1503,36 @@ export const SHIPWRECKS: Shipwreck[] = [
       'The hull itself, with cargo of amphorae and almonds, at the Shipwreck Museum in Kyrenia Castle',
     ],
   },
+  {
+    id: 'sea-venture-1609',
+    name: 'Sea Venture',
+    vessel: 'English galleon, flagship of the Virginia Company’s Third Supply',
+    lat: 32.3847,
+    lon: -64.6778,
+    date: '28 Jul 1609',
+    depthM: 9.1,
+    cause: 'Driven onto the reef off St George’s Island, Bermuda, after a hurricane',
+    narrative:
+      'Bound for Jamestown with Admiral Sir George Somers and Governor Sir Thomas Gates aboard, the Sea Venture was separated from her fleet by a hurricane on 24 July 1609. After three days of bailing with nine feet of water in the hold, Somers saw land and ran her onto the reef off St George’s Island so that she would not founder.\\n\\nAll 150 people and a dog reached shore. They lived on Bermuda for ten months, built the pinnaces Deliverance and Patience, and sailed on to Jamestown in May 1610. William Strachey’s account of the wreck is thought to have been one of the sources for Shakespeare’s The Tempest, and the survivors’ stay began the English settlement of Bermuda.',
+    specs: {
+      launched: 'c. 1603',
+      tonnage: '300 tons',
+      captain: 'Capt. Christopher Newport, with Admiral Sir George Somers',
+      aboard: '150 aboard, none lost',
+      armament: '8 demi-culverins, 8 sakers, 4 falcons',
+      propulsion: 'Sail: three-masted, square-rigged galleon',
+    },
+    discovery:
+      'Edmund Downing, a Bermudian diver, found the wreck in 1958 in shallow water between the reef and St George’s Island.\\n\\nIn the 1980s the archaeologist Jonathan Adams led the excavation that recorded the surviving hull, confirming the wreck as the Sea Venture.',
+    vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'The 54-ft oak keel and floor timbers of the lower hull, recorded in place',
+      'Stone shot',
+      'Bellarmine (bearded stoneware) jugs',
+      'A pair of navigator’s dividers',
+    ],
+    voyageId: 'sea-venture-deliverance-patience-1609',
+  },
   // The twentieth-century and age-of-sail additions, kept in their own files.
   ...SHIPWRECKS_MODERN,
   ...SHIPWRECKS_HISTORIC,

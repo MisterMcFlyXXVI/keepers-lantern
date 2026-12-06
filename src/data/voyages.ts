@@ -385,5 +385,27 @@ export const VOYAGES: Voyage[] = [
       { name: 'Papeete, Tahiti', lat: -17.53, lon: -149.57, date: 'Aug 1947', log: 'A French schooner carries the men and the battered raft to Tahiti. The Kon-Tiki now stands in a museum in Oslo.', prevailingWindOrCurrent: 'South-east trade winds and the South Equatorial Current', legDistanceNm: 420, navigationMethod: 'Noon sextant sights by Erik Hesselberg; the raft drifted with current and trade wind' },
     ],
   },
+  {
+    id: 'sea-venture-deliverance-patience-1609',
+    name: 'The Sea Venture Wreck & Rescue of Jamestown (1609–1610)',
+    ship: 'Sea Venture (1609), Deliverance & Patience (1610)',
+    years: '1609–1610',
+    commander: 'Capt. Christopher Newport · Admiral Sir George Somers · Governor Sir Thomas Gates',
+    color: '#7FB8A4',
+    summary:
+      'The flagship of the Third Supply to Virginia was driven onto Bermuda’s reefs by a hurricane. Every soul aboard survived, built two new ships from the wreck and island cedar, and reached Jamestown in time to keep the starving colony alive.',
+    route: [
+      { name: 'Plymouth Sound', lat: 50.365, lon: -4.142, date: '2 Jun 1609', log: 'The Third Supply for Virginia sails: nine ships and about 500 colonists under Admiral Sir George Somers and Governor Sir Thomas Gates. Both leaders ride in the new flagship Sea Venture, commanded by Christopher Newport.', prevailingWindOrCurrent: 'Prevailing westerlies and strong tidal streams in the Sound', navigationMethod: 'Dead reckoning with compass, log-line and half-hour glass; latitude by mariner’s astrolabe or cross-staff' },
+      [-12, 47.5],
+      { name: 'Azores / Mid-Atlantic', lat: 36.8, lon: -28.5, date: '28 Jun 1609', log: 'The fleet keeps company across the open Atlantic on a more northerly course than the old route by the Canaries and the West Indies, aiming straight for the Chesapeake.', prevailingWindOrCurrent: 'Light winds on the southern flank of the Azores High', legDistanceNm: 1326, navigationMethod: 'Dead reckoning with compass, log-line and half-hour glass; latitude by mariner’s astrolabe or cross-staff' },
+      { name: 'Hurricane & St Elmo’s fire', lat: 31.2, lon: -61.8, date: '24 Jul 1609', log: 'A hurricane scatters the fleet. For three days and nights the Sea Venture labours with nine feet of water in her hold while every soul bails. A flickering light dances in the rigging: St Elmo’s fire.', prevailingWindOrCurrent: 'Atlantic hurricane season: a tropical storm out of the north-east', legDistanceNm: 1682, navigationMethod: 'Dead reckoning with compass, log-line and half-hour glass; latitude by mariner’s astrolabe or cross-staff', primaryQuote: { text: 'A dreadful storm and hideous began to blow from out the north-east, which, swelling and roaring as it were by fits, some hours with more violence than others, at length did beat all light from heaven.', source: 'William Strachey, A True Reportory of the Wrack (written 1610, printed 1625), spelling modernised' } },
+      { name: 'Wreck, Gates Bay, Bermuda', lat: 32.3847, lon: -64.6778, date: '28 Jul 1609', log: 'Somers sights land and drives the sinking ship onto the reef off Bermuda’s east end. All 150 people and a dog get ashore. The castaways live for ten months on the “Isle of Devils”, the island that tradition says helped inspire Shakespeare’s The Tempest.', prevailingWindOrCurrent: 'Gulf Stream offshore; the islands are ringed by reef', legDistanceNm: 163, navigationMethod: 'Dead reckoning with compass, log-line and half-hour glass; latitude by mariner’s astrolabe or cross-staff', wreckId: 'sea-venture-1609' },
+      [-72.5, 34.5],
+      { name: 'Cape Henry', lat: 36.93, lon: -76.005, date: '21 May 1610', log: 'From the Sea Venture’s timbers and Bermuda cedar the castaways build two pinnaces at Buildings Bay: the Deliverance of about 80 tons and the Patience of about 30. They sail on 10 May and sight the Virginia capes after eleven days at sea.', prevailingWindOrCurrent: 'South-westerly summer winds; the Gulf Stream crossed on the way north-west', legDistanceNm: 636, navigationMethod: 'Dead reckoning with compass, log-line and half-hour glass; latitude by mariner’s astrolabe or cross-staff' },
+      [-76.33, 36.97],
+      [-76.62, 37.05],
+      { name: 'Jamestown', lat: 37.209, lon: -76.778, date: '23 May 1610', log: 'They find the fort in ruins after the Starving Time: of about 500 settlers, only some 60 are alive. Gates decides to abandon Virginia, but on 10 June 1610 the relief fleet of Lord De La Warr meets them in the James River and the colony is saved.', prevailingWindOrCurrent: 'Tidal stream of the James River', legDistanceNm: 43, navigationMethod: 'Dead reckoning with compass, log-line and half-hour glass; latitude by mariner’s astrolabe or cross-staff' },
+    ],
+  },
   ...VOYAGES_MORE,
 ]

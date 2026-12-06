@@ -33,6 +33,8 @@ import { SunScrubber } from './SunScrubber'
 import { useStore } from '../lib/persisted'
 import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { currentsOn } from '../lib/currents'
+import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsStatus, sstOverlay, sstStatus, sstUnit, type FeedStatus } from '../lib/scienceOverlays'
+import { ERA_MAX, ERA_MIN, ERA_TICKS, eraOn, eraYear } from '../lib/historicEra'
 import { dividers, toggleDividers } from '../lib/dividers'
 import { worldSkin, type WorldSkin } from '../lib/worldSkins'
 import { VoyageDirectory } from './VoyageDirectory'
@@ -371,18 +373,6 @@ function SkyOverlayToggles() {
   )
 }
 
-function CurrentsToggle() {
-  const on = useStore(currentsOn)
-  return (
-    <Toggle
-      label="Trade Winds & Currents"
-      hint="Gulf Stream, Kuroshio, trades, Roaring Forties · tap a line to read it"
-      checked={on}
-      onChange={currentsOn.set}
-    />
-  )
-}
-
 function cloudText(s: CloudStatus) {
   switch (s.state) {
     case 'loading':
@@ -580,6 +570,8 @@ function activeLayerCount(p: AtlasControls): number {
     p.terminator,
     timeZonesOn.get(),
     currentsOn.get(),
+    sstOverlay.get().on,
+    eraOn.get(),
     p.weather.clouds.on,
     p.weather.radar.on,
     p.weather.seamarks.on,
@@ -693,11 +685,75 @@ function BaseGlobeSection(p: AtlasControls) {
     <Section title="Base Globe & Atmosphere" letter="A" count={`${BASE_MAPS.length} globes`}>
       <ImageryPicker {...p} />
       <div className="mt-2 flex flex-col">
-        <h4 className="kl-eyebrow px-1 pb-1 pt-2">Weather & Sky Overlays</h4>
+        <h4 className="kl-eyebrow px-1 pb-1 pt-2">Sky & Chart Overlays</h4>
         <LiveSunlightControls {...p} />
         <TimeZonesToggle />
         <SkyOverlayToggles />
-        <CurrentsToggle />
+        <OverlayRow label="OpenSeaMap Seamarks" hint="Buoys, lanes, light sectors · zoom 5+" setting={p.weather.seamarks} onChange={set('seamarks')} />
+      </div>
+    </Section>
+  )
+}
+
+/** A small status line under a live overlay. */
+function FeedLine({ s, off }: { s: FeedStatus; off?: string }) {
+  const text = s.state === 'loading' ? 'Loading…' : s.state === 'ready' || s.state === 'unavailable' ? s.detail : (off ?? '')
+  if (!text) return null
+  return (
+    <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
+      {text}
+    </span>
+  )
+}
+
+/** The SST colour key, in °C or °F. The palette is drawn approximately; GIBS's own legend is the reference. */
+function SstLegend() {
+  const unit = useStore(sstUnit)
+  const ticks = [0, 10, 20, 30]
+  const label = (c: number) => (unit === 'C' ? `${c}°C` : `${Math.round(cToF(c))}°F`)
+  return (
+    <div className="flex flex-col gap-1 pl-2 pr-1" data-sst-legend>
+      <div
+        className="h-2.5 rounded-full"
+        aria-hidden="true"
+        style={{ background: 'linear-gradient(90deg, #2c1b6b 0%, #2a4fb5 18%, #2fa3c9 36%, #5fc99a 52%, #e6e35a 68%, #f29a38 84%, #b8202a 100%)' }}
+      />
+      <div className="relative h-3.5 font-mono text-[0.6rem] tabular-nums text-faint">
+        {ticks.map((c) => (
+          <span key={c} className="absolute -translate-x-1/2" style={{ left: `${((c + 2) / 34) * 100}%` }}>
+            {label(c)}
+          </span>
+        ))}
+      </div>
+      <div className="flex items-center gap-1.5">
+        {(['C', 'F'] as const).map((u) => (
+          <button
+            key={u}
+            type="button"
+            aria-pressed={unit === u}
+            onClick={() => sstUnit.set(u)}
+            className={`kl-focus min-h-[32px] rounded-full border px-2.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] ${unit === u ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted'}`}
+          >
+            °{u}
+          </button>
+        ))}
+        <span className="font-mono text-[0.6rem] text-faint">about −2 to 32 °C ({Math.round(cToF(-2))}–{Math.round(cToF(32))} °F)</span>
+      </div>
+    </div>
+  )
+}
+
+/** B. Live Scientific Overlays: clouds, radar, currents and sea temperature, each with its own opacity. */
+function ScientificSection(p: AtlasControls) {
+  const set = (key: keyof WeatherState) => (v: OverlaySetting) => p.setWeather((w) => ({ ...w, [key]: v }))
+  const currents = { on: useStore(currentsOn), opacity: useStore(currentsOpacity) }
+  const live = useStore(liveCurrentsOn)
+  const liveStatus = useStore(liveCurrentsStatus)
+  const sst = useStore(sstOverlay)
+  const sstState = useStore(sstStatus)
+  return (
+    <Section title="Live Scientific Overlays" letter="B" count="4 live feeds">
+      <div className="flex flex-col">
         <OverlayRow label="Live Cloud Cover" hint="Total cloud %, current hour · Open-Meteo" setting={p.weather.clouds} onChange={set('clouds')}>
           <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
             {cloudText(p.cloudStatus)}
@@ -718,13 +774,85 @@ function BaseGlobeSection(p: AtlasControls) {
             </button>
           </div>
         </OverlayRow>
-        <OverlayRow label="OpenSeaMap Seamarks" hint="Buoys, lanes, light sectors · zoom 5+" setting={p.weather.seamarks} onChange={set('seamarks')} />
+        <OverlayRow
+          label="Ocean Currents"
+          hint="Live surface currents (Open-Meteo Marine) over the great gyres & Gulf Stream · tap a line to read it"
+          setting={currents}
+          onChange={(v) => {
+            currentsOn.set(v.on)
+            currentsOpacity.set(v.opacity)
+          }}
+        >
+          <div className="pl-2">
+            <Toggle label="Live streamlines" hint="Sample this hour’s currents over the view" checked={live} onChange={liveCurrentsOn.set} />
+          </div>
+          {live ? <FeedLine s={liveStatus} /> : <FeedLine s={{ state: 'off' }} off="Bundled currents only" />}
+        </OverlayRow>
+        <OverlayRow label="Sea Surface Temperature" hint="NASA GIBS · GHRSST MUR L4 daily analysis" setting={sst} onChange={sstOverlay.set}>
+          <SstLegend />
+          <FeedLine s={sstState} />
+        </OverlayRow>
       </div>
     </Section>
   )
 }
 
-/** B. Historical & Nautical Layers */
+/** The Historic Era Slider: show only what had happened by the chosen year. */
+function HistoricEraSlider() {
+  const on = useStore(eraOn)
+  const year = useStore(eraYear)
+  const pct = ((year - ERA_MIN) / (ERA_MAX - ERA_MIN)) * 100
+  const pill = (active: boolean) =>
+    `kl-focus min-h-[36px] rounded-full border px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.1em] ${active ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink'}`
+  const jump = (y: number) => {
+    eraYear.set(y)
+    eraOn.set(true)
+  }
+  return (
+    <div className="flex flex-col" data-era-slider>
+      <Toggle
+        label="Historic Era Slider"
+        hint={on ? `Showing wrecks, voyages, lights, pirates & battles up to ${year}` : 'Travel back in time: hide everything after a chosen year'}
+        checked={on}
+        onChange={eraOn.set}
+      />
+      {on && (
+        <div className="flex flex-col gap-2 pb-2 pl-2 pr-1">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[0.62rem] tabular-nums text-faint">{ERA_MIN}</span>
+            <input
+              type="range"
+              min={ERA_MIN}
+              max={ERA_MAX}
+              step={1}
+              value={year}
+              onChange={(e) => eraYear.set(Number(e.target.value))}
+              aria-label="Show the atlas up to the year"
+              aria-valuetext={`Up to ${year}`}
+              className="kl-range flex-1"
+              style={{ '--kl-fill': `${pct}%` } as React.CSSProperties}
+            />
+            <span className="w-12 text-right font-display text-[1.05rem] font-semibold tabular-nums text-accent" aria-live="polite">
+              {year}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {ERA_TICKS.map((t) => (
+              <button key={t.label} type="button" className={pill(year === t.year)} onClick={() => jump(t.year)}>
+                {t.label}
+              </button>
+            ))}
+            <button type="button" className={pill(false)} onClick={() => eraOn.set(false)}>
+              All Eras
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** C. Historical & Nautical Layers */
 function HistoricalSection(p: AtlasControls) {
   const [showVoyages, setShowVoyages] = useState(false)
   const [showCams, setShowCams] = useState(false)
@@ -737,7 +865,7 @@ function HistoricalSection(p: AtlasControls) {
   const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
   const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
   return (
-    <Section title="Historical & Nautical Layers" letter="B" defaultOpen>
+    <Section title="Historical & Nautical Layers" letter="C" defaultOpen>
       <div className="mb-1 flex gap-1.5 px-1">
         <button type="button" className={small} onClick={() => all(true)}>
           Show All
@@ -749,6 +877,7 @@ function HistoricalSection(p: AtlasControls) {
       <div className="px-1">
         <AtlasKey />
       </div>
+      <HistoricEraSlider />
       <div className="flex flex-col">
         <Toggle icon={<MarkerGlyph kind="lighthouse" />} label={`Featured Lighthouses (${LIGHTHOUSES.length})`} hint="Brass lights flashing at their true cadence" checked={p.layers.lighthouses} onChange={(v) => set({ lighthouses: v })} />
         <Toggle icon={<MarkerGlyph kind="wreck" />} label={`Featured Shipwrecks (${SHIPWRECKS.length})`} hint="Iconic wrecks, with vessel tables" checked={p.layers.shipwrecks} onChange={(v) => set({ shipwrecks: v })} />
@@ -875,7 +1004,7 @@ function CameraList({ p }: { p: AtlasControls }) {
 function DeepZoomSection(p: AtlasControls) {
   const set = (patch: Partial<AtlasLayerState>) => p.setLayers((l) => ({ ...l, ...patch }))
   return (
-    <Section title="Deep-Zoom Live Feeds" letter="C">
+    <Section title="Deep-Zoom Live Feeds" letter="D">
       <div className="flex flex-col">
         <OsmToggle icon={G.osm} label="All World Lighthouses (OSM)" what="lights" loader={worldLighthouses} checked={p.layers.osmLighthouses} onChange={(v) => set({ osmLighthouses: v })} />
         <OsmToggle
@@ -913,15 +1042,16 @@ function DeepZoomSection(p: AtlasControls) {
 }
 
 
-/** Every chart, A to D, and the voyage directory (E): the content of Explore & Layers. */
+/** Every chart, A to E, and the voyage directory (F): the content of Explore & Layers. */
 function LayerSections(p: AtlasControls) {
   return (
     <div className="flex flex-col gap-1">
       <BaseGlobeSection {...p} />
+      <ScientificSection {...p} />
       <HistoricalSection {...p} />
       <DeepZoomSection {...p} />
       <ChartsSection {...p} />
-      <Section title="Voyages & Tours Directory" letter="E" count={`${VOYAGES.length} voyages · ${TOURS.length} tours`}>
+      <Section title="Voyages & Tours Directory" letter="F" count={`${VOYAGES.length} voyages · ${TOURS.length} tours`}>
         <VoyageDirectory onLaunchVoyage={p.onShowVoyage} onLaunchTour={p.onLaunchTour} activeTourId={p.activeTourId} />
       </Section>
     </div>
@@ -930,7 +1060,7 @@ function LayerSections(p: AtlasControls) {
 
 function ChartsSection(p: AtlasControls) {
   return (
-    <Section title="Time-Travel Charts Workbench" letter="D" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'} · 6 collections`}>
+    <Section title="Time-Travel Charts Workbench" letter="E" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'} · 6 collections`}>
       {p.charts.length === 0 && (
         <p className="mb-2 rounded-lg border border-hairline px-3 py-2 font-serif text-[0.92rem] italic text-muted">
           The chart room’s archives can’t be reached just now. The old charts will return when they can be read again.
@@ -1171,6 +1301,8 @@ function DividersButton({ compact, onDone }: { compact?: boolean; onDone?: () =>
 function ExploreButton({ p, open, onToggle, compact }: { p: AtlasControls; open: boolean; onToggle: () => void; compact?: boolean }) {
   useStore(timeZonesOn) // the badge counts the Time Zones overlay too
   useStore(currentsOn) // and Trade Winds & Currents
+  useStore(sstOverlay) // sea temperature
+  useStore(eraOn) // and the Historic Era Slider
   const count = activeLayerCount(p)
   return (
     <button
