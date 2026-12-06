@@ -123,3 +123,20 @@ export const CompassDieIcon = () => (
     <circle cx="16.7" cy="16.7" r="0.9" fill="currentColor" stroke="none" />
   </svg>
 )
+
+/** Antique brass dividers: a hinged head and two legs with needle points. */
+export const DividersIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="4.5" r="1.8" />
+    <path d="M11 6.2 5.5 20.5M13 6.2l5.5 14.3" />
+    <path d="M7.8 14.5h8.4" opacity="0.6" />
+  </svg>
+)
+
+/** Eye at a lantern-room window: the View from the Lantern Room. */
+export const LanternViewIcon = () => (
+  <svg {...base}>
+    <path d="M8 21h8M9.5 21l.8-10h3.4l.8 10M9 11h6l-1-3h-4z" />
+    <path d="M3 8.5 7 9.5M21 8.5 17 9.5M3 13.5l4-1M21 13.5l-4-1" opacity="0.6" />
+  </svg>
+)

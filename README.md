@@ -74,11 +74,13 @@ sw/sw.template.js      service worker, filled in with the build's file list
   Live Sea & Sky and Clean Globe. Below them are five sections that fold away:
   **A. Base Globe & Atmosphere** (six base globes in a two-column grid, sepia, and the
   Weather & Sky Overlays: Live Sunlight & City Lights with its scrubber, Time Zones,
-  clouds, rain radar and seamarks, with opacity sliders),
+  Trade Winds & Currents, clouds, rain radar and seamarks, with opacity sliders),
   **B. Historical & Nautical Layers** (Show All / Hide All, each layer with its pin and
   count, and the seven era pills), **C. Deep-Zoom Live Feeds** (the OpenStreetMap
   layers and the Live Vessel Radar), **D. Time-Travel Charts Workbench** and
-  **E. Voyages & Tours Directory**.
+  **E. Voyages & Tours Directory**. The **Brass Dividers** chip sits beside Guided
+  Voyages at the top of the sheet.
+- **Desktops** have an **Antique Brass Dividers** button in the top bar.
 - **Desktops** keep the same presets and sections in the panel under the layers
   button.
 - **The camera keeps clear of the reading panel** (`lib/cameraPadding.ts`). Every move
@@ -203,6 +205,30 @@ C. Deep-Zoom Live Feeds).
   lights and other places), and the Historical Sky shows the night of the event.
   Dates before 15 October 1582 are Julian, as recorded; Salamis uses the traditional
   date (about 29 September 480 BC), which is not certain, and Actium 2 September 31 BC.
+- **Telegraph Cables & Wireless (14)**, **Maritime Museums & Tall Ships (18)** and
+  **Sea Mysteries & Ghost Ships (16)** (`data/expandedMaritimeAtlas.ts`), three more
+  curated layers with their own pins and toggles, in search, crossovers, Surprise Me,
+  Atlas Progress and the Historical Sky like the others. Cable stations draw their
+  cable routes (generalised arcs, not surveyed paths); each sea mystery draws its
+  drift line or last course from its last known position, and its reading weighs the
+  **Competing Explanations**. Legends with no surviving record (Ourang Medan, Octavius,
+  the Flying Dutchman) say so. The selected line glows.
+- **Trade Winds & Currents** (`data/oceanCurrents.ts`,
+  `components/OceanCurrentsLayer.tsx`; Weather & Sky Overlays, off by default): the Gulf
+  Stream, North Atlantic Drift, Kuroshio, Humboldt, Agulhas and Antarctic Circumpolar
+  currents as animated dashed streamlines running in the direction of flow (warm in
+  amber, cold in cyan; still with "reduce motion"), the Northeast and Southeast Trades
+  and the Roaring Forties as brass lines with arrows, and the Horse Latitudes and the
+  Doldrums as dotted belts. A tap opens a compact card: speed in knots, temperature
+  profile, and the clipper routes, pirate chokepoints and wrecks each one shaped. The
+  lines are bundled and generalised; nothing is fetched.
+- **Antique Brass Dividers** (`components/BrassDividersTool.tsx`, `lib/dividers.ts`):
+  tap point A and point B anywhere on the globe, or on a lighthouse, port, wreck or any
+  other pin to snap to it (no reading opens while the dividers are out). The true
+  great-circle arc is drawn between brass A and B needles, with the initial and final
+  true bearings, the distance in nautical miles, leagues (3 nm) and fathoms, and the
+  passage time at 11 knots (19th-century tea clipper), 14 knots (early steamship) and
+  21 knots (modern container vessel). Escape or the close button puts them away.
 - **Historic voyages**: sixteen routes with numbered, dated stops.
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
   Vessel Radar** (off by default): Baltic AIS from Digitraffic, an AIS stream for the
@@ -240,6 +266,13 @@ C. Deep-Zoom Live Feeds).
     put away with a note.
 
 ### Readings
+- **View from the Lantern Room** (`components/LanternRoomView.tsx`): in the reading of
+  any lighthouse, coastal fort, island or cape, it flies the camera to the place at
+  zoom 13.5 and pitch 68°, facing the open sea. The seaward bearing is worked out on
+  the device (`seawardBearing` in `lib/landLookup.ts`): the middle of the widest arc of
+  bearings that stays clear of land for ten miles on the Natural Earth outlines. A
+  slider and ±15° buttons turn the view, and **Reset Overhead View** puts the camera
+  back straight down, north up.
 Every reading (featured or OpenStreetMap entry, voyage stop, camera, ship or tapped
 point) has:
 
@@ -376,6 +409,8 @@ tour card.
 | `shipwrecks.ts` | 113 wrecks (with `shipwrecksModern.ts` and `shipwrecksHistoric.ts`); `specs` (builder, tonnage, command, aboard, cargo, armament), `discovery`, `expeditionVideo`, `links` (curated museum and expedition pages); `isPirate` marks pirate wrecks, `approx` generalised positions. |
 | `pirates.ts` | 114 havens (with `piratesMore.ts`), battles, treasures and routes in eight chapters (`pirateChapter`), with flagships where known. |
 | `maritimeLandmarks.ts` | 92 places: 25 naval battles (Salamis and Actium to the Philippine Sea) with commanders, fleets, account and weather; 25 straits, canals and capes; 30 remote and historic islands; 12 observatories and meridians. Later batches in `maritimeMore.ts` and `maritimeIslands.ts`. |
+| `expandedMaritimeAtlas.ts` | 48 places: 14 telegraph cable and wireless stations (Valentia, Heart's Content, the Great Eastern's grappling ground, the All Red Line at Bamfield and Fanning Island, Porthcurno, Poldhu, Signal Hill, Cape Race, Wellfleet, the French cable at Orleans, Darwin, and the MAREA and FASTER landings) with cable routes; 18 museums and preserved ships; 16 sea mysteries and ghost ships with drift lines and competing explanations. |
+| `oceanCurrents.ts` | Six currents, three wind belts and two belts of calms: generalised lines in the direction of flow, typical speed and temperature, and their history. |
 | `voyages.ts` | Sixteen expeditions: Beagle, Endurance, Cutty Sark, Magellan–Elcano, Mayflower, Cook's Endeavour, HMS Challenger, Drake's Golden Hind, Amundsen's Gjøa and Kon-Tiki; and in `voyagesMore.ts` Pytheas, Zheng He, Vasco da Gama, Flinders' Investigator, Nansen's Fram and the Carpathia. All with paraphrased log précis. |
 | `voyageOfTheWeek.ts`, `toursMore.ts` | The twelve Guided Voyages. |
 | `historicCharts.ts` | 18 Time-Travel Charts (three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes) and the six regional collections with their Allmaps query ports. Add a chart from anywhere with `allmapsChart('<map id>')` after georeferencing it on allmaps.org. |

@@ -1,5 +1,7 @@
+import { LanternRoomView } from './LanternRoomView'
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { MARITIME_CATEGORY_LABEL, findMaritime } from '../data/maritimeLandmarks'
+import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../data/maritimeLandmarks'
+import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
@@ -204,6 +206,7 @@ function LighthouseReading({ id }: { id: string }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} emblem="lighthouse" />
+      <LanternRoomView key={l.id} lat={l.lat} lon={l.lon} what="lantern room" />
       {l.character ? (
         <LiveLamp character={l.character} />
       ) : (
@@ -317,7 +320,18 @@ function PirateReading({ id }: { id: string }) {
   )
 }
 
-/** A naval battle, a strait or canal, or an observatory (data/maritimeLandmarks). */
+const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
+  battle: 'The Battle',
+  strait: 'The Passage',
+  island: 'The Island',
+  observatory: 'The Observatory',
+  cable: 'The Line',
+  museum: 'The Ship & Collection',
+  mystery: 'The Mystery',
+}
+const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
+
+/** A curated maritime place: battle, strait, island, observatory, cable, museum or sea mystery (data/maritimeLandmarks). */
 function MaritimeReading({ id }: { id: string }) {
   const m = findMaritime(id)
   if (!m) return null
@@ -330,6 +344,9 @@ function MaritimeReading({ id }: { id: string }) {
         emblem={m.category}
         at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' }}
       />
+      {(m.category === 'island' || (m.category === 'strait' && /\bcape\b/i.test(m.name))) && (
+        <LanternRoomView key={m.id} lat={m.lat} lon={m.lon} what={m.category === 'island' ? 'island' : 'cape'} />
+      )}
       <div className="rounded-lg border border-hairline px-3 py-2.5">
         <span className="kl-eyebrow">{m.dateWhat}</span>
         <p className="mt-1 font-mono text-[1rem] text-ink">{m.date}</p>
@@ -343,7 +360,7 @@ function MaritimeReading({ id }: { id: string }) {
         ))}
       </dl>
       <MediaGallery query={galleryFor({ kind: 'maritime', id: m.id })} />
-      <Chapter numeral="I." title={m.category === 'battle' ? 'The Battle' : m.category === 'strait' ? 'The Passage' : m.category === 'island' ? 'The Island' : 'The Observatory'}>
+      <Chapter numeral="I." title={MARITIME_CHAPTER[m.category]}>
         {m.story}
       </Chapter>
       {m.weather && (
@@ -351,7 +368,68 @@ function MaritimeReading({ id }: { id: string }) {
           {m.weather}
         </Chapter>
       )}
+      {m.theories && (
+        <Chapter numeral="II." title="Competing Explanations">
+          <ol className="flex flex-col gap-2.5" data-theories>
+            {m.theories.map((t) => (
+              <li key={t.name} className="rounded-lg border border-hairline px-3 py-2.5">
+                <span className="kl-eyebrow">{t.name}</span>
+                <p className="mt-1 text-[0.98rem] leading-snug">{t.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Chapter>
+      )}
+      {m.routeNote && (
+        <p className="flex items-center gap-2 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-faint" data-route-note>
+          <span aria-hidden="true" className="inline-block w-6 border-t-2 border-dashed" style={{ borderColor: ROUTE_SWATCH[m.routeKind ?? 'course'] }} />
+          On the globe: {m.routeNote}
+        </p>
+      )}
       <Position lat={m.lat} lon={m.lon} approx={m.approx} />
+    </article>
+  )
+}
+
+/** An ocean current or wind belt: a compact card (data/oceanCurrents). */
+function CurrentReading({ id, lat, lng }: { id: string; lat: number; lng: number }) {
+  const f = findFlow(id)
+  if (!f) return null
+  const rows: [string, string][] = [
+    ['Clipper & trade routes', f.routes],
+    ['Pirate chokepoints', f.chokepoints],
+    ['Wrecks & lore', f.wrecks],
+  ]
+  return (
+    <article className="flex flex-col gap-4 pb-6" data-current-card={f.id}>
+      <header className="flex flex-col gap-2">
+        <span className="kl-eyebrow flex items-center gap-2">
+          <span aria-hidden="true" className="inline-block h-0 w-6 border-t-[3px] border-dashed" style={{ borderColor: FLOW_COLOR[f.kind] }} />
+          {FLOW_KIND_LABEL[f.kind]} · Trade Winds &amp; Currents
+        </span>
+        <h2 className="font-display text-[2rem] font-bold leading-[1.05] text-ink">{f.name}</h2>
+      </header>
+      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+        <div className="rounded-lg border border-hairline px-3 py-2.5">
+          <span className="kl-eyebrow">{f.kind === 'wind' || f.kind === 'calm' ? 'Wind speed (knots)' : 'Speed (knots)'}</span>
+          <p className="mt-1 font-serif text-[0.98rem] leading-snug text-ink">{f.speed}</p>
+        </div>
+        <div className="rounded-lg border border-hairline px-3 py-2.5">
+          <span className="kl-eyebrow">Temperature profile</span>
+          <p className="mt-1 font-serif text-[0.98rem] leading-snug text-ink">{f.temperature}</p>
+        </div>
+      </div>
+      <dl className="flex flex-col divide-y divide-hairline rounded-lg border border-hairline">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex flex-col gap-0.5 px-3 py-2.5">
+            <dt className="kl-eyebrow">{k}</dt>
+            <dd className="font-serif text-[0.98rem] leading-snug text-ink">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="font-serif text-[0.85rem] italic text-faint">
+        Lines are generalised: currents meander and wind belts move north and south with the seasons. Tapped near {formatDM(lat, 'lat')} · {formatDM(((((lng + 180) % 360) + 360) % 360) - 180, 'lon')}.
+      </p>
     </article>
   )
 }
@@ -807,6 +885,7 @@ function OsmLighthouseReading({ s }: { s: OsmSelection }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Lighthouse · ${t.operator ?? 'charted light'}`} title={s.name ?? 'Unnamed light'} />
+      <LanternRoomView key={s.id} lat={s.lat} lon={s.lng} what="lantern room" />
       {character ? (
         <LiveLamp character={character} />
       ) : (
@@ -874,6 +953,7 @@ function OsmIslandReading({ s }: { s: OsmSelection }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={ISLAND_WORD[kind]} title={s.name ?? 'Unnamed island'} />
+      <LanternRoomView key={s.id} lat={s.lat} lon={s.lng} what={kind === 'cape' ? 'cape' : 'island'} />
       {(ele !== undefined || s.tags.population) && (
         <div className="grid grid-cols-2 gap-2">
           <Readout label="Highest point" value={ele !== undefined ? `${ele} m` : '—'} />
@@ -911,6 +991,7 @@ function OsmLandmarkReading({ s }: { s: OsmSelection }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`${landmarkSubtitle(t)} · nautical landmark`} title={s.name ?? 'Unnamed landmark'} lede={kind ? LANDMARK_LEDE[kind] : undefined} />
+      {kind === 'fort' && <LanternRoomView key={s.id} lat={s.lat} lon={s.lng} what="ramparts" />}
       {facts.some(([, v]) => v) && (
         <dl className="grid grid-cols-1 gap-1.5 rounded-lg border border-hairline px-3 py-2.5 sm:grid-cols-2">
           {facts
@@ -966,6 +1047,8 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
       return <StreamReading id={selection.id} />
     case 'ship':
       return <ShipReading id={selection.id} lat={selection.lat} lng={selection.lng} shipsOn={shipsOn} />
+    case 'current':
+      return <CurrentReading id={selection.id} lat={selection.lat} lng={selection.lng} />
     case 'osm':
       return <OsmReading s={selection} />
   }

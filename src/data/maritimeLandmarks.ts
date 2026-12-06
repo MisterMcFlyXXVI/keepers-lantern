@@ -1,4 +1,5 @@
 import { MARITIME_ISLANDS } from './maritimeIslands'
+import { EXPANDED_MARITIME_ATLAS } from './expandedMaritimeAtlas'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 
 /**
@@ -13,7 +14,7 @@ import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MO
  * is not well recorded, the entry says so rather than guess.
  */
 
-export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory'
+export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery'
 
 export interface MaritimeFact {
   label: string
@@ -46,6 +47,13 @@ export interface MaritimePoi {
   story: string
   /** English Wikipedia title, for the picture plates. */
   wiki: string
+  /** Sea mysteries: the competing explanations, in the order they are weighed. */
+  theories?: { name: string; text: string }[]
+  /** A line drawn with the pin: a cable route, a drift, or a course (lon, lat). */
+  route?: [number, number][]
+  routeKind?: 'cable' | 'drift' | 'course' | 'legend'
+  /** What the line shows, under the reading's map note. */
+  routeNote?: string
 }
 
 export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
@@ -53,6 +61,9 @@ export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
   battle: 'Naval battle',
   strait: 'Strait, canal & cape',
   observatory: 'Observatory & meridian',
+  cable: 'Telegraph cable & wireless',
+  museum: 'Maritime museum & tall ship',
+  mystery: 'Sea mystery & ghost ship',
 }
 
 export const MARITIME_LANDMARKS: MaritimePoi[] = [
@@ -579,13 +590,11 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   },
   ...MARITIME_OBSERVATORIES_MORE,
   ...MARITIME_ISLANDS,
+  ...EXPANDED_MARITIME_ATLAS,
 ]
 
 export const findMaritime = (id: string) => MARITIME_LANDMARKS.find((m) => m.id === id)
 
-export const MARITIME_COUNTS: Record<MaritimeCategory, number> = {
-  island: MARITIME_LANDMARKS.filter((m) => m.category === 'island').length,
-  battle: MARITIME_LANDMARKS.filter((m) => m.category === 'battle').length,
-  strait: MARITIME_LANDMARKS.filter((m) => m.category === 'strait').length,
-  observatory: MARITIME_LANDMARKS.filter((m) => m.category === 'observatory').length,
-}
+export const MARITIME_COUNTS = Object.fromEntries(
+  (Object.keys(MARITIME_CATEGORY_LABEL) as MaritimeCategory[]).map((c) => [c, MARITIME_LANDMARKS.filter((m) => m.category === c).length]),
+) as Record<MaritimeCategory, number>

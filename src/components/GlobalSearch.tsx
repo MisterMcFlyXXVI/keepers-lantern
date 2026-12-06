@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
-import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS } from '../data/maritimeLandmarks'
+import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory } from '../data/maritimeLandmarks'
+import { FLOW_KIND_LABEL, OCEAN_FLOWS, flowAnchor } from '../data/oceanCurrents'
 import { LIVESTREAMS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
@@ -34,6 +35,25 @@ const fold = (s: string) =>
     .replace(/[̀-ͯ]/g, '')
     .replace(/[’']/g, '')
     .toLowerCase()
+
+const MARITIME_TAG: Record<MaritimeCategory, string> = {
+  battle: 'Naval battle',
+  strait: 'Strait & cape',
+  island: 'Island',
+  observatory: 'Observatory',
+  cable: 'Cable & wireless',
+  museum: 'Museum & tall ship',
+  mystery: 'Sea mystery',
+}
+const MARITIME_WORDS: Record<MaritimeCategory, string> = {
+  battle: 'battle',
+  strait: 'strait cape',
+  island: 'island',
+  observatory: 'observatory',
+  cable: 'telegraph cable wireless marconi',
+  museum: 'museum tall ship',
+  mystery: 'mystery ghost ship',
+}
 
 /** Everything the bar can find, built once (plus the reader's treasures and loaded islands). */
 function staticIndex(): Result[] {
@@ -70,10 +90,21 @@ function staticIndex(): Result[] {
       key: `m:${m.id}`,
       label: m.name,
       sub: `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`,
-      tag: m.category === 'battle' ? 'Naval battle' : m.category === 'strait' ? 'Strait & cape' : m.category === 'island' ? 'Island' : 'Observatory',
-      haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]}`,
-      pick: { kind: 'selection', selection: { kind: 'maritime', id: m.id }, zoom: m.category === 'observatory' ? 11 : 6 },
+      tag: MARITIME_TAG[m.category],
+      haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${(m.theories ?? []).map((t) => t.name).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]} ${MARITIME_WORDS[m.category]}`,
+      pick: { kind: 'selection', selection: { kind: 'maritime', id: m.id }, zoom: m.category === 'observatory' || m.category === 'museum' ? 11 : 6 },
     })
+  for (const f of OCEAN_FLOWS) {
+    const at = flowAnchor(f)
+    out.push({
+      key: `c:${f.id}`,
+      label: f.name,
+      sub: `${FLOW_KIND_LABEL[f.kind]} · ${f.speed.split(';')[0]}`,
+      tag: f.kind === 'wind' || f.kind === 'calm' ? 'Wind belt' : 'Ocean current',
+      haystack: `${f.name} ${FLOW_KIND_LABEL[f.kind]} current wind trade clipper`,
+      pick: { kind: 'selection', selection: { kind: 'current', id: f.id, lng: at.lon, lat: at.lat }, zoom: 3 },
+    })
+  }
   for (const c of LIVESTREAMS)
     out.push({ key: `s:${c.id}`, label: c.name, sub: `Livestream · ${c.place}`, tag: 'Livestream', haystack: `${c.name} ${c.place} ${c.provider} camera webcam`, pick: { kind: 'selection', selection: { kind: 'stream', id: c.id }, zoom: 7 } })
   return out

@@ -1,3 +1,4 @@
+import type { MaritimeCategory } from './data/maritimeLandmarks'
 import type { PirateChapter } from './data/types'
 
 export type Selection =
@@ -11,6 +12,8 @@ export type Selection =
   | { kind: 'stream'; id: string }
   /** A live (or simulated) vessel; lng/lat is the fix when it was selected. */
   | { kind: 'ship'; id: string; lng: number; lat: number }
+  /** An ocean current or wind belt (data/oceanCurrents); lng/lat is where it was tapped. */
+  | { kind: 'current'; id: string; lng: number; lat: number }
   /**
    * A feature streamed from OpenStreetMap. It carries its own name and tags so a
    * Saved Treasure can be reopened on a later visit without fetching it again.
@@ -84,8 +87,25 @@ export interface AtlasLayerState {
   straits: boolean
   observatories: boolean
   islands: boolean
+  /** Submarine telegraph cables & wireless milestones, with cable routes. */
+  cables: boolean
+  /** Great maritime museums & preserved tall ships. */
+  museums: boolean
+  /** Great sea mysteries & ghost ships, with drift lines. */
+  mysteries: boolean
   /** Voyage id → shown on the globe. */
   voyages: Record<string, boolean>
+}
+
+/** The Explore & Layers switch for each curated maritime category. */
+export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries'> = {
+  battle: 'battles',
+  strait: 'straits',
+  island: 'islands',
+  observatory: 'observatories',
+  cable: 'cables',
+  museum: 'museums',
+  mystery: 'mysteries',
 }
 
 export function selectionKey(s: Selection | null): string | null {

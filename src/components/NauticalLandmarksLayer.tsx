@@ -201,6 +201,11 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
     relabel.current = schedule
     map.on('move', schedule)
     map.on('idle', schedule)
+    // New landmarks arriving while the camera rests are labelled once drawn, without waiting for the map to go idle.
+    const onData = (e: { sourceId?: string; isSourceLoaded?: boolean }) => {
+      if (e.sourceId === SRC && e.isSourceLoaded) window.setTimeout(schedule, 120)
+    }
+    map.on('sourcedata', onData)
 
     const enter = () => (map.getCanvas().style.cursor = 'pointer')
     const leave = () => (map.getCanvas().style.cursor = '')
@@ -212,6 +217,7 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
       window.clearTimeout(timer)
       map.off('move', schedule)
       map.off('idle', schedule)
+      map.off('sourcedata', onData)
       map.off('mouseenter', OSM_LANDMARK_PIN, enter)
       map.off('mouseleave', OSM_LANDMARK_PIN, leave)
       box.remove()

@@ -1,5 +1,6 @@
 import { Map as MLMapCtor, Marker, setWorkerUrl, type GeoJSONSource, type Map as MLMap } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import { currentAt } from '../lib/currents'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
   BASE_MAPS,
@@ -75,7 +76,7 @@ export function Globe(props: Props) {
       center: [-28, 30],
       zoom: 1.6,
       minZoom: 0.8,
-      maxPitch: 70,
+      maxPitch: 75,
       attributionControl: { compact: true },
       canvasContextAttributes: { antialias: true },
     })
@@ -162,7 +163,7 @@ export function Globe(props: Props) {
 
     map.on('click', (e) => {
       // Ships are drawn on the map canvas; their own click handler opens them.
-      if (shipAt(map, e.point) || osmAt(map, e.point)) return
+      if (shipAt(map, e.point) || osmAt(map, e.point) || currentAt(map, e.point)) return
       latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat })
     })
 

@@ -9,7 +9,7 @@ import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint, routeLine, smoothLine } from '../lib/curves'
 import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
-import { inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
+import { CATEGORY_LAYER, inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 
 interface Props {
   map: MLMap
@@ -35,6 +35,10 @@ interface PinEntry {
   name: string
   sub?: string
 }
+
+const ATLAS_ROUTE_SOURCE = 'atlas-routes'
+/** Cable routes, drift lines and courses drawn with the curated pins. */
+const ROUTE_COLOR = ['match', ['get', 'kind'], 'cable', '#D9B062', 'drift', '#9FB7C9', 'legend', '#B9A7D6', '#C98C6B'] as unknown as string
 
 type ZoomBand = 'world' | 'region' | 'local'
 const zoomBand = (z: number): ZoomBand => (z < 3.5 ? 'world' : z <= 6.5 ? 'region' : 'local')
@@ -166,6 +170,37 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       },
     })
 
+    map.addSource(ATLAS_ROUTE_SOURCE, {
+      type: 'geojson',
+      data: {
+        type: 'FeatureCollection',
+        features: MARITIME_LANDMARKS.filter((m) => m.route).map((m) => ({
+          type: 'Feature',
+          properties: { id: m.id, kind: m.routeKind ?? 'course' },
+          geometry: { type: 'LineString', coordinates: m.routeKind === 'cable' ? smoothLine(m.route!) : m.route! },
+        })),
+      },
+    })
+    map.addLayer({
+      id: 'atlas-route-glow',
+      type: 'line',
+      source: ATLAS_ROUTE_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': ROUTE_COLOR, 'line-width': 6, 'line-blur': 5, 'line-opacity': 0 },
+    })
+    map.addLayer({
+      id: 'atlas-route-line',
+      type: 'line',
+      source: ATLAS_ROUTE_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': ROUTE_COLOR,
+        'line-width': ['case', ['==', ['get', 'kind'], 'cable'], 1.6, 1.4],
+        'line-opacity': 0.75,
+        'line-dasharray': ['match', ['get', 'kind'], 'cable', ['literal', [4, 1.5]], 'drift', ['literal', [0.6, 1.8]], ['literal', [2, 2]]] as unknown as number[],
+      },
+    })
+
     // Hide pins on the far side of the globe. A point that projects to the screen
     // and unprojects back to somewhere else is behind the visible hemisphere.
     // The same pass sets the zoom band and, once the camera rests, places labels.
@@ -290,10 +325,10 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       if (band) container.classList.remove(`kl-zoom-${band}`)
       for (const p of current.values()) p.marker.remove()
       current.clear()
-      for (const id of ['voyage-glow', 'voyage-line', 'pirate-route-glow', 'pirate-route-line']) {
+      for (const id of ['voyage-glow', 'voyage-line', 'pirate-route-glow', 'pirate-route-line', 'atlas-route-glow', 'atlas-route-line']) {
         if (map.getLayer(id)) map.removeLayer(id)
       }
-      for (const id of [VOYAGE_SOURCE, PIRATE_ROUTE_SOURCE]) {
+      for (const id of [VOYAGE_SOURCE, PIRATE_ROUTE_SOURCE, ATLAS_ROUTE_SOURCE]) {
         if (map.getSource(id)) map.removeSource(id)
       }
     }
@@ -328,14 +363,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           dim = pirateMode
           break
         case 'maritime':
-          visible =
-            p.category === 'battle'
-              ? layers.battles
-              : p.category === 'strait'
-                ? layers.straits
-                : p.category === 'island'
-                  ? layers.islands
-                  : layers.observatories
+          visible = !!layers[CATEGORY_LAYER[p.category!]]
           dim = pirateMode
           break
       }
@@ -358,6 +386,12 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     map.setPaintProperty('voyage-line', 'line-opacity', pirateMode ? 0.3 : 0.95)
     map.setPaintProperty('voyage-glow', 'line-opacity', pirateMode ? 0.08 : 0.35)
     relabel.current()
+    const atlasRoutes = MARITIME_LANDMARKS.filter((m) => m.route && (layers[CATEGORY_LAYER[m.category]] || selected === `maritime:${m.id}`)).map((m) => m.id)
+    const chosen = selection?.kind === 'maritime' ? selection.id : ''
+    map.setFilter('atlas-route-line', ['in', ['get', 'id'], ['literal', atlasRoutes]])
+    map.setFilter('atlas-route-glow', ['==', ['get', 'id'], chosen])
+    map.setPaintProperty('atlas-route-glow', 'line-opacity', chosen ? 0.55 : 0)
+    map.setPaintProperty('atlas-route-line', 'line-opacity', pirateMode ? 0.3 : 0.75)
     const routes = PIRATE_SITES.filter((r) => r.path && pirateSiteInEra(pirateChapter(r), r.years, pirateEra)).map((r) => r.id)
     for (const id of ['pirate-route-glow', 'pirate-route-line']) {
       map.setLayoutProperty(id, 'visibility', pirateMode ? 'visible' : 'none')

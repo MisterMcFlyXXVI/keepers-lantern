@@ -2,6 +2,7 @@ import { landmarkSubtitle } from './globalNauticalLandmarks'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream } from '../data/livestreams'
 import { MARITIME_CATEGORY_LABEL, findMaritime } from '../data/maritimeLandmarks'
+import { FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
@@ -37,6 +38,10 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
       const v = VOYAGES.find((x) => x.id === s.voyageId)
       const wp = v?.route.filter(isWaypoint)[s.index]
       return { title: wp?.name ?? 'Voyage stop', subtitle: v && wp ? `${v.ship} · ${wp.date}` : 'Voyage stop' }
+    }
+    case 'current': {
+      const f = findFlow(s.id)
+      return { title: f?.name ?? 'Ocean current', subtitle: f ? FLOW_KIND_LABEL[f.kind] : 'Trade winds & currents' }
     }
     case 'stream': {
       const c = findStream(s.id)
