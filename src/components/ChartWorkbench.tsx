@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CHART_COLLECTIONS, type ChartEntry, type ChartRegion } from '../data/historicCharts'
 import { inViewMaps, inViewOn } from '../lib/inViewMaps'
 import { useStore } from '../lib/persisted'
-import { detailLine, extentLabel, mapDetails, titleOf, type AllmapsHit } from '../utils/allmapsDiscovery'
+import { coverageLine, mapDetails, titleOf, yearMakerLine, type AllmapsHit } from '../utils/allmapsDiscovery'
 import type { ChartMode } from './ChartPlaque'
 import { ChevronIcon } from './icons'
 import { Toggle } from './Toggle'
@@ -286,13 +286,11 @@ function InViewMaps(p: WorkbenchProps) {
                       onClick={() => (active ? p.clearChart() : p.onPickInView(h))}
                       className="kl-focus flex min-h-[48px] min-w-0 flex-1 flex-col justify-center rounded-lg px-2.5 py-1 text-left hover:bg-accent-soft"
                     >
-                      <span className={`line-clamp-2 font-serif text-[0.9rem] leading-tight transition-opacity ${active ? 'text-accent' : 'text-ink'} ${reading && h.placeholder ? 'opacity-60' : ''}`}>{title}</span>
-                      <span className="truncate font-mono text-[0.56rem] uppercase tracking-[0.1em] text-muted">
-                        {reading && !d?.title ? 'Reading the archive’s catalogue…' : detailLine(d, h.archive) || h.archive}
+                      <span className={`line-clamp-2 font-serif text-[0.92rem] leading-tight transition-opacity ${active ? 'text-accent' : 'text-ink'} ${reading && h.placeholder ? 'opacity-60' : ''}`}>{title}</span>
+                      <span className="truncate font-serif text-[0.78rem] italic leading-snug text-muted">
+                        {yearMakerLine(d) || (reading ? 'Reading the archive’s catalogue…' : sizeText(h.bounds))}
                       </span>
-                      <span className="truncate font-mono text-[0.52rem] tracking-[0.06em] text-faint">
-                        {sizeText(h.bounds)} · {extentLabel(h.bounds)}
-                      </span>
+                      <span className="truncate font-mono text-[0.52rem] uppercase tracking-[0.08em] text-faint">{coverageLine(d, h.archive, h.bounds)}</span>
                     </button>
                     <button type="button" onClick={() => p.onFitInView(h)} aria-label={`Fit the view to ${title}`} className={`${pill} mr-1.5 border-line text-ink`}>
                       Fit Bounds
