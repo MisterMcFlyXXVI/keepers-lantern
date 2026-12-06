@@ -8,14 +8,17 @@ interface Props {
   bounds?: [number, number, number, number]
   opacity: number
   compact: boolean
+  /** A round brass lens, or a vertical curtain: the antique chart left, today's globe right. */
+  mode?: 'spyglass' | 'split'
 }
 
 /**
- * The Spyglass Lens: a second, camera-locked globe that draws only the antique
- * chart, clipped to a circle. Drag the brass rim (or its knob) to move it; the
- * globe underneath stays fully interactive through the glass.
+ * The Spyglass Lens and the Split Curtain: a second, camera-locked globe that
+ * draws only the antique chart, clipped to a circle (drag the brass rim or its
+ * knob) or to everything left of a brass divider (drag the divider). The globe
+ * underneath stays fully interactive through the glass.
  */
-export function Spyglass({ map, chart, bounds, opacity, compact }: Props) {
+export function Spyglass({ map, chart, bounds, opacity, compact, mode = 'spyglass' }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const lensMapRef = useRef<MLMap | null>(null)
   const radius = compact ? 110 : 150
@@ -24,6 +27,12 @@ export function Spyglass({ map, chart, bounds, opacity, compact }: Props) {
     return { x: c.width / 2, y: compact ? c.height * 0.38 : c.height / 2 }
   })
   const drag = useRef<{ dx: number; dy: number } | null>(null)
+  const [width, setWidth] = useState(() => map.getContainer().getBoundingClientRect().width)
+  useEffect(() => {
+    const r = () => setWidth(map.getContainer().getBoundingClientRect().width)
+    map.on('resize', r)
+    return () => void map.off('resize', r)
+  }, [map])
 
   // Create the lens globe and keep its camera locked to the main globe.
   useEffect(() => {
@@ -105,6 +114,45 @@ export function Spyglass({ map, chart, bounds, opacity, compact }: Props) {
     if (!m) return
     e.preventDefault()
     setPos((p) => ({ x: p.x + m[0], y: p.y + m[1] }))
+  }
+
+  if (mode === 'split') {
+    const x = Math.max(0, Math.min(width, pos.x))
+    const knobY = compact ? '34%' : '50%'
+    return (
+      <>
+        <div ref={containerRef} className="kl-spyglass-map" style={{ clipPath: `inset(0 ${Math.max(0, width - x)}px 0 0)` }} aria-hidden="true" />
+        <div className="kl-curtain pointer-events-none absolute inset-y-0 z-[13]" style={{ left: x }} data-curtain={Math.round(x)}>
+          <span className="kl-curtain-line" />
+          <span className="kl-curtain-tag kl-curtain-tag-left" style={{ top: `calc(${knobY} - 52px)` }} aria-hidden="true">
+            Antique
+          </span>
+          <span className="kl-curtain-tag kl-curtain-tag-right" style={{ top: `calc(${knobY} - 52px)` }} aria-hidden="true">
+            Today
+          </span>
+          <span
+            role="slider"
+            tabIndex={0}
+            aria-label="Split curtain: antique chart on the left, today's globe on the right (arrow keys)"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(width)}
+            aria-valuenow={Math.round(x)}
+            aria-valuetext={`${Math.round((x / Math.max(1, width)) * 100)}% antique chart`}
+            onKeyDown={nudge}
+            className="kl-curtain-knob kl-focus touch-none"
+            style={{ top: knobY }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+              <path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </div>
+      </>
+    )
   }
 
   const size = radius * 2 + 40

@@ -6,7 +6,7 @@ const NOTES: [string, string][] = [
   ['The globe', 'Drag to turn the Earth; pinch or scroll to come down to the coast. Night falls along the moving terminator.'],
   [
     'Spyglass charts',
-    'Open Time-Travel Charts to lay an antique survey over the coast, then raise the Spyglass Lens and look through the brass.',
+    'Open the Time-Travel Charts workbench to lay an antique survey over the coast, then fade it, look through the brass Spyglass or draw the Split Curtain.',
   ],
   ['The lights', 'Every lighthouse flashes its own published character, the rhythm a watch officer would time from the deck.'],
   [

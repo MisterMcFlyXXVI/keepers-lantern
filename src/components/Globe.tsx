@@ -134,14 +134,8 @@ export function Globe(props: Props) {
       latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat })
     })
 
-    // Refresh the solar terminator once a minute.
-    const timer = window.setInterval(() => {
-      const src = map.getSource(TERMINATOR_SOURCE) as GeoJSONSource | undefined
-      src?.setData(terminatorBands(new Date()))
-    }, 60_000)
-
+    // LiveSunlightLayer keeps the terminator bands current (live, or a scrubbed time).
     return () => {
-      window.clearInterval(timer)
       readyRef.current = false
       latest.current.onReady?.(null)
       markerRef.current = null

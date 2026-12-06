@@ -78,7 +78,7 @@ interface Props {
 export function SkyForecast({ hourly, lat, lon }: Props) {
   const [now] = useState(() => new Date())
   const mode = useStore(clockMode)
-  const clock = useMemo(() => clockFor(mode, lon), [mode, lon])
+  const clock = useMemo(() => clockFor(mode, lat, lon), [mode, lat, lon])
   const evenings = useMemo(() => dusks(lat, lon, now, FORECAST_HOURS), [lat, lon, now])
   const hours = useMemo(() => {
     const list = hourly ?? []
@@ -128,7 +128,7 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="radiogroup" aria-label="Clock for forecast times" className="inline-flex gap-1 rounded-full border border-hairline p-1">
-          {pill('local', 'Local Clock', 'Standard zone time for this longitude')}
+          {pill('local', 'Local Clock', 'Civil time here, with its time zone and daylight saving')}
           {pill('lmt', 'Solar LMT', 'Local mean time: noon when the mean sun is due south (or north)')}
         </div>
         <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-faint">{clock.label}</span>

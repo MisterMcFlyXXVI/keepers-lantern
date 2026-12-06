@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import type { HistoricChart } from '../data/historicCharts'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { LIVESTREAMS, STREAM_GROUPS } from '../data/livestreams'
 import { MARITIME_COUNTS } from '../data/maritimeLandmarks'
@@ -23,11 +22,15 @@ import type { Theme } from '../App'
 import { LanternIcon } from './LanternIcon'
 import { ChevronIcon, CloseIcon, CompassDieIcon, CompassIcon, LayersIcon, MoonIcon, PirateIcon, SearchIcon, SunIcon } from './icons'
 import { Toggle } from './Toggle'
+import { ChartWorkbench, type WorkbenchProps } from './ChartWorkbench'
+import { SunScrubber } from './SunScrubber'
+import { useStore } from '../lib/persisted'
+import { cityLights, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { VoyageDirectory } from './VoyageDirectory'
 import { TreasuresButton } from './ReaderTools'
 import { GlobalSearch, type SearchPick } from './GlobalSearch'
 
-export interface AtlasControls {
+export interface AtlasControls extends WorkbenchProps {
   theme: Theme
   setTheme: (t: Theme) => void
   baseMap: BaseMapId
@@ -66,14 +69,6 @@ export interface AtlasControls {
   setPirateMode: (v: boolean) => void
   pirateEra: PirateEra
   setPirateEra: (e: PirateEra) => void
-  charts: (HistoricChart & { displayTitle: string })[]
-  chartId: string | null
-  flyToChart: (id: string) => void
-  clearChart: () => void
-  chartOpacity: number
-  setChartOpacity: (v: number) => void
-  spyglass: boolean
-  setSpyglass: (v: boolean) => void
   /** A passing note (a chart or base map that isn't reaching the browser), stacked under the bar. */
   notice?: ReactNode
   /** Told when a drop-down panel opens or closes, so floating cards can step aside. */
@@ -81,16 +76,7 @@ export interface AtlasControls {
   /** Starts (or ends) a narrated Guided Voyage. */
   onStartVoyage?: () => void
   voyageActive?: boolean
-  /** "Discover Period Charts Near View": asks Allmaps for charts at the map centre. */
-  onDiscoverCharts: () => void
-  discoverStatus: DiscoverStatus
 }
-
-export type DiscoverStatus =
-  | { state: 'idle' }
-  | { state: 'loading' }
-  | { state: 'done'; found: number; added: number }
-  | { state: 'error' }
 
 /* ---------------------------------------------------------------- pieces */
 
@@ -274,6 +260,46 @@ function OverlayRow({
   )
 }
 
+const LIGHTS_TEXT = {
+  off: '',
+  loading: 'Reading NASA Black Marble night lights…',
+  ready: 'NASA Black Marble (VIIRS 2012) · shown on the night side only',
+  unavailable: 'NASA’s night-lights tiles can’t be reached just now; the sunlight still draws.',
+} as const
+
+/** Live Sunlight & City Lights, with Populated Night Lights and the Time-of-Day Scrubber. */
+function LiveSunlightControls(p: AtlasControls) {
+  const lights = useStore(cityLights)
+  const status = useStore(lightsStatus)
+  const set = (on: boolean) => {
+    p.setTerminator(on)
+    if (!on) sunTime.set(null)
+  }
+  return (
+    <div className="flex flex-col">
+      <Toggle label="Live Sunlight & City Lights" hint="Sun position, twilight · updated every minute" checked={p.terminator} onChange={set} />
+      {p.terminator && (
+        <div className="flex flex-col gap-1 pb-2">
+          <div className="pl-9">
+            <Toggle label="Populated Night Lights" hint="Coasts, ports and deltas glow after dusk" checked={lights} onChange={cityLights.set} />
+          </div>
+          {lights && LIGHTS_TEXT[status] && (
+            <p className="pl-11 pr-1 font-mono text-[0.66rem] leading-relaxed text-faint" aria-live="polite">
+              {LIGHTS_TEXT[status]}
+            </p>
+          )}
+          <SunScrubber />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TimeZonesToggle() {
+  const on = useStore(timeZonesOn)
+  return <Toggle label="Time Zones" hint="Boundaries, UTC offsets, date line · tap a zone for its clock" checked={on} onChange={timeZonesOn.set} />
+}
+
 function cloudText(s: CloudStatus) {
   switch (s.state) {
     case 'loading':
@@ -421,6 +447,7 @@ function activeLayerCount(p: AtlasControls): number {
     l.osmIslands,
     p.pirateMode,
     p.terminator,
+    timeZonesOn.get(),
     p.weather.clouds.on,
     p.weather.radar.on,
     p.weather.seamarks.on,
@@ -435,7 +462,7 @@ type PresetId = 'atlas' | 'pirates' | 'live' | 'clean'
 const PRESETS: { id: PresetId; label: string; hint: string }[] = [
   { id: 'atlas', label: 'All Atlas', hint: 'Beacons, wrecks, battles, straits, islands, observatories, voyages' },
   { id: 'pirates', label: 'Golden Age Pirates', hint: 'Pirate filter, treasure fleet lanes, pirate wrecks' },
-  { id: 'live', label: 'Live Sea & Sky', hint: 'Day/night line, clouds, rain radar, seamarks, ships' },
+  { id: 'live', label: 'Live Sea & Sky', hint: 'Live sunlight, clouds, rain radar, seamarks, ships' },
   { id: 'clean', label: 'Clean Globe', hint: 'Every pin and overlay hidden' },
 ]
 
@@ -529,7 +556,9 @@ function BaseGlobeSection(p: AtlasControls) {
     <Section title="Base Globe & Atmosphere" letter="A" count={`${BASE_MAPS.length} globes`}>
       <ImageryPicker {...p} />
       <div className="mt-2 flex flex-col">
-        <Toggle label="Day/Night Line" hint="Live day · night · twilight" checked={p.terminator} onChange={p.setTerminator} />
+        <h4 className="kl-eyebrow px-1 pb-1 pt-2">Weather & Sky Overlays</h4>
+        <LiveSunlightControls {...p} />
+        <TimeZonesToggle />
         <OverlayRow label="Live Cloud Cover" hint="Total cloud %, current hour · Open-Meteo" setting={p.weather.clouds} onChange={set('clouds')}>
           <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
             {cloudText(p.cloudStatus)}
@@ -730,20 +759,6 @@ function DeepZoomSection(p: AtlasControls) {
   )
 }
 
-function discoverText(s: DiscoverStatus) {
-  switch (s.state) {
-    case 'loading':
-      return 'Asking Allmaps for charts that cover the centre of your view…'
-    case 'done':
-      if (!s.found) return 'Allmaps has no georeferenced charts covering this spot yet. Try a busy coast or port.'
-      if (!s.added) return `Allmaps found ${s.found}, but they are already listed or their tiles would not load.`
-      return `Added ${s.added} period ${s.added === 1 ? 'chart' : 'charts'} to the list above.`
-    case 'error':
-      return 'Allmaps could not be reached just now. Try again later.'
-    default:
-      return 'Finds antique charts that Allmaps users have georeferenced over the centre of the view.'
-  }
-}
 
 /** Every chart, A to D, and the voyage directory (E): the content of Explore & Layers. */
 function LayerSections(p: AtlasControls) {
@@ -761,84 +776,14 @@ function LayerSections(p: AtlasControls) {
 }
 
 function ChartsSection(p: AtlasControls) {
-  const pct = Math.round(p.chartOpacity * 100)
   return (
-    <Section title="Time-Travel Antique Charts & Spyglass" letter="D" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'}`}>
+    <Section title="Time-Travel Charts Workbench" letter="D" count={`${p.charts.length} ${p.charts.length === 1 ? 'chart' : 'charts'} · 6 collections`}>
       {p.charts.length === 0 && (
-        <p className="rounded-lg border border-hairline px-3 py-2 font-serif text-[0.92rem] italic text-muted">
+        <p className="mb-2 rounded-lg border border-hairline px-3 py-2 font-serif text-[0.92rem] italic text-muted">
           The chart room’s archives can’t be reached just now. The old charts will return when they can be read again.
         </p>
       )}
-      <ul tabIndex={0} aria-label="Historic charts" className="kl-focus -mx-1 flex max-h-[min(300px,40vh)] flex-col gap-1.5 overflow-y-auto overscroll-contain px-1">
-        {p.charts.map((c) => {
-          const active = c.id === p.chartId
-          return (
-            <li
-              key={c.id}
-              className={`flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 ${active ? 'border-accent bg-accent-soft' : 'border-hairline'}`}
-            >
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className={`truncate font-serif text-[0.92rem] leading-tight ${active ? 'text-accent' : 'text-ink'}`}>
-                  {c.displayTitle}
-                </span>
-                <span className="truncate font-mono text-[0.6rem] uppercase tracking-[0.1em] text-faint">{c.subtitle}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => p.flyToChart(c.id)}
-                className="kl-touch kl-focus shrink-0 rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
-              >
-                Fly to Chart
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-
-      <div className={`mt-3 flex flex-col gap-1 ${p.chartId ? '' : 'pointer-events-none opacity-45'}`}>
-        <label className="flex items-center justify-between px-1">
-          <span className="kl-eyebrow">Chart opacity</span>
-          <span className="font-mono text-[0.75rem] tabular-nums text-ink">{pct}%</span>
-        </label>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={pct}
-          disabled={!p.chartId}
-          onChange={(e) => p.setChartOpacity(Number(e.target.value) / 100)}
-          aria-label="Historic chart opacity"
-          className="kl-range"
-          style={{ '--kl-fill': `${pct}%` } as React.CSSProperties}
-        />
-        <Toggle
-          label="Spyglass Lens"
-          hint="Drag the brass lens to reveal the old chart"
-          checked={p.spyglass}
-          onChange={p.setSpyglass}
-        />
-        <button
-          type="button"
-          onClick={p.clearChart}
-          className="kl-touch kl-focus self-start rounded-lg px-2 font-serif text-[0.9rem] italic text-muted hover:text-ink"
-        >
-          Put the chart away
-        </button>
-      </div>
-      <div className="mt-2 flex flex-col gap-1.5 border-t border-hairline px-1 pt-3">
-        <button
-          type="button"
-          onClick={p.onDiscoverCharts}
-          disabled={p.discoverStatus.state === 'loading'}
-          className="kl-focus min-h-[48px] rounded-full border border-accent px-4 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-50"
-        >
-          {p.discoverStatus.state === 'loading' ? 'Searching the archives…' : 'Discover Period Charts Near View'}
-        </button>
-        <p className="font-serif text-[0.88rem] italic leading-snug text-muted" aria-live="polite">
-          {discoverText(p.discoverStatus)}
-        </p>
-      </div>
+      <ChartWorkbench {...p} />
     </Section>
   )
 }
@@ -1029,6 +974,7 @@ function VoyageButton({ p, compact }: { p: AtlasControls; compact?: boolean }) {
 
 /** Explore & Layers, with a badge counting the layers and overlays switched on. */
 function ExploreButton({ p, open, onToggle, compact }: { p: AtlasControls; open: boolean; onToggle: () => void; compact?: boolean }) {
+  useStore(timeZonesOn) // the badge counts the Time Zones overlay too
   const count = activeLayerCount(p)
   return (
     <button
