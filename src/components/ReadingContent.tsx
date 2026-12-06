@@ -6,7 +6,7 @@ import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
-import type { PirateKind, Waypoint, WreckSpecs } from '../data/types'
+import type { Lighthouse, PirateKind, Waypoint, WreckSpecs } from '../data/types'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint } from '../lib/curves'
 import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '../lib/format'
@@ -23,6 +23,7 @@ import { treasures } from '../lib/treasures'
 import { visitKey, visited } from '../lib/visited'
 import { MediaGallery } from './MediaGallery'
 import { CuratedLinks, WreckVideoCard } from './WreckVideoCard'
+import { VesselSilhouette } from './VesselSilhouette'
 import { galleryFor, osmGallery } from '../utils/galleryQueries'
 import { HorizonSightline } from './HorizonSightline'
 import { PlaceCard } from './PlaceCard'
@@ -206,6 +207,51 @@ function PointReading({ lat, lng }: { lat: number; lng: number }) {
   )
 }
 
+/** Nautical miles to the sea horizon from a height in metres, with standard refraction (2.08 √h). */
+const horizonNm = (m: number) => 2.08 * Math.sqrt(m)
+/** A watchkeeper's eye on a small ship's deck. */
+const EYE_M = 5
+
+/** Lens, lamp, fog signal, keeper and the wreck behind the light, plus how far it can be seen. */
+function EngineeringProfile({ l }: { l: Lighthouse }) {
+  const all: [string, string | undefined][] = [
+    ['Optic', l.lensOrder],
+    ['First illuminant', l.originalIlluminant],
+    ['Fog signal', l.fogSignal],
+    ['Keeper', l.notableKeeper],
+    ['Built after', l.triggeringWreck],
+  ]
+  const rows = all.filter((r): r is [string, string] => !!r[1])
+  const h = l.focalPlaneM ?? l.heightM
+  if (!rows.length && !h) return null
+  return (
+    <section aria-label="Optical and engineering profile" className="rounded-lg border border-hairline px-3 py-2.5">
+      <span className="kl-eyebrow">Optical &amp; Engineering Profile</span>
+      {rows.length > 0 && (
+        <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+          {rows.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">{label}</dt>
+              <dd className="font-serif text-[0.98rem] text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {h !== undefined && (
+        <div className="mt-2.5 border-t border-hairline pt-2">
+          <span className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">Geometric range</span>
+          <p className="mt-0.5 font-serif text-[0.98rem] text-ink">
+            {`${(horizonNm(h) + horizonNm(EYE_M)).toFixed(1)} nm (${Math.round((horizonNm(h) + horizonNm(EYE_M)) * 1.852)} km) to a lookout ${EYE_M} m above the sea`}
+          </p>
+          <p className="font-mono text-[0.66rem] tabular-nums text-faint">
+            {`${l.focalPlaneM ? 'Focal plane' : 'Tower height'} ${h} m → its own horizon ${horizonNm(h).toFixed(1)} nm · 2.08 × (√${h} + √${EYE_M})`}
+          </p>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function LighthouseReading({ id }: { id: string }) {
   const l = LIGHTHOUSES.find((x) => x.id === id)
   if (!l) return null
@@ -213,7 +259,12 @@ function LighthouseReading({ id }: { id: string }) {
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} emblem="lighthouse" />
       <LanternRoomView key={l.id} lat={l.lat} lon={l.lon} what="lantern room" />
-      {l.character ? (
+      {l.extinguished && (
+        <p className="self-start rounded-full border border-accent px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-accent">
+          Extinguished · historical monument
+        </p>
+      )}
+      {l.character && !l.extinguished ? (
         <LiveLamp character={l.character} />
       ) : (
         <p className="rounded-lg border border-hairline px-3 py-3 font-serif text-[0.92rem] italic text-muted">
@@ -228,6 +279,7 @@ function LighthouseReading({ id }: { id: string }) {
         <Readout label="Tower" value={l.heightM ? `${l.heightM} m` : '—'} sub={l.heightM ? `${Math.round(l.heightM * 3.281)} ft` : undefined} />
         <Readout label="Focal plane" value={l.focalPlaneM ? `${l.focalPlaneM} m` : '—'} sub={l.focalPlaneM ? `${Math.round(l.focalPlaneM * 3.281)} ft` : undefined} />
       </div>
+      <EngineeringProfile l={l} />
       <MediaGallery query={galleryFor({ kind: 'lighthouse', id: l.id })} />
       <Chapter numeral="I." title="The Light">{l.story}</Chapter>
       {l.keepers && <Chapter numeral="II." title="Keepers & Rescues">{l.keepers}</Chapter>}
@@ -246,6 +298,7 @@ const SPEC_ROWS: [keyof WreckSpecs, string][] = [
   ['aboard', 'Aboard'],
   ['cargo', 'Cargo'],
   ['armament', 'Armament'],
+  ['propulsion', 'Propulsion & rig'],
 ]
 
 /** The ship as built and on her last voyage: only the figures the atlas has. */
@@ -283,10 +336,24 @@ function WreckReading({ id }: { id: string }) {
         <span className="kl-eyebrow">Cause</span>
         <p className="mt-1 font-serif text-[1rem] italic text-ink">{w.cause}</p>
       </div>
+      {w.vesselRigType && <VesselSilhouette rig={w.vesselRigType} />}
       {w.specs && <WreckSpecsTable specs={w.specs} />}
       <MediaGallery query={galleryFor({ kind: 'wreck', id: w.id })} />
       <Chapter numeral="I." title="The Loss">{w.narrative}</Chapter>
       {w.discovery && <Chapter numeral="II." title="The Discovery">{w.discovery}</Chapter>}
+      {w.notableArtifacts && w.notableArtifacts.length > 0 && (
+        <aside aria-label="Recovered cargo and museum artifacts" className="rounded-lg border border-accent/50 bg-accent-soft px-3 py-2.5">
+          <span className="kl-eyebrow">Recovered Cargo &amp; Museum Artifacts</span>
+          <ul className="mt-1.5 flex flex-col gap-1.5">
+            {w.notableArtifacts.map((a) => (
+              <li key={a} className="flex gap-2 font-serif text-[0.98rem] leading-snug text-ink">
+                <span aria-hidden="true" className="text-accent">◆</span>
+                <span>{a}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
       {w.expeditionVideo && <WreckVideoCard key={w.id} video={w.expeditionVideo} name={w.name} />}
       {w.links && <CuratedLinks links={w.links} />}
       <Position lat={w.lat} lon={w.lon} approx={w.approx} />
@@ -319,9 +386,16 @@ function PirateReading({ id }: { id: string }) {
         </div>
       )}
       <Chapter numeral="I." title="The Account">{p.narrative}</Chapter>
+      {p.periodExcerpt && (
+        <figure className="kl-parchment rounded-md px-4 py-3.5" aria-label="Period document">
+          <figcaption className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#6b4a22]">{p.periodExcerpt.title}</figcaption>
+          <blockquote className="mt-2 whitespace-pre-line font-serif text-[1rem] italic leading-relaxed text-[#3b2a16]">{p.periodExcerpt.text}</blockquote>
+          <p className="mt-2 border-t border-[#8a6a3a]/40 pt-1.5 font-serif text-[0.8rem] text-[#5a4122]">{p.periodExcerpt.source}</p>
+        </figure>
+      )}
       {p.expeditionVideo && <WreckVideoCard key={p.id} video={p.expeditionVideo} name={p.name} />}
       <MediaGallery query={galleryFor({ kind: 'pirate', id: p.id })} />
-      <Position lat={p.lat} lon={p.lon} />
+      <Position lat={p.lat} lon={p.lon} approx={p.approximateLocation} />
     </article>
   )
 }
@@ -481,6 +555,40 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
         <h3 className="mt-1 font-display text-[1.6rem] font-semibold leading-tight text-ink">{wp.name}</h3>
         <p className="mt-2 font-serif text-[1.04rem] italic leading-relaxed text-ink/90">{wp.log}</p>
         <p className="mt-2 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-faint">Log précis — paraphrased</p>
+        {wp.primaryQuote && (
+          <figure className="kl-parchment mt-3 rounded-md px-3.5 py-3">
+            <blockquote className="font-serif text-[0.98rem] italic leading-relaxed text-[#3b2a16]">“{wp.primaryQuote.text}”</blockquote>
+            <figcaption className="mt-1.5 font-serif text-[0.8rem] text-[#5a4122]">— {wp.primaryQuote.source}</figcaption>
+          </figure>
+        )}
+        {(wp.prevailingWindOrCurrent || wp.navigationMethod || wp.legDistanceNm) && (
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-hairline pt-2.5" aria-label="Seamanship on this leg">
+            {wp.legDistanceNm !== undefined && index > 0 && (
+              <div className="contents">
+                <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">Leg</dt>
+                <dd className="font-serif text-[0.96rem] text-ink">
+                  {`≈ ${wp.legDistanceNm.toLocaleString()} nm from ${stops[index - 1].name}`}
+                  <span className="ml-1 font-mono text-[0.66rem] text-faint">{`(${Math.round(wp.legDistanceNm * 1.852).toLocaleString()} km, along the drawn track)`}</span>
+                </dd>
+              </div>
+            )}
+            {wp.prevailingWindOrCurrent && (
+              <div className="contents">
+                <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">Wind &amp; current</dt>
+                <dd className="font-serif text-[0.96rem] text-ink">
+                  {wp.prevailingWindOrCurrent}
+                  <span className="ml-1 font-mono text-[0.66rem] text-faint">(typical for these waters and season)</span>
+                </dd>
+              </div>
+            )}
+            {wp.navigationMethod && (
+              <div className="contents">
+                <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">Navigation</dt>
+                <dd className="font-serif text-[0.96rem] text-ink">{wp.navigationMethod}</dd>
+              </div>
+            )}
+          </dl>
+        )}
         <div className="mt-3 flex justify-between gap-2">
           <button
             type="button"

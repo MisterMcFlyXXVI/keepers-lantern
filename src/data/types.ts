@@ -21,6 +21,18 @@ export interface Lighthouse {
   wreckLore: string
   /** Keepers' lives and rescues at the station, where there is more to tell. */
   keepers?: string
+  /** Set on retired lights kept as historical monuments: no flash pattern is shown. */
+  extinguished?: boolean
+  /** The optic, e.g. "First-order Fresnel lens". Only where it is known. */
+  lensOrder?: string
+  /** What first burned in the lantern, e.g. "Sixteen whale-oil lamps". */
+  originalIlluminant?: string
+  /** The station's fog signal, past or present. */
+  fogSignal?: string
+  /** A keeper whose name is tied to the station. */
+  notableKeeper?: string
+  /** The loss that led to the light being built. */
+  triggeringWreck?: string
 }
 
 export interface Waypoint {
@@ -30,6 +42,14 @@ export interface Waypoint {
   date: string
   /** A short paraphrased précis of the log or journal for this leg — not a verbatim quotation. */
   log: string
+  /** The wind or current that ruled this leg (season-typical climatology unless the story says otherwise). */
+  prevailingWindOrCurrent?: string
+  /** Nautical miles from the previous numbered stop, measured along the drawn track. */
+  legDistanceNm?: number
+  /** How the ship found her position on this leg. */
+  navigationMethod?: string
+  /** A verbatim line from a journal or account of this leg, with its source. */
+  primaryQuote?: { text: string; source: string }
 }
 
 /** A bare [lon, lat] steers the drawn line around land without becoming a numbered stop. */
@@ -58,7 +78,12 @@ export interface WreckSpecs {
   aboard?: string
   cargo?: string
   armament?: string
+  /** Sail, steam or oar, e.g. "Steam turbines, twin screws". */
+  propulsion?: string
 }
+
+/** The silhouette drawn on a wreck's badge. */
+export type VesselRigType = 'Galleon' | 'Brigantine' | 'Sloop' | 'Clipper' | 'Steamship' | 'Warship' | 'Ironclad' | 'Submarine' | 'Ancient'
 
 /** A curated link to an expedition, museum or archive's own page. */
 export interface CuratedLink {
@@ -102,6 +127,9 @@ export interface Shipwreck {
   expeditionVideo?: ExpeditionVideo
   /** The expedition, museum and archive pages that hold the wreck's record. */
   links?: CuratedLink[]
+  /** What has been raised from the wreck and where it can be seen. */
+  notableArtifacts?: string[]
+  vesselRigType?: VesselRigType
 }
 
 /** The encyclopedia's chapters of pirate and privateer history. */
@@ -141,6 +169,12 @@ export interface PirateSite {
   /** The flagship or ship that matters most in the story, with what is known of her. */
   flagship?: string
   expeditionVideo?: ExpeditionVideo
+  /** The marker stands for a broad sea, coast or route, not one surveyed spot. */
+  approximateLocation?: boolean
+  /** A period document quoted in the reading. */
+  periodExcerpt?: { title: string; source: string; text: string }
+  /** The Wikipedia article and Commons search that hold its engravings and charts. */
+  wikiQuery?: { title: string; search?: string }
 }
 
 export type StreamGroup = 'fixed' | 'shipboard'

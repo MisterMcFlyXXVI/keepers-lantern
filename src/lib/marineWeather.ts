@@ -30,6 +30,8 @@ export interface Conditions {
   visibilityM: number | null
   /** The next 48 hours, hour by hour (empty if the forecast could not be read). */
   hourly: HourlyPoint[]
+  /** Change in sea-level pressure over the last three hours, hPa (the barometric tendency), or NaN. */
+  pressureTendency3h: number
 }
 
 export interface HourlyPoint {
@@ -43,7 +45,7 @@ export interface HourlyPoint {
   windKn: number
 }
 
-const HOURLY = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'visibility', 'wind_speed_10m'] as const
+const HOURLY = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'visibility', 'wind_speed_10m', 'pressure_msl'] as const
 export const FORECAST_HOURS = 48
 
 function readHourly(h: Record<string, unknown> | undefined, now: number): HourlyPoint[] {
@@ -59,6 +61,19 @@ function readHourly(h: Record<string, unknown> | undefined, now: number): Hourly
     out.push({ time, cloudLow: n(low), cloudMid: n(mid), cloudHigh: n(high), visibilityM: typeof vis[i] === 'number' ? (vis[i] as number) : null, windKn: n(wind) })
   })
   return out
+}
+
+/** Sea-level pressure now less three hours ago, from the hourly series (which starts a day back). */
+function readTendency(h: Record<string, unknown> | undefined, now: number): number {
+  if (!h || !Array.isArray(h.time) || !Array.isArray(h.pressure_msl)) return NaN
+  const times = (h.time as string[]).map((t) => Date.parse(`${t}Z`))
+  const p = h.pressure_msl as (number | null)[]
+  const hourStart = now - (now % 3600_000)
+  const at = (t: number) => {
+    const i = times.indexOf(t)
+    return i >= 0 && typeof p[i] === 'number' ? (p[i] as number) : NaN
+  }
+  return at(hourStart) - at(hourStart - 3 * 3600_000)
 }
 
 const FIELDS = [
@@ -96,7 +111,7 @@ export async function fetchConditions(lat: number, lon: number, signal?: AbortSi
 
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}` +
-    `&current=${FIELDS.join(',')}&hourly=${HOURLY.join(',')}&forecast_days=3&wind_speed_unit=kn&timezone=GMT`
+    `&current=${FIELDS.join(',')}&hourly=${HOURLY.join(',')}&past_days=1&forecast_days=3&wind_speed_unit=kn&timezone=GMT`
   const res = await fetchWithTimeout(url, { signal, timeout: 12_000 })
   if (!res.ok) throw new Error(`Open-Meteo ${res.status}`)
   const json = (await res.json()) as { current?: Record<string, number | string | null>; hourly?: Record<string, unknown> }
@@ -119,6 +134,7 @@ export async function fetchConditions(lat: number, lon: number, signal?: AbortSi
     tempC: n('temperature_2m'),
     visibilityM: typeof c.visibility === 'number' ? c.visibility : null,
     hourly: readHourly(json.hourly, Date.now()),
+    pressureTendency3h: readTendency(json.hourly, Date.now()),
   }
   cache.set(key, { at: Date.now(), value })
   return value

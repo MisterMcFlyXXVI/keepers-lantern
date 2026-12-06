@@ -32,11 +32,16 @@ export const SHIPWRECKS: Shipwreck[] = [
       captain: 'Capt. Ernest M. McSorley',
       aboard: '29 crew',
       cargo: '26,116 long tons of taconite pellets',
+      propulsion: 'Steam turbine, single screw; converted from coal to oil firing in 1971–72',
     },
     discovery:
       'A US Navy aircraft fitted with a magnetic anomaly detector found the wreck days after the sinking, in 160 metres of water just inside Canadian waters. In May 1976 the Navy’s unmanned vehicle CURV-III filmed her lying in two pieces, the bow upright and the stern upside down.\n\nIn 1995, at the families’ request, divers raised her bronze bell and left a replica in its place. The original bell is now at the Great Lakes Shipwreck Museum at Whitefish Point.',
     links: [
       { label: 'Her bell and the Lake Superior wrecks', host: 'Great Lakes Shipwreck Museum', url: 'https://www.shipwreckmuseum.com' },
+    ],
+    vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'The ship’s bronze bell, raised in 1995 and kept at the Great Lakes Shipwreck Museum, Whitefish Point',
     ],
   },
   {
@@ -61,6 +66,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'On 1 September 1985 a French–American expedition led by Jean-Louis Michel of IFREMER and Robert Ballard of the Woods Hole Oceanographic Institution found Titanic with Argo, a towed video sled. The first image was one of her boilers. Ballard returned in 1986 in the submersible Alvin.\n\nThe bow and stern lie about 600 metres apart in a wide debris field. In 2023 a project using deep-sea robots published the first complete 3D scan of the wreck, built from hundreds of thousands of images.',
     expeditionVideo: { title: 'Titanic in 4K: survey of the bow and telemotor', source: 'Submersible expedition footage', youtubeId: 'Vf-TuW3kwEY', searchUrl: yt('Titanic wreck footage 1986 Alvin dive') },
+    vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'Some 5,500 objects raised by RMS Titanic, Inc. between 1987 and 2004: china, leather bags, letters and fittings',
+      'The “Big Piece”, a 15-tonne section of the hull raised in 1998',
+    ],
   },
   {
     id: 'hms-terror',
@@ -82,6 +92,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'In September 2016 an Arctic Research Foundation expedition found Terror in Terror Bay, guided by Inuk crewman Sammy Kogvik, who remembered seeing a mast sticking out of the ice. Parks Canada archaeologists sent remotely operated vehicles inside her in 2019. They found bottles on shelves, plates in racks and the captain’s cabin intact.',
     expeditionVideo: { title: 'Inside HMS Terror', source: 'Parks Canada, 2019', searchUrl: yt('HMS Terror Parks Canada underwater footage 2019') },
+    vesselRigType: 'Warship',
   },
   {
     id: 'hms-erebus',
@@ -99,9 +110,18 @@ export const SHIPWRECKS: Shipwreck[] = [
       launched: '1826, Pembroke Dockyard',
       captain: 'Cdr. James Fitzjames, with Sir John Franklin aboard',
       aboard: 'Part of the 129 men of Franklin’s expedition',
+      builder: 'Pembroke Dockyard',
+      tonnage: '372 tons burthen',
+      propulsion: 'Barque rig, with a converted railway locomotive engine driving a screw for the expedition',
+      cargo: 'Provisions for three years, including thousands of tins of preserved food',
     },
     discovery:
       'In September 2014 the Parks Canada–led Victoria Strait Expedition found Erebus with side-scan sonar in only about 11 metres of water. Her bell was raised that same season.\n\nInuit oral history had placed a wrecked ship in this area for more than 150 years. Erebus and Terror are now protected together as a national historic site, managed jointly by Parks Canada and the Inuit.',
+    vesselRigType: 'Warship',
+    notableArtifacts: [
+      'The ship’s bell, raised in 2014',
+      'Officers’ belongings and instruments recovered by Parks Canada divers since 2019',
+    ],
   },
   {
     id: 'vasa',
@@ -127,6 +147,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     links: [
       { label: 'The ship and her museum', host: 'Vasa Museum, Stockholm', url: 'https://www.vasamuseet.se/en' },
     ],
+    vesselRigType: 'Warship',
+    notableArtifacts: [
+      'The ship herself, about 95% original, raised in 1961 and shown in the Vasa Museum, Stockholm',
+      'Hundreds of carved sculptures, and the oldest surviving ship’s sails',
+    ],
   },
   {
     id: 'atocha',
@@ -143,11 +168,20 @@ export const SHIPWRECKS: Shipwreck[] = [
     specs: {
       launched: '1620, Havana',
       cargo: 'Silver from Potosí, gold, emeralds and copper',
+      tonnage: 'About 550 tons',
+      aboard: '265 people; five survived',
+      armament: '20 bronze cannon',
+      propulsion: 'Three-masted galleon',
     },
     discovery:
       'Mel Fisher’s company, Treasure Salvors, searched the Florida Keys from 1969. The hunt cost lives: in 1975 his son Dirk, Dirk’s wife Angel and a diver died when a salvage boat capsized.\n\nOn 20 July 1985 his divers found the main pile of silver bars, coins and chests. The family sent Fisher a radio message: “Today’s the day.” Finds from the wreck are shown at the Mel Fisher Maritime Museum in Key West.',
     links: [
       { label: 'The treasure and the search', host: 'Mel Fisher Maritime Museum', url: 'https://www.melfisher.org' },
+    ],
+    vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'Silver bars and Spanish silver coins (pieces of eight)',
+      'Gold chains, emeralds and navigational instruments, shown at the Mel Fisher Maritime Museum, Key West',
     ],
   },
   {
@@ -168,9 +202,12 @@ export const SHIPWRECKS: Shipwreck[] = [
       lengthM: 213,
       captain: 'Capt. Piero Calamai',
       aboard: '1,706 passengers and crew',
+      cargo: 'Passengers’ baggage and mail, and the Chrysler Norseman concept car',
+      propulsion: 'Steam turbines, twin screws',
     },
     discovery:
       'The wreck was never lost: she sank in sight of the rescue fleet, and divers reached her within a day. Peter Gimbel and Joseph Fox photographed her for Life magazine on the day after the sinking.\n\nIn 1981 Gimbel raised the first-class purser’s safe; when it was opened on live television in 1984 it held soggy paper money. Since then the hull has collapsed steadily, making an already dangerous dive harder still.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'queen-annes-revenge',
@@ -196,6 +233,10 @@ export const SHIPWRECKS: Shipwreck[] = [
     links: [
       { label: 'Excavation and conservation', host: 'Queen Anne’s Revenge Project', url: 'https://www.qaronline.org' },
     ],
+    vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'Cannon and anchors raised by the State of North Carolina, shown at the North Carolina Maritime Museum, Beaufort',
+    ],
   },
   {
     id: 'whydah',
@@ -220,6 +261,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'Barry Clifford found the wreck off Wellfleet in 1984. In 1985 he raised her bell, inscribed “THE WHYDAH GALLY 1716”, which made her the first pirate shipwreck to be identified beyond doubt. Coins, cannons and concretions from the wreck are on display at the Whydah Pirate Museum.',
     expeditionVideo: { title: 'Diving the Whydah', source: 'Barry Clifford’s Whydah expeditions', searchUrl: yt('Whydah Gally pirate shipwreck dive Barry Clifford') },
+    vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'The ship’s bell, inscribed “THE WHYDAH GALLY 1716”, which proved her identity in 1985',
+      'Coins, cannon and weapons, at the Whydah Pirate Museum, Cape Cod',
+    ],
   },
   {
     id: 'ss-america',
@@ -237,9 +283,12 @@ export const SHIPWRECKS: Shipwreck[] = [
       builder: 'Newport News Shipbuilding, Virginia',
       tonnage: '26,454 GRT',
       lengthM: 220,
+      aboard: 'No one: she was under tow from Greece to Thailand, to become a floating hotel',
+      propulsion: 'Steam turbines, twin screws',
     },
     discovery:
       'America never had to be found: she grounded on Playa de Garcey on the west coast of Fuerteventura, in full view of the shore. Within days the Atlantic broke her in two and the stern half sank.\n\nThe bow stood on the beach for years and became a sight for visitors. Storms wore it down, and by the late 2000s little of her still showed above the surf.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'mary-rose',
@@ -264,6 +313,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     links: [
       { label: 'The ship, her crew and the raising', host: 'Mary Rose Museum, Portsmouth', url: 'https://maryrose.org' },
     ],
+    vesselRigType: 'Warship',
+    notableArtifacts: [
+      'The starboard half of the hull, raised in 1982, in the Mary Rose Museum, Portsmouth',
+      'Longbows and arrows, surgeon’s instruments, and the skeleton of the ship’s dog, Hatch',
+    ],
   },
   {
     id: 'lusitania',
@@ -287,6 +341,10 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'The wreck was located in 1935, lying about 90 metres down off the Old Head of Kinsale. Robert Ballard surveyed it in 1993. She is protected under Irish law, and her collapsed hull still draws technical divers.',
     expeditionVideo: { title: 'Lusitania on the seabed', source: 'Ballard expedition, 1993, and later dives', searchUrl: yt('Lusitania wreck dive footage') },
+    vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'One of her four propellers, raised in 1982',
+    ],
   },
   {
     id: 'bismarck',
@@ -311,6 +369,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'Robert Ballard found Bismarck in 1989, about 4,700 metres down, sitting upright on the slope of an undersea volcano. Her four main gun turrets had fallen out as she capsized. James Cameron filmed her in 2002, and his surveys suggested that scuttling charges had hastened her end.',
     expeditionVideo: { title: 'The search for the Bismarck and the ROV survey', source: 'Robert Ballard’s expedition, 1989', youtubeId: 'JIodvxM0bYc', searchUrl: yt('Bismarck wreck footage Ballard Cameron') },
+    vesselRigType: 'Warship',
   },
   {
     id: 'uss-arizona',
@@ -330,12 +389,15 @@ export const SHIPWRECKS: Shipwreck[] = [
       captain: 'Capt. Franklin Van Valkenburgh, with RAdm. Isaac C. Kidd aboard',
       aboard: 'About 1,512 crew, of whom 1,177 were killed',
       armament: 'Twelve 14-inch guns',
+      tonnage: '31,400 t standard displacement',
+      propulsion: 'Steam turbines, four screws',
     },
     discovery:
       'The wreck was never lost. The Navy salvaged her guns and parts of her superstructure but left the hull, with most of the dead still inside, where she sank.\n\nThe USS Arizona Memorial over her hull was dedicated in 1962. National Park Service divers have mapped and studied the wreck since the 1980s, and survivors of the attack may choose to have their ashes placed inside her.',
     links: [
       { label: 'The memorial and the wreck', host: 'Pearl Harbor National Memorial (NPS)', url: 'https://www.nps.gov/perl' },
     ],
+    vesselRigType: 'Warship',
   },
   {
     id: 'britannic',
@@ -359,6 +421,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'Jacques Cousteau found and filmed the wreck in 1975, lying on her starboard side about 120 metres down in the Kea Channel. She is the largest passenger ship on the seabed and is visited by technical divers under permit from the Greek authorities.',
     expeditionVideo: { title: 'HMHS Britannic dives', source: 'Cousteau, 1975, and later technical-diving expeditions', searchUrl: yt('HMHS Britannic wreck dive footage') },
+    vesselRigType: 'Steamship',
   },
   {
     id: 'ss-central-america',
@@ -378,9 +441,15 @@ export const SHIPWRECKS: Shipwreck[] = [
       captain: 'Cdr. William Lewis Herndon',
       aboard: 'About 578 passengers and crew',
       cargo: 'California gold',
+      lengthM: 85,
+      propulsion: 'Sidewheel steam with auxiliary sail',
     },
     discovery:
       'In 1988 the Columbus-America Discovery Group, led by the engineer Tommy Thompson, found the wreck about 2,200 metres down using sonar and a remotely operated vehicle. Its robotic arms lifted gold bars and coins from the seabed.\n\nYears of court battles over the gold followed, with insurers and investors. A second recovery took place in 2014.',
+    vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'Gold bars, coins and dust raised in 1988–91 and again in 2014',
+    ],
   },
   {
     id: 'batavia',
@@ -398,11 +467,18 @@ export const SHIPWRECKS: Shipwreck[] = [
       captain: 'Skipper Ariaen Jacobsz, under Commander Francisco Pelsaert',
       aboard: 'About 341 people',
       cargo: 'Silver coin, trade goods and dressed sandstone blocks for a gateway at Batavia',
+      builder: 'VOC shipyard, Amsterdam',
+      tonnage: 'About 1,200 tons',
+      propulsion: 'Three-masted, square-rigged East Indiaman',
     },
     discovery:
       'Divers found the wreck on Morning Reef in 1963. The Western Australian Museum excavated it in the 1970s and raised part of her port-side hull, together with the sandstone blocks of the gateway she was carrying.\n\nThe hull timbers and the reassembled gateway are now in the Shipwreck Galleries in Fremantle. Graves of murdered survivors have since been found on Beacon Island.',
     links: [
       { label: 'Her hull and the Shipwreck Galleries', host: 'Western Australian Museum', url: 'https://museum.wa.gov.au' },
+    ],
+    vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'Part of the port-side hull and the stone portico she carried, at the Shipwreck Galleries, Fremantle',
     ],
   },
   {
@@ -429,6 +505,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     links: [
       { label: 'The expedition that found her', host: 'Endurance22', url: 'https://endurance22.org' },
     ],
+    vesselRigType: 'Brigantine',
   },
   {
     id: 'yongala',
@@ -447,9 +524,12 @@ export const SHIPWRECKS: Shipwreck[] = [
       tonnage: '3,664 GRT',
       captain: 'Capt. William Knight',
       aboard: '122 passengers and crew',
+      propulsion: 'Triple-expansion steam engine, single screw',
+      cargo: 'General freight, mail and the racehorse Moonshine',
     },
     discovery:
       'For nearly fifty years nobody knew where Yongala lay. Divers identified the wreck in 1958 off Cape Bowling Green, south of Townsville.\n\nShe is now protected as a historic shipwreck. Divers need a permit, and may not go inside her or touch her.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'uss-monitor',
@@ -477,6 +557,10 @@ export const SHIPWRECKS: Shipwreck[] = [
     links: [
       { label: 'The wreck and her turret', host: 'NOAA Monitor National Marine Sanctuary', url: 'https://monitor.noaa.gov' },
     ],
+    vesselRigType: 'Ironclad',
+    notableArtifacts: [
+      'The revolving gun turret (2002), steam engine (2001) and propeller (1998), at The Mariners’ Museum, Newport News',
+    ],
   },
   {
     id: 'adventure-galley',
@@ -493,10 +577,14 @@ export const SHIPWRECKS: Shipwreck[] = [
       tonnage: '287 tons burthen',
       captain: 'Capt. William Kidd',
       armament: '34 guns',
+      launched: '1695, Deptford',
+      aboard: 'About 150 men when she left New York in 1696',
+      propulsion: 'Ship-rigged galley-frigate, with oar ports to row in calms',
     },
     discovery:
       'The wreck has not been confirmed. In 2000 the explorer Barry Clifford announced that he had found her remains in the harbour of Île Sainte-Marie, among other wrecks.\n\nIn 2015 he raised what he said was a bar of Kidd’s silver. A UNESCO team sent to examine it reported that the bar was mostly lead, and that the site was a broken part of the port’s structure, not a ship.',
     isPirate: true,
+    vesselRigType: 'Galleon',
   },
   {
     id: 'esmeralda',
@@ -511,9 +599,15 @@ export const SHIPWRECKS: Shipwreck[] = [
       'Commanded by da Gama’s uncle Vicente Sodré, the Esmeralda stayed in the Arabian Sea to raid shipping. The captains anchored in an exposed bay against local advice and were caught by a storm. Found in 1998 and excavated with Oman’s Ministry of Heritage, she is the oldest European wreck of the Age of Discovery yet found. Among the finds was a rare bronze ship’s bell and an astrolabe disc.',
     specs: {
       captain: 'Vicente Sodré',
+      propulsion: 'Nau (square-rigged carrack)',
     },
     discovery:
       'Blue Water Recoveries, led by David Mearns, found the site in 1998 off Al Hallaniyah. With Oman’s Ministry of Heritage and Culture it excavated the wreck from 2013 to 2015.\n\nThe finds included a bronze bell, an Indio coin minted for King Manuel I, and a bronze disc. In 2016 laser scanning showed that the disc was an astrolabe. It is the oldest ship’s astrolabe yet found.',
+    vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'A bronze astrolabe, the oldest yet found',
+      'A bronze bell and a silver Indio coin of Manuel I',
+    ],
   },
   {
     id: 'thistlegorm',
@@ -534,9 +628,12 @@ export const SHIPWRECKS: Shipwreck[] = [
       captain: 'Capt. William Ellis',
       cargo: 'Trucks, motorcycles, rifles, ammunition, boots and two railway locomotives',
       armament: 'A 4.7-inch gun and an anti-aircraft gun at the stern',
+      aboard: 'Merchant crew and naval gunners; nine men were killed',
+      propulsion: 'Triple-expansion steam engine, single screw',
     },
     discovery:
       'Jacques Cousteau’s team found her in the 1950s and dived from the Calypso, raising items including a motorcycle and the captain’s safe.\n\nThe site was then largely forgotten until the early 1990s, when Red Sea dive boats began visiting it again. It quickly became one of the most-dived wrecks in the world.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'antikythera',
@@ -552,9 +649,15 @@ export const SHIPWRECKS: Shipwreck[] = [
       'Sponge divers sheltering from a storm in 1900 found bronze and marble statues on the seabed. Among the finds was a corroded lump of bronze gears: the Antikythera Mechanism, an astronomical calculator that could predict eclipses and planetary positions. Nothing as complex is known again for over a thousand years.',
     specs: {
       cargo: 'Bronze and marble statues, glassware, amphorae and the Antikythera Mechanism',
+      propulsion: 'Square-sailed merchant ship',
     },
     discovery:
       'In 1900 sponge divers from Symi, sheltering from a storm, found the wreck. The Greek government and navy then salvaged it until 1901, one of the first underwater archaeology projects. Jacques Cousteau returned in 1953 and again in 1976.\n\nSince 2012 the Return to Antikythera project, run with the Greek Ephorate of Underwater Antiquities, has mapped the site with modern diving and robotics. In 2016 it found a human skeleton among the wreckage.',
+    vesselRigType: 'Ancient',
+    notableArtifacts: [
+      'The Antikythera Mechanism, a geared astronomical calculator',
+      'The bronze Antikythera Youth and the “Philosopher” head, at the National Archaeological Museum, Athens',
+    ],
   },
   {
     id: 'golden-fleece',
@@ -569,10 +672,11 @@ export const SHIPWRECKS: Shipwreck[] = [
       'Joseph Bannister was a respected merchant captain who turned pirate. He careened the Golden Fleece in Samaná Bay, Hispaniola, and mounted her guns ashore to fight off HMS Drake and HMS Falcon in a two-day battle. The ship was sunk, but Bannister escaped, only to be caught later and hanged from a yardarm off Port Royal. Archaeologists identified the wreck in 2009.',
     specs: {
       captain: 'Joseph Bannister',
+      propulsion: 'Ship-rigged merchantman, taken from Port Royal by her own master',
     },
-    discovery:
-      'In 2009 archaeologists identified the wreck in Samaná Bay, at the spot where the ship was careened and fought her last battle.',
     isPirate: true,
+    discovery: 'In 2009 archaeologists identified the wreck in Samaná Bay, at the spot where the ship was careened and fought her last battle.\n\nThe remains lie in shallow water beside the cove where Bannister had hauled her down to clean her hull and set her guns ashore for the fight.',
+    vesselRigType: 'Galleon',
   },
   {
     id: 'yamato',
@@ -598,6 +702,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'Japanese expeditions located the wreck in 1985, broken in two on the seabed of the East China Sea. A detailed survey for the city of Kure in 2016 mapped the bow and stern sections and the debris of the great explosion. The wreck is a war grave.',
     expeditionVideo: { title: 'Yamato wreck survey', source: 'Kure city survey, 2016', searchUrl: yt('Yamato battleship wreck survey footage') },
+    vesselRigType: 'Warship',
   },
   {
     id: 'uss-indianapolis',
@@ -623,6 +728,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'In August 2017 the research vessel Petrel, funded by Microsoft co-founder Paul Allen, found the wreck about 5,500 metres down in the Philippine Sea. A newly found Navy record had narrowed the search area. Its exact position is kept confidential.',
     expeditionVideo: { title: 'USS Indianapolis found', source: 'RV Petrel expedition, 2017', searchUrl: yt('USS Indianapolis wreck RV Petrel 2017 footage') },
+    vesselRigType: 'Warship',
   },
   {
     id: 'hunley',
@@ -645,6 +751,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'Novelist Clive Cussler’s National Underwater and Marine Agency found the Hunley buried in sediment in 1995. She was raised in 2000 and is being conserved in Charleston. Inside, archaeologists found the crew at their posts, and a gold coin, bent by a bullet, that Dixon carried as a good-luck charm.',
+    vesselRigType: 'Submarine',
+    notableArtifacts: [
+      'The whole submarine, raised in 2000 and conserved at the Warren Lasch Conservation Center, North Charleston',
+      'Lt. George Dixon’s gold coin, bent by a bullet at Shiloh',
+    ],
   },
   {
     id: 'san-jose',
@@ -668,6 +779,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'Colombia announced in December 2015 that its navy had found the wreck with the help of an autonomous underwater vehicle from the Woods Hole Oceanographic Institution. Bronze cannons stamped with dolphins identified her. Her ownership is disputed between Colombia, Spain, a salvage company and Indigenous Bolivian groups, and her position is a state secret.',
     expeditionVideo: { title: 'The San José galleon on the seabed', source: 'Colombian Navy, 2015 and later surveys', searchUrl: yt('San José galleon wreck Colombian navy footage') },
+    vesselRigType: 'Galleon',
   },
   {
     id: 'sao-jose-paquete',
@@ -687,13 +799,17 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'The Slave Wrecks Project, a partnership of Iziko Museums of South Africa, the Smithsonian’s National Museum of African American History and Culture and others, identified the wreck in 2015. It is the first wreck of a ship known to have sunk with enslaved people aboard to be studied by archaeologists.\n\nIron ballast and shackles from the wreck are displayed in Washington. In a ceremony at the site, soil from Mozambique was scattered over the water.',
+    vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'Iron ballast, shackles and copper fastenings, shown at the Smithsonian’s National Museum of African American History and Culture',
+    ],
   },
   {
     id: 'quest',
     name: 'Quest',
     vessel: 'Shackleton’s last expedition ship',
-    lat: 53.0,
-    lon: -55.0,
+    lat: 53.35,
+    lon: -54.57,
     approx: true,
     date: '5 May 1962',
     depthM: 390,
@@ -707,6 +823,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     discovery:
       'In June 2024 an expedition of the Royal Canadian Geographical Society, with shipwreck hunter David Mearns, found the Quest almost upright on the seabed, about 390 metres down off Labrador.',
     expeditionVideo: { title: 'Shackleton’s Quest found', source: 'Royal Canadian Geographical Society, 2024', searchUrl: yt('Shackleton Quest shipwreck found 2024') },
+    vesselRigType: 'Steamship',
   },
   {
     id: 'sultana',
@@ -727,6 +844,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'The Mississippi has since changed course. In 1982 an excavation found what may be the Sultana’s charred timbers beneath a soybean field on the Arkansas side, about two miles from the river’s present channel.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'general-slocum',
@@ -745,6 +863,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'The burned hull was raised and converted into a barge, the Maryland, which sank off New Jersey in 1911. The captain was jailed for criminal negligence, and federal steamboat inspections were reformed.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'morro-castle',
@@ -763,6 +882,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       aboard: '549 passengers and crew',
     },
     discovery: 'She was never a wreck on the seabed: towed off the beach at Asbury Park in 1935, she was scrapped. The disaster led to new fire-safety rules for ships.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'wilhelm-gustloff',
@@ -783,6 +903,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       aboard: 'Probably over 10,000',
     },
     discovery: 'The wreck lies about 45 metres down off the Polish coast near Łeba. It is a war grave, and diving on it is forbidden.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'rainbow-warrior',
@@ -800,13 +921,14 @@ export const SHIPWRECKS: Shipwreck[] = [
       lengthM: 40,
     },
     discovery: 'In December 1987 the hull was scuttled off Matauri Bay in the Cavalli Islands, where it has become an artificial reef and a well-known dive site.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'carl-d-bradley',
     name: 'SS Carl D. Bradley',
     vessel: 'Great Lakes limestone carrier',
-    lat: 45.65,
-    lon: -85.87,
+    lat: 45.92,
+    lon: -85.23,
     approx: true,
     date: '18 Nov 1958',
     depthM: 110,
@@ -822,6 +944,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       cargo: 'None: running in ballast',
     },
     discovery: 'The Army Corps of Engineers located the wreck by sonar in 1959. Divers have since confirmed that she lies in two pieces about 110 metres down. Her bell was recovered in 2007 and replaced with a memorial bell.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'daniel-j-morrell',
@@ -842,6 +965,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       aboard: '29 crew',
     },
     discovery: 'The two halves were found in 1967, about five miles apart. Investigators blamed brittle steel in her hull, and the Coast Guard ordered changes for the older lakers.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'hms-royal-oak',
@@ -862,6 +986,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       armament: 'Eight 15-inch guns',
     },
     discovery: 'The wreck lies upside down in Scapa Flow and is a designated war grave. Each year, Royal Navy divers place a new White Ensign on her hull.',
+    vesselRigType: 'Warship',
   },
   {
     id: 'empress-of-ireland',
@@ -883,6 +1008,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       aboard: '1,477 passengers and crew',
     },
     discovery: 'The wreck was located soon after the sinking, and divers recovered mail and silver bullion in 1914. She is now protected as a historic site, and many of her artifacts are at the Site historique maritime de la Pointe-au-Père.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'la-belle',
@@ -904,6 +1030,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery:
       'The Texas Historical Commission found La Belle in 1995. It built a cofferdam around the wreck and pumped out the sea so that it could be dug like a dry land site. Her hull, a bronze cannon and the skeleton of a crewman were recovered, and she is now on display at the Bullock Texas State History Museum in Austin.',
+    vesselRigType: 'Brigantine',
+    notableArtifacts: [
+      'The hull, reassembled at the Bullock Texas State History Museum, Austin',
+      'A bronze cannon, trade beads and personal belongings',
+    ],
   },
   {
     id: 'kronan',
@@ -926,13 +1057,17 @@ export const SHIPWRECKS: Shipwreck[] = [
       armament: 'About 110–126 guns',
     },
     discovery: 'Anders Franzén, who had found the Vasa, found Kronan in 1980. Excavation has raised tens of thousands of objects, including a hoard of over 250 gold coins found in 1989, the largest gold find in Sweden. They are shown at the Kalmar County Museum.',
+    vesselRigType: 'Warship',
+    notableArtifacts: [
+      'A hoard of gold coins, and cannon, at the Kalmar County Museum',
+    ],
   },
   {
     id: 'mars',
     name: 'Mars',
     vessel: 'Swedish navy flagship',
-    lat: 57.0,
-    lon: 17.0,
+    lat: 57.14,
+    lon: 17.34,
     approx: true,
     date: '31 May 1564',
     depthM: 75,
@@ -947,6 +1082,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery: 'Diver Richard Lundgren’s team found Mars in 2011. The cold, brackish Baltic water, free of shipworms, has preserved her timbers and bronze guns. She is one of the best-preserved warships of her century.',
     expeditionVideo: { title: 'Mars on the Baltic seabed', source: 'Ocean Discovery and Swedish archaeologists', searchUrl: yt('Mars Makalös shipwreck 1564 dive footage') },
+    vesselRigType: 'Warship',
   },
   {
     id: 'sms-scharnhorst',
@@ -970,6 +1106,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       armament: 'Eight 21 cm guns',
     },
     discovery: 'In December 2019 the Falklands Maritime Heritage Trust, led by Mensun Bound, found Scharnhorst about 1,600 metres down, roughly a hundred miles southeast of Stanley. The same team found Shackleton’s Endurance in 2022.',
+    vesselRigType: 'Warship',
   },
   {
     id: 'uss-lexington',
@@ -993,6 +1130,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery: 'In March 2018 the research vessel Petrel found Lexington about 3,000 metres down, some 500 miles off Australia’s east coast. Aircraft with their insignia still bright lay around her.',
     expeditionVideo: { title: 'USS Lexington found', source: 'RV Petrel expedition, 2018', searchUrl: yt('USS Lexington wreck found Petrel 2018') },
+    vesselRigType: 'Warship',
   },
   {
     id: 'hms-hood',
@@ -1016,6 +1154,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery: 'David Mearns found Hood in 2001, in three main pieces about 2,800 metres down. In 2015 an expedition funded by Paul Allen recovered her ship’s bell, which is now in the National Museum of the Royal Navy in Portsmouth.',
     expeditionVideo: { title: 'HMS Hood on the seabed', source: 'Wreck expeditions of 2001 and 2015', searchUrl: yt('HMS Hood wreck footage 2015 bell') },
+    vesselRigType: 'Warship',
   },
   {
     id: 'hmas-sydney',
@@ -1038,13 +1177,14 @@ export const SHIPWRECKS: Shipwreck[] = [
       armament: 'Eight 6-inch guns',
     },
     discovery: 'For decades, the secret of where and how Sydney sank fuelled controversy. In March 2008 a search led by David Mearns found Kormoran, then Sydney, about 2,500 metres down.',
+    vesselRigType: 'Warship',
   },
   {
     id: 'gairsoppa',
     name: 'SS Gairsoppa',
     vessel: 'British cargo steamer',
-    lat: 51.0,
-    lon: -16.0,
+    lat: 50.03,
+    lon: -14.13,
     approx: true,
     date: '17 Feb 1941',
     depthM: 4700,
@@ -1058,6 +1198,10 @@ export const SHIPWRECKS: Shipwreck[] = [
       cargo: 'Pig iron, tea and silver from India',
     },
     discovery: 'In 2011 Odyssey Marine Exploration found Gairsoppa about 4,700 metres down. Under contract with the British government, it recovered over 110 tonnes of silver, said to be the deepest and largest recovery of precious metal from a shipwreck.',
+    vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'Silver bars recovered from 4,700 m by Odyssey Marine Exploration in 2012–13',
+    ],
   },
   {
     id: 'girona',
@@ -1075,6 +1219,10 @@ export const SHIPWRECKS: Shipwreck[] = [
       captain: 'Don Fabricio Spínola; Don Alonso de Leiva aboard',
     },
     discovery: 'Belgian diver Robert Sténuit found the site in 1967 and raised a trove of gold and silver, including a gold salamander pendant set with rubies. The finds are in the Ulster Museum in Belfast.',
+    vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'A gold salamander pendant set with rubies, and other jewellery, at the Ulster Museum, Belfast',
+    ],
   },
   {
     id: 'belitung',
@@ -1092,6 +1240,11 @@ export const SHIPWRECKS: Shipwreck[] = [
       cargo: 'About 60,000 pieces of Tang pottery, mostly Changsha bowls, with gold and silver vessels',
     },
     discovery: 'Sea-cucumber divers found the wreck in 1998. Its cargo, the Tang Shipwreck Collection, is now in the Asian Civilisations Museum in Singapore. The commercial way it was raised drew criticism from archaeologists.',
+    vesselRigType: 'Ancient',
+    notableArtifacts: [
+      'Tens of thousands of Tang dynasty ceramics, most of them Changsha bowls',
+      'Gold and silver vessels, at the Asian Civilisations Museum, Singapore',
+    ],
   },
   {
     id: 'uluburun',
@@ -1110,13 +1263,18 @@ export const SHIPWRECKS: Shipwreck[] = [
       cargo: 'Copper and tin ingots, glass, ebony, ivory, gold, amber and resin',
     },
     discovery: 'A sponge diver, Mehmet Çakır, reported “metal biscuits with ears” in 1982. The Institute of Nautical Archaeology excavated the wreck from 1984 to 1994 in more than 22,000 dives. Its finds are in the Bodrum Museum of Underwater Archaeology.',
+    vesselRigType: 'Ancient',
+    notableArtifacts: [
+      'Ten tonnes of copper oxhide ingots and a tonne of tin',
+      'Glass ingots, ivory, and a gold scarab of Nefertiti, at the Bodrum Museum of Underwater Archaeology',
+    ],
   },
   {
     id: 'ss-republic',
     name: 'SS Republic',
     vessel: 'Side-wheel steamer',
-    lat: 31.5,
-    lon: -79.0,
+    lat: 31.6,
+    lon: -80.17,
     approx: true,
     date: '25 Oct 1865',
     depthM: 520,
@@ -1128,6 +1286,10 @@ export const SHIPWRECKS: Shipwreck[] = [
       cargo: 'Gold and silver coins',
     },
     discovery: 'Odyssey Marine Exploration found the Republic in 2003 about 520 metres down, and recovered more than 51,000 coins with a remotely operated vehicle.',
+    vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'About 51,000 gold and silver coins recovered by Odyssey Marine Exploration in 2003–04',
+    ],
   },
   {
     id: 'zenobia',
@@ -1147,6 +1309,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       cargo: 'More than 100 lorries',
     },
     discovery: 'She lies on her side about 42 metres down, and is often named one of the best wreck dives in the world.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'president-coolidge',
@@ -1168,6 +1331,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       aboard: 'More than 5,000',
     },
     discovery: 'She lies on her side on a slope from about 20 to 70 metres deep, off Luganville in Vanuatu. Divers visit a porcelain relief of a lady and a unicorn, known as “The Lady”, in what was the first-class smoking room.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'eastland',
@@ -1185,13 +1349,14 @@ export const SHIPWRECKS: Shipwreck[] = [
       aboard: 'About 2,500',
     },
     discovery: 'She was raised, and the Navy turned her into the gunboat and training ship USS Wilmette.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'hms-victory-1744',
     name: 'HMS Victory (1737)',
     vessel: 'Royal Navy first-rate ship of the line',
-    lat: 49.7,
-    lon: -2.4,
+    lat: 49.71,
+    lon: -2.57,
     approx: true,
     date: '5 Oct 1744',
     depthM: 75,
@@ -1205,6 +1370,10 @@ export const SHIPWRECKS: Shipwreck[] = [
       armament: '100 bronze guns',
     },
     discovery: 'Odyssey Marine Exploration found her in 2008, far from the Casquets, which cleared the keepers’ names. Two of her bronze cannons were raised. The wreck is owned by a trust, and plans for further recovery have been controversial.',
+    vesselRigType: 'Warship',
+    notableArtifacts: [
+      'Two bronze cannon raised in 2008, which identified the wreck',
+    ],
   },
   {
     id: 'quedagh-merchant',
@@ -1222,13 +1391,14 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery: 'In 2007 a diver found her cannons in about three metres of water off Catalina Island. Archaeologists from Indiana University identified the wreck, which is now a living museum in the sea.',
     isPirate: true,
+    vesselRigType: 'Galleon',
   },
   {
     id: 'mercedes',
     name: 'Nuestra Señora de las Mercedes',
     vessel: 'Spanish navy frigate',
-    lat: 36.6,
-    lon: -7.8,
+    lat: 36.48,
+    lon: -7.62,
     approx: true,
     date: '5 Oct 1804',
     depthM: 1100,
@@ -1240,6 +1410,10 @@ export const SHIPWRECKS: Shipwreck[] = [
       cargo: 'Silver and gold coins',
     },
     discovery: 'Odyssey Marine Exploration recovered some 17 tonnes of coins from the site in 2007 under the code name “Black Swan”. American courts ruled that the coins belonged to Spain, and in 2012 they were flown to Madrid.',
+    vesselRigType: 'Warship',
+    notableArtifacts: [
+      'Some half-million silver and gold coins recovered in 2007 and returned to Spain after a court ruling in 2012',
+    ],
   },
   {
     id: 'uss-johnston',
@@ -1263,6 +1437,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery: 'In March 2021 explorer Victor Vescovo dived to Johnston in his submersible Limiting Factor, about 6,460 metres down, making it the deepest shipwreck ever found and dived.',
     expeditionVideo: { title: 'The deepest shipwreck dive', source: 'Caladan Oceanic, 2021', searchUrl: yt('USS Johnston deepest shipwreck dive Vescovo') },
+    vesselRigType: 'Warship',
   },
   {
     id: 'ss-mendi',
@@ -1283,6 +1458,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       aboard: 'More than 800',
     },
     discovery: 'The wreck was identified by divers in 1974 and lies about 40 metres down south of the Isle of Wight. It is protected as a war grave.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'lady-elgin',
@@ -1302,6 +1478,7 @@ export const SHIPWRECKS: Shipwreck[] = [
       aboard: 'About 400',
     },
     discovery: 'Shipwreck hunter Harry Zych found the scattered remains in 1989. After a long legal fight, the site was handed to the State of Illinois and protected.',
+    vesselRigType: 'Steamship',
   },
   {
     id: 'kyrenia',
@@ -1321,6 +1498,10 @@ export const SHIPWRECKS: Shipwreck[] = [
       cargo: 'Hundreds of wine amphorae, about 10,000 almonds and millstones',
     },
     discovery: 'Sponge diver Andreas Cariolou found the wreck in 1965. Michael Katzev’s team excavated it in 1968–69 and reassembled the hull, which is now displayed in Kyrenia Castle. Full-size replicas, Kyrenia II and Kyrenia Liberty, have sailed the Aegean to test how she handled.',
+    vesselRigType: 'Ancient',
+    notableArtifacts: [
+      'The hull itself, with cargo of amphorae and almonds, at the Shipwreck Museum in Kyrenia Castle',
+    ],
   },
   // The twentieth-century and age-of-sail additions, kept in their own files.
   ...SHIPWRECKS_MODERN,

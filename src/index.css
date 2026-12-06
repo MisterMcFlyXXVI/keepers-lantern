@@ -1478,3 +1478,14 @@ html[style*='--kl-sheet-drag: 1'] .kl-compass {
 .kl-zoom-world .kl-sky-tag-dso {
   display: none;
 }
+
+/* A period document quoted in a reading: aged paper, ruled edge, ink-brown text in both themes. */
+.kl-parchment {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 250, 235, 0.55), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(139, 98, 47, 0.22), transparent 55%),
+    #e9dcc0;
+  border: 1px solid rgba(138, 106, 58, 0.55);
+  border-left: 4px double rgba(122, 82, 34, 0.7);
+  box-shadow: inset 0 0 18px rgba(120, 84, 38, 0.25);
+}

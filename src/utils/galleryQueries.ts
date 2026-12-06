@@ -92,6 +92,8 @@ export function galleryFor(s: Selection): GalleryQuery | null {
     case 'pirate': {
       const p = PIRATE_SITES.find((x) => x.id === s.id)
       if (!p) return null
+      // A curated article and search find the period engravings, portraits and charts.
+      if (p.wikiQuery) return { key: `pirate:${p.id}`, wikiTitle: p.wikiQuery.title, search: p.wikiQuery.search ?? p.wikiQuery.title }
       const name = shortName(p.name)
       return { key: `pirate:${p.id}`, wikiTitle: straight(name), expect: PIRATE, search: straight(name), context: p.kind === 'route' ? undefined : 'pirate' }
     }

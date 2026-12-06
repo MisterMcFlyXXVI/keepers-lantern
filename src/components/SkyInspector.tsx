@@ -7,6 +7,7 @@ import { CelestialDome, MoonGlyph } from './CelestialDome'
 import { SkyForecast } from './SkyForecast'
 import { useConditions } from '../hooks/useConditions'
 import { Telemetry } from './WeatherTelemetry'
+import { WeatherLore } from './WeatherLore'
 
 /* ================================================================ inspector */
 
@@ -167,6 +168,7 @@ export function SkyInspector({ selection, lat, lon }: Props) {
       <div className="flex flex-col gap-3">
         <span className="kl-eyebrow">Cloud decks &amp; sea state · now</span>
         <Telemetry w={weather} />
+        {weather.state === 'ok' && <WeatherLore c={weather.c} />}
       </div>
 
       <div className="flex flex-col gap-3">
