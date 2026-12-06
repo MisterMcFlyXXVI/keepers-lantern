@@ -1,4 +1,4 @@
-import { persistedStore } from './persisted'
+import { memoryStore, persistedStore } from './persisted'
 
 /** Populated Night Lights: on whenever Live Sunlight is on, unless switched off. */
 export const cityLights = persistedStore<boolean>('kl.cityLights', true, (v): v is boolean => typeof v === 'boolean')
@@ -11,23 +11,6 @@ export const timeZonesOn = persistedStore<boolean>('kl.timeZones', false, (v): v
  * (ms since 1970) is a time picked on the Time-of-Day Scrubber. Not remembered
  * between visits: the globe always opens on the live sun.
  */
-function memoryStore<T>(initial: T) {
-  let value = initial
-  const listeners = new Set<() => void>()
-  return {
-    get: () => value,
-    set(next: T) {
-      if (Object.is(next, value)) return
-      value = next
-      for (const l of listeners) l()
-    },
-    subscribe(fn: () => void) {
-      listeners.add(fn)
-      return () => void listeners.delete(fn)
-    },
-  }
-}
-
 export const sunTime = memoryStore<number | null>(null)
 
 /** The instant to draw: the scrubbed time, or now. */

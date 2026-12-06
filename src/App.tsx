@@ -43,6 +43,8 @@ import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
 import { DedicationBar } from './components/DedicationBar'
+import { WorldSkinLayer, WorldSkinPlaque } from './components/WorldSkin'
+import { dropSkin, worldSkin, type WorldSkin } from './lib/worldSkins'
 import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
 import type { AtlasLayerState, PirateEra, Selection, WeatherState } from './state'
@@ -270,8 +272,23 @@ export default function App() {
     [map, isDesktop],
   )
 
+  // A Historic World Chart skin and a regional chart are never on the globe together: one plaque at a time.
+  const skin = useStore(worldSkin)
+  const wrapSkin = useCallback(
+    (s: WorldSkin | null) => {
+      worldSkin.set(s)
+      if (!s) return
+      setChartId(null)
+      // Stand back far enough to see the whole chart wrapped round the globe.
+      map?.easeTo({ zoom: Math.min(map.getZoom(), 1.8), pitch: 0, bearing: 0, duration: 1400 })
+    },
+    [map],
+  )
+  const onSkinFail = useCallback((id: string) => dropSkin(id), [])
+
   const flyToChart = useCallback(
     async (id: string) => {
+      worldSkin.set(null)
       setChartId(id)
       setChartTrouble(null)
       setSuggestOpen(false)
@@ -536,6 +553,7 @@ export default function App() {
     ) : null
 
   const controls: AtlasControls = {
+    onWrapSkin: wrapSkin,
     theme,
     setTheme,
     baseMap,
@@ -656,6 +674,7 @@ export default function App() {
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
           <SightlineLayer map={map} />
+          {skin && <WorldSkinLayer key={skin.id} map={map} skin={skin} onFail={onSkinFail} />}
           <ChartLayer
             map={map}
             chart={activeChart}
@@ -707,6 +726,18 @@ export default function App() {
           mode={chartMode}
           compact={!isDesktop}
           onClose={() => setChartId(null)}
+          style={
+            isDesktop
+              ? { right: drawerOpen ? 468 : 20, bottom: 'calc(var(--kl-ded-h, 0px) + 52px)', width: 340 }
+              : { left: 72, right: 12, bottom: 'calc(var(--kl-sheet-h, 116px) + var(--kl-ded-h, 0px) + 12px)' }
+          }
+        />
+      )}
+
+      {skin && !activeChart && (isDesktop || snap !== 'full') && (
+        <WorldSkinPlaque
+          skin={skin}
+          onClose={() => wrapSkin(null)}
           style={
             isDesktop
               ? { right: drawerOpen ? 468 : 20, bottom: 'calc(var(--kl-ded-h, 0px) + 52px)', width: 340 }

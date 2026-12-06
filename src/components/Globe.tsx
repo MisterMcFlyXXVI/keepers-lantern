@@ -10,7 +10,9 @@ import {
   buildAtlasStyle,
   type BaseMapId,
 } from '../lib/basemaps'
+import { ANTIQUE_LABEL_PREFIX, ANTIQUE_LAYERS, antiqueLabelImage } from '../lib/antique'
 import { TWILIGHT_BANDS, terminatorBands } from '../lib/terminator'
+import { ensureVectorBase, showVectorBase, vectorBaseReady } from '../lib/vectorBase'
 import { loadWireframe } from '../lib/wireframe'
 import { osmAt } from '../lib/osmHit'
 import { shipAt } from '../lib/vessels'
@@ -53,6 +55,8 @@ export function Globe(props: Props) {
   const markerRef = useRef<Marker | null>(null)
   const readyRef = useRef(false)
   const health = useRef({ base: baseMap as BaseMapId, errors: 0, loads: 0, reported: false })
+  /** Vector bases that could not be drawn this session: their fallback shows instead. */
+  const vectorFailed = useRef(new Set<BaseMapId>())
 
   // Keep the latest props available to the long-lived map event handlers.
   const latest = useRef(props)
@@ -110,19 +114,47 @@ export function Globe(props: Props) {
       latest.current.onReady?.(map)
     })
 
-    // Watch the active base map's tiles; report a base that never loads.
+    // Engraved sea names on the Antiquarian globe are drawn the first time they are needed.
+    map.on('styleimagemissing', (e) => {
+      if (!e.id.startsWith(ANTIQUE_LABEL_PREFIX) || map.hasImage(e.id)) return
+      const { image, ratio } = antiqueLabelImage(e.id.slice(ANTIQUE_LABEL_PREFIX.length))
+      map.addImage(e.id, image, { pixelRatio: ratio })
+    })
+
+    // Watch the active base map's tiles. A vector base whose tiles never arrive falls
+    // back; a raster base (or fallback) that never loads is reported.
+    const watched = (sourceId: string | undefined) => {
+      const base = BASE_MAPS.find((b) => b.id === health.current.base)!
+      if (!sourceId) return false
+      if (base.vector && !vectorFailed.current.has(base.id)) return sourceId.startsWith('ofm-')
+      if (base.vector) return base.fallbackRaster ? sourceId === 'src-lightgray' : false
+      return sourceId === `src-${base.id}`
+    }
     map.on('error', (e) => {
       const sourceId = (e as { sourceId?: string }).sourceId
       const h = health.current
-      if (sourceId !== `src-${h.base}`) return
+      if (!watched(sourceId)) return
       h.errors++
-      if (!h.reported && h.loads === 0 && h.errors >= 6) {
-        h.reported = true
-        latest.current.onBaseTrouble?.(h.base)
+      const base = BASE_MAPS.find((b) => b.id === h.base)!
+      // A zoomed-out globe asks for only a handful of vector tiles; three failures with none drawn is enough.
+      const limit = base.vector && !vectorFailed.current.has(base.id) ? 3 : 6
+      if (h.reported || h.loads > 0 || h.errors < limit) return
+      if (base.vector && !vectorFailed.current.has(base.id)) {
+        // OpenFreeMap's tiles are not arriving: switch to the fallback and watch that.
+        vectorFailed.current.add(base.id)
+        health.current = { base: base.id, errors: 0, loads: 0, reported: false }
+        applyAll(map)
+        if (!base.fallbackRaster) {
+          health.current.reported = true
+          latest.current.onBaseTrouble?.(base.id)
+        }
+        return
       }
+      h.reported = true
+      latest.current.onBaseTrouble?.(h.base)
     })
     map.on('sourcedata', (e) => {
-      if (e.sourceId === `src-${health.current.base}` && e.tile) health.current.loads++
+      if (e.tile && watched(e.sourceId)) health.current.loads++
     })
 
     // Development only: lets the browser tests drive the globe. Stripped from production builds.
@@ -158,22 +190,42 @@ export function Globe(props: Props) {
     const { baseMap, sepia, weather, terminator, theme } = latest.current
     const active = BASE_MAPS.find((b) => b.id === baseMap)!
 
-    for (const option of BASE_MAPS) {
-      if (!option.raster) continue
-      const on = option.id === baseMap
-      map.setLayoutProperty(option.raster, 'visibility', on ? 'visible' : 'none')
+    // A vector base draws its OpenFreeMap layers once they are in; until then, or if
+    // OpenFreeMap cannot be reached, its fallback shows (Esri Light Gray for Vellum
+    // Chart; the bundled Natural Earth globe underneath everything for Night Watch).
+    const vector = active.vector && !vectorFailed.current.has(active.id) ? active.vector : null
+    const vectorShown = !!vector && vectorBaseReady(map, vector)
+    showVectorBase(map, vectorShown ? vector : null)
+    if (vector && !vectorShown) {
+      void ensureVectorBase(map, vector).then((ok) => {
+        if (!ok) vectorFailed.current.add(active.id)
+        if (latest.current.baseMap === active.id) {
+          if (!ok && !active.fallbackRaster) latest.current.onBaseTrouble?.(active.id)
+          applyAll(map)
+        }
+      })
+    }
+    const fallback = active.fallbackRaster && vectorFailed.current.has(active.id) ? active.fallbackRaster : null
+    const rasterOn = active.raster ?? fallback
+
+    for (const id of new Set(BASE_MAPS.flatMap((b) => [b.raster, b.fallbackRaster]).filter((x): x is string => !!x))) {
+      const on = id === rasterOn
+      map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
       if (on) {
         // Archival plate: drain colour and lift contrast, then wash with sepia below.
-        map.setPaintProperty(option.raster, 'raster-saturation', sepia ? -0.85 : option.id === 'voyager' ? -0.12 : 0)
-        map.setPaintProperty(option.raster, 'raster-contrast', sepia ? 0.12 : 0)
-        map.setPaintProperty(option.raster, 'raster-brightness-max', sepia ? 0.94 : 1)
+        map.setPaintProperty(id, 'raster-saturation', sepia ? -0.85 : fallback ? -0.3 : 0)
+        map.setPaintProperty(id, 'raster-contrast', sepia ? 0.12 : 0)
+        map.setPaintProperty(id, 'raster-brightness-max', sepia ? 0.94 : 1)
       }
     }
     for (const id of WIREFRAME_ONLY_LAYERS) {
       map.setLayoutProperty(id, 'visibility', baseMap === 'wireframe' ? 'visible' : 'none')
     }
+    for (const id of ANTIQUE_LAYERS) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', baseMap === 'antique' ? 'visible' : 'none')
+    }
 
-    const tint = !active.raster ? null : sepia ? { c: '#704A1E', o: 0.3 } : baseMap === 'voyager' ? { c: '#E8D3A6', o: 0.2 } : null
+    const tint = !rasterOn ? null : sepia ? { c: '#704A1E', o: 0.3 } : fallback ? { c: '#E8D3A6', o: 0.28 } : null
     map.setLayoutProperty('base-tint', 'visibility', tint ? 'visible' : 'none')
     if (tint) {
       map.setPaintProperty('base-tint', 'fill-color', tint.c)
