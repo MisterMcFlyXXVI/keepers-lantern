@@ -36,7 +36,7 @@ import { useStore } from '../lib/persisted'
 import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { currentsOn } from '../lib/currents'
 import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsStatus, sstOverlay, sstStatus, sstUnit, type FeedStatus } from '../lib/scienceOverlays'
-import { ERA_MAX, ERA_MIN, ERA_TICKS, eraOn, eraYear } from '../lib/historicEra'
+import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
 import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel } from '../lib/historicBorders'
 import { dividers, toggleDividers } from '../lib/dividers'
 import { worldSkin, type WorldSkin } from '../lib/worldSkins'
@@ -907,7 +907,8 @@ function HistoricEraSlider() {
   const on = useStore(eraOn)
   const year = useStore(eraYear)
   const borders = useStore(bordersOn)
-  const pct = ((year - ERA_MIN) / (ERA_MAX - ERA_MIN)) * 100
+  const pct = eraFraction(year) * 100
+  const shown = formatEraYear(year)
   const pill = (active: boolean) =>
     `kl-focus min-h-[36px] rounded-full border px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.1em] ${active ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink'}`
   const jump = (y: number) => {
@@ -918,28 +919,40 @@ function HistoricEraSlider() {
     <div className="flex flex-col" data-era-slider>
       <Toggle
         label="Historic Era Slider"
-        hint={on ? `Showing wrecks, voyages, lights, pirates, battles & wonders up to ${year}` : 'Travel back in time: hide everything after a chosen year'}
+        hint={on ? `Showing wrecks, voyages, lights, pirates, battles & wonders up to ${shown}` : 'Travel back in time: hide everything after a chosen year'}
         checked={on}
         onChange={eraOn.set}
       />
       {on && (
         <div className="flex flex-col gap-2 pb-2 pl-2 pr-1">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[0.62rem] tabular-nums text-faint">{ERA_MIN}</span>
-            <input
-              type="range"
-              min={ERA_MIN}
-              max={ERA_MAX}
-              step={1}
-              value={year}
-              onChange={(e) => eraYear.set(Number(e.target.value))}
-              aria-label="Show the atlas up to the year"
-              aria-valuetext={`Up to ${year}`}
-              className="kl-range flex-1"
-              style={{ '--kl-fill': `${pct}%` } as React.CSSProperties}
-            />
-            <span className="w-12 text-right font-display text-[1.05rem] font-semibold tabular-nums text-accent" aria-live="polite">
-              {year}
+            <span className="font-mono text-[0.62rem] tabular-nums text-faint">{formatEraYear(ERA_MIN)}</span>
+            <div className="relative flex-1">
+              <input
+                type="range"
+                min={0}
+                max={ERA_POSITIONS}
+                step={1}
+                value={yearToEraPosition(year)}
+                onChange={(e) => eraYear.set(eraPositionToYear(Number(e.target.value)))}
+                aria-label="Show the atlas up to the year"
+                aria-valuetext={`Up to ${shown}`}
+                className="kl-range w-full"
+                style={{ '--kl-fill': `${pct}%` } as React.CSSProperties}
+              />
+              {/* The scale break: before it, 4,500 years squeezed into 25-year steps. */}
+              <span
+                aria-hidden="true"
+                title="Scale break: 3000 BC–1500 is compressed"
+                className="pointer-events-none absolute top-[6px] -translate-x-1/2 font-mono text-[0.6rem] leading-none text-faint"
+                style={{ left: `${ERA_ANCIENT_SHARE * 100}%` }}
+                data-era-break
+              >
+                ≈ 1500
+              </span>
+            </div>
+            <span className="min-w-[3rem] whitespace-nowrap text-right font-display text-[1.05rem] font-semibold tabular-nums text-accent" aria-live="polite">
+              {shown}
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -978,7 +991,7 @@ function HistoricBordersToggle() {
     ? 'Empires, colonies and kingdoms of the slider’s year · tap a territory for its name'
     : status === 'offline'
       ? 'Could not load these borders (offline?) · try again when back online'
-      : `Drawing ${snapshotLabel(snap)}${era ? '' : ' · turn on the Era Slider to go back in time'}`
+      : `Drawing ${snapshotLabel(snap)}${!era ? ' · turn on the Era Slider to go back in time' : year < 1500 ? ' · the earliest borders so far; older maps to come' : ''}`
   return <Toggle icon={<span aria-hidden="true">⚑</span>} label="Historic Borders & Empires" hint={hint} checked={on} onChange={bordersOn.set} />
 }
 
