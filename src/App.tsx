@@ -52,6 +52,7 @@ import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
 import { DedicationBar } from './components/DedicationBar'
+import { ReleaseUpdateCard } from './components/ReleaseUpdateCard'
 import { AntiqueStyleLayer, WorldSkinLayer, WorldSkinPlaque } from './components/WorldSkin'
 import { dropLiveMap, vectorSkin } from './lib/vintageSkins'
 import { dropInView, inViewMaps, inViewOn, scanInView } from './lib/inViewMaps'
@@ -934,6 +935,7 @@ export default function App() {
       )}
 
       <DedicationBar />
+      <ReleaseUpdateCard />
 
       {isDesktop ? (
         <>
