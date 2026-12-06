@@ -1,5 +1,7 @@
 import { fetchWithTimeout } from '../lib/net'
 import { memoryStore } from '../lib/persisted'
+import { oceanAt, seaAt } from '../data/seaRegions'
+import { landAt } from '../lib/landLookup'
 
 /**
  * Allmaps' live geospatial database, asked by place.
@@ -15,7 +17,7 @@ import { memoryStore } from '../lib/persisted'
 export interface AllmapsHit {
   /** Allmaps map id: 16 hex digits. */
   id: string
-  /** Label from the IIIF canvas or manifest; else the archive; else the extent. */
+  /** Label from the IIIF canvas or manifest; else a title made from the footprint and archive. */
   title: string
   /** Host of the archive's IIIF image server, when known. */
   archive?: string
@@ -30,7 +32,9 @@ export interface AllmapsHit {
   tiles: string
   /** The parent IIIF Presentation Manifest, when the annotation names it. */
   manifestId?: string
-  /** True while the title is only a stand-in ("Map from <archive>"), until the manifest is read. */
+  /** The IIIF image the map was warped from (`target.source.id`). */
+  imageUrl?: string
+  /** True while the title is only made from the footprint and archive, until a catalogue label is read. */
   placeholder: boolean
 }
 
@@ -161,7 +165,7 @@ export function parseMapItem(item: unknown): AllmapsHit | null {
 
   const archive = hostOf(source?.id ?? target?.service)
   const label = partOfLabel(source) ?? labelText(item.label)
-  const title = label ?? (archive ? `Map from ${archive}` : `Map of ${extentLabel(bounds)}`)
+  const title = label ?? placeTitle(bounds, archive, id)
   const manifestId = manifestOf(source) ?? manifestOf(target) ?? manifestOf(body)
   const px = (v: unknown) => (typeof v === 'number' && v > 0 ? v : undefined)
   const [w, s, e, n] = bounds
@@ -181,6 +185,7 @@ export function parseMapItem(item: unknown): AllmapsHit | null {
     width: px(source?.width),
     tiles: allmapsTiles(id),
     ...(manifestId ? { manifestId } : {}),
+    ...(typeof source?.id === 'string' ? { imageUrl: source.id } : {}),
     placeholder: !label,
   }
 }
@@ -226,42 +231,129 @@ export async function discoverWorldMaps(): Promise<AllmapsHit[]> {
   return hits.filter((h) => isWorldFootprint(h.bounds)).sort((a, b) => b.area - a.area)
 }
 
+
 // ---------------------------------------------------------------------------
-// Real titles, dates and makers, from each map's IIIF Presentation Manifest.
+// Titles that never read "Map from <domain>".
 // ---------------------------------------------------------------------------
 
-/** What an archive's catalogue says of a map. */
+/** Proper names for the archives whose IIIF image servers Allmaps maps come from. */
+const HOST_COLLECTION: Record<string, string> = {
+  'davidrumsey.com': 'David Rumsey Collection',
+  'nypl.org': 'New York Public Library',
+  'loc.gov': 'Library of Congress',
+  'leventhalmap.org': 'Leventhal Map Center',
+  'bl.uk': 'British Library',
+  'universiteitleiden.nl': 'Leiden University',
+  'nationaalarchief.nl': 'Nationaal Archief',
+  'nls.uk': 'National Library of Scotland',
+  'stanford.edu': 'Stanford Rumsey Map Center',
+}
+
+export function collectionOfHost(host: string | undefined): string | undefined {
+  if (!host) return undefined
+  for (const [h, name] of Object.entries(HOST_COLLECTION)) if (host === h || host.endsWith(`.${h}`)) return name
+  return undefined
+}
+
+/** An archive's proper name, else its host without the leading subdomain. */
+const archiveName = (host: string | undefined) => collectionOfHost(host) ?? host
+
+const latText = (v: number) => `${Math.abs(Math.round(v))}°${v >= 0 ? 'N' : 'S'}`
+
+/**
+ * A world map named by what its footprint shows: symmetric and tall reads as a
+ * full-hemisphere chart, tall in the north as a Mercator projection, anything else
+ * as a planisphere. The latitude range and a short id badge tell apart several
+ * world maps from one archive.
+ */
+export function worldTitle([, s, , n]: [number, number, number, number], host: string | undefined, id: string): string {
+  const span = n - s
+  const kind = span >= 140 && Math.abs(n + s) <= 12 ? 'Full-Hemisphere World Chart' : n >= 75 && n + s > 12 ? 'Mercator World Projection' : 'Antique World Planisphere'
+  const name = archiveName(host)
+  return `${kind} (${latText(n)}–${latText(s)})${name ? ` · ${name}` : ''} #${id.slice(0, 4)}`
+}
+
+/** "the Gulf of Mexico" but "Hudson Bay", "Torres Strait". */
+const withArticle = (name: string) => (/^\S+ (Bay|Strait|Sound|Passage)$/.test(name) || /^Bab-/.test(name) ? name : `the ${name}`)
+
+/**
+ * A title from the footprint alone (no network, no async data): the named sea or
+ * strait at its centre, else the ocean for a chart of open water, else its extent.
+ * `landTitle` improves on it once the bundled country outlines are loaded.
+ */
+export function placeTitle(bounds: [number, number, number, number], host: string | undefined, id: string): string {
+  const [w, s, e, n] = bounds
+  if (e - w >= WORLD_MIN_LON_SPAN) return worldTitle(bounds, host, id)
+  const name = archiveName(host)
+  const lat = (s + n) / 2
+  const lon = (w + e) / 2
+  const sea = seaAt(lat, lon)
+  let title: string
+  if (sea && ['strait', 'channel', 'bay', 'gulf'].includes(sea.kind) && e - w < 12) title = `Antique Coastal Chart · ${sea.name}`
+  else if (sea) title = `Historical Chart of ${withArticle(sea.name)}`
+  else if (e - w >= 40) title = `Antique Chart of the ${oceanAt(lat, lon)}`
+  else title = `Antique Regional Map · ${extentLabel(bounds)}`
+  return name ? `${title} (${name})` : title
+}
+
+/** The place title, using the bundled land outlines: a country on land, a coast close inshore. */
+async function landTitle(bounds: [number, number, number, number], host: string | undefined, id: string): Promise<string> {
+  const [w, s, e, n] = bounds
+  const quick = placeTitle(bounds, host, id)
+  if (e - w >= WORLD_MIN_LON_SPAN) return quick
+  const lat = (s + n) / 2
+  const lon = (w + e) / 2
+  const name = archiveName(host)
+  const sea = seaAt(lat, lon)
+  const fix = await landAt(lat, lon, 60)
+  let title: string | undefined
+  const local = e - w < 3 && n - s < 3
+  if (fix.onLand) title = `${local ? 'Historical Local Map' : 'Historical Map'} · ${fix.onLand}`
+  else if (!sea && fix.nearest) title = `Antique Coastal Chart · Coast of ${fix.nearest.country}`
+  if (!title) return quick
+  return name ? `${title} (${name})` : title
+}
+
+// ---------------------------------------------------------------------------
+// Real titles, dates and makers: Allmaps' own (CORS-open) annotations first,
+// then the archive's IIIF manifest where the browser is allowed to read it.
+// ---------------------------------------------------------------------------
+
+/** What is known of a map's catalogue entry. */
 export interface MapDetails {
-  /** 'pending': being read; 'done': read (some fields may still be missing); 'none': nothing could be read. */
+  /** 'pending': being read; 'done': read (some fields may still be missing); 'none': no catalogue label found. */
   state: 'pending' | 'done' | 'none'
   title?: string
+  /** A title made from the footprint and the country outlines, for maps with no label. */
+  placeTitle?: string
   /** Date as catalogued, kept short ("1635", "ca. 1690"). */
   date?: string
   creator?: string
   collection?: string
 }
 
-const TITLES_KEY = 'kl_allmaps_titles_v1'
-/** A map whose catalogue could not be read is tried again after a day. */
+const META_KEY = 'kl_allmaps_meta_v2'
+/** A map with no catalogue label is asked again after a day. */
 const RETRY_MS = 24 * 60 * 60_000
 const BATCH = 4
 
 type Stored = Omit<MapDetails, 'state'> & { at: number; none?: boolean }
 
-function readTitles(): Record<string, Stored> {
+function readStored(): Record<string, Stored> {
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(TITLES_KEY) ?? '{}')
+    const v: unknown = JSON.parse(localStorage.getItem(META_KEY) ?? '{}')
     return isObj(v) ? (v as Record<string, Stored>) : {}
   } catch {
     return {}
   }
 }
 
-function writeTitle(id: string, d: Stored) {
+function writeStored(id: string, d: Stored) {
   try {
-    const all = readTitles()
+    const all = readStored()
     all[id] = d
-    localStorage.setItem(TITLES_KEY, JSON.stringify(all))
+    localStorage.setItem(META_KEY, JSON.stringify(all))
+    localStorage.removeItem('kl_allmaps_titles_v1')
   } catch {
     // Private mode or full: read again next visit.
   }
@@ -269,18 +361,20 @@ function writeTitle(id: string, d: Stored) {
 
 function initialDetails(): Record<string, MapDetails> {
   const out: Record<string, MapDetails> = {}
-  for (const [id, d] of Object.entries(readTitles())) {
-    if (!d.none) out[id] = { state: 'done', title: d.title, date: d.date, creator: d.creator, collection: d.collection }
+  for (const [id, d] of Object.entries(readStored())) {
+    const { at: _at, none, ...rest } = d
+    void _at
+    out[id] = { state: none ? 'none' : 'done', ...rest }
   }
   return out
 }
 
-/** Real titles and dates of Allmaps maps, by map id, filled in as manifests are read. */
+/** Titles, dates and makers of Allmaps maps, by map id, filled in as each is read. */
 export const mapDetails = memoryStore<Record<string, MapDetails>>(initialDetails())
 
 const setDetails = (id: string, d: MapDetails) => mapDetails.set({ ...mapDetails.get(), [id]: d })
 
-/** Plain text of a metadata value: tags stripped, entities decoded, whitespace folded. */
+/** Plain text of a label or metadata value: tags stripped, entities decoded, whitespace folded. */
 function plain(v: unknown): string | undefined {
   const t = labelText(v)
   if (!t) return undefined
@@ -298,6 +392,11 @@ function plain(v: unknown): string | undefined {
 const DATE_LABEL = /^(date|published|year|pub(\.|lication)? ?date|date (published|issued|created)|issued|created)\b/i
 const CREATOR_LABEL = /(creator|author|cartographer)/i
 const COLLECTION_LABEL = /^(collection|repository|holding institution|institution|source collection)\b/i
+const TITLE_LABEL = /^(title|full title|map title)\b/i
+/** Labels that name an image or page, not a map: never taken as a title. */
+const GENERIC_LABEL = /^(image|page|canvas|sheet|scan|recto|verso|front|back|untitled|\[?\d+\]?|p\. ?\d+|img[_ ]?\d+.*)$/i
+
+const usable = (t: string | undefined) => (t && t.length >= 4 && !GENERIC_LABEL.test(t) ? t : undefined)
 
 /** A date kept short: as catalogued if brief, else its first year. */
 function shortDate(d: string): string | undefined {
@@ -305,23 +404,11 @@ function shortDate(d: string): string | undefined {
   return d.match(/\b1[0-9]{3}\b/)?.[0]
 }
 
-/** Archive names for the image hosts whose manifests may not say it. */
-const HOST_COLLECTION: Record<string, string> = {
-  'davidrumsey.com': 'David Rumsey Map Collection',
-  'nypl.org': 'New York Public Library',
-}
+type Found = Omit<MapDetails, 'state' | 'placeTitle'>
 
-export const collectionOfHost = (host: string | undefined) => {
-  if (!host) return undefined
-  for (const [h, name] of Object.entries(HOST_COLLECTION)) if (host === h || host.endsWith(`.${h}`)) return name
-  return undefined
-}
-
-/** Title, date, maker and collection from a IIIF v2 or v3 manifest (or a Georeference Annotation). */
-export function readManifest(json: unknown): Omit<MapDetails, 'state'> {
-  if (!isObj(json)) return {}
-  const out: Omit<MapDetails, 'state'> = {}
-  const metadata = Array.isArray(json.metadata) ? json.metadata : []
+/** Date, maker, collection and any title from a IIIF `metadata` array. */
+function readMetadata(metadata: unknown, out: Found) {
+  if (!Array.isArray(metadata)) return
   for (const m of metadata) {
     if (!isObj(m)) continue
     const label = plain(m.label)
@@ -329,9 +416,16 @@ export function readManifest(json: unknown): Omit<MapDetails, 'state'> {
     if (!label || !value) continue
     if (!out.date && DATE_LABEL.test(label)) out.date = shortDate(value)
     else if (!out.creator && CREATOR_LABEL.test(label)) out.creator = value.length > 80 ? `${value.slice(0, 77)}…` : value
-    else if (!out.collection && COLLECTION_LABEL.test(label)) out.collection = value.length > 60 ? undefined : value
+    else if (!out.collection && COLLECTION_LABEL.test(label) && value.length <= 60) out.collection = value
+    else if (!out.title && TITLE_LABEL.test(label)) out.title = usable(value)
   }
-  // IIIF v3: the providing institution.
+}
+
+/** Title, date, maker and collection from a IIIF v2 or v3 manifest. */
+export function readManifest(json: unknown): Found {
+  if (!isObj(json)) return {}
+  const out: Found = {}
+  readMetadata(json.metadata, out)
   if (!out.collection && Array.isArray(json.provider)) {
     for (const p of json.provider) {
       const t = isObj(p) ? plain(p.label) : undefined
@@ -341,9 +435,39 @@ export function readManifest(json: unknown): Omit<MapDetails, 'state'> {
       }
     }
   }
-  const title = plain(json.label)
-  if (title) out.title = title
-  if (!out.date && out.title) out.date = out.title.match(/\b1[0-9]{3}\b/)?.[0]
+  out.title = usable(plain(json.label)) ?? usable(plain(json.title)) ?? out.title
+  return out
+}
+
+/**
+ * Everything an Allmaps annotation (or image record) carries about its map: its
+ * own label and metadata, the image's label, and every `partOf` ancestor's
+ * label, title and metadata. Newer annotations embed the parent manifest's label
+ * in `target.source.partOf[0].label`, so no request to the archive is needed.
+ * The outermost (manifest) label wins over a canvas label.
+ */
+export function readAnnotation(json: unknown): Found & { manifestId?: string } {
+  const root = isObj(json) && Array.isArray(json.items) && json.items.length ? json.items[0] : json
+  const out: Found & { manifestId?: string } = {}
+  if (!isObj(root)) return out
+  const target = isObj(root.target) ? root.target : undefined
+  const source = target && isObj(target.source) ? target.source : isObj(root.source) ? root.source : undefined
+  out.manifestId = manifestOf(source) ?? manifestOf(target) ?? manifestOf(isObj(root.body) ? root.body : undefined) ?? manifestOf(root)
+  // Ancestors, outermost first.
+  const chain: Json[] = []
+  const walk = (node: unknown, depth: number) => {
+    if (!isObj(node) || depth > 6) return
+    for (const p of partsOf(node)) walk(p, depth + 1)
+    if (depth > 0) chain.push(node)
+  }
+  for (const n of [source, target, root]) walk(n, 0)
+  for (const node of chain) {
+    readMetadata(node.metadata, out)
+    out.title ??= usable(plain(node.label)) ?? usable(plain(node.title))
+  }
+  readMetadata(root.metadata, out)
+  readMetadata(source?.metadata, out)
+  out.title ??= usable(plain(root.label)) ?? usable(plain(source?.label)) ?? usable(plain(root.title))
   return out
 }
 
@@ -351,6 +475,8 @@ interface Job {
   id: string
   manifestId?: string
   host?: string
+  imageUrl?: string
+  bounds?: [number, number, number, number]
 }
 
 const queue: Job[] = []
@@ -363,41 +489,73 @@ async function getJson(url: string): Promise<unknown> {
   return r.json()
 }
 
+/**
+ * Allmaps' image id for a IIIF image: an `/images/<16 hex>` URL if the record
+ * gives one, else the first 16 hex digits of the SHA-1 of the image URL.
+ */
+async function allmapsImageId(imageUrl: string): Promise<string | undefined> {
+  const given = imageUrl.match(/allmaps\.org\/images\/([0-9a-f]{16})\b/)?.[1]
+  if (given) return given
+  try {
+    const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(imageUrl))
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16)
+  } catch {
+    return undefined
+  }
+}
+
+const merge = (a: Found, b: Found): Found => ({
+  title: a.title ?? b.title,
+  date: a.date ?? b.date,
+  creator: a.creator ?? b.creator,
+  collection: a.collection ?? b.collection,
+})
+
 async function resolveOne(job: Job) {
+  // 1. Allmaps' own Georeference Annotation: open to the browser, often carrying the manifest label.
+  let found: Found = {}
   let manifestId = job.manifestId
-  let fromAnnotation: Omit<MapDetails, 'state'> = {}
-  // No manifest named in the search reply: the full Georeference Annotation names it.
-  if (!manifestId) {
-    try {
-      const ann = await getJson(`https://annotations.allmaps.org/maps/${job.id}`)
-      const item = isObj(ann) && Array.isArray(ann.items) ? ann.items[0] : ann
-      if (isObj(item)) {
-        const target = isObj(item.target) ? item.target : undefined
-        const source = target && isObj(target.source) ? target.source : undefined
-        manifestId = manifestOf(source) ?? manifestOf(target) ?? manifestOf(isObj(item.body) ? item.body : undefined)
-        fromAnnotation = { ...readManifest(item), title: partOfLabel(source) ?? labelText(item.label) }
+  let imageUrl = job.imageUrl
+  try {
+    const ann = await getJson(`https://annotations.allmaps.org/maps/${job.id}`)
+    const r = readAnnotation(ann)
+    manifestId ??= r.manifestId
+    found = merge(found, r)
+    const root = isObj(ann) && Array.isArray(ann.items) ? ann.items[0] : ann
+    const src = isObj(root) && isObj(root.target) && isObj(root.target.source) ? root.target.source : undefined
+    if (!imageUrl && src && typeof src.id === 'string') imageUrl = src.id
+  } catch {
+    // Allmaps unreachable just now: the other sources may still answer.
+  }
+  // 2. Allmaps' record of the image, which can carry the IIIF partOf labels too.
+  if (!found.title && imageUrl) {
+    const imageId = await allmapsImageId(imageUrl)
+    if (imageId) {
+      try {
+        const r = readAnnotation(await getJson(`https://annotations.allmaps.org/images/${imageId}`))
+        manifestId ??= r.manifestId
+        found = merge(found, r)
+      } catch {
+        // No image record: carry on.
       }
-    } catch {
-      // Allmaps unreachable: try the manifest only if we know it.
     }
   }
-  let fromManifest: Omit<MapDetails, 'state'> = {}
-  if (manifestId) {
+  // 3. The archive's manifest: many archives block this from the browser (CORS).
+  if (manifestId && (!found.title || !found.date)) {
     try {
-      fromManifest = readManifest(await getJson(manifestId))
+      found = merge(found, readManifest(await getJson(manifestId)))
     } catch {
-      // The archive's manifest is blocked (often CORS) or offline: keep what the annotation said.
+      // Blocked or offline: keep what Allmaps said.
     }
   }
-  const d = {
-    title: fromManifest.title ?? fromAnnotation.title,
-    date: fromManifest.date ?? fromAnnotation.date,
-    creator: fromManifest.creator ?? fromAnnotation.creator,
-    collection: fromManifest.collection ?? fromAnnotation.collection ?? collectionOfHost(job.host),
-  }
-  const found = !!(d.title || d.date || d.creator)
-  writeTitle(job.id, found ? { ...d, at: Date.now() } : { at: Date.now(), none: true })
-  setDetails(job.id, found ? { state: 'done', ...d } : { state: 'none', collection: d.collection })
+  if (!found.date && found.title) found.date = found.title.match(/\b1[0-9]{3}\b/)?.[0]
+  found.collection ??= collectionOfHost(job.host)
+  // 4. A place title from the footprint and the bundled country outlines, for maps with no label.
+  let place: string | undefined
+  if (!found.title && job.bounds) place = await landTitle(job.bounds, job.host, job.id).catch(() => placeTitle(job.bounds!, job.host, job.id))
+  const labelled = !!found.title
+  writeStored(job.id, { ...found, placeTitle: place, at: Date.now(), ...(labelled ? {} : { none: true }) })
+  setDetails(job.id, { state: labelled ? 'done' : 'none', ...found, placeTitle: place })
 }
 
 function pump() {
@@ -405,7 +563,7 @@ function pump() {
     const job = queue.shift()!
     active++
     void resolveOne(job)
-      .catch(() => setDetails(job.id, { state: 'none' }))
+      .catch(() => setDetails(job.id, { state: 'none', collection: collectionOfHost(job.host) }))
       .finally(() => {
         active--
         queued.delete(job.id)
@@ -415,32 +573,30 @@ function pump() {
 }
 
 /**
- * Reads the real title, date, maker and collection of each map from its IIIF
- * manifest, at most four at a time. Results are cached in localStorage
- * (`kl_allmaps_titles_v1`); a map whose catalogue could not be read is retried a
- * day later. Updates arrive in `mapDetails` as each one is read.
+ * Reads each map's title, date, maker and collection, at most four at a time:
+ * from Allmaps' own annotation (`annotations.allmaps.org/maps/<id>`), then its
+ * image record, then the archive's IIIF manifest if the browser may read it. A
+ * map with no label gets a place title from its footprint. Results are cached in
+ * localStorage (`kl_allmaps_meta_v2`); one with no label is asked again a day later.
  */
-export function resolveMapDetails(maps: { id: string; manifestId?: string; archive?: string }[]) {
-  const stored = readTitles()
+export function resolveMapDetails(maps: { id: string; manifestId?: string; archive?: string; bounds?: [number, number, number, number]; imageUrl?: string }[]) {
+  const stored = readStored()
   const now = mapDetails.get()
   for (const m of maps) {
     if (queued.has(m.id) || now[m.id]?.state === 'done') continue
     const s = stored[m.id]
-    if (s && (!s.none || Date.now() - s.at < RETRY_MS)) {
-      if (s.none && !now[m.id]) setDetails(m.id, { state: 'none', collection: collectionOfHost(m.archive) })
-      continue
-    }
+    if (s?.none && Date.now() - s.at < RETRY_MS) continue
     queued.add(m.id)
-    setDetails(m.id, { state: 'pending' })
-    queue.push({ id: m.id, manifestId: m.manifestId, host: m.archive })
+    setDetails(m.id, { ...now[m.id], state: 'pending' })
+    queue.push({ id: m.id, manifestId: m.manifestId, host: m.archive, bounds: m.bounds, imageUrl: m.imageUrl })
   }
   pump()
 }
 
-/** The best title for a map: the catalogue's, else what the search reply gave. */
-export const titleOf = (fallback: string, d: MapDetails | undefined) => d?.title ?? fallback
+/** The best title for a map: the catalogue's, else the place title, else the search reply's. */
+export const titleOf = (fallback: string, d: MapDetails | undefined) => d?.title ?? d?.placeTitle ?? fallback
 
-/** "David Rumsey Map Collection · 1635", for a subtitle line. */
+/** "Maker · David Rumsey Collection · 1635", for a subtitle line. */
 export function detailLine(d: MapDetails | undefined, archive: string | undefined): string {
   return [d?.creator, d?.collection ?? collectionOfHost(archive) ?? archive, d?.date].filter(Boolean).join(' · ')
 }

@@ -378,19 +378,33 @@ C. Deep-Zoom Live Feeds).
     Spyglass and Split Curtain; **Fit Bounds** frames its footprint. Footprints are
     outlined on the globe in dashed brass, the chosen one bold.
   - **Real titles, dates and makers** (`resolveMapDetails` in
-    `utils/allmapsDiscovery.ts`): Allmaps' search reply often names only the image
-    server, so a map first shows "Map from <archive>". Each map's parent IIIF
-    Presentation Manifest (the `partOf` chain of `target.source`, `target` or `body`; if
-    none, the full annotation at `annotations.allmaps.org/maps/<id>` is read for it) is
-    fetched, four at a time. The title comes from the manifest's `label` (IIIF v2 string
-    or `@value`, IIIF v3 language map); date, creator and collection from `metadata`
-    entries labelled Date, Published, Year, Creator, Author or Cartographer (and
-    Collection or Repository, or the v3 `provider`). Cards update as each one is read:
-    the real title on top, "Collection · date" below. Results are cached in localStorage
-    (`kl_allmaps_titles_v1`); a manifest that can't be read (often blocked by CORS) keeps
-    the placeholder and is retried a day later. The same details title the live world
-    maps in the Vintage Globe Gallery, help match the catalogue cards, and name the
-    chart on the Cartographer's Plaque.
+    `utils/allmapsDiscovery.ts`), read four maps at a time and cached in localStorage
+    (`kl_allmaps_meta_v2`). Many archives' IIIF manifests (David Rumsey, NYPL…) block
+    the browser, so Allmaps' own open endpoints come first:
+    1. `annotations.allmaps.org/maps/<id>`: the annotation's `label` and `metadata`,
+       `target.source.label`, and every `partOf` ancestor's `label`, `title` and
+       `metadata` (newer annotations embed the manifest's label in
+       `target.source.partOf[0].label`). The outermost label wins; labels such as
+       "Image 1" or "Page 3" are never taken as a title.
+    2. `annotations.allmaps.org/images/<image id>` for the IIIF image in
+       `target.source.id` (the id is the record's own, else the first 16 hex digits of
+       the SHA-1 of the image URL).
+    3. The archive's IIIF manifest (v2 or v3 `label`; Date, Published, Year, Creator,
+       Author, Cartographer, Collection entries in `metadata`), where the browser may read it.
+  - **Never "Map from <domain>"**: a map with no catalogue label is titled from its
+    footprint and archive. Archive hosts get proper names (David Rumsey Collection,
+    New York Public Library, Library of Congress, Leventhal Map Center, British Library,
+    Leiden University, Nationaal Archief, National Library of Scotland, Stanford Rumsey
+    Map Center). A world map (≥ 250° wide) is named by its shape and latitude range,
+    e.g. "Full-Hemisphere World Chart (74°N–74°S) · David Rumsey Collection #a38b" or
+    "Mercator World Projection (80°N–68°S)", with a short id badge. A regional chart
+    is named from the place at its centre, using the bundled sea regions and country
+    outlines (`data/seaRegions.ts`, `lib/landLookup.ts`): "Antique Coastal Chart ·
+    Strait of Dover (David Rumsey Collection)", "Historical Chart of the North Sea",
+    "Historical Map · France", "Antique Coastal Chart · Coast of Portugal", or the
+    ocean for a chart of open water. The same titles name the live world maps in the
+    Vintage Globe Gallery, help match the catalogue cards, and name the chart on the
+    Cartographer's Plaque.
   - The **Cartographer's Plaque** (`components/ChartPlaque.tsx`) names the chart on
     the globe: title, date (from the title for Allmaps maps; the collection's
     1884–2006 range for USGS sheets), archive (the IIIF host for Allmaps maps) and a
