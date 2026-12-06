@@ -4,6 +4,7 @@ import { AtlasLayers } from './components/AtlasLayers'
 import { CompassRose } from './components/CompassRose'
 import { BottomSheet, type SheetSnap } from './components/BottomSheet'
 import { ChartLayer } from './components/ChartLayer'
+import { SumnerLineLayer } from './components/SumnerLineLayer'
 import { SightlineLayer } from './components/SightlineLayer'
 import { OsmLayers } from './components/OsmLayers'
 import { OceanCurrentsLayer } from './components/OceanCurrentsLayer'
@@ -16,6 +17,7 @@ import { LiveSunlightLayer } from './components/LiveSunlightLayer'
 import { TimeZonesLayer } from './components/TimeZonesLayer'
 import { ChartSuggestion } from './components/ChartSuggestion'
 import { WelcomeCard } from './components/WelcomeCard'
+import { OnThisDayCard } from './components/OnThisDayCard'
 import { DesktopControlBar, MobileControlBar, type AtlasControls } from './components/ControlBar'
 import type { DiscoverStatus } from './components/ChartWorkbench'
 import { ChartPlaque, type ChartMode } from './components/ChartPlaque'
@@ -43,7 +45,7 @@ import { vesselStore } from './lib/vessels'
 import { selectionPosition } from './utils/crossovers'
 import { describeSelection } from './utils/describe'
 import { dividers, placeDividerPoint } from './lib/dividers'
-import { mapHandle } from './lib/mapHandle'
+import { mapHandle, setFramePadding, sheetRequest } from './lib/mapHandle'
 import { BrassDividersTool } from './components/BrassDividersTool'
 import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
@@ -300,6 +302,17 @@ export default function App() {
       }),
     [isDesktop],
   )
+
+  // A reading can ask for the globe (the Sumner line, the tide's place): on phones the sheet drops to peek.
+  useEffect(() => {
+    setFramePadding((s) => cameraPadding(isDesktop, drawerOpenRef.current, s ?? snapRef.current))
+    return sheetRequest.subscribe(() => {
+      const r = sheetRequest.get()
+      if (!r || isDesktop || snapRef.current === r.snap) return
+      snapRef.current = r.snap
+      setSnap(r.snap)
+    })
+  }, [isDesktop])
 
   const currentsShown = useStore(currentsOn)
   const selectCurrent = useCallback((id: string, lng: number, lat: number) => void select({ kind: 'current', id, lng, lat }), [select])
@@ -670,7 +683,8 @@ export default function App() {
       <ReaderSettings />
     </>
   )
-  const drawerBody = <ReadingFrame>{view === 'treasures' ? <SavedTreasures onOpen={openTreasure} /> : reading}</ReadingFrame>
+  const sailTo = (sel: Selection) => void select(sel, true, sel.kind === 'waypoint' ? 5 : 6)
+  const drawerBody = <ReadingFrame>{view === 'treasures' ? <SavedTreasures onOpen={openTreasure} onSail={sailTo} /> : reading}</ReadingFrame>
   const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
 
   return (
@@ -707,6 +721,7 @@ export default function App() {
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
           <OceanCurrentsLayer map={map} on={currentsShown} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <SightlineLayer map={map} />
+          <SumnerLineLayer map={map} />
           <BrassDividersTool
             map={map}
             style={
@@ -802,6 +817,9 @@ export default function App() {
         />
       )}
       {!suggestOpen && !drawerOpen && tourStop === null && (isDesktop || snap === 'peek') && <WelcomeCard compact={!isDesktop} />}
+      {isDesktop && map && welcomeSeen && tourStop === null && !panelOpen && !suggestOpen && (
+        <OnThisDayCard key={drawerOpen ? 'beside-reading' : 'free'} autoFold={drawerOpen} onSail={sailTo} style={{ left: 20, bottom: 'calc(var(--kl-ded-h, 0px) + 82px)' }} />
+      )}
 
       {suggestOpen && !panelOpen && tourStop === null && charts.some((c) => c.pirateNote) && (
         <ChartSuggestion

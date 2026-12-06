@@ -1,5 +1,8 @@
 import { Fragment, useMemo, useRef, useState } from 'react'
 import { HISTORIC_CHARTS } from '../data/historicCharts'
+import type { Selection } from '../state'
+import { OnThisDayCard } from './OnThisDayCard'
+import { PrintDossierButton } from './ReaderTools'
 import { formatDM } from '../lib/format'
 import { useStore } from '../lib/persisted'
 import { atlasProgress, resetVisited, visited } from '../lib/visited'
@@ -17,6 +20,8 @@ import {
 
 interface Props {
   onOpen: (t: Treasure) => void
+  /** Fly to a place and open its reading (the On This Day dispatch). */
+  onSail?: (s: Selection) => void
 }
 
 type Filter = 'all' | TreasureCategory
@@ -145,7 +150,7 @@ function TreasureCard({ t, onOpen }: { t: Treasure; onOpen: Props['onOpen'] }) {
 }
 
 /** The Saved Treasures drawer: the reader's own collection, filterable, searchable and backed up as a file. */
-export function SavedTreasures({ onOpen }: Props) {
+export function SavedTreasures({ onOpen, onSail }: Props) {
   const chest = useStore(treasures)
   const all = useMemo(() => Object.values(chest).sort((a, b) => b.savedAt - a.savedAt), [chest])
   const [filter, setFilter] = useState<Filter>('all')
@@ -208,6 +213,8 @@ export function SavedTreasures({ onOpen }: Props) {
 
       <AtlasProgressCard />
 
+      {onSail && <OnThisDayCard variant="inline" onSail={onSail} />}
+
       <label className="flex items-center gap-2 font-serif text-[0.95rem] text-muted">
         <input type="checkbox" checked={withProgress} onChange={(e) => setWithProgress(e.target.checked)} className="kl-focus h-4 w-4 accent-[#B08A47]" />
         Include Atlas Progress in the backup file
@@ -219,6 +226,11 @@ export function SavedTreasures({ onOpen }: Props) {
         <button type="button" onClick={() => fileRef.current?.click()} className={`${small} border border-line text-ink hover:bg-accent-soft`}>
           Import Treasures
         </button>
+        <PrintDossierButton
+          selections={shown.map((t) => t.selection)}
+          label={`Print / Save Dossier (${shown.length})`}
+          heading={filter === 'all' && !q ? 'Saved Treasures' : `Saved Treasures · ${FILTERS.find((f) => f.id === filter)?.label ?? ''}${q ? ` · “${query.trim()}”` : ''}`}
+        />
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" aria-hidden="true" tabIndex={-1} onChange={(e) => upload(e.target.files?.[0])} />
       </div>
       {message && (

@@ -25,14 +25,17 @@ src/
   App.tsx              state, layout, flying the globe, the reading drawer / sheet
   state.ts             the Selection type (what a reading is about) and layer settings
   components/          Globe, ControlBar, ReadingDrawer/BottomSheet, ReadingContent,
-                       PlaceCard, SkyInspector, SkyForecast, HorizonSightline,
+                       PlaceCard, SkyInspector, CelestialDome, WeatherTelemetry,
+                       CloudGeneraCard, TideGaugeCard, OnThisDayCard, SkyForecast,
+                       HorizonSightline,
                        GuidedVoyage, SavedTreasures, GlobalSearch, map layers
   data/                hand-written content (lights, wrecks, pirates, voyages, tours,
                        charts, cameras, stars) plus lookup tables (seas, continents)
   lib/                 pure helpers: sky, twilight, light characters, weather, vessels,
                        land lookup, Wikipedia, treasures, persisted stores, networking
-  utils/               OpenStreetMap layers, request queues, place context, crossovers
-  hooks/               useMediaQuery, usePlace
+  utils/               OpenStreetMap layers, request queues, place context, crossovers,
+                       cloud classifier, coastal soundscape, print dossier
+  hooks/               useMediaQuery, usePlace, useConditions
 sw/sw.template.js      service worker, filled in with the build's file list
 ```
 
@@ -51,7 +54,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
 | --- | --- | --- |
 | Esri | base imagery | Satellite, Archive (Wayback), Ocean Floor; World Light Gray Base as Vellum Chart's fallback |
 | OpenFreeMap (`tiles.openfreemap.org`) | Night Watch and Vellum Chart vector maps | no key; styles `dark` and `positron`, re-inked at runtime (`lib/vectorBase.ts`) |
-| Open-Meteo | current conditions, 48-hour hourly forecast, cloud layer | no key |
+| Open-Meteo | current conditions (cloud decks, wind, MSL pressure, humidity, weather code), 48-hour hourly forecast, cloud layer | no key |
 | RainViewer, NASA GIBS, OpenSeaMap | radar, satellite cloud fallback, Black Marble night lights, seamarks | |
 | Overpass API (`overpass-api.de`, backup `overpass.kumi.systems`) | OpenStreetMap lighthouses, wrecks, islands, nautical landmarks, nearby physiography | `utils/overpassQueue.ts`: 1.2 s apart, 10 s timeout, mirror failover, LRU cache |
 | Nominatim (OpenStreetMap) | place names on land and close inshore | `utils/nominatimQueue.ts`: 1.1 s apart, 10 s timeout, cached; not asked about open sea |
@@ -294,6 +297,34 @@ point) has:
     twilight for each evening in the window, computed on the device;
   - the **Polar Star Dome**: the 57 Nautical Almanac stars, Polaris, the planets and
     the Moon, with **Time-Travel Sky** for the night of a wreck, battle or landfall.
+  - **Sextant sight reduction** (`components/CelestialDome.tsx`, `lib/sightReduction.ts`):
+    click (or focus and press Enter on) any of the 57 almanac stars. astronomy-engine
+    gives its Greenwich hour angle (GHA ♈ + SHA) and declination of date for the
+    chronometer time (live, or the historical night), and the altitude and true
+    azimuth from the place. The sight is taken from the place itself, so the observed
+    altitude Ho equals the computed Hc and the intercept is nil; the sextant reading Hs
+    adds back refraction and dip for a 4 m eye. **Show on the globe** draws the Sumner
+    line of position (`components/SumnerLineLayer.tsx`): a 180-mile arc of the circle
+    of equal altitude about the star's geographical position, at right angles to the
+    azimuth, with the azimuth dashed. A fold-out explains sextant, chronometer and
+    almanac, Sumner's 1837 discovery and the fix from two or three stars.
+- **Cloud Genera Field Card** (`utils/cloudClassifier.ts`, `components/CloudGeneraCard.tsx`,
+  in `components/WeatherTelemetry.tsx`): Open-Meteo's low, mid and high cover, weather
+  code, mean-sea-level pressure and humidity are scored against the ten WMO genera
+  (Cirrus, Cirrocumulus, Cirrostratus, Altocumulus, Altostratus, Nimbostratus,
+  Stratocumulus, Stratus, Cumulus, Cumulonimbus) to name the likeliest sky, with the
+  runner-up and the reasons. The card draws the genus in profile against an altitude
+  ladder, gives its base and top in feet and metres, the physics, what it foretells and
+  19th-century weather lore; chips browse all ten. It is a model estimate from grid
+  data, not an observation.
+- **Tide & Moon-Pull** (`lib/tides.ts`, `components/TideGaugeCard.tsx`) on lighthouses,
+  wrecks, pirate sites, landmarks, voyage stops and OpenStreetMap features, and on
+  tapped points within 25 nm of a coast: a 24-hour semi-diurnal equilibrium curve from
+  the Moon's and Sun's hour angles, declinations and distances (astronomy-engine), with
+  rising or falling, next high and low water, and a Spring or Neap badge from the
+  Moon's elongation, a pull gauge and the next springs and neaps. Times are the
+  astronomical tide at this meridian; real ports lag it by their own interval. Not for
+  navigation.
   - **Local Clock / Solar LMT** (`lib/clock.ts`): the 48-hour strip and the twilight
     table read in civil clock time by default: the IANA zone from
     `@photostructure/tz-lookup` (CC0), formatted with `Intl.DateTimeFormat`, so
@@ -321,6 +352,12 @@ point) has:
 - **Light characteristic** on every featured light: the chart abbreviation and its
   three parts (Character, Period, Colour), e.g. Group flashing (6) · 30 s · White.
 
+- **Print / Save Dossier** (`utils/printDossier.ts`) under the keeper's note: an
+  almanac-style proof sheet (coordinates in degrees and minutes, the narrative,
+  particulars, a live sky, cloud and tide summary computed when it is opened, and your
+  notes or ruled lines for them) and the browser's print dialog, where Save as PDF
+  gives a file. The print stylesheet prints only the sheet, black on white.
+
 **Tap anywhere**: the place card (`utils/placeContext.ts`, `components/PlaceCard.tsx`):
 - Land or sea, the nearest coast and whose it is, worked out on the device from the
   Natural Earth outlines the globe already carries (`lib/landLookup.ts`). At sea: the
@@ -338,6 +375,15 @@ point) has:
 point; see the geometric and refracted horizon for an eye height, which lights,
 islands and wrecks along the ray clear it, and which stars rise or set on it tonight.
 
+### On This Day
+`lib/onThisDay.ts`, `components/OnThisDayCard.tsx`
+- The **Morning Dispatch** at the bottom left of the globe (desktop) and inside Saved
+  Treasures lists the wrecks, battles, captures, first lightings and voyage stops in
+  the atlas that fell on today's month and day. With fewer than two, it widens to two
+  days either side and says so. **Sail There** flies to the place and opens its reading.
+- It folds to its header (the choice is remembered), and folds itself while a reading
+  is open beside it.
+
 ### Saved Treasures
 `lib/treasures.ts`, `components/SavedTreasures.tsx`
 - The brass chest in the control bar opens the collection and shows the count.
@@ -349,6 +395,8 @@ islands and wrecks along the ray clear it, and which stars rise or set on it ton
   Livestreams, Vessels and Sky Spots (tapped points). Search covers titles and notes.
 - **Fly there** restores the camera and chart and opens the reading.
 - **Export Treasures (.json)** / **Import Treasures**: imports merge and never delete.
+- **Print / Save Dossier (N)**: one proof sheet for the treasures shown (after any
+  filter or search), each entry on its own printed page.
 - Kept in this browser (`kl.treasures`). Entries from the old Keeper's Logbook
   (`kl.logbook`) were carried over automatically; the old key is left as a backup.
 
@@ -390,8 +438,13 @@ section E of Explore & Layers, and **Browse all tours & voyages** opens it insid
 tour card.
 
 ### Comfort and offline
-- Reader settings (Aa): text size, serif or sans-serif, and **Coastal Ambience**
-  (surf and a foghorn synthesised with Web Audio; no sound files).
+- Reader settings (Aa): text size, serif or sans-serif, and the **Coastal Ambience**
+  mixer (`utils/coastalAudio.ts`), all synthesised with Web Audio, no sound files:
+  four faders for Ocean Surf, Distant Foghorn, Creaking Oak Hull & Rigging Wind and
+  Ship's Bell, levels remembered. With the watch bells on, the bell strikes the
+  half-hours of the watch in pairs (one to eight bells; the last dog watch rings one,
+  two, three, then eight). **Ring Ship's Bell** strikes the bells for the time now,
+  even with the soundscape off.
 - On phones the control bar keeps the title, Search, the chest and a menu holding
   Guided Voyages, Pirate Era, theme, Chart & Imagery and the overlays.
 - Installable (manifest and icons in `public/`).

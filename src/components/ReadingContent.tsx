@@ -1,5 +1,5 @@
 import { LanternRoomView } from './LanternRoomView'
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Suspense, createContext, lazy, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../data/maritimeLandmarks'
 import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { LIGHTHOUSES } from '../data/lighthouses'
@@ -21,7 +21,6 @@ import { zoneAt } from '../lib/clock'
 import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
 import { visitKey, visited } from '../lib/visited'
-import { SkyInspector } from './SkyInspector'
 import { MediaGallery } from './MediaGallery'
 import { CuratedLinks, WreckVideoCard } from './WreckVideoCard'
 import { galleryFor, osmGallery } from '../utils/galleryQueries'
@@ -42,6 +41,10 @@ import {
   type ChartFootprint,
   type CrossoverKind,
 } from '../utils/crossovers'
+
+// The sky, weather and tide instruments load on first opening, off the main bundle.
+const SkyInspector = lazy(() => import('./SkyInspector').then((m) => ({ default: m.SkyInspector })))
+const TideGaugeCard = lazy(() => import('./TideGaugeCard').then((m) => ({ default: m.TideGaugeCard })))
 
 interface Props {
   selection: Selection | null
@@ -1054,6 +1057,24 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
   }
 }
 
+/** Which readings show the astronomical tide: coastal places always; a tapped point only near a coast. */
+function tideFor(s: Selection): 'always' | 'if-coastal' | null {
+  switch (s.kind) {
+    case 'lighthouse':
+    case 'wreck':
+    case 'pirate':
+    case 'maritime':
+    case 'waypoint':
+    case 'osm':
+      return 'always'
+    case 'point':
+    case 'stream':
+      return 'if-coastal'
+    default:
+      return null
+  }
+}
+
 /** Where a Horizon Sightline can be taken from, and how high the eye stands. */
 function sightFrom(s: Selection): { eyeM: number; skipKey: string | null } | null {
   switch (s.kind) {
@@ -1137,7 +1158,10 @@ export function ReadingContent(props: Props) {
           />
         </div>
       )}
-      {at && <SkyInspector key={JSON.stringify(selection)} selection={selection} lat={at.lat} lon={at.lon} />}
+      <Suspense fallback={<div className="h-40 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Loading the instruments…" />}>
+        {at && tideFor(selection) && <TideGaugeCard key={JSON.stringify(selection)} lat={at.lat} lon={at.lon} coastalOnly={tideFor(selection) === 'if-coastal'} />}
+        {at && <SkyInspector key={JSON.stringify(selection)} selection={selection} lat={at.lat} lon={at.lon} />}
+      </Suspense>
       <div className="h-5" />
       <KeeperNote selection={selection} />
       <div className="h-5" />
