@@ -270,32 +270,47 @@ export const SHIPWRECKS_HISTORIC: Shipwreck[] = [
     lon: -63.739,
     date: '1 Apr 1873',
     cause: 'Ran onto Mars Head near Halifax, Nova Scotia',
-    narrative:
-      'Running short of coal on a stormy crossing from Liverpool to New York, Atlantic turned for Halifax and struck rocks off Prospect at night. About 535 people died; every woman aboard and all but one child were lost.\n\nFishermen from the nearby villages saved hundreds. It was the White Star Line’s worst disaster until the Titanic.',
     specs: {
       launched: '1870',
       builder: 'Harland & Wolff, Belfast',
       captain: 'Capt. James Williams',
+      tonnage: '3,707 GRT',
+      lengthM: 128,
+      aboard: 'About 950 passengers and crew (counts differ); about 535 lost',
+      propulsion: 'Steam, single screw, with four masts of auxiliary sail',
     },
     discovery: 'The wreck lies in shallow water off Meagher’s Island and is a provincial heritage site.',
+    narrative: 'Running short of coal on a stormy crossing from Liverpool to New York, Atlantic turned for Halifax. In the early hours of 1 April 1873, steaming at full speed with her captain asleep, she struck Mars Rock off Meagher’s Island near Prospect, Nova Scotia, and rolled over in the surf.\n\nAbout 535 people died, the worst loss of life in a North Atlantic merchant shipwreck at the time. Every woman aboard and all but one child were lost; the only child saved was a 12-year-old boy, John Hindley.\n\nFishermen from Prospect and Terence Bay rowed out in the dark and the rising sea, hauling hundreds of survivors ashore along lines rigged to the rocks, and the villagers sheltered them in their homes. It was the White Star Line’s worst disaster until the Titanic.',
+    vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'Crockery, fittings and personal items recovered by divers, shown at the SS Atlantic Heritage Park and Interpretation Centre, Terence Bay',
+      'The mass grave of the victims, marked by a monument at Terence Bay',
+    ],
   },
   {
     id: 'mary-celeste',
     name: 'Mary Celeste',
     vessel: 'American brigantine',
-    lat: 18.55,
-    lon: -73.12,
-    approx: true,
-    date: '3 Jan 1885',
-    cause: 'Run onto the Rochelais Reef, Haiti, in an attempted insurance fraud',
-    narrative:
-      'In December 1872 Mary Celeste was found sailing herself between the Azores and Portugal, in good order, with not a soul aboard. Captain Benjamin Briggs, his wife, their daughter and the crew were never seen again. Arthur Conan Doyle’s story about her made her the most famous ghost ship in the world.\n\nShe sailed on for twelve years. Her last captain, Gilman Parker, deliberately wrecked her on a reef off Haiti for the insurance; he was tried, and the case collapsed.',
+    lat: 38.4,
+    lon: -17.25,
     specs: {
       launched: '1861',
       builder: 'Spencer’s Island, Nova Scotia (launched as Amazon)',
+      tonnage: '282 tons',
+      captain: 'Capt. Benjamin Spooner Briggs',
+      aboard: '10: the captain, his wife and daughter, and 7 crew',
+      cargo: '1,701 barrels of crude alcohol for Genoa',
+      propulsion: 'Sail: two-masted brigantine',
     },
     discovery:
       'In 2001 an expedition led by the author Clive Cussler and John Davis announced it had found her remains on the Rochelais Reef. Later tree-ring dating of the timbers cast doubt on the identification.',
+    date: '4 Dec 1872',
+    cause: 'Found adrift and intact, with all ten aboard vanished; finally wrecked off Haiti in 1885',
+    narrative: 'On 4 December 1872 the crew of the Canadian brigantine Dei Gratia sighted a ship yawing under partial sail between the Azores and Portugal. She was the Mary Celeste, which had sailed from New York for Genoa four weeks earlier with 1,701 barrels of crude alcohol. Boarding her, they found her seaworthy, with six months of food and water, but not a soul aboard. The ship’s boat was gone, the hatch covers were off, and the last log entry was ten days old.\n\nCaptain Benjamin Briggs, his wife Sarah, their two-year-old daughter Sophia and seven crew were never seen again. A hearing at Gibraltar suspected foul play, but none was found. Theories have run from mutiny and piracy to fumes from the alcohol, or a panic that the ship was about to sink, but no answer has been proved. Arthur Conan Doyle’s 1884 story about her made her the most famous ghost ship in the world.\n\nShe sailed on for twelve years. Her last captain, Gilman Parker, deliberately ran her onto the Rochelais Reef off Haiti in January 1885 for the insurance. He was tried, and the case collapsed.',
+    vesselRigType: 'Brigantine',
+    notableArtifacts: [
+      'Timbers from the Rochelais Reef, Haiti, raised by the 2001 expedition; their identification is disputed',
+    ],
   },
   {
     id: 'hms-lutine',
@@ -346,14 +361,17 @@ export const SHIPWRECKS_HISTORIC: Shipwreck[] = [
     approx: true,
     date: '13 May 1866',
     cause: 'Drifted into a sea cave on the west coast of the Auckland Islands',
-    narrative:
-      'Bound from Melbourne for London with gold from the Victorian diggings, General Grant drifted in a calm onto the cliffs of the Auckland Islands, far south of New Zealand, and was carried into a great cave, where she sank.\n\nOf 83 aboard, 15 reached the shore. They lived as castaways for eighteen months on seals and birds; ten were finally rescued by a whaler.',
     specs: {
       captain: 'Capt. William Loughlin',
       aboard: '83',
-      cargo: 'Wool, hides and gold',
+      cargo: 'Wool, hides and 2,576 oz of gold (as declared)',
+      propulsion: 'Sail: three-masted, ship-rigged',
     },
     discovery: 'More than twenty expeditions have searched for the wreck and its gold since 1870, and several men died in the attempt. It has never been confirmed.',
+    narrative: 'Bound from Melbourne for London in May 1866 with wool, hides and gold from the Victorian diggings, the General Grant was becalmed off the west coast of the Auckland Islands, far south of New Zealand. A swell carried her helplessly onto the cliffs, and on the night of 13 May she was swept into a great sea cave. Her masts struck the roof and broke through her hull, and she sank.\n\nOf 83 aboard, 15 reached the shore in a single boat. They lived as castaways for eighteen months on seals, birds and roots, keeping a fire alight for their whole stay. Four men set out in a boat for New Zealand and were never seen again. In November 1867 a whaler, the Amherst, rescued the ten who were left.\n\nHer manifest listed 2,576 ounces of gold, and rumours of much more fuelled one of the longest treasure hunts in the Southern Ocean.',
+    notableArtifacts: [
+      'No gold has ever been recovered. Expedition finds from the caves and coast are kept in New Zealand collections',
+    ],
   },
 
   // --- Australia & New Zealand -----------------------------------------------------

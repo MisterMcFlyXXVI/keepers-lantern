@@ -1006,9 +1006,13 @@ export const SHIPWRECKS: Shipwreck[] = [
       lengthM: 174,
       captain: 'Henry Kendall',
       aboard: '1,477 passengers and crew',
+      propulsion: 'Steam: quadruple-expansion engines, twin screws',
     },
     discovery: 'The wreck was located soon after the sinking, and divers recovered mail and silver bullion in 1914. She is now protected as a historic site, and many of her artifacts are at the Site historique maritime de la Pointe-au-Père.',
     vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'Recovered fittings, crockery and personal belongings at the Site historique maritime de la Pointe-au-Père, Rimouski',
+    ],
   },
   {
     id: 'la-belle',
@@ -1046,8 +1050,6 @@ export const SHIPWRECKS: Shipwreck[] = [
     date: '1 Jun 1676',
     depthM: 26,
     cause: 'Capsized and exploded at the Battle of Öland',
-    narrative:
-      'Kronan was one of the largest warships in the world. At the Battle of Öland, fought against a Danish-Dutch fleet, she turned too sharply under full sail with her gunports open. She heeled over and her powder magazine exploded.\n\nAbout 800 men died, including the admiral Lorentz Creutz, and the Swedish fleet broke and fled.',
     specs: {
       launched: '1668, Stockholm',
       builder: 'Francis Sheldon',
@@ -1058,8 +1060,11 @@ export const SHIPWRECKS: Shipwreck[] = [
     },
     discovery: 'Anders Franzén, who had found the Vasa, found Kronan in 1980. Excavation has raised tens of thousands of objects, including a hoard of over 250 gold coins found in 1989, the largest gold find in Sweden. They are shown at the Kalmar County Museum.',
     vesselRigType: 'Warship',
+    narrative: 'Kronan was one of the largest warships in the world, the flagship of the Swedish navy. At the Battle of Öland, fought against a Danish-Dutch fleet on 1 June 1676, she turned too sharply under full sail in a strong wind with her lower gunports open. She heeled over, water poured in, and her powder magazine exploded, tearing away much of her starboard side.\n\nAbout 800 men died, including the admiral Lorentz Creutz, and the leaderless Swedish fleet broke and fled. Creutz was a civil servant with little experience at sea, and the disaster was blamed on him and on the ship’s top-heavy design.',
     notableArtifacts: [
-      'A hoard of gold coins, and cannon, at the Kalmar County Museum',
+      'A hoard of more than 250 gold coins found in 1989, the largest gold find in Swedish history, at the Kalmar County Museum',
+      'Bronze cannon, among the finest of the period, raised since the 1980s',
+      'Navigational and musical instruments, clothing, and the personal belongings of officers and sailors',
     ],
   },
   {
@@ -1532,6 +1537,133 @@ export const SHIPWRECKS: Shipwreck[] = [
       'A pair of navigator’s dividers',
     ],
     voyageId: 'sea-venture-deliverance-patience-1609',
+  },
+  {
+    id: 'meduse-1816',
+    name: 'Méduse',
+    vessel: 'French Navy frigate',
+    lat: 19.95,
+    lon: -16.85,
+    approx: true,
+    date: '2 Jul 1816',
+    cause: 'Ran aground on the Banc d’Arguin off Mauritania through bad navigation',
+    narrative:
+      'In June 1816 the Méduse led a small convoy carrying the new governor of Senegal and some 400 soldiers, officials and settlers to reclaim the colony from Britain. Her captain, Hugues Duroy de Chaumareys, had barely been to sea in twenty-five years and owed his command to royal favour. Trusting a passenger who claimed to know the coast, he left the convoy behind and ran the frigate onto the shoals of the Banc d’Arguin, more than 100 km offshore, in fine weather.\n\nThere were boats for only about 250 people. The rest, 146 men and one woman, were put on a raft some 20 m long, to be towed by the boats. Within hours the tow lines were let go. On the raft, half-submerged and with almost no food, mutiny, murder and cannibalism followed. When the brig Argus found it after thirteen days, only fifteen were alive, and five of them died soon after.\n\nTwo survivors, the surgeon Henri Savigny and the engineer Alexandre Corréard, published an account that became a scandal of the restored monarchy. Théodore Géricault interviewed them, built a model of the raft and painted The Raft of the Medusa (1818–19), now in the Louvre.',
+    specs: {
+      launched: '1810, Paimboeuf',
+      lengthM: 47,
+      captain: 'Capt. Hugues Duroy de Chaumareys',
+      aboard: 'About 400 passengers and crew; 147 put on the raft, 15 rescued alive from it',
+      armament: 'A Pallas-class frigate, rated at 40 guns',
+      propulsion: 'Sail: three-masted, ship-rigged frigate',
+    },
+    discovery:
+      'A French expedition located the wreck on the Banc d’Arguin in 1980, after a long search of the shoals.',
+    vesselRigType: 'Warship',
+    notableArtifacts: [
+      'Cannon, ballast and fittings recorded and partly raised by the 1980 French expedition that found the wreck',
+    ],
+  },
+  {
+    id: 'essex-1820',
+    name: 'Essex',
+    vessel: 'Nantucket whaleship',
+    lat: -0.68,
+    lon: -119.0,
+    date: '20 Nov 1820',
+    cause: 'Rammed twice and sunk by a sperm whale in the equatorial Pacific',
+    narrative:
+      'The Essex was hunting sperm whales far out in the Pacific, more than 2,000 miles west of South America, when a bull whale about 85 ft long turned on the ship. It struck her once, swam off, then came back at full speed and drove into her bow. She filled and rolled over. The 20 men took to three whaleboats with what bread and water they could save.\n\nFearing cannibals on the Marquesas, they chose to sail and row thousands of miles against the winds towards South America. After a brief stop on barren Henderson Island, where three men stayed behind, the boats drifted for weeks. As men died, the survivors ate them, and in Captain Pollard’s boat they drew lots: his young cousin Owen Coffin was shot and eaten.\n\nAfter about 90 days, the first mate Owen Chase and two others were picked up off Chile, and Pollard and Charles Ramsdell soon after. The three on Henderson Island were later rescued. Eight of the twenty survived. Chase’s Narrative of 1821 gave Herman Melville the climax of Moby-Dick (1851).',
+    specs: {
+      launched: '1799, Amesbury, Massachusetts',
+      tonnage: '238 tons',
+      lengthM: 27,
+      captain: 'Capt. George Pollard Jr.; first mate Owen Chase',
+      aboard: '20 crew; 8 survived',
+      cargo: 'Sperm whale oil, from 15 months of whaling',
+      propulsion: 'Sail: three-masted, ship-rigged whaler',
+    },
+    discovery:
+      'The Essex sank in deep water and has never been found. The position is the one the survivors reported for the sinking.',
+    notableArtifacts: [
+      'Owen Chase’s Narrative of the Most Extraordinary and Distressing Shipwreck of the Whale-Ship Essex (1821); Melville’s own annotated copy is at Harvard’s Houghton Library',
+      'Cabin boy Thomas Nickerson’s account, written in 1876 and rediscovered in 1960, now with the Nantucket Historical Association',
+    ],
+  },
+  {
+    id: 'hms-wager-1741',
+    name: 'HMS Wager',
+    vessel: 'Royal Navy sixth-rate, a converted East Indiaman',
+    lat: -47.67,
+    lon: -75.08,
+    approx: true,
+    date: '14 May 1741',
+    cause: 'Wrecked on an island off Patagonia after rounding Cape Horn in storms',
+    narrative:
+      'The Wager sailed in Commodore George Anson’s squadron to raid Spain’s Pacific empire. She was a converted merchantman, crowded with stores and with invalid pensioners pressed into service as marines. Battered rounding Cape Horn and with scurvy killing her crew, she lost touch with the squadron and struck rocks off the coast of Chilean Patagonia.\n\nAbout 140 men reached what became Wager Island. Hunger and cold broke discipline. Captain David Cheap shot a midshipman, and the gunner John Bulkeley led most of the men in a mutiny. They lengthened the longboat, named her Speedwell, and sailed south through the Strait of Magellan and up the Atlantic coast. About 30 of the 81 who set out reached Rio Grande in Brazil, after one of the longest small-boat voyages on record.\n\nCheap, the midshipman John Byron and a few others went north instead. With the help of Indigenous Chono people and later the Spanish, four of them eventually reached England in 1746. The rival accounts that both parties published made the Wager one of the most argued-over shipwrecks of the age.',
+    specs: {
+      launched: '1734, as the East Indiaman Wager',
+      tonnage: 'About 559 tons',
+      captain: 'Capt. David Cheap',
+      aboard: 'About 250',
+      armament: '28 guns',
+      propulsion: 'Sail: three-masted, ship-rigged',
+    },
+    discovery:
+      'Remains thought to be the Wager’s have been located off Wager Island by Chilean and British expeditions since 2006. The wreck is protected by Chile.',
+    vesselRigType: 'Warship',
+    notableArtifacts: [
+      'Timbers and fittings recorded off Wager Island by the expeditions since 2006',
+      'John Byron’s Narrative (1768) and Bulkeley and Cummins’s A Voyage to the South-Seas (1743), the rival survivors’ accounts',
+    ],
+  },
+  {
+    id: 'flor-de-la-mar-1511',
+    name: 'Flor de la Mar',
+    vessel: 'Portuguese carrack (nau)',
+    lat: 3.9,
+    lon: 98.9,
+    approx: true,
+    date: 'Late 1511',
+    cause: 'Broke apart on shoals off north-east Sumatra in a storm, overloaded with treasure',
+    narrative:
+      'The Flor de la Mar was one of the great Portuguese carracks of the India route, a veteran of several voyages round the Cape. By 1511 she was old and leaking, but Afonso de Albuquerque made her his flagship for the conquest of Malacca, the richest trading port of South-East Asia.\n\nAfter the city fell in August 1511, Albuquerque loaded her with the plunder of Malacca and gifts meant for the King of Portugal: by tradition, gold, jewels and treasure from the palace of the Sultan of Malacca. Sailing for India, she was caught in a storm in the Strait of Malacca and broke up on shoals off Sumatra. Albuquerque escaped on a raft; much of the crew was lost, and so was the treasure.\n\nIts value has been wildly exaggerated by treasure hunters. Even so, the Flor de la Mar is often called the richest ship ever lost, and her treasure is still the subject of disputed salvage claims between Indonesia, Malaysia and Portugal.',
+    specs: {
+      launched: '1502, Lisbon',
+      tonnage: 'About 400 tons',
+      captain: 'Afonso de Albuquerque, Governor of Portuguese India',
+      cargo: 'Plunder and tribute from the Sultan of Malacca’s palace, by tradition gold and gems',
+      propulsion: 'Sail: three- or four-masted carrack with high fore- and sterncastles',
+    },
+    discovery:
+      'The wreck has never been found. Its position is known only roughly from Portuguese chronicles.',
+    vesselRigType: 'Galleon',
+  },
+  {
+    id: 'baychimo-1931',
+    name: 'SS Baychimo',
+    vessel: 'Hudson’s Bay Company cargo steamer',
+    lat: 71.3,
+    lon: -156.8,
+    approx: true,
+    date: 'Nov 1931',
+    cause: 'Trapped in pack ice off Point Barrow, Alaska, and abandoned; lost as a drifting ghost ship',
+    narrative:
+      'Built in Sweden in 1914 and given to Britain after the First World War, the Baychimo traded furs along Canada’s Arctic coast for the Hudson’s Bay Company. In October 1931, homeward bound with a hold of pelts, she was caught in the ice off Alaska’s north coast. The crew built a hut ashore to wait out the winter near her.\n\nIn November a blizzard struck, and when it cleared the ship had gone. Days later an Inuit hunter reported her some 45 miles away. The company recovered part of the furs and gave her up, expecting her to sink.\n\nShe did not. For decades people reported the empty steamer drifting in the Chukchi and Beaufort Seas: in 1932, 1933, 1934, 1962 and, last, in 1969, frozen in pack ice off Alaska, 38 years after she was abandoned. No one knows where she finally sank.',
+    specs: {
+      launched: '1914, Lindholmen, Gothenburg (as Ångermanelfven)',
+      tonnage: '1,322 GRT',
+      lengthM: 70,
+      captain: 'Capt. Sydney Cornwell',
+      cargo: 'Furs and pelts',
+      propulsion: 'Steam: single screw',
+    },
+    discovery:
+      'She has never been found, and no one knows where or when she finally sank.',
+    vesselRigType: 'Steamship',
+    notableArtifacts: [
+      'Part of the fur cargo, taken off by the Hudson’s Bay Company in 1931; nothing of the ship herself has been recovered',
+    ],
   },
   // The twentieth-century and age-of-sail additions, kept in their own files.
   ...SHIPWRECKS_MODERN,

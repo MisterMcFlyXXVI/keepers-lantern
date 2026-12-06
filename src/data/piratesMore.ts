@@ -126,8 +126,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     lon: -9.66,
     figures: 'Gráinne Ní Mháille, Sir Richard Bingham, Queen Elizabeth I',
     flagship: 'Galleys rowed and sailed from her castles on Clew Bay',
-    narrative:
-      'Gráinne Ní Mháille led the O’Malley fleet from castles around Clew Bay in the west of Ireland. Her galleys traded, raided and took tolls from ships along the coast for forty years, in defiance of the English governors of Connacht.\n\nIn 1593, when the governor Richard Bingham seized her lands and her son, she sailed to England and met Elizabeth I at Greenwich. The two women spoke, it is said, in Latin. She won her son’s release and the right to keep living by the sea.',
+    narrative: 'Gráinne Ní Mháille led the O’Malley fleet from castles around Clew Bay in the west of Ireland. Her galleys traded with Spain and Scotland, raided rival clans and took tolls from ships along the coast for forty years, in defiance of the English governors of Connacht. Legend says she gave birth at sea and the next day fought off Algerian corsairs.\n\nHer great enemy was Sir Richard Bingham, governor of Connacht, who seized her cattle and lands and in 1593 arrested her son Tibbott and her half-brother. At over sixty, she sailed to England to petition the Queen in person.',
   },
   {
     id: 'mamora-mainwaring',
@@ -656,5 +655,58 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'José Gaspar (Gasparilla)',
     narrative:
       'Legend tells of José Gaspar, a Spanish naval officer turned pirate who preyed on ships from a base on Gasparilla Island on Florida’s Gulf Coast until the US Navy caught him in 1821, when he wrapped himself in an anchor chain and leapt overboard.\n\nNo record of Gaspar has ever been found, and historians regard him as invented, probably for a railway or resort brochure in the early 1900s. Tampa has celebrated him with a pirate festival since 1904.',
+  },
+  {
+    id: 'greenwich-audience-1593',
+    name: 'Gráinne Mhaol’s Audience with Elizabeth I',
+    kind: 'justice',
+    era: 'Sep 1593',
+    years: [
+      1593,
+      1593,
+    ],
+    region: 'atlantic',
+    lat: 51.483,
+    lon: -0.006,
+    figures: 'Gráinne Ní Mháille (Grace O’Malley), Queen Elizabeth I, Lord Burghley',
+    flagship: 'Her galley, rowed and sailed from Clew Bay to the Thames',
+    narrative:
+      'In September 1593 two of the most remarkable women of the age met at the Palace of Placentia in Greenwich, where the Old Royal Naval College now stands. Gráinne Mhaol had come from the west of Ireland to answer eighteen written questions sent by Lord Burghley, the Queen’s chief minister, and to petition for her son’s release.\n\nBy tradition she refused to bow, since she did not recognise Elizabeth as Queen of Ireland, and a guard found a dagger hidden on her. It is said they spoke in Latin, their only common language. Elizabeth ordered Bingham to release her son and allow her to live by her own means. Gráinne went home and was soon raiding again, and Bingham was later recalled.',
+    periodExcerpt: {
+      title: 'Gráinne Ní Mháille’s petition to Elizabeth I',
+      source: 'Paraphrased from her petition to the Queen, July 1593 (State Papers, Ireland)',
+      text: 'She asked that, for the rest of her life, she might have the Queen’s licence to pursue with sword and fire all of the Queen’s enemies, wherever they were, without interference from any of the Queen’s officers.',
+    },
+    wikiQuery: {
+      title: 'Grace O’Malley',
+      search: 'Grace O’Malley Elizabeth I meeting',
+    },
+  },
+  {
+    id: 'bocca-tigris-1809',
+    name: 'Zheng Yi Sao: the Bocca Tigris & the Imperial Pardon',
+    kind: 'battle',
+    era: '1809–1810',
+    years: [
+      1809,
+      1810,
+    ],
+    region: 'eastern',
+    lat: 22.79,
+    lon: 113.63,
+    approximateLocation: true,
+    figures: 'Zheng Yi Sao, Cheung Po Tsai, Governor-General Bai Ling, Portuguese and British warships',
+    flagship: 'Cheung Po Tsai’s flagship junk, with captured European cannon',
+    narrative:
+      'In 1809 the Red Flag Fleet raided deep into the Pearl River Delta, through the Bocca Tigris, the “Tiger’s Mouth” guarded by the forts of Humen below Canton. Qing war junks, Portuguese ships from Macau and even a hired British ship fought them, and in battle after battle the pirates came off best. That November, at Tung Chung off Lantau, they broke out of a blockade in which they were heavily outnumbered.\n\nBut the confederation was splitting. The Black Flag Fleet defected to the government, and the new governor-general, Bai Ling, offered pardons. In April 1810 Zheng Yi Sao went in person, unarmed and with women and children, to his headquarters at Canton to negotiate.\n\nThe terms were remarkable. About 17,000 pirates surrendered with some 226 junks; most were pardoned and allowed to keep their plunder, and some joined the imperial army. Cheung Po Tsai was made an officer in the Qing navy, and Zheng Yi Sao retired a rich woman. Few pirates in history ended their careers on better terms.',
+    periodExcerpt: {
+      title: 'The pirates’ code under Zheng Yi Sao’s fleets',
+      source: 'Paraphrased from Yuan Yonglun, Jing hai fen ji (1830), translated by Charles Neumann as History of the Pirates Who Infested the China Sea (1831)',
+      text: 'Whoever goes ashore without leave shall have his ears bored in the sight of the whole fleet; if he does it again, he shall die. No man may take for himself anything from the plunder; all is registered, and the pirate receives two parts in ten, the rest going to the common store. No one may violate a captive woman taken from the villages.',
+    },
+    wikiQuery: {
+      title: 'Ching Shih',
+      search: 'Chinese pirate junk Pearl River engraving',
+    },
   },
 ]

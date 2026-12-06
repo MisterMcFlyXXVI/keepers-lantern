@@ -69,9 +69,8 @@ export const MARITIME_BATTLES_MORE: MaritimePoi[] = [
     ],
     weather:
       'A westerly gale was blowing. Hawke chased the French fleet into the shoals and rocks of the bay on a lee shore, a risk few admirals would have taken.',
-    story:
-      'When Conflans saw the British fleet he ran for the shelter of Quiberon Bay, expecting Hawke not to follow among the reefs in such weather. Hawke followed, and his ships fought the French rearguard among the rocks as night fell.\n\nSeveral French ships were sunk or wrecked, and others fled up the river Vilaine and stayed trapped there for months. Along with victories on land, 1759 was remembered in Britain as the “Year of Victories”.',
     wiki: 'Battle of Quiberon Bay',
+    story: 'In 1759 France planned to invade Britain, and the fleet at Brest under Marshal de Conflans was to escort the invasion transports. Hawke had blockaded Brest all summer, but a November gale blew him off station, and Conflans slipped out.\n\nWhen Conflans saw the British fleet he ran for the shelter of Quiberon Bay, expecting Hawke not to follow among the reefs in such weather. Hawke followed, and his ships fought the French rearguard among the rocks as night fell. To the master who warned him of the danger, Hawke is said to have replied that he had done his duty in pointing it out, and now he was to lay him alongside the French admiral.\n\nSeveral French ships were sunk or wrecked, and others fled up the river Vilaine and stayed trapped there for months. The invasion was abandoned. Along with victories on land, 1759 was remembered in Britain as the “Year of Victories”, and the song Heart of Oak was written for it.',
   },
   {
     id: 'camperdown',
@@ -321,6 +320,68 @@ export const MARITIME_BATTLES_MORE: MaritimePoi[] = [
     story:
       'Japan sent its carrier fleet to stop the American invasion of Saipan. On 19 June wave after wave of Japanese aircraft attacked Mitscher’s carriers and were shot down in huge numbers by fighters guided by radar; American pilots called it the Great Marianas Turkey Shoot. American submarines sank the carriers Taihō and Shōkaku the same day.\n\nOn 20 June American aircraft attacked at long range and sank the carrier Hiyō, returning after dark to carriers that turned on their lights to guide them home.',
     wiki: 'Battle of the Philippine Sea',
+  },
+  {
+    id: 'battle-off-samar-1944',
+    category: 'battle',
+    name: 'Battle off Samar (Taffy 3)',
+    place: 'Philippine Sea, east of Samar, Philippines',
+    lat: 11.7,
+    lon: 126.3,
+    approx: true,
+    date: '25 Oct 1944',
+    dateWhat: 'Battle',
+    lede: 'Escort carriers and destroyers against the Yamato.',
+    facts: [
+      {
+        label: 'Commanders',
+        value: 'Rear Adm. Clifton Sprague (Taffy 3); Vice Adm. Takeo Kurita for Japan',
+      },
+      {
+        label: 'Forces',
+        value: '6 escort carriers, 3 destroyers and 4 destroyer escorts against 4 battleships, 6 heavy cruisers and their destroyers',
+      },
+      {
+        label: 'Outcome',
+        value: 'Kurita turned back and the Leyte landings were saved; the US lost 2 escort carriers, 2 destroyers and a destroyer escort',
+      },
+    ],
+    weather:
+      'A calm morning with rain squalls drifting across the sea. Taffy 3 hid in the squalls and behind smoke screens laid by its destroyers.',
+    story:
+      'During the Battle of Leyte Gulf, Admiral Halsey took the main US fleet north to chase a decoy force of Japanese carriers. At dawn on 25 October, Kurita’s Centre Force, led by the giant battleship Yamato, came through the San Bernardino Strait and fell on the weakest US group left off Samar: Taffy 3, six slow escort carriers screened by a handful of destroyers and destroyer escorts.\n\nWithout waiting for orders, Cdr Ernest Evans turned USS Johnston towards the enemy battleships, and the other “small boys” followed, charging through shellfire to fire torpedoes at point-blank range. The escort carriers’ aircraft attacked again and again, some with no bombs left, making dry runs to distract the Japanese. Johnston, Hoel, Samuel B. Roberts and the carrier Gambier Bay were sunk.\n\nBelieving he faced a far larger force, Kurita broke off and turned back, leaving the invasion fleet in Leyte Gulf untouched. It is remembered as one of the most lopsided fights in naval history. In 2021 and 2022 Victor Vescovo’s dives surveyed the wrecks of Johnston and Samuel B. Roberts more than 6,400 m down, the deepest shipwrecks ever reached.',
+    wiki: 'Battle off Samar',
+  },
+  {
+    id: 'glorious-first-of-june-1794',
+    category: 'battle',
+    name: 'Battle of the Glorious First of June',
+    place: 'Atlantic Ocean, about 400 miles west of Ushant',
+    lat: 47.8,
+    lon: -18.5,
+    approx: true,
+    date: '1 Jun 1794',
+    dateWhat: 'Battle',
+    lede: 'Howe breaks the French line; the grain convoy gets through.',
+    facts: [
+      {
+        label: 'Commanders',
+        value: 'Admiral Lord Howe; Rear-Admiral Louis Thomas Villaret de Joyeuse for France',
+      },
+      {
+        label: 'Forces',
+        value: '25 British and 26 French ships of the line',
+      },
+      {
+        label: 'Outcome',
+        value: 'A British tactical victory: six French ships taken and one sunk, but the grain convoy reached Brest',
+      },
+    ],
+    weather:
+      'A fresh breeze and a long Atlantic swell after days of fog and manoeuvring, which made it hard for ships to open their lower gunports.',
+    story:
+      'In the spring of 1794 Revolutionary France was close to famine, and a great convoy of grain ships was sailing from America to save it. Villaret de Joyeuse took the Brest fleet to sea to protect it, and Howe’s Channel Fleet went to find him in the open Atlantic, far from any land. Each side’s ships were named for what they stood for: the Montagne, the Vengeur du Peuple, the Queen Charlotte, the Royal George.\n\nAfter days of skirmishing and fog, Howe ordered each of his ships to break through the French line and engage from the far side. Only some managed it, but in a ferocious battle six French ships were captured. The Vengeur du Peuple, shattered by the Brunswick, sank with hundreds of her crew; the French Revolution later told of her men going down crying “Vive la République!”.\n\nBoth sides claimed victory. Britain celebrated the first great fleet battle of the war, but the grain convoy slipped into Brest untouched, and France was fed.',
+    wiki: 'Glorious First of June',
   },
 ]
 
@@ -699,9 +760,8 @@ export const MARITIME_OBSERVATORIES_MORE: MaritimePoi[] = [
       { label: 'Time-ball', value: 'Dropped at 1 pm each day so ships could set their chronometers' },
       { label: 'Today', value: 'A museum of astronomy; the time-ball still drops' },
     ],
-    story:
-      'Before radio time signals, ships in harbour checked their chronometers by watching a time-ball. The ball on the tower of Sydney Observatory was raised just before one o’clock and dropped at the exact time, measured by the observatory’s astronomers from the stars.\n\nThe observatory also took part in the international photographic map of the sky, the Carte du Ciel.',
     wiki: 'Sydney Observatory',
+    story: 'Before radio time signals, ships in harbour checked their chronometers by watching a time-ball. The ball on the tower of Sydney Observatory, built in 1858 on the hill above the harbour, was raised just before one o’clock and dropped at exactly 1 pm, measured by the observatory’s astronomers from the stars.\n\nA chronometer that gained or lost a few seconds a day could put a ship miles out after a long passage, so masters timed the drop with care before sailing. The ball still drops every day at 1 pm.\n\nThe observatory also took part in the international photographic map of the sky, the Carte du Ciel, and is now a museum of astronomy.',
   },
   {
     id: 'hong-kong-observatory',

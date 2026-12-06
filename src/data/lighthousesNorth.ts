@@ -81,12 +81,10 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     built: 1881,
     heightM: 37,
     character: 'Fl (3) W 20s',
-    story:
-      'Ar-Men stands on a rock at the seaward end of the Chaussée de Sein, a reef running miles out from the Île de Sein. Building it took from 1867 to 1881. In the first season the workers could land only seven times, for a total of about eight hours’ work, and they drilled the rock tied on with ropes as the waves broke over them.\n\nIt is one of the most famous “hell” lighthouses of Brittany, standing in open sea where the Atlantic swell meets the tides of the Iroise.',
-    keepers:
-      'Keepers called it “l’Enfer des enfers”, the hell of hells. Reliefs were made by line from a boat, swung across the gap, and could be delayed for weeks. The light was automated in 1990.',
     wreckLore:
       'The Chaussée de Sein wrecked ships for centuries; the islanders of Sein were famous both as rescuers and, in older tales, as wreckers.',
+    story: 'Ar-Men stands on a narrow rock at the seaward end of the Chaussée de Sein, a chain of reefs running about 15 miles out into the Atlantic from the Île de Sein, at the meeting of the ocean swell and the strong tides of the Iroise. The rock is only about 7.5 by 15 metres, and the waves break over it almost all the time.\n\nBuilding it took fourteen years, from 1867 to 1881. In the first season the workers, mostly fishermen from Sein, could land only seven times, for a total of about eight hours’ work. They drilled holes for iron bolts while lashed to the rock with ropes, with a lookout to warn of every big wave, and cork belts to keep them afloat when they were swept off.\n\nLittle by little the base rose, its stones bolted to the rock and to each other. The tower was finished in 1881 and lit that year. It is still one of the most famous of the Breton “hells”, the offshore towers whose keepers had no way off until the weather allowed.',
+    keepers: 'Keepers called it “l’Enfer des enfers”, the hell of hells. Reliefs were made by a line swung from the tower to a boat that could not come alongside, and in bad winters keepers waited weeks past their time. The light was automated in 1990.',
   },
   {
     id: 'wolf-rock',
@@ -377,12 +375,10 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lon: -124.0186,
     built: 1881,
     status: 'Retired in 1957; later a private columbarium.',
-    story:
-      'Built on a basalt rock a mile off the Oregon coast, Tillamook Rock took more than 500 days to complete. Before work began, the surveyor John Trewavas was swept off the rock and drowned in 1879. The light was first lit in January 1881.\n\nStorms threw rocks through the lantern so often that it earned the nickname “Terrible Tilly”. It was retired in 1957 and later sold to become a columbarium.',
-    keepers:
-      'Keepers served long stretches on the rock and were relieved by breeches buoy from a boat. Winter storms flooded the living quarters more than once.',
     wreckLore:
       'Just days before the light was first shown, the barque Lupatia was wrecked nearby with the loss of all hands; only the ship’s dog survived.',
+    story: 'Tillamook Rock is a basalt sea stack a mile off Tillamook Head on the Oregon coast, rising sheer from deep water in the full force of the Pacific. Building on it took more than 500 days. Before work began, the master mason John Trewavas, sent to survey it, was swept off the rock in 1879 and drowned. Workers were landed by breeches buoy, and blasted away the summit to make a flat platform for the station.\n\nThe light was first lit in January 1881. Winter storms on Tillamook are among the worst on any lighthouse. Waves broke right over the rock, flinging stones, some said to weigh 135 lb or more, through the roof and the lantern glass, more than 100 feet above the sea. A 1934 storm smashed the lantern and the lens, and the station earned the nickname “Terrible Tilly”.\n\nThe light was retired in 1957 and the rock sold. Since 1980 it has been a private columbarium, Eternity at Sea, and is closed to visitors.',
+    keepers: 'Tillamook was one of the US Lighthouse Service’s hardest postings. Keepers served stretches of months on the rock, relieved by breeches buoy from a tender. Winter storms flooded the living quarters more than once.',
   },
   {
     id: 'cape-flattery',
@@ -419,5 +415,21 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
       'A first light tower stood here from 1899; the present white tower was built in 1917–18 on the seaward slope of Diamond Head crater, marking the approach to Honolulu.\n\nThe keeper’s house is the official residence of a US Coast Guard commander, so the lighthouse is seen from the beach road and the sea rather than visited.',
     wreckLore:
       'Ships coming to Honolulu from the mainland raise Diamond Head first; the reefs along Waikīkī have caught vessels that misjudged the approach.',
+  },
+  {
+    id: 'stannard-rock',
+    name: 'Stannard Rock Lighthouse',
+    place: 'Lake Superior, about 24 miles from the nearest land, Michigan, USA',
+    lat: 47.1836,
+    lon: -87.2253,
+    built: 1882,
+    heightM: 31,
+    story:
+      'Stannard Rock is a reef rising from deep water in the middle of Lake Superior, about 24 miles from the nearest land and some 45 miles from Marquette. It was found in 1835 by Capt. Charles Stannard of the American Fur Company. For decades it was marked only by a daybeacon, and it lay right across the shipping lanes of the iron-ore trade.\n\nBuilding on it was one of the great engineering feats of the Great Lakes. From 1877 a timber crib was floated out and sunk around the reef, then filled with concrete to make a pier above the waves. On it, in 1882, the US Lighthouse Board raised a stone tower of cut blocks, first lit on 4 July 1882. At about 24 miles from shore it is the farthest lighthouse from land in the United States.\n\nWinter ice buries the tower in great frozen sheets, and the lake’s storms raise waves as high as any on the ocean.',
+    wreckLore:
+      'Before the light, the reef was a menace to ore boats steering between the Keweenaw Peninsula and Marquette, all the more because it lies far from any coast and rises sharply from deep water.',
+    keepers:
+      'Keepers called it “The Loneliest Place in America”. They served long summer seasons on the pier with no way off, and the station was closed each winter when the lake froze. On 18 June 1961 an explosion in the fuel store killed three of the four men on duty; the survivor was found days later, badly hurt, by a passing crew. The light was automated in 1962 and later converted to solar power.',
+    notableKeeper: 'Walter Scobie, the only survivor of the 1961 explosion, who held out for days on the damaged station until he was rescued',
   },
 ]

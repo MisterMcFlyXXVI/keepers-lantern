@@ -105,14 +105,13 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: 22.25,
     lon: 113.75,
     figures: 'Zheng Yi Sao (Ching Shih), Cheung Po Tsai',
-    narrative:
-      'After her husband Zheng Yi died, Zheng Yi Sao took command of the Red Flag Fleet, a confederation of perhaps 1,800 junks and tens of thousands of pirates in the Pearl River Delta. She enforced a strict code and defeated Qing, Portuguese and British forces. In 1810 she negotiated a surrender in which her people kept their plunder, and she retired to run a gambling house. She died at the age of 69.',
     flagship: 'Ocean-going junks armed with captured and bought cannon, with oared war-boats for raiding up the rivers',
     approximateLocation: true,
     wikiQuery: {
       title: 'Red Flag Fleet',
       search: 'Chinese pirate junk engraving',
     },
+    narrative: 'After her husband Zheng Yi died in 1807, Zheng Yi Sao (Ching Shih) took command of the Red Flag Fleet, the largest of a confederation of pirate fleets in the South China Sea, with perhaps 1,800 junks and tens of thousands of men and women. She ruled with her adopted son and later husband, Cheung Po Tsai, and enforced a strict code: disobedience was punished by beheading, plunder was registered before it was shared, and captive women were protected from assault.\n\nHer fleets taxed coastal villages, ran protection rackets on the salt trade and defeated Qing, Portuguese and British forces sent against them. In 1810, when the confederation began to split, she negotiated a surrender in which her people kept their plunder. She retired to Canton to run a gambling house and died in 1844 at the age of 69.',
   },
   {
     id: 'barataria',
@@ -130,7 +129,6 @@ export const PIRATE_SITES: PirateSite[] = [
   },
   {
     id: 'charleston-blockade',
-    name: 'Blockade of Charleston',
     kind: 'battle',
     era: 'May 1718',
     years: [1718, 1718],
@@ -139,12 +137,16 @@ export const PIRATE_SITES: PirateSite[] = [
     lon: -79.87,
     figures: 'Blackbeard, Stede Bonnet',
     flagship: 'Queen Anne’s Revenge, about 40 guns',
-    narrative:
-      'For about a week Blackbeard’s squadron sealed off the harbour of Charleston, one of the richest ports in the colonies. He seized ships and hostages and demanded a ransom: not gold, but a chest of medicines.',
+    name: 'Blackbeard’s Blockade of Charleston',
+    narrative: 'In May 1718 Edward Teach, Blackbeard, arrived off the bar of Charleston, South Carolina, with the Queen Anne’s Revenge and three smaller vessels, perhaps 400 men in all. For about a week he sealed off one of the richest ports in the colonies. Every ship that came in or out was taken, and the town, with no warships to defend it, could only watch.\n\nAmong the prisoners were leading citizens, including Samuel Wragg, a member of the governor’s council, and his young son. Blackbeard sent a party ashore under one of his men, with a prisoner as hostage, carrying an extraordinary demand: not gold, but a chest of medicines. If it was refused, the prisoners would be killed and the captured ships burned.\n\nThe council gave way. The chest, worth some £300 or £400, was handed over, the prisoners were released, stripped of their fine clothes, and the squadron sailed for North Carolina. Historians still argue about why he wanted it; many think his crew needed mercury and other remedies for venereal disease. Within days the Queen Anne’s Revenge ran aground at Beaufort Inlet, and by November Blackbeard was dead.',
+    periodExcerpt: {
+      title: 'Blackbeard’s ultimatum to the Governor of South Carolina',
+      source: 'Condensed from Captain Charles Johnson, A General History of the Pyrates (1724); spelling as printed',
+      text: 'Teach detained all the Ships and Prisoners, and being in want of Medicines, resolved to demand a Chest from the Government of the Province… with Threats, that if they did not send immediately the Chest of Medicines, and let the Pyrate-Ambassadors return without offering any Violence to their Persons, they would murder all their Prisoners, send up their Heads to the Governor, and set the Ships they had taken on Fire.',
+    },
   },
   {
     id: 'sack-of-panama',
-    name: 'Sack of Panamá',
     kind: 'battle',
     era: 'Jan 1671',
     years: [1671, 1671],
@@ -153,11 +155,16 @@ export const PIRATE_SITES: PirateSite[] = [
     lon: -79.485,
     figures: 'Henry Morgan',
     flagship: 'Satisfaction, lost on the reef at the mouth of the Chagres',
-    narrative:
-      'Morgan led some 1,400 buccaneers across the Isthmus. Half-starved, they routed the Spanish defenders outside the city, which then burned for weeks. Much of the treasure had already been shipped away. Because the raid broke a peace treaty, Morgan was arrested and sent to London, but he came home knighted as Lieutenant Governor of Jamaica.',
     wikiQuery: {
       title: 'Sack of Panama',
       search: 'Henry Morgan Panama engraving Exquemelin',
+    },
+    name: 'Henry Morgan’s Isthmus March & the Sack of Panamá',
+    narrative: 'In December 1670 Henry Morgan gathered the largest buccaneer force ever seen in the Caribbean, some 36 ships and about 1,400 men, at Île-à-Vache off Hispaniola. He seized the castle of San Lorenzo at the mouth of the Chagres River, though his flagship Satisfaction was wrecked on the reef there, and in January 1671 he set off up the river for the Pacific.\n\nThe march across the Isthmus took nine days. The Spanish had stripped the villages of food, and the buccaneers ate leather bags, grass and roots. On 28 January they came out on the savannah before Panamá. The Spanish governor drove a herd of wild cattle at them, but the stampede turned back on his own men, and his militia broke under the buccaneers’ musket fire.\n\nPanamá, then the richest city of the Americas, burned, whether set alight by the Spanish or the buccaneers is still argued. Much of the treasure had already been shipped away by sea, and the share of each man was small. Because the raid broke the peace just signed between England and Spain, Morgan was arrested and sent to London, but he came home knighted as Lieutenant Governor of Jamaica.',
+    periodExcerpt: {
+      title: 'The buccaneers on the march to Panamá',
+      source: 'Paraphrased from Alexandre Exquemelin, The Buccaneers of America (English edition, 1684), who marched with Morgan',
+      text: 'Having nothing left to eat, some of the men cut leather bags into pieces, beat them between two stones, soaked them in water, scraped off the hair, and roasted them; they then cut them into small mouthfuls and swallowed them down with plenty of water.',
     },
   },
   {
@@ -281,7 +288,6 @@ export const PIRATE_SITES: PirateSite[] = [
   },
   {
     id: 'cape-lopez',
-    name: 'Battle of Cape Lopez',
     kind: 'battle',
     era: '10 Feb 1722',
     years: [1722, 1722],
@@ -290,16 +296,16 @@ export const PIRATE_SITES: PirateSite[] = [
     lon: 8.7,
     figures: 'Bartholomew Roberts (Black Bart), Capt. Chaloner Ogle of HMS Swallow',
     flagship: 'Royal Fortune, about 40 guns',
-    narrative:
-      'The most successful pirate of the golden age, with some 400 ships taken, Roberts was killed by grapeshot early in the action against HMS Swallow. His crew threw his body overboard in his finery, as he had asked. The mass trial of his men at Cape Coast Castle helped end the golden age of piracy.',
-    periodExcerpt: {
-      title: 'The Articles of Bartholomew Roberts',
-      source: 'As printed in Captain Charles Johnson, A General History of the Pyrates (1724); excerpts',
-      text: 'I. Every Man has a Vote in Affairs of Moment; has equal Title to the fresh Provisions, or strong Liquors, at any Time seized, and may use them at Pleasure, unless a Scarcity make it necessary, for the Good of all, to vote a Retrenchment.\n\nIII. No Person to Game at Cards or Dice for Money.\n\nIV. The Lights and Candles to be put out at eight a-Clock at Night.\n\nV. To keep their Piece, Pistols, and Cutlash clean, and fit for Service.\n\nVII. To Desert the Ship, or their Quarters in Battle, was punished with Death, or Marooning.',
-    },
     wikiQuery: {
       title: 'Bartholomew Roberts',
       search: 'Bartholomew Roberts engraving Royal Fortune',
+    },
+    name: 'Bartholomew Roberts’ Articles & the Battle of Cape Lopez',
+    narrative: 'Bartholomew Roberts, Black Bart, was a Welsh mate taken by pirates in 1719 who was elected their captain within six weeks. In under three years he took some 400 ships off Brazil, Newfoundland, the Caribbean and West Africa, more than any other pirate of the golden age. He was a teetotaller who drank tea, dressed in crimson damask and kept his men to a written code.\n\nThose Articles, signed by every man, show a pirate ship as a small democracy: votes on every matter of importance, equal shares of food and drink, compensation for wounds, and a strict ban on fighting aboard. Similar codes survive for other crews, but Roberts’ is the fullest.\n\nOn 10 February 1722 HMS Swallow, under Capt. Chaloner Ogle, caught the Royal Fortune at anchor off Cape Lopez in Gabon, with many of her crew still drunk from a prize taken the day before. Roberts, in his finery, was killed by grapeshot to the throat early in the action. His men threw his body overboard, as he had asked. At the mass trial at Cape Coast Castle that followed, 52 of his crew were hanged, a blow that helped end the golden age of piracy.',
+    periodExcerpt: {
+      title: 'The Articles of Bartholomew Roberts: all eleven',
+      source: 'As printed in Captain Charles Johnson, A General History of the Pyrates (1724); Johnson notes that the original was thrown overboard when the crew was taken',
+      text: 'I. Every Man has a Vote in Affairs of Moment; has equal Title to the fresh Provisions, or strong Liquors, at any Time seized, and may use them at Pleasure, unless a Scarcity make it necessary, for the Good of all, to vote a Retrenchment.\n\nII. Every Man to be called fairly in Turn, by List, on board of Prizes, because, (over and above their proper Share) they were on these Occasions allowed a Shift of Cloaths: But if they defrauded the Company to the Value of a Dollar, in Plate, Jewels, or Money, Marooning was their Punishment.\n\nIII. No Person to Game at Cards or Dice for Money.\n\nIV. The Lights and Candles to be put out at eight a-Clock at Night: If any of the Crew, after that Hour, still remained inclined for Drinking, they were to do it on the open Deck.\n\nV. To keep their Piece, Pistols, and Cutlash clean, and fit for Service.\n\nVI. No Boy or Woman to be allowed amongst them. If any Man were found seducing any of the latter Sex, and carried her to Sea, disguised, he was to suffer Death.\n\nVII. To Desert the Ship, or their Quarters in Battle, was punished with Death, or Marooning.\n\nVIII. No striking one another on Board, but every Man’s Quarrels to be ended on Shore, at Sword and Pistol.\n\nIX. No Man to talk of breaking up their Way of Living, till each had shared a 1000 l. If in order to this, any Man should lose a Limb, or become a Cripple in their Service, he was to have 800 Dollars, out of the publick Stock, and for lesser Hurts, proportionably.\n\nX. The Captain and Quarter-Master to receive two Shares of a Prize; the Master, Boatswain, and Gunner, one Share and a half, and other Officers one and a Quarter.\n\nXI. The Musicians to have Rest on the Sabbath Day, but the other six Days and Nights, none without special Favour.',
     },
   },
   {
@@ -679,7 +685,6 @@ export const PIRATE_SITES: PirateSite[] = [
   },
   {
     id: 'execution-dock',
-    name: 'Execution Dock, Wapping',
     kind: 'justice',
     era: '23 May 1701',
     years: [1701, 1701],
@@ -689,8 +694,6 @@ export const PIRATE_SITES: PirateSite[] = [
     figures: 'William Kidd',
     chapter: 'pirate-round',
     flagship: 'Adventure Galley, 34 guns, with oars for calms',
-    narrative:
-      'Admiralty courts hanged pirates on the Thames foreshore at low tide, leaving the bodies until three tides had washed over them. Kidd was hanged here after a trial that still divides historians. The rope broke on the first attempt. His tarred body was then hung in a gibbet at Tilbury Point as a warning to passing seamen.',
     periodExcerpt: {
       title: 'Sentence and reply at the Old Bailey Admiralty sessions',
       source: 'The trial of Captain William Kidd, 8–9 May 1701, as printed in the published proceedings',
@@ -700,6 +703,8 @@ export const PIRATE_SITES: PirateSite[] = [
       title: 'Execution Dock',
       search: 'Captain Kidd hanging engraving',
     },
+    name: 'Captain Kidd’s Trial & Gibbet: Execution Dock, Wapping',
+    narrative: 'Admiralty courts hanged pirates on the Thames foreshore at Wapping at low tide, leaving the bodies until three tides had washed over them. The most famous was William Kidd.\n\nA respected New York captain, Kidd sailed in 1696 in the Adventure Galley with a royal commission to hunt pirates in the Indian Ocean, backed by leading Whig lords. Instead, short of prizes and with a mutinous crew, he took the Quedagh Merchant, an Armenian-chartered ship sailing under French passes. Back in America he was arrested in Boston and shipped to London, where his powerful backers abandoned him.\n\nAt the Old Bailey in May 1701 he was tried for piracy and for murdering his gunner William Moore with a bucket. The French passes that might have saved him were not produced; they were found in the archives two centuries later. He was hanged at Execution Dock on 23 May. The rope broke on the first attempt, and he was hanged again. His tarred body was hung in an iron gibbet at Tilbury Point, where it stayed for years as a warning to seamen on the Thames.',
   },
 
   // ------------------------------------------------ Indian Ocean & the Round
@@ -1050,9 +1055,13 @@ export const PIRATE_SITES: PirateSite[] = [
     lon: -80.1,
     figures: 'Francis Drake; Capt. San Juan de Antón',
     flagship: 'Golden Hind (renamed from Pelican), roughly 100–150 tons, about 18 guns',
-    narrative:
-      'On his voyage around the world, Drake burst into the Pacific, where Spanish ships sailed unarmed because no enemy had ever reached them. Off the coast of Ecuador he chased down Nuestra Señora de la Concepción, nicknamed Cacafuego, and took her without a fight.\n\nHer hold held about 26 tons of silver, with gold and jewels. Drake came home to Plymouth in September 1580 so rich that his backers, the Queen among them, were repaid many times over. She knighted him on the deck of the Golden Hind.',
     approximateLocation: true,
+    narrative: 'On his voyage around the world, Francis Drake burst through the Strait of Magellan into the Pacific, where Spanish ships sailed unarmed because no enemy had ever reached them. At Callao in February 1579 he learned that a treasure ship had sailed for Panamá a few days before: Nuestra Señora de la Concepción, nicknamed Cacafuego (“Shitfire”).\n\nDrake promised a gold chain to the first man to sight her. On 1 March, off Cape San Francisco in Ecuador, his young cousin John Drake won it. Drake trailed cables and water-filled wine jars astern to slow the Golden Hind and look like a lumbering merchantman, came alongside at dusk and took her with a single volley.\n\nHer hold held about 26 tons of silver, with 80 lb of gold, jewels and coin. It took days to move it all. Drake came home to Plymouth in September 1580 so rich that his backers, the Queen among them, were repaid many times over, and Elizabeth knighted him on the deck of the Golden Hind.',
+    periodExcerpt: {
+      title: 'The Cacafuego renamed',
+      source: 'Paraphrased from Sir Francis Drake, The World Encompassed (1628), compiled from the voyage’s chaplain Francis Fletcher',
+      text: 'The ship had been called Cacafuego by the Spaniards; after she was taken, a Spanish boy aboard her joked that she should now be called Cacaplata, “Shitsilver”, and Drake’s ship the Cacafuego instead.',
+    },
   },
   {
     id: 'cadiz-1587',
@@ -1127,7 +1136,6 @@ export const PIRATE_SITES: PirateSite[] = [
   },
   {
     id: 'saint-denis-1730',
-    name: 'The hanging of La Buse',
     kind: 'justice',
     era: '7 Jul 1730',
     years: [1730, 1730],
@@ -1135,8 +1143,6 @@ export const PIRATE_SITES: PirateSite[] = [
     lat: -20.88,
     lon: 55.45,
     figures: 'Olivier Levasseur (La Buse)',
-    narrative:
-      'After the capture of the Nossa Senhora do Cabo, Olivier Levasseur, called La Buse (“the Buzzard”), settled in Madagascar. He was captured and brought to Saint-Denis on Île Bourbon (Réunion), where he was hanged in July 1730.\n\nLegend says that on the scaffold he threw a cryptogram into the crowd and cried “Find my treasure, the one who may understand it!” Treasure hunters have searched the Seychelles and Réunion for it ever since, though historians doubt the story.',
     flagship: 'Victory, La Buse’s ship at the taking of the Nossa Senhora do Cabo in 1721',
     periodExcerpt: {
       title: 'The scaffold cry of La Buse',
@@ -1147,6 +1153,8 @@ export const PIRATE_SITES: PirateSite[] = [
       title: 'Olivier Levasseur',
       search: 'La Buse cryptogram',
     },
+    name: 'Olivier Levasseur (La Buse) & the Réunion Cryptogram',
+    narrative: 'Olivier Levasseur, called La Buse (“the Buzzard”), was a French privateer who turned pirate in the Caribbean and moved to the Indian Ocean. In April 1721, with the English pirate John Taylor, he took the Portuguese great ship Nossa Senhora do Cabo at Saint-Denis on Île Bourbon (Réunion), with the Viceroy of Goa and the Archbishop aboard. It was one of the richest prizes in the history of piracy: diamonds, gold, silks and, by legend, the jewelled Fiery Cross of Goa.\n\nHe settled in Madagascar, refused a royal amnesty that would have meant giving back his plunder, and was finally captured and brought to Saint-Denis, where he was hanged on 7 July 1730.\n\nLegend says that on the scaffold he threw a cryptogram into the crowd with a last challenge. A document in a pigpen-style cipher, said to be his, surfaced in the 20th century and set off a long search. Reginald Cruise-Wilkins spent some 27 years digging at Bel Ombre in the Seychelles, and treasure hunters have searched Réunion and Mauritius too. Historians doubt that the scaffold scene or the cipher go back to La Buse at all, and no treasure has been found.',
   },
   {
     id: 'newport-tew',

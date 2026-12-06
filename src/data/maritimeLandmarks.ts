@@ -553,9 +553,8 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
       { label: 'Meridian', value: 'The Prime Meridian, defined by Airy’s transit circle (1851) and adopted in 1884' },
       { label: 'Famous for', value: 'The first Astronomer Royal, John Flamsteed; Harrison’s marine timekeepers; the time ball, dropped daily since 1833' },
     ],
-    story:
-      'The observatory was built to solve the longitude problem: to give sailors star tables accurate enough to find their position at sea. The red time ball on its roof drops at 13:00 each day, so ships in the Thames could set their chronometers.\n\nIn 1884 the International Meridian Conference in Washington chose the meridian through Greenwich as the world’s zero of longitude. Greenwich Mean Time became the basis of the world’s time zones.',
     wiki: 'Royal Observatory, Greenwich',
+    story: 'The observatory was built to solve the longitude problem: to give sailors star tables accurate enough to find their position at sea. The red time ball on its roof drops at 13:00 each day, so ships in the Thames could set their chronometers.\n\nThe other answer to longitude was a clock that kept true time at sea. John Harrison, a Yorkshire carpenter, spent decades building marine timekeepers, now shown here: H1, H2 and H3, then H4, a large pocket watch. On a voyage to Jamaica in 1761–62, H4 lost only about five seconds in 81 days. The Board of Longitude made Harrison prove it again, and in 1766–67 the Astronomer Royal Nevil Maskelyne put H4 through ten months of trials at Greenwich. Harrison was finally rewarded by Parliament in 1773.\n\nFor the next century and more, the Royal Observatory tested and rated chronometers for the Navy, holding annual trials that set makers in competition. In 1884 the International Meridian Conference in Washington chose the meridian through Greenwich as the world’s zero of longitude, and Greenwich Mean Time became the basis of the world’s time zones.',
   },
   {
     id: 'cape-observatory',
