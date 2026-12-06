@@ -322,7 +322,20 @@ function WreckSpecsTable({ specs }: { specs: WreckSpecs }) {
   )
 }
 
-function WreckReading({ id }: { id: string }) {
+/** A brass link from one reading to a related one (a wreck to its voyage, and back). */
+function CrossLink({ eyebrow, label, onClick }: { eyebrow: string; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="kl-focus flex min-h-[44px] items-center justify-between gap-3 rounded-lg border border-accent/60 px-3 py-2 text-left hover:bg-accent-soft w-full">
+      <span className="flex min-w-0 flex-col">
+        <span className="kl-eyebrow">{eyebrow}</span>
+        <span className="truncate font-serif text-[1rem] text-ink">{label}</span>
+      </span>
+      <span aria-hidden="true" className="text-accent">→</span>
+    </button>
+  )
+}
+
+function WreckReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'] }) {
   const w = SHIPWRECKS.find((x) => x.id === id)
   if (!w) return null
   return (
@@ -354,6 +367,11 @@ function WreckReading({ id }: { id: string }) {
           </ul>
         </aside>
       )}
+      {w.voyageId && <CrossLink eyebrow="The Voyage" label={VOYAGES.find((v) => v.id === w.voyageId)?.name ?? 'Follow the voyage'} onClick={() => {
+        const v = VOYAGES.find((x) => x.id === w.voyageId)
+        const i = v ? (v.route.filter(isWaypoint) as Waypoint[]).findIndex((s) => s.wreckId === w.id) : -1
+        onSelect({ kind: 'waypoint', voyageId: w.voyageId!, index: Math.max(0, i) })
+      }} />}
       {w.expeditionVideo && <WreckVideoCard key={w.id} video={w.expeditionVideo} name={w.name} />}
       {w.links && <CuratedLinks links={w.links} />}
       <Position lat={w.lat} lon={w.lon} approx={w.approx} />
@@ -588,6 +606,11 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
               </div>
             )}
           </dl>
+        )}
+        {wp.wreckId && (
+          <div className="mt-3">
+            <CrossLink eyebrow="The Wreck" label={SHIPWRECKS.find((x) => x.id === wp.wreckId)?.name ?? 'Read the wreck'} onClick={() => onSelect({ kind: 'wreck', id: wp.wreckId! })} />
+          </div>
         )}
         <div className="mt-3 flex justify-between gap-2">
           <button
@@ -1177,7 +1200,7 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
     case 'lighthouse':
       return <LighthouseReading id={selection.id} />
     case 'wreck':
-      return <WreckReading id={selection.id} />
+      return <WreckReading id={selection.id} onSelect={onSelect} />
     case 'pirate':
       return <PirateReading id={selection.id} />
     case 'maritime':

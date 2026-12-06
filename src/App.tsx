@@ -9,6 +9,9 @@ import { SkyOverlayGate } from './components/SkyOverlayGate'
 import { SightlineLayer } from './components/SightlineLayer'
 import { OsmLayers } from './components/OsmLayers'
 import { OceanCurrentsLayer } from './components/OceanCurrentsLayer'
+import { LiveCurrentsLayer } from './components/LiveCurrentsLayer'
+import { SstLayer } from './components/SstLayer'
+import { currentsOpacity } from './lib/scienceOverlays'
 import { currentsOn } from './lib/currents'
 import { VesselRadarDrawer } from './components/VesselRadarDrawer'
 import { FollowPill } from './components/FollowPill'
@@ -353,6 +356,7 @@ export default function App() {
   }, [isDesktop])
 
   const currentsShown = useStore(currentsOn)
+  const currentsAlpha = useStore(currentsOpacity)
   const selectCurrent = useCallback((id: string, lng: number, lat: number) => void select({ kind: 'current', id, lng, lat }), [select])
 
   // A Historic World Chart skin and a regional chart are never on the globe together: one plaque at a time.
@@ -819,7 +823,9 @@ export default function App() {
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
-          <OceanCurrentsLayer map={map} on={currentsShown} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
+          <OceanCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
+          <LiveCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} />
+          <SstLayer map={map} />
           <SightlineLayer map={map} />
           <SumnerLineLayer map={map} />
           <SkyOverlayGate map={map} />

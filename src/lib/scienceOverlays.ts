@@ -1,0 +1,25 @@
+import type { OverlaySetting } from '../state'
+import { memoryStore, persistedStore } from './persisted'
+
+/**
+ * Stores for the Live Scientific Overlays that are not part of WeatherState:
+ * sea-surface temperature, and the opacity and live sampling of the currents.
+ */
+
+const isSetting = (v: unknown): v is OverlaySetting =>
+  !!v && typeof v === 'object' && typeof (v as OverlaySetting).on === 'boolean' && typeof (v as OverlaySetting).opacity === 'number'
+
+export const sstOverlay = persistedStore<OverlaySetting>('kl.sst', { on: false, opacity: 0.7 }, isSetting)
+export type TempUnit = 'C' | 'F'
+export const sstUnit = persistedStore<TempUnit>('kl.sst.unit', 'C', (v): v is TempUnit => v === 'C' || v === 'F')
+
+/** Opacity of the Ocean Currents streamlines, 0–1. */
+export const currentsOpacity = persistedStore<number>('kl.currents.opacity', 0.9, (v): v is number => typeof v === 'number' && v >= 0 && v <= 1)
+/** Live Open-Meteo Marine sampling over the bundled streamlines. */
+export const liveCurrentsOn = persistedStore<boolean>('kl.currents.live', true, (v): v is boolean => typeof v === 'boolean')
+
+export type FeedStatus = { state: 'off' } | { state: 'loading' } | { state: 'ready'; detail: string } | { state: 'unavailable'; detail: string }
+export const sstStatus = memoryStore<FeedStatus>({ state: 'off' })
+export const liveCurrentsStatus = memoryStore<FeedStatus>({ state: 'off' })
+
+export const cToF = (c: number) => (c * 9) / 5 + 32

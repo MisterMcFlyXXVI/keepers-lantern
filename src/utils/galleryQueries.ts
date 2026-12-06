@@ -20,6 +20,7 @@ const WIKI_TITLE: Record<string, string> = {
   'hms-terror': 'HMS Terror (1813)',
   'hms-erebus': 'HMS Erebus (1826)',
   vasa: 'Vasa (ship)',
+  'sea-venture-1609': 'Sea Venture',
   'ss-america': 'SS America (1939)',
   bismarck: 'German battleship Bismarck',
   'uss-arizona': 'USS Arizona (BB-39)',

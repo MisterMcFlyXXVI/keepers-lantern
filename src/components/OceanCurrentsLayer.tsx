@@ -1,7 +1,7 @@
 import type { Map as MLMap } from 'maplibre-gl'
 import { useEffect } from 'react'
 import { FLOW_COLOR, OCEAN_FLOWS } from '../data/oceanCurrents'
-import { FLOW_HIT_LAYER, FLOW_SOURCE, currentAt } from '../lib/currents'
+import { DASHES, FLOW_HIT_LAYER, FLOW_SOURCE, currentAt } from '../lib/currents'
 
 /**
  * Trade Winds & Currents: the great currents as animated dashed streamlines
@@ -16,26 +16,6 @@ const ARROWS = 'ocean-flow-arrows'
 const ARROW_IMAGE = 'kl-flow-arrow'
 const LAYERS = [GLOW, LINE, ARROWS, FLOW_HIT_LAYER]
 
-/**
- * Dash patterns stepped in turn to make the dashes run along the line, in the
- * direction the line is drawn (the direction of flow).
- */
-const DASHES: number[][] = [
-  [0, 4, 3],
-  [0.5, 4, 2.5],
-  [1, 4, 2],
-  [1.5, 4, 1.5],
-  [2, 4, 1],
-  [2.5, 4, 0.5],
-  [3, 4, 0],
-  [0, 0.5, 3, 3.5],
-  [0, 1, 3, 3],
-  [0, 1.5, 3, 2.5],
-  [0, 2, 3, 2],
-  [0, 2.5, 3, 1.5],
-  [0, 3, 3, 1],
-  [0, 3.5, 3, 0.5],
-]
 
 /** A small brass chevron, drawn on a canvas so no sprite sheet is needed. */
 function arrowImage(): ImageData {
@@ -63,7 +43,20 @@ function arrowImage(): ImageData {
 
 const COLOR = ['match', ['get', 'kind'], 'warm', FLOW_COLOR.warm, 'cold', FLOW_COLOR.cold, 'wind', FLOW_COLOR.wind, FLOW_COLOR.calm] as unknown as string
 
-export function OceanCurrentsLayer({ map, on, selectedId, onSelect }: { map: MLMap; on: boolean; selectedId: string | null; onSelect: (id: string, lng: number, lat: number) => void }) {
+export function OceanCurrentsLayer({
+  map,
+  on,
+  opacity = 1,
+  selectedId,
+  onSelect,
+}: {
+  map: MLMap
+  on: boolean
+  /** 0–1, from the Live Scientific Overlays slider. */
+  opacity?: number
+  selectedId: string | null
+  onSelect: (id: string, lng: number, lat: number) => void
+}) {
   // Add the source and layers once.
   useEffect(() => {
     if (!map.getSource(FLOW_SOURCE)) {
@@ -161,6 +154,13 @@ export function OceanCurrentsLayer({ map, on, selectedId, onSelect }: { map: MLM
     })
     return () => cancelAnimationFrame(frame)
   }, [map, on])
+
+  // The opacity slider scales every line and arrow.
+  useEffect(() => {
+    if (!map.getLayer(LINE)) return
+    map.setPaintProperty(LINE, 'line-opacity', ['*', opacity, ['match', ['get', 'kind'], 'calm', 0.55, 'wind', 0.7, 0.85]])
+    map.setPaintProperty(ARROWS, 'icon-opacity', 0.9 * opacity)
+  }, [map, opacity])
 
   // The flow being read glows.
   useEffect(() => {

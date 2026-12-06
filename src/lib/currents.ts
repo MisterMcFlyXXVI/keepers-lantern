@@ -19,3 +19,24 @@ export function currentAt(map: MLMap, point: { x: number; y: number }): string |
   const id = hit?.properties?.id
   return typeof id === 'string' ? id : null
 }
+
+/**
+ * Dash patterns stepped in turn to make the dashes run along the line, in the
+ * direction the line is drawn (the direction of flow).
+ */
+export const DASHES: number[][] = [
+  [0, 4, 3],
+  [0.5, 4, 2.5],
+  [1, 4, 2],
+  [1.5, 4, 1.5],
+  [2, 4, 1],
+  [2.5, 4, 0.5],
+  [3, 4, 0],
+  [0, 0.5, 3, 3.5],
+  [0, 1, 3, 3],
+  [0, 1.5, 3, 2.5],
+  [0, 2, 3, 2],
+  [0, 2.5, 3, 1.5],
+  [0, 3, 3, 1],
+  [0, 3.5, 3, 0.5],
+]

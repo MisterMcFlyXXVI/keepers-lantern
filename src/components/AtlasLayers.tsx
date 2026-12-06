@@ -6,6 +6,7 @@ import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory, typ
 import { MYTHIC_VOYAGES, voyagesThrough } from '../data/maritimeMyths'
 import { mythFilter } from '../lib/mythFilter'
 import { useStore } from '../lib/persisted'
+import { eraOn, eraYear, firstYear, inEra } from '../lib/historicEra'
 import { PIRATE_SITES, pirateChapter } from '../data/pirates'
 import type { PirateChapter } from '../data/types'
 import { SHIPWRECKS } from '../data/shipwrecks'
@@ -36,6 +37,8 @@ interface PinEntry {
   /** Years covered, for the Pirate Era filter. */
   years?: [number, number]
   chapter?: PirateChapter
+  /** The year it begins, for the Historic Era Slider (undefined: always shown). */
+  year?: number
   /** Label text, for the collision estimate. */
   name: string
   sub?: string
@@ -91,21 +94,21 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
 
     for (const l of LIGHTHOUSES) {
-      add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id })), group: 'lighthouse', name: l.name, sub: l.character ?? `First lit ${l.built}` }, [l.lon, l.lat], 'bottom')
+      add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id })), group: 'lighthouse', year: firstYear(l.built) ?? undefined, name: l.name, sub: l.character ?? `First lit ${l.built}` }, [l.lon, l.lat], 'bottom')
     }
     for (const w of SHIPWRECKS) {
       const y = Number(String(w.date).match(/\d{4}/)?.[0])
       add(
         `wreck:${w.id}`,
-        { el: wreckPin(w.name, !!w.isPirate, () => select({ kind: 'wreck', id: w.id })), group: 'wreck', isPirate: w.isPirate, years: y ? [y, y] : undefined, name: w.name, sub: `Lost ${w.date}` },
+        { el: wreckPin(w.name, !!w.isPirate, () => select({ kind: 'wreck', id: w.id })), group: 'wreck', isPirate: w.isPirate, years: y ? [y, y] : undefined, year: y || undefined, name: w.name, sub: `Lost ${w.date}` },
         [w.lon, w.lat],
       )
     }
     for (const p of PIRATE_SITES) {
-      add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years, chapter: pirateChapter(p), name: p.name, sub: p.era }, [p.lon, p.lat])
+      add(`pirate:${p.id}`, { el: pirateSitePin(p.name, () => select({ kind: 'pirate', id: p.id })), group: 'pirate', years: p.years, year: p.years[0], chapter: pirateChapter(p), name: p.name, sub: p.era }, [p.lon, p.lat])
     }
     for (const m of MARITIME_LANDMARKS) {
-      add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category, tradition: m.myth?.tradition, name: m.name, sub: m.myth ? m.myth.figures : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` }, [m.lon, m.lat])
+      add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category, year: m.category === 'battle' ? (firstYear(m.date) ?? undefined) : undefined, tradition: m.myth?.tradition, name: m.name, sub: m.myth ? m.myth.figures : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` }, [m.lon, m.lat])
     }
     for (const c of LIVESTREAMS) {
       add(`stream:${c.id}`, { el: streamPin(c.name, () => select({ kind: 'stream', id: c.id })), group: 'stream', name: c.name, sub: 'Livestream' }, [c.lon, c.lat])
@@ -119,7 +122,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           () => select({ kind: 'waypoint', voyageId: v.id, index: i }),
           legAzimuth(v.route, wp),
         )
-        add(`waypoint:${v.id}:${i}`, { el, group: 'waypoint', voyageId: v.id, name: wp.name, sub: `${v.ship} · ${wp.date}` }, [wp.lon, wp.lat])
+        add(`waypoint:${v.id}:${i}`, { el, group: 'waypoint', voyageId: v.id, year: firstYear(v.years) ?? undefined, name: wp.name, sub: `${v.ship} · ${wp.date}` }, [wp.lon, wp.lat])
       })
     }
 
@@ -353,6 +356,8 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
   }, [map])
 
   const tradition = useStore(mythFilter)
+  const eraActive = useStore(eraOn)
+  const eraLimit = useStore(eraYear)
   // ---- apply visibility, filter emphasis and selection ------------------------
   useEffect(() => {
     const selected = selectionKey(selection)
@@ -386,6 +391,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           dim = pirateMode
           break
       }
+      if (visible && !inEra(p.year, eraActive, eraLimit)) visible = false
       // A place reached by search, Surprise Me, the chest or a crossover while its
       // layer is off still shows, as a Focused Beacon, for as long as it is selected.
       const isSelected = key === selected
@@ -398,7 +404,9 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       p.el.setAttribute('tabindex', visible ? '0' : '-1')
     }
 
-    const shown = Object.entries(layers.voyages).filter(([, on]) => on).map(([id]) => id)
+    const shown = Object.entries(layers.voyages)
+      .filter(([id, on]) => on && inEra(firstYear(VOYAGES.find((v) => v.id === id)?.years), eraActive, eraLimit))
+      .map(([id]) => id)
     for (const id of ['voyage-glow', 'voyage-line']) {
       map.setFilter(id, ['in', ['get', 'id'], ['literal', shown]])
     }
@@ -415,12 +423,12 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     map.setFilter('atlas-route-glow', ['==', ['get', 'id'], chosen])
     map.setPaintProperty('atlas-route-glow', 'line-opacity', chosen ? 0.55 : 0)
     map.setPaintProperty('atlas-route-line', 'line-opacity', pirateMode ? 0.3 : 0.75)
-    const routes = PIRATE_SITES.filter((r) => r.path && pirateSiteInEra(pirateChapter(r), r.years, pirateEra)).map((r) => r.id)
+    const routes = PIRATE_SITES.filter((r) => r.path && pirateSiteInEra(pirateChapter(r), r.years, pirateEra) && inEra(r.years[0], eraActive, eraLimit)).map((r) => r.id)
     for (const id of ['pirate-route-glow', 'pirate-route-line']) {
       map.setLayoutProperty(id, 'visibility', pirateMode ? 'visible' : 'none')
       map.setFilter(id, ['in', ['get', 'id'], ['literal', routes]])
     }
-  }, [map, layers, pirateMode, pirateEra, selection, tradition])
+  }, [map, layers, pirateMode, pirateEra, selection, tradition, eraActive, eraLimit])
 
   return null
 }

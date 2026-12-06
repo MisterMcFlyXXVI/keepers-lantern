@@ -7,6 +7,7 @@ import { CelestialDome, MoonGlyph } from './CelestialDome'
 import { SkyForecast } from './SkyForecast'
 import { useConditions } from '../hooks/useConditions'
 import { Telemetry } from './WeatherTelemetry'
+import { SeaStateCard } from './SeaStateCard'
 import { WeatherLore } from './WeatherLore'
 
 /* ================================================================ inspector */
@@ -61,28 +62,47 @@ const STEP_MIN = 10
 
 const hhmm = (d: Date, lon: number) => new Date(d.getTime() + (lon / 15) * 3600_000).toISOString().slice(11, 16)
 
+const SPAN_MIN = 12 * 60
+
+const offsetText = (m: number) => (m === 0 ? '±0 h' : `${m > 0 ? '+' : '−'}${Math.floor(Math.abs(m) / 60)} h${Math.abs(m) % 60 ? ` ${Math.abs(m) % 60} m` : ''}`)
+
 /**
- * Tonight Hour-by-Hour: a slider from sunset to sunrise in 10-minute steps,
- * with Play/Pause to run the sky round like a time-lapse.
+ * Celestial Time Scrubber: −12 h to +12 h around tonight's moment or the
+ * event's, in 10-minute steps, with Play/Pause to run the sky round like a
+ * time-lapse. The night (sunset to sunrise) is shaded on the track.
  */
-function NightScrubber({ win, minutes, onChange, lon }: { win: NightWindow; minutes: number; onChange: (m: number) => void; lon: number }) {
-  const total = Math.max(STEP_MIN, Math.round((win.end.getTime() - win.start.getTime()) / 60_000))
+function CelestialScrubber({
+  center,
+  win,
+  minutes,
+  onChange,
+  lon,
+  label,
+}: {
+  center: Date
+  win: NightWindow
+  minutes: number
+  onChange: (m: number) => void
+  lon: number
+  label: string
+}) {
   const [playing, setPlaying] = useState(false)
   useEffect(() => {
     if (!playing) return
-    const t = window.setInterval(() => onChange(minutes + STEP_MIN > total ? 0 : minutes + STEP_MIN), 260)
+    const t = window.setInterval(() => onChange(minutes + STEP_MIN > SPAN_MIN ? -SPAN_MIN : minutes + STEP_MIN), 220)
     return () => window.clearInterval(t)
-  }, [playing, minutes, total, onChange])
-  const at = new Date(win.start.getTime() + minutes * 60_000)
-  const hours = Array.from({ length: Math.floor(total / 60) + 1 }, (_, i) => i * 60).filter((m) => m <= total)
-  const startLabel = win.kind === 'night' ? 'Sunset' : win.kind === 'polar-night' ? 'Polar night' : 'Midnight sun'
-  const endLabel = win.kind === 'night' ? 'Sunrise' : '+12 h'
+  }, [playing, minutes, onChange])
+  const at = new Date(center.getTime() + minutes * 60_000)
+  const pos = (d: Date) => Math.min(100, Math.max(0, ((d.getTime() - center.getTime()) / 60_000 + SPAN_MIN) / (2 * SPAN_MIN) * 100))
+  const nightL = pos(win.start)
+  const nightR = pos(win.end)
+  const ticks = [-12, -9, -6, -3, 0, 3, 6, 9, 12]
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border border-hairline px-3 py-2.5" data-night-scrubber data-minutes={minutes} data-total={total}>
+    <div className="flex flex-col gap-1.5 rounded-lg border border-hairline px-3 py-2.5" data-night-scrubber data-minutes={minutes}>
       <div className="flex items-center justify-between gap-2">
-        <span className="kl-eyebrow">Tonight hour by hour</span>
+        <span className="kl-eyebrow">{label}</span>
         <span className="font-mono text-[0.78rem] tabular-nums text-ink" data-scrub-time>
-          {hhmm(at, lon)} <span className="text-faint">LMT</span>
+          {hhmm(at, lon)} <span className="text-faint">LMT · {offsetText(minutes)}</span>
         </span>
       </div>
       <div className="flex items-center gap-2.5">
@@ -95,36 +115,54 @@ function NightScrubber({ win, minutes, onChange, lon }: { win: NightWindow; minu
         >
           {playing ? '❚❚ Pause' : '▶ Play'}
         </button>
-        <input
-          type="range"
-          className="kl-range min-w-0 flex-1"
-          min={0}
-          max={total}
-          step={STEP_MIN}
-          value={minutes}
-          aria-label="Time tonight"
-          aria-valuetext={`${hhmm(at, lon)} local mean time`}
-          onChange={(e) => {
+        <div className="relative min-w-0 flex-1">
+          {win.kind === 'night' && nightR > nightL && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 h-3 -translate-y-1/2 rounded-full bg-[#1D3550]/70"
+              style={{ left: `${nightL}%`, width: `${nightR - nightL}%` }}
+            />
+          )}
+          <input
+            type="range"
+            className="kl-range relative w-full"
+            min={-SPAN_MIN}
+            max={SPAN_MIN}
+            step={STEP_MIN}
+            value={minutes}
+            aria-label="Time around the moment shown, from 12 hours before to 12 hours after"
+            aria-valuetext={`${hhmm(at, lon)} local mean time, ${offsetText(minutes)}`}
+            onChange={(e) => {
+              setPlaying(false)
+              onChange(Number(e.target.value))
+            }}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
             setPlaying(false)
-            onChange(Number(e.target.value))
+            onChange(0)
           }}
-        />
+          disabled={minutes === 0}
+          className="kl-touch kl-focus shrink-0 rounded-full border border-line px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.1em] text-muted hover:text-ink disabled:opacity-40"
+        >
+          Reset
+        </button>
       </div>
       <div className="relative h-3 font-mono text-[0.55rem] text-faint" aria-hidden="true">
-        {hours.map((m) => (
-          <span key={m} className="absolute -translate-x-1/2" style={{ left: `${(m / total) * 100}%` }}>
-            {m % 120 === 0 ? hhmm(new Date(win.start.getTime() + m * 60_000), lon).slice(0, 2) : '·'}
+        {ticks.map((h) => (
+          <span key={h} className="absolute -translate-x-1/2" style={{ left: `${((h + 12) / 24) * 100}%` }}>
+            {h === 0 ? '0' : `${h > 0 ? '+' : '−'}${Math.abs(h)}h`}
           </span>
         ))}
       </div>
-      <div className="flex justify-between font-mono text-[0.6rem] text-faint">
-        <span>
-          {startLabel} {hhmm(win.start, lon)}
-        </span>
-        <span>
-          {endLabel} {hhmm(win.end, lon)}
-        </span>
-      </div>
+      {win.kind === 'night' && (
+        <div className="flex justify-between font-mono text-[0.6rem] text-faint">
+          <span>Sunset {hhmm(win.start, lon)}</span>
+          <span>Sunrise {hhmm(win.end, lon)}</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -144,17 +182,14 @@ export function SkyInspector({ selection, lat, lon }: Props) {
   const historical = mode === 'historical' && !!event
   const base = useMemo(() => tonight(lat, lng, now), [lat, lng, now])
   const win = useMemo(() => nightWindow(lat, lng, base), [lat, lng, base])
-  const baseMin = Math.max(0, Math.round((base.getTime() - win.start.getTime()) / 60_000 / STEP_MIN) * STEP_MIN)
+  const center = historical ? event!.date : base
+  const centerWin = useMemo(() => (historical ? nightWindow(lat, lng, center) : win), [historical, lat, lng, center, win])
   const [scrub, setScrub] = useState<{ key: string; m: number } | null>(null)
-  // A new position starts again at tonight's default moment.
-  const key = `${lat.toFixed(3)},${lng.toFixed(3)}`
-  const scrubM = scrub && scrub.key === key ? scrub.m : null
+  // A new position, or switching between tonight and the event, starts again at the moment itself.
+  const key = `${lat.toFixed(3)},${lng.toFixed(3)},${historical ? 'h' : 't'}`
+  const minutes = scrub && scrub.key === key ? scrub.m : 0
   const setScrubM = useCallback((m: number) => setScrub({ key, m }), [key])
-  const minutes = scrubM ?? baseMin
-  const date = useMemo(
-    () => (historical ? event!.date : scrubM == null ? base : new Date(win.start.getTime() + scrubM * 60_000)),
-    [historical, event, base, scrubM, win],
-  )
+  const date = useMemo(() => new Date(center.getTime() + minutes * 60_000), [center, minutes])
   const sky = useMemo(() => readSky(lat, lng, date), [lat, lng, date])
   const weather = useConditions(lat, lng)
 
@@ -168,6 +203,7 @@ export function SkyInspector({ selection, lat, lon }: Props) {
       <div className="flex flex-col gap-3">
         <span className="kl-eyebrow">Cloud decks &amp; sea state · now</span>
         <Telemetry w={weather} />
+        <SeaStateCard lat={lat} lon={lng} />
         {weather.state === 'ok' && <WeatherLore c={weather.c} />}
       </div>
 
@@ -207,7 +243,7 @@ export function SkyInspector({ selection, lat, lon }: Props) {
             ? `${event!.what} ${event!.approximate ? 'about ' : ''}${event!.label}: the sky over this position that night.`
             : 'Tonight’s sky at this coordinate.'}
         </p>
-        {!historical && <NightScrubber win={win} minutes={minutes} onChange={setScrubM} lon={lng} />}
+        <CelestialScrubber center={center} win={centerWin} minutes={minutes} onChange={setScrubM} lon={lng} label={historical ? 'Celestial scrubber · around the event' : 'Celestial scrubber · around tonight'} />
         <CelestialDome sky={sky} lat={lat} lon={lng} />
         <p className="font-mono text-[0.62rem] leading-relaxed text-faint">
           {whenText(date, lng)}. Held overhead: north at the top, east on the left.
