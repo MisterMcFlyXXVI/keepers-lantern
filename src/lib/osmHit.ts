@@ -7,6 +7,8 @@ export const OSM_LIGHT_HALO = 'osm-lights-halo'
 export const OSM_WRECK_DOT = 'osm-wrecks-dot'
 export const OSM_ISLAND_DOT = 'osm-islands-dot'
 export const OSM_LANDMARK_PIN = 'osm-landmarks-pin'
+/** The bundled coastal forts, dockyards and canals, drawn at every zoom. */
+export const OSM_LANDMARK_BUNDLED = 'osm-landmarks-bundled'
 
 const LAYER_OF: Record<string, OsmLayer> = {
   [OSM_LIGHT_DOT]: 'lighthouse',
@@ -14,6 +16,7 @@ const LAYER_OF: Record<string, OsmLayer> = {
   [OSM_WRECK_DOT]: 'wreck',
   [OSM_ISLAND_DOT]: 'island',
   [OSM_LANDMARK_PIN]: 'landmark',
+  [OSM_LANDMARK_BUNDLED]: 'landmark',
 }
 
 const loaders = new Map<OsmLayer, OverpassLoader>()

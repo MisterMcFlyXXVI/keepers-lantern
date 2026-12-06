@@ -7,15 +7,20 @@ import type { OsmElement } from '../lib/overpass'
  * and slot limits. The queue keeps the atlas a polite client:
  *  - one request at a time, each starting at least 1.2 s after the previous one;
  *  - every attempt is abandoned after 10 s;
- *  - a failed, refused or timed-out attempt moves to the next mirror, and a
- *    mirror that has just failed is rested for a minute;
+ *  - a refused (HTTP 429), gateway-timed-out (504), failed or timed-out attempt
+ *    moves on to the next of three public mirrors, and a mirror that has just
+ *    failed is rested for a minute;
  *  - answers are kept in a small least-recently-used cache, so zooming back and
  *    forth over the same coast never asks twice, and identical requests already
  *    waiting are shared;
  *  - a reader's own tap (the place card) goes ahead of background map loading.
  */
 
-export const OVERPASS_MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'] as const
+export const OVERPASS_MIRRORS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+] as const
 
 const SPACING_MS = 1200
 const ATTEMPT_TIMEOUT_MS = 10_000

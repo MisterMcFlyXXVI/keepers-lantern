@@ -54,6 +54,21 @@ export interface LoaderSpec {
   statements: (bbox: string, variant: string) => string
   /** Turns an element into a feature, or rejects it. */
   parse: (el: OsmElement) => OsmFeature | null
+  /** Most elements asked for per request (`out center tags N;`). Default 3000. */
+  outLimit?: number
+  /**
+   * Ask only for the cells whose centres lie within a box this many degrees
+   * square about the view's centre, and send them as one bounding box.
+   */
+  maxSpanDeg?: number
+  /** Bundled features shown with the loaded ones, at any zoom and with no request. */
+  seed?: OsmFeature[]
+  /**
+   * When every Overpass mirror is busy: a lighter lookup for the same box
+   * ([south, west, north, east]). Its features are shown, and Overpass is tried
+   * again later for the full set.
+   */
+  fallback?: (bbox: Bbox, signal?: AbortSignal) => Promise<OsmElement[]>
 }
 
 export interface ViewState {
@@ -76,6 +91,11 @@ export function pickTags(tags: Record<string, string> | undefined, keep: (k: str
   const out: Record<string, string> = {}
   for (const [k, v] of Object.entries(tags ?? {})) if (keep(k)) out[k] = v
   return out
+}
+
+/** The smallest [south, west, north, east] box holding them all. */
+function unionBox(boxes: Bbox[]): Bbox {
+  return [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))]
 }
 
 export function createOverpassLoader(spec: LoaderSpec) {
@@ -112,9 +132,25 @@ export function createOverpassLoader(spec: LoaderSpec) {
     return c
   }
 
+  /** An OpenStreetMap or Wikidata feature that is the same place as a bundled one. */
+  function duplicatesSeed(f: OsmFeature) {
+    const name = f.name?.toLowerCase()
+    if (!name) return false
+    return !!spec.seed?.some((x) => Math.abs(x.lat - f.lat) < 0.05 && Math.abs(x.lon - f.lon) < 0.05 && (x.name?.toLowerCase() === name || (!!x.tags.wikidata && x.tags.wikidata === f.tags.wikidata)))
+  }
+
   function missingCells(view: ViewState, variant: string): [number, number][] {
-    const [w, s, e, n] = view.bounds
+    let [w, s, e, n] = view.bounds
     const size = spec.cellDeg
+    const half = spec.maxSpanDeg ? spec.maxSpanDeg / 2 : 0
+    if (half) {
+      // Only the cells whose centres fall in the box about the view's centre.
+      const [cx, cy] = view.center
+      w = Math.max(w, cx - half) - size / 2
+      e = Math.min(e, cx + half) + size / 2
+      s = Math.max(s, cy - half) - size / 2
+      n = Math.min(n, cy + half) + size / 2
+    }
     const south = Math.max(-85, s)
     const north = Math.min(85, n)
     // Clamp very wide views to two world copies' worth of longitude.
@@ -128,6 +164,11 @@ export function createOverpassLoader(spec: LoaderSpec) {
       for (let x = Math.floor((west + 180) / size); x * size - 180 < east; x++) {
         const cols = Math.round(360 / size)
         const wx = ((x % cols) + cols) % cols // wrap longitudes onto one world
+        if (half) {
+          const cLon = x * size + size / 2 - 180
+          const cLat = y * size + size / 2
+          if (Math.abs(cLon - view.center[0]) > half || Math.abs(cLat - view.center[1]) > half) continue
+        }
         if (!have.has(`${wx}:${y}`)) out.push([wx, y])
       }
     }
@@ -159,14 +200,17 @@ export function createOverpassLoader(spec: LoaderSpec) {
     inFlight = true
     setStatus({ state: 'loading' })
     const size = spec.cellDeg
-    const body = cells
-      .map(([x, y]) => {
-        const w = x * size - 180
-        const s = y * size
-        return spec.statements(`${s},${w},${Math.min(85, s + size)},${w + size}`, variant)
-      })
-      .join('\n')
-    const query = `[out:json][timeout:10];\n(\n${body}\n);\nout center tags 3000;`
+    const boxes: Bbox[] = cells.map(([x, y]) => {
+      const w = x * size - 180
+      const s = y * size
+      return [s, w, Math.min(85, s + size), w + size]
+    })
+    // One box for the lot when the cells are kept to a small square about the centre.
+    const union = unionBox(boxes)
+    const compact = !!spec.maxSpanDeg && union[3] - union[1] <= spec.maxSpanDeg + size && union[2] - union[0] <= spec.maxSpanDeg + size
+    const merged = compact && boxes.length > 1 ? [union] : boxes
+    const body = merged.map((b) => spec.statements(b.join(','), variant)).join('\n')
+    const query = `[out:json][timeout:10];\n(\n${body}\n);\nout center tags ${spec.outLimit ?? 3000};`
     try {
       const json = await overpassQuery(query)
       const b = bucket(variant)
@@ -184,10 +228,25 @@ export function createOverpassLoader(spec: LoaderSpec) {
         if (more.length) pending = { view, variant }
       }
     } catch {
+      // Every mirror refused or timed out. Show what the lighter lookup finds meanwhile.
+      let rescued = false
+      if (spec.fallback) {
+        try {
+          const els = (await Promise.all((compact ? [union] : boxes).map((b) => spec.fallback!(b)))).flat()
+          const b = bucket(variant)
+          for (const el of els) {
+            const f = spec.parse(el)
+            if (f) b.set(f.id, f)
+          }
+          rescued = true
+        } catch {
+          // fall through to 'busy'
+        }
+      }
       inFlight = false
-      // Every mirror refused or timed out: rest, then try again.
+      // Rest, then ask Overpass again for the full set.
       backoffUntil = Date.now() + 15_000
-      setStatus({ state: 'busy', count: count() })
+      setStatus(rescued ? { state: 'ready', count: count() } : { state: 'busy', count: count() })
       if (enabled && !pending) {
         window.setTimeout(() => enabled && !pending && !inFlight && request(view, variantNow), 16_000)
       }
@@ -223,9 +282,15 @@ export function createOverpassLoader(spec: LoaderSpec) {
         setStatus({ state: 'off' })
       }
     },
-    /** Every feature loaded for this variant. */
-    features: (variant = variantNow) => [...bucket(variant).values()],
+    /** Every feature loaded for this variant, with the bundled ones first. */
+    features: (variant = variantNow) => {
+      const loadedNow = [...bucket(variant).values()]
+      if (!spec.seed?.length) return loadedNow
+      return [...spec.seed, ...loadedNow.filter((f) => !duplicatesSeed(f))]
+    },
     get: (id: string) => {
+      const seeded = spec.seed?.find((f) => f.id === id)
+      if (seeded) return seeded
       for (const b of features.values()) {
         const f = b.get(id)
         if (f) return f
