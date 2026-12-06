@@ -19,6 +19,7 @@ import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { LiveSunlightLayer } from './components/LiveSunlightLayer'
 import { TimeZonesLayer } from './components/TimeZonesLayer'
+import { HistoricBordersLayer, HistoricTerritoryBanner } from './components/HistoricBordersLayer'
 import { ChartSuggestion } from './components/ChartSuggestion'
 import { WelcomeCard } from './components/WelcomeCard'
 import { OnThisDayCard } from './components/OnThisDayCard'
@@ -829,7 +830,19 @@ export default function App() {
     </>
   )
   const sailTo = (sel: Selection) => void select(sel, true, sel.kind === 'waypoint' ? 5 : 6)
-  const drawerBody = <ReadingFrame>{view === 'treasures' ? <SavedTreasures onOpen={openTreasure} onSail={sailTo} /> : reading}</ReadingFrame>
+  const readingAt = selection ? selectionPosition(selection, vesselStore.get) : null
+  const drawerBody = (
+    <ReadingFrame>
+      {view === 'treasures' ? (
+        <SavedTreasures onOpen={openTreasure} onSail={sailTo} />
+      ) : (
+        <>
+          {readingAt && <HistoricTerritoryBanner lat={readingAt.lat} lon={readingAt.lon} />}
+          {reading}
+        </>
+      )}
+    </ReadingFrame>
+  )
   const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
 
   return (
@@ -850,6 +863,7 @@ export default function App() {
         <>
           <LiveSunlightLayer map={map} on={terminator} />
           <TimeZonesLayer map={map} />
+          <HistoricBordersLayer map={map} />
           <CloudLayer map={map} setting={weather.clouds} onStatus={setCloudStatus} />
           <RadarLayer map={map} setting={weather.radar} playing={radarPlaying} onStatus={setRadarStatus} />
           <LiveShipsLayer
