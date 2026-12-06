@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { bottomInset, PEEK_PX } from '../lib/sheetMetrics'
+import { PEEK_PX, SHEET_PAD_PX, sheetBase } from '../lib/sheetMetrics'
 import { DEDICATION_EVENT } from './DedicationBar'
 
 export type SheetSnap = 'peek' | 'half' | 'full'
@@ -23,7 +23,7 @@ function topLimit(): number {
 }
 
 function useViewport() {
-  const read = () => ({ h: window.visualViewport?.height ?? window.innerHeight, inset: bottomInset(), top: topLimit() })
+  const read = () => ({ h: window.visualViewport?.height ?? window.innerHeight, base: sheetBase(), top: topLimit() })
   const [v, setV] = useState(read)
   useEffect(() => {
     const update = () => setV(read())
@@ -49,8 +49,8 @@ const tapTarget = (snap: SheetSnap): SheetSnap => (snap === 'peek' ? 'half' : sn
  * Mobile reading sheet with three snap points: a collapsed peek, half the
  * screen and a 90% reading view.
  *
- * The sheet stands on the dedication bar (which covers the home indicator) and
- * is exactly as tall as what is showing: there is never an off-screen,
+ * The sheet stands on the bottom edge, over the dedication bar, with its text
+ * kept clear of the home indicator, and is exactly as tall as what is showing: there is never an off-screen,
  * still-blurred part of it hovering over the map. Height, not a transform,
  * moves it.
  *
@@ -59,12 +59,13 @@ const tapTarget = (snap: SheetSnap): SheetSnap => (snap === 'peek' ? 'half' : sn
  * strip drags and nothing inside it scrolls.
  */
 export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
-  const { h: vh, inset, top } = useViewport()
+  const { h: vh, base, top } = useViewport()
+  // Content heights; the sheet adds `base` (padding and home-indicator inset) below them.
   // Full is 90% of the screen, but never so tall that the grip slides under the top bar.
   const visible: Record<SheetSnap, number> = {
     peek: PEEK_PX,
     half: Math.round(vh * 0.5),
-    full: Math.round(Math.min(vh * 0.9, vh - inset - top)),
+    full: Math.round(Math.min(vh * 0.9, vh - top) - base),
   }
 
   const [dragH, setDragH] = useState<number | null>(null)
@@ -128,11 +129,14 @@ export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
   useEffect(() => {
     const root = document.documentElement.style
     root.setProperty('--kl-sheet-h', `${Math.round(h)}px`)
+    // Everything the sheet covers from the bottom edge up, for whatever floats above it.
+    root.setProperty('--kl-bottom-h', `calc(${Math.round(h)}px + ${SHEET_PAD_PX}px + env(safe-area-inset-bottom, 0px))`)
     root.setProperty('--kl-sheet-drag', dragH === null ? '0' : '1')
   }, [h, dragH])
   useEffect(
     () => () => {
       document.documentElement.style.removeProperty('--kl-sheet-h')
+      document.documentElement.style.removeProperty('--kl-bottom-h')
       document.documentElement.style.removeProperty('--kl-sheet-drag')
     },
     [],
@@ -145,8 +149,10 @@ export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
       data-snap={snap}
       className="kl-glass fixed inset-x-0 z-20 flex flex-col overflow-hidden rounded-t-[22px] border-b-0"
       style={{
-        bottom: 'var(--kl-ded-h, 0px)',
-        height: `${Math.round(h)}px`,
+        // On the bottom edge, over the dedication bar (z-10), so the bar never cuts across the text.
+        bottom: 0,
+        height: `calc(${Math.round(h)}px + ${SHEET_PAD_PX}px + env(safe-area-inset-bottom, 0px))`,
+        paddingBottom: `calc(${SHEET_PAD_PX}px + env(safe-area-inset-bottom, 0px))`,
         transition: dragH === null ? 'height 380ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
@@ -172,7 +178,6 @@ export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
       <div
         {...(peek ? dragHandlers : {})}
         className={`min-h-0 flex-1 px-5 ${peek ? 'touch-none overflow-hidden' : 'overflow-y-auto overscroll-y-contain'}`}
-        style={{ paddingBottom: '16px' }}
       >
         {children}
       </div>

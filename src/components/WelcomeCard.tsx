@@ -32,8 +32,8 @@ export function WelcomeCard({ compact }: Props) {
       style={
         compact
           ? {
-              bottom: 'calc(132px + var(--kl-ded-h, 0px))',
-              maxHeight: 'calc(100dvh - 132px - 96px - var(--kl-ded-h, 0px))',
+              bottom: 'calc(var(--kl-bottom-h, var(--kl-ded-h, 0px)) + 16px)',
+              maxHeight: 'calc(100dvh - 16px - 96px - var(--kl-bottom-h, var(--kl-ded-h, 0px)))',
             }
           : { bottom: 'calc(var(--kl-ded-h, 0px) + 20px)', maxHeight: 'calc(100dvh - 140px - var(--kl-ded-h, 0px))' }
       }
