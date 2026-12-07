@@ -110,7 +110,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
     for (const m of MARITIME_LANDMARKS) {
       // The wonders draw their own markers and uncertainty zones (WondersLayer).
-      if (isWonder(m) || m.category === 'trade-route') continue
+      if (isWonder(m) || m.category === 'trade-route' || m.category === 'aviation') continue
       add(`maritime:${m.id}`, { el: maritimePin(m.name, m.category, () => select({ kind: 'maritime', id: m.id })), group: 'maritime', category: m.category, year: m.category === 'battle' ? (firstYear(m.date) ?? undefined) : undefined, tradition: m.myth?.tradition, name: m.name, sub: m.myth ? m.myth.figures : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}` }, [m.lon, m.lat])
     }
     for (const c of LIVESTREAMS) {

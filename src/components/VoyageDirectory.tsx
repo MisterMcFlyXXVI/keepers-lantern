@@ -55,7 +55,7 @@ export function VoyageDirectory({ onLaunchVoyage, onLaunchTour, initial = 'voyag
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="font-serif text-[0.92rem] leading-tight text-ink">{v.name}</span>
                         <span className="truncate font-mono text-[0.6rem] text-faint">
-                          {v.years} · {voyageStops(id)} stops · {v.ship}
+                          {v.routeType === 'overland' ? 'Overland · ' : ''}{v.years} · {voyageStops(id)} stops · {v.ship}
                         </span>
                       </span>
                       <button type="button" className={launch} onClick={() => onLaunchVoyage(id)} aria-label={`Launch ${v.name}`}>

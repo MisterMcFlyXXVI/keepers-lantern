@@ -59,6 +59,12 @@ export type RoutePoint = Waypoint | [number, number]
 
 export interface Voyage {
   id: string
+  /**
+   * 'overland' for a deliberate journey across land (an expedition, a caravan
+   * road, a railway): its land legs are meant, and the sea-route rule that keeps
+   * every course off land does not apply to them. Unset means an ocean voyage.
+   */
+  routeType?: 'sea' | 'overland'
   name: string
   ship: string
   years: string

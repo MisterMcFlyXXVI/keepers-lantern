@@ -8,25 +8,25 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.07.3',
+  version: '2026.12.07.4',
   date: 'December 2026',
-  title: 'The Clear Charts Update',
+  title: 'The Inland & Aviation Update',
   highlights: [
     {
+      lead: 'Historic Aviation Crossings',
+      text: 'Six pioneering flights from 1919 to 1937 as silver-gold great-circle arcs: Alcock & Brown, the airship Norge over the North Pole, Lindbergh, the Graf Zeppelin round the world, the China Clipper to Manila, and Earhart’s last flight with the Howland and Nikumaroro search zones. Switch them on in Atlas → Voyages & Pirates.',
+    },
+    {
+      lead: 'Lost Cities & Silk Road Oases',
+      text: 'Fourteen inland cities, from Pompeii, Troy, Persepolis and Mohenjo-daro to Tikal, Cahokia and Great Zimbabwe, and the caravan hubs of Samarkand, Bukhara, Dunhuang, Kashgar and Timbuktu, each with its certainty badge and sky on the day.',
+    },
+    {
+      lead: 'Overland Expeditions & Two New Tours',
+      text: 'Lewis & Clark, Marco Polo, Humboldt in the Americas and the Trans-Siberian Railway, marked as overland journeys, with the tours “Overland Across Continents” and “Pioneers of the Sky”.',
+    },
+    {
       lead: 'Courses Kept at Sea',
-      text: 'Every voyage, pirate and treasure-fleet course and sea trade route now stays in open water: round the Horn of Africa by Cape Guardafui and the Gulf of Aden, south of the Cape of Good Hope and Cape Agulhas, through the Strait of Magellan and the Malacca Strait, and clear of the headlands of Europe and the Americas.',
-    },
-    {
-      lead: 'Back to the Chart',
-      text: 'The tilted “View from the Lantern Room” camera is gone. Every place now opens in the standard overhead globe view, and saved treasures open flat too.',
-    },
-    {
-      lead: 'The Data Overlays Stay',
-      text: 'The Horizon Sightline bearing ray, the Polar Star Dome and live Open-Meteo cloud and Beaufort readings are unchanged.',
-    },
-    {
-      lead: 'Trade Routes, Sky Monuments & Polar Voyages',
-      text: 'Recently added: four historic trade and spice routes, eight archaeoastronomy monuments, Franklin, the South Pole race, Mawson and the Polynesian star-compass corridor, with two new guided tours.',
+      text: 'Recently: every voyage, pirate and sea trade course now stays in open water, and every place opens in the standard overhead globe view.',
     },
   ],
 }

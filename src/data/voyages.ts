@@ -1,8 +1,9 @@
 import type { Voyage } from './types'
 import { VOYAGES_MORE } from './voyagesMore'
+import { OVERLAND_VOYAGES } from './voyagesOverland'
 
 /**
- * Twenty expeditions (the later six live in voyagesMore.ts). Numbered stops carry a date and a short paraphrased log précis
+ * Twenty expeditions (six more live in voyagesMore.ts, and four overland expeditions, tagged routeType 'overland', in voyagesOverland.ts). Numbered stops carry a date and a short paraphrased log précis
  * (summaries of what the journals record — not verbatim quotations). Bare
  * [lon, lat] pairs are unnumbered course points that keep the drawn line at sea.
  * Positions of open-ocean events are approximate.
@@ -752,4 +753,5 @@ export const VOYAGES: Voyage[] = [
     ],
   },
   ...VOYAGES_MORE,
+  ...OVERLAND_VOYAGES,
 ]

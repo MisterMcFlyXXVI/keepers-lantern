@@ -120,6 +120,8 @@ const MARITIME_PIN = {
   'biblical-speculated': ['Speculated biblical site', glyphSvg('sacred')],
   'sky-monument': ['Archaeoastronomy monument', glyphSvg('observatory')],
   'trade-route': ['Trade route waystation', glyphSvg('cable')],
+  aviation: ['Historic flight airfield or waypoint', glyphSvg('observatory')],
+  'lost-city': ['Lost city or caravan oasis', glyphSvg('wonder')],
 } as const
 
 /** The pin artwork, for the brass emblem at the head of a reading. */
