@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { peakCategory, STORM_CATEGORY_LABEL, STORM_COLORS, stormOf } from '../data/historicHurricanes'
 import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../data/maritimeLandmarks'
 import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { LIGHTHOUSES, lightState } from '../data/lighthouses'
@@ -451,6 +452,7 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   'sky-monument': 'The Monument & the Sky',
   'trade-route': 'The Waystation',
   aviation: 'The Flight',
+  hurricane: 'The Storm',
   'lost-city': 'The City',
 }
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
@@ -511,8 +513,41 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
           On the globe: {m.routeNote}
         </p>
       )}
+      {m.category === 'hurricane' && <StormTrack entryId={m.id} />}
       <Position lat={m.lat} lon={m.lon} approx={m.approx} />
     </article>
+  )
+}
+
+/** A historic storm's dated positions, with winds and category. */
+function StormTrack({ entryId }: { entryId: string }) {
+  const s = stormOf(entryId)
+  if (!s) return null
+  const peak = peakCategory(s)
+  return (
+    <section className="flex flex-col gap-2" data-storm-track={s.id}>
+      <div className="grid grid-cols-2 gap-2">
+        <Readout label="Kind" value={s.kind} />
+        <Readout label="Peak" value={STORM_CATEGORY_LABEL[peak]} sub={s.peak} />
+      </div>
+      <span className="kl-eyebrow">The track · dated positions of the eye</span>
+      <ol className="flex flex-col gap-1 rounded-lg border border-hairline px-3 py-2.5 font-mono text-[0.78rem] tabular-nums">
+        {s.track.map((f, i) => (
+          <li key={i} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2.5">
+            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: STORM_COLORS[f.cat] }} />
+            <span className="text-ink">
+              {f.date} <span className="text-faint">· {Math.abs(f.lat).toFixed(1)}°{f.lat >= 0 ? 'N' : 'S'} {Math.abs(f.lon).toFixed(1)}°{f.lon >= 0 ? 'E' : 'W'}</span>
+            </span>
+            <span className="text-right text-muted">{f.windKt ? `${f.windKt} kt · ` : ''}{STORM_CATEGORY_LABEL[f.cat]}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="font-mono text-[0.6rem] leading-relaxed text-faint">
+        {s.schematic
+          ? 'Schematic track: before 1851 no one plotted a storm’s centre, so the line follows where ships and islands met it. Winds were never measured.'
+          : 'Simplified from published reconstructions (HURDAT and historical studies); winds are 1-minute sustained estimates.'}
+      </p>
+    </section>
   )
 }
 
@@ -1138,7 +1173,42 @@ function OsmLighthouseReading({ s }: { s: OsmSelection }) {
   )
 }
 
+/** A wreck from NOAA's Office of Coast Survey database, with its hydrographic notes. */
+function NoaaWreckReading({ s }: { s: OsmSelection }) {
+  const t = s.tags
+  const depth = num(t['noaa:depth'])
+  const unit = t['noaa:depth_unit']
+  const history = t['noaa:history']
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow="Official NOAA charted wreck" title={s.name ?? (t['noaa:kind'] ? `Unnamed ${t['noaa:kind'].toLowerCase()}` : 'Unnamed wreck')} lede={t['noaa:kind']} />
+      <div className="grid grid-cols-2 gap-2">
+        <Readout label="Year sunk" value={t['noaa:year_sunk'] ?? '—'} />
+        <Readout label="Charted depth" value={depth !== undefined ? `${depth}` : '—'} sub={depth !== undefined ? (unit ? unit.toLowerCase() : 'units as NOAA records them') : undefined} />
+      </div>
+      {t['noaa:position_quality'] && (
+        <p className="font-mono text-[0.68rem] text-faint">Position quality (NOAA): {t['noaa:position_quality']}</p>
+      )}
+      {history && (
+        <section className="flex flex-col gap-2">
+          <span className="kl-eyebrow">NOAA hydrographic history</span>
+          <p className="whitespace-pre-line rounded-lg border border-hairline px-3 py-2.5 font-mono text-[0.78rem] leading-relaxed text-ink/90">{history}</p>
+        </section>
+      )}
+      <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">
+        From{' '}
+        <a href="https://nauticalcharts.noaa.gov/data/wrecks-and-obstructions.html" target="_blank" rel="noopener noreferrer" className="kl-focus text-accent hover:underline">
+          NOAA Office of Coast Survey
+        </a>{' '}
+        · Wrecks &amp; Obstructions database · not for navigation
+      </p>
+      <Position lat={s.lat} lon={s.lng} />
+    </article>
+  )
+}
+
 function OsmWreckReading({ s }: { s: OsmSelection }) {
+  if (s.tags.source === 'noaa') return <NoaaWreckReading s={s} />
   const t = s.tags
   const lost = osmDate(t['wreck:date_sunk'])
   const depth = num(t['wreck:depth']) ?? num(t['seamark:wreck:value_of_sounding'])

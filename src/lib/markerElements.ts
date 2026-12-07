@@ -125,6 +125,7 @@ const MARITIME_PIN = {
   'sky-monument': ['Archaeoastronomy monument', glyphSvg('observatory')],
   'trade-route': ['Trade route waystation', glyphSvg('cable')],
   aviation: ['Historic flight airfield or waypoint', glyphSvg('observatory')],
+  hurricane: ['Historic hurricane or tempest', glyphSvg('mystery')],
   'lost-city': ['Lost city or caravan oasis', glyphSvg('wonder')],
 } as const
 

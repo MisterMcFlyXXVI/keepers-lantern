@@ -701,6 +701,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
         osmLighthouses: false,
         osmWrecks: false,
         osmIslands: false,
+        noaaWrecks: false,
       }))
       break
   }

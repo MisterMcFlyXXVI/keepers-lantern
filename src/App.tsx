@@ -20,6 +20,8 @@ import { FollowPill } from './components/FollowPill'
 import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
 import { WondersLayer } from './components/WondersLayer'
 import { TradeRoutesLayer } from './components/TradeRoutesLayer'
+import { HurricanesLayer } from './components/HurricanesLayer'
+import { NoaaWrecksLayer } from './components/NoaaWrecksLayer'
 import { AviationLayer } from './components/AviationLayer'
 import { defaultLayerSwitches } from './data/catalogRegistry'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
@@ -892,6 +894,8 @@ export default function App() {
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
           <WondersLayer map={map} on={layers.wonders} biblicalOn={layers.biblical} skyOn={layers.skyMonuments} lostCitiesOn={layers.lostCities} selection={selection} onSelect={select} />
           <TradeRoutesLayer map={map} on={layers.tradeRoutes} selection={selection} onSelect={select} />
+          <HurricanesLayer map={map} on={layers.hurricanes} selection={selection} onSelect={select} />
+          <NoaaWrecksLayer map={map} on={layers.noaaWrecks} selection={selection} onSelect={select} />
           <AviationLayer map={map} on={layers.aviation} selection={selection} onSelect={select} />
           <OceanCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <LiveCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} />

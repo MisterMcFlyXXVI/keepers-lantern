@@ -103,6 +103,10 @@ export interface AtlasLayerState {
   skyMonuments: boolean
   /** Historic trade & spice routes (data/tradeRoutes), filtered by the Era Slider. */
   tradeRoutes: boolean
+  /** Historic hurricanes & tempests (data/historicHurricanes), filtered by the Era Slider. */
+  hurricanes: boolean
+  /** NOAA's official charted wrecks & obstructions, fetched for the view from zoom 7. */
+  noaaWrecks: boolean
   /** Historic transoceanic & polar flights (data/aviationRoutes), great-circle arcs. */
   aviation: boolean
   /** Lost cities & Silk Road / Sahara caravan oases (data/wonders, category lost-city). */
@@ -114,7 +118,7 @@ export interface AtlasLayerState {
 }
 
 /** The Explore & Layers switch for each curated maritime category. */
-export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes' | 'aviation' | 'lostCities'> = {
+export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes' | 'aviation' | 'lostCities' | 'hurricanes'> = {
   battle: 'battles',
   strait: 'straits',
   island: 'islands',
@@ -130,6 +134,7 @@ export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'i
   'sky-monument': 'skyMonuments',
   'trade-route': 'tradeRoutes',
   aviation: 'aviation',
+  hurricane: 'hurricanes',
   'lost-city': 'lostCities',
 }
 
