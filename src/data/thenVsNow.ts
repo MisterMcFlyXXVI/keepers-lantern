@@ -44,6 +44,11 @@ export const THEN_VS_NOW: Record<string, ThenVsNow> = {
     then: 'Built under the first Ptolemies on the island of Pharos, the tower was perhaps more than 100 m tall, with a fire burning at its summit. It was counted among the Seven Wonders of the World and gave its name to the word for lighthouse in several languages.',
     now: 'Earthquakes ruined it in the Middle Ages, and in 1477 the Mamluk sultan Qaitbay built a fort on the site with its stones. Since 1994 divers have mapped thousands of granite blocks, columns and statues on the seabed just off the fort.',
   },
+  'maritime:doggerland': {
+    thenLabel: 'c. 8000 BC',
+    then: 'A green, low country of rivers, marshes and hills where Mesolithic people hunted deer and wildfowl and fished the lakes. You could have walked from what is now Norfolk to what is now the Netherlands.',
+    now: 'The floor of the southern North Sea, mostly 20 to 40 m down. The Dogger Bank, its last high ground, is a sandbank worked by trawlers and now the site of one of the world’s largest offshore wind farms.',
+  },
 }
 
 // The Pharos has both a wonder and a lighthouse reading.

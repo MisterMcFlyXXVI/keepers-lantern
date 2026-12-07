@@ -147,6 +147,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Galleys rowed and sailed from her castles on Clew Bay',
     narrative: 'Gráinne Ní Mháille led the O’Malley fleet from castles around Clew Bay in the west of Ireland. Her galleys traded with Spain and Scotland, raided rival clans and took tolls from ships along the coast for forty years, in defiance of the English governors of Connacht. Legend says she gave birth at sea and the next day fought off Algerian corsairs.\n\nHer great enemy was Sir Richard Bingham, governor of Connacht, who seized her cattle and lands and in 1593 arrested her son Tibbott and her half-brother. At over sixty, she sailed to England to petition the Queen in person.',
     wikiQuery: { title: 'Grace O\'Malley', search: 'Gráinne Mhaol Clew Bay' },
+    approximateLocation: true,
   },
   {
     id: 'mamora-mainwaring',
@@ -211,6 +212,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     narrative:
       'Richard Hawkins, son of Sir John, sailed through the Strait of Magellan in the Dainty to raid the Pacific coast of Spanish America. Off the coast of Ecuador he was caught by two Spanish warships under Beltrán de Castro and fought for three days before surrendering, badly wounded.\n\nHe spent years as a prisoner in Peru and Spain. His Observations, written after his release, include one of the first clear descriptions of scurvy and the value of citrus juice against it.',
     wikiQuery: { title: 'Richard Hawkins', search: 'Richard Hawkins Dainty 1594' },
+    approximateLocation: true,
   },
   {
     id: 'matanzas-1628',
@@ -227,6 +229,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     narrative:
       'Piet Hein, admiral of the Dutch West India Company, waited off Cuba for the New Spain treasure fleet. The Spanish commander Juan de Benavides fled into Matanzas Bay and ran his ships aground, and the Dutch took them almost without a fight.\n\nIt was the only time an entire Spanish treasure fleet was captured. The silver paid a large dividend to the Company’s shareholders and funded the Dutch war against Spain for years. Benavides was beheaded in Seville.',
     wikiQuery: { title: 'Battle in the Bay of Matanzas', search: 'Piet Hein Matanzas 1628' },
+    approximateLocation: true,
   },
   {
     id: 'campeche-1663',
@@ -381,6 +384,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     narrative:
       'Eleven Spanish ships of the combined treasure fleet left Havana late in the hurricane season of 1715. Off the east coast of Florida a hurricane drove almost all of them onto the reefs; about 1,000 people died, among them the commander, Ubilla.\n\nThe Spanish set up a salvage camp to dive for the silver. In early 1716 the English privateer Henry Jennings raided it and carried off a fortune to Jamaica and Nassau. Thousands of jobless sailors flocked to the wreck coast and to Nassau, and the Golden Age of Piracy took off. Coins still wash up on the “Treasure Coast” after storms.',
     wikiQuery: { title: '1715 Treasure Fleet', search: '1715 Plate Fleet Florida wrecks' },
+    approximateLocation: true,
   },
   {
     id: 'plate-fleet-1733',
@@ -397,6 +401,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     narrative:
       'A New Spain fleet of about twenty ships under Rodrigo de Torres sailed from Havana in July 1733. A hurricane caught it in the Florida Straits and scattered the ships along the Florida Keys; most were wrecked or ran aground, but most people survived.\n\nThe Spanish recovered much of the silver. Several of the wrecks, among them the San Pedro, are now underwater preserves where divers can visit the ballast piles.',
     wikiQuery: { title: '1733 Spanish treasure fleet', search: '1733 Plate Fleet Florida Keys' },
+    approximateLocation: true,
   },
 
   // --- The Indian Ocean & the Pirate Round -----------------------------------------
@@ -414,6 +419,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     narrative:
       'John Bowen, a Bermudian pirate of the Madagascar settlements, lost his ship Speaker on a reef off Mauritius. The Dutch governor treated the castaways well, and they left with a new vessel to carry on raiding.\n\nBowen captured rich Indian ships off the Malabar coast in the following years and died on Mauritius around 1704, by some accounts of a sickness he had caught on his voyages.',
     wikiQuery: { title: 'John Bowen (pirate)', search: 'John Bowen Speaker Mauritius' },
+    approximateLocation: true,
   },
   {
     id: 'madagascar-north',
@@ -604,6 +610,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     narrative:
       'The Balangingi Sama of the Sulu archipelago launched slave raids across South-East Asia, sending fleets of fast prahus as far as Java and the Philippines. Their island fortresses in the Samales group were the heart of the trade.\n\nIn February 1848 a Spanish expedition with steam gunboats under Governor-General Clavería stormed the forts. Hundreds were killed and the survivors resettled, and the Balangingi raids never recovered.',
     wikiQuery: { title: 'Balangingi', search: 'Balangingi 1848 Spanish expedition' },
+    approximateLocation: true,
   },
   {
     id: 'beting-maru-1849',
@@ -619,6 +626,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     narrative:
       'The Iban and Malay raiders of the Saribas and Skrang rivers in Borneo sent fleets of war boats along the coast. In July 1849 James Brooke, the English Rajah of Sarawak, with the Royal Navy steamer Nemesis, ambushed a returning fleet at the Beting Maru sandbank near the mouth of the Saribas.\n\nHundreds of raiders were killed. The scale of the killing caused an outcry in Britain and an official inquiry into Brooke’s conduct.',
     wikiQuery: { title: 'Battle of Beting Maru', search: 'Beting Maru 1849 Brooke' },
+    approximateLocation: true,
   },
   {
     id: 'bias-bay-1849',
