@@ -50,9 +50,9 @@ async function bearer(): Promise<string | null> {
   }
 }
 
-function bad(res: Res, code: number, error: string) {
-  res.setHeader('Cache-Control', 's-maxage=30')
-  res.status(code).json({ error })
+function bad(res: Res, code: number, error: string, cache = 'no-store', extra: Record<string, unknown> = {}) {
+  res.setHeader('Cache-Control', cache)
+  res.status(code).json({ error, ...extra })
 }
 
 export default async function handler(req: Req, res: Res) {
@@ -64,9 +64,14 @@ export default async function handler(req: Req, res: Res) {
   try {
     const auth = await bearer()
     const r = await fetch(STATES, { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error', headers: auth ? { Authorization: `Bearer ${auth}` } : undefined })
-    if (r.status === 429) return bad(res, 429, 'OpenSky’s free allowance is used up for now.')
+    if (r.status === 429) {
+      // A spent daily allowance lasts until it resets, so say so and let the app stop asking.
+      return bad(res, 429, 'OpenSky’s free allowance is used up for now. Try again tomorrow.', 's-maxage=60', { quota: true })
+    }
     if (!r.ok) return bad(res, 502, `OpenSky answered ${r.status}.`)
     const j = (await r.json()) as { time?: number; states?: unknown[][] | null }
+    // A 200 with no states array is OpenSky saying "no picture", not "no aircraft".
+    if (!Array.isArray(j.states)) return bad(res, 503, 'OpenSky did not return a live picture just now.')
     const aircraft: (string | number | null)[][] = []
     for (const s of j.states ?? []) {
       const lon = s[5]
@@ -84,7 +89,9 @@ export default async function handler(req: Req, res: Res) {
         typeof s[10] === 'number' ? Math.round(s[10]) : null,
       ])
     }
-    res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60')
+    // One snapshot is shared by every visitor, so ten minutes of edge cache keeps
+    // the anonymous (per-server) allowance alive and matches the layer's label.
+    res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=900')
     return res.status(200).json({ time: j.time ?? Math.floor(Date.now() / 1000), aircraft })
   } catch {
     return bad(res, 504, 'OpenSky did not answer.')

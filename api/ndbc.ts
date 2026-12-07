@@ -69,20 +69,27 @@ export function parseLatestObs(text: string): Buoy[] {
   for (const line of lines) {
     if (!line.trim() || line.startsWith('#')) continue
     const f = line.trim().split(/\s+/)
-    const num = (i: number) => {
+    // NDBC fills a missing sensor with "MM" or with a column-specific sentinel:
+    // 99.0 for a height, period, speed or temperature, and 9999.0 for pressure.
+    // (999 hPa is a real pressure in a deep low, so pressure must not use 999.)
+    const num = (i: number, missing = Infinity) => {
       if (i < 0 || i >= f.length) return null
       const v = Number(f[i])
-      return f[i] === 'MM' || !Number.isFinite(v) ? null : v
+      return f[i] === 'MM' || !Number.isFinite(v) || v >= missing ? null : v
     }
     const lat = num(idx.lat)
     const lon = num(idx.lon)
     if (lat === null || lon === null || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue
-    const [y, mo, d, h, mi] = [idx.yy, idx.mo, idx.dd, idx.hh, idx.mn].map(num)
+    const y = num(idx.yy)
+    const mo = num(idx.mo)
+    const d = num(idx.dd)
+    const h = num(idx.hh)
+    const mi = num(idx.mn)
     if (y === null || mo === null || d === null || h === null || mi === null) continue
-    const waveM = num(idx.wvht)
-    const waterC = num(idx.wtmp)
-    const wind = num(idx.wspd)
-    const gust = num(idx.gst)
+    const waveM = num(idx.wvht, 99)
+    const waterC = num(idx.wtmp, 99)
+    const wind = num(idx.wspd, 99)
+    const gust = num(idx.gst, 99)
     out.push({
       id: f[idx.stn],
       lat,
@@ -90,12 +97,12 @@ export function parseLatestObs(text: string): Buoy[] {
       time: new Date(Date.UTC(y, mo - 1, d, h, mi)).toISOString(),
       waveM: round(waveM),
       waveFt: round(waveM === null ? null : waveM * M_TO_FT),
-      periodS: round(num(idx.dpd), 0),
+      periodS: round(num(idx.dpd, 99), 0),
       waterC: round(waterC),
       waterF: round(waterC === null ? null : (waterC * 9) / 5 + 32),
       windKn: round(wind === null ? null : wind * MS_TO_KN, 0),
       gustKn: round(gust === null ? null : gust * MS_TO_KN, 0),
-      pressureHpa: round(num(idx.pres)),
+      pressureHpa: round(num(idx.pres, 9999)),
     })
   }
   return out

@@ -25,17 +25,34 @@ function ago(iso: string) {
  */
 export function BuoyCard({ lat, lon }: { lat: number; lon: number }) {
   const key = `${lat.toFixed(2)},${lon.toFixed(2)}`
-  const [found, setFound] = useState<{ key: string; near: NearBuoy | null } | null>(null)
+  const [found, setFound] = useState<{ key: string; near: NearBuoy | null; failed: boolean } | null>(null)
+  const [tries, setTries] = useState(0)
   const unit = useStore(sstUnit)
   useEffect(() => {
     let live = true
-    void fetchBuoys().then((list) => live && setFound({ key, near: nearestBuoy(list, lat, lon) }))
+    void fetchBuoys().then((r) => live && setFound({ key, near: nearestBuoy(r.list, lat, lon), failed: r.failed }))
     return () => {
       live = false
     }
-  }, [lat, lon, key])
-  const near = found?.key === key ? found.near : null
-  if (!near) return null
+  }, [lat, lon, key, tries])
+  const answer = found?.key === key ? found : null
+  const near = answer?.near ?? null
+  if (!near) {
+    // No buoy nearby is silence (the card is optional); a failed read says so once.
+    if (!answer?.failed) return null
+    return (
+      <p className="flex flex-wrap items-center gap-2 font-mono text-[0.68rem] text-faint" data-ndbc-failed>
+        NOAA’s buoy readings aren’t answering just now.
+        <button
+          type="button"
+          onClick={() => setTries((t) => t + 1)}
+          className="kl-focus min-h-[44px] rounded-full border border-line px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          Try again
+        </button>
+      </p>
+    )
+  }
   const b = near.buoy
   const temp = b.waterC === null || b.waterF === null ? '—' : unit === 'C' ? `${b.waterC.toFixed(1)} °C` : `${b.waterF.toFixed(1)} °F`
   const tempSub = b.waterC === null || b.waterF === null ? undefined : unit === 'C' ? `${b.waterF.toFixed(1)} °F` : `${b.waterC.toFixed(1)} °C`

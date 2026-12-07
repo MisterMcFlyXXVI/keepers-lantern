@@ -36,21 +36,28 @@ export const BUOY_RANGE_NM = 100
 const MAX_AGE_MS = 6 * 3600_000
 const KEEP_MS = 15 * 60_000
 
-let cached: { at: number; list: Promise<Buoy[]> } | null = null
+/** NDBC's answers, or the news that the endpoint could not be reached. */
+export interface BuoyReading {
+  list: Buoy[]
+  failed: boolean
+}
 
-/** Every reporting NDBC buoy, or [] when the endpoint is unreachable (local development, NDBC down). */
-export function fetchBuoys(): Promise<Buoy[]> {
+let cached: { at: number; list: Promise<BuoyReading> } | null = null
+
+/** Every reporting NDBC buoy; `failed` is set when the endpoint is unreachable (local development, NDBC down). */
+export function fetchBuoys(): Promise<BuoyReading> {
   if (cached && Date.now() - cached.at < KEEP_MS) return cached.list
   const list = fetchWithTimeout('/api/ndbc', { timeout: 15_000 })
     .then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : null))
-    .then((j: unknown) => {
+    .then((j: unknown): BuoyReading => {
       const buoys = j && typeof j === 'object' ? (j as { buoys?: unknown }).buoys : null
-      return Array.isArray(buoys) ? (buoys as Buoy[]).filter((b) => b && typeof b.lat === 'number' && typeof b.lon === 'number') : []
+      if (!Array.isArray(buoys)) return { list: [], failed: true }
+      return { list: (buoys as Buoy[]).filter((b) => b && typeof b.lat === 'number' && typeof b.lon === 'number'), failed: false }
     })
-    .catch(() => [] as Buoy[])
-  // A failed read is not kept, so the next reading tries again.
-  list.then((l) => {
-    if (!l.length) cached = null
+    .catch((): BuoyReading => ({ list: [], failed: true }))
+  // A failed read is not kept, so the next reading asks again.
+  list.then((r) => {
+    if (r.failed) cached = null
   })
   cached = { at: Date.now(), list }
   return list

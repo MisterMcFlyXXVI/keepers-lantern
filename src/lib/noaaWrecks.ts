@@ -1,4 +1,6 @@
 import { fetchWithTimeout } from './net'
+import { memoryStore } from './persisted'
+import type { FeedStatus } from './scienceOverlays'
 
 /**
  * NOAA's official wrecks & obstructions (Office of Coast Survey, AWOIS and ENC),
@@ -19,15 +21,29 @@ export interface NoaaWreck {
   history: string | null
 }
 
+/** What the layer says under its switch, and the button that starts a fresh try. */
+export const noaaWrecksStatus = memoryStore<FeedStatus>({ state: 'off' })
+export const noaaWrecksRetry = memoryStore<number>(0)
+
 export const NOAA_MIN_ZOOM = 7
 const MAX_CELLS = 80
 
-const cells = new Map<string, Promise<NoaaWreck[]>>()
+export interface WreckCell {
+  wrecks: NoaaWreck[]
+  /** NOAA held more than the 1,000 it returned for this square. */
+  truncated: boolean
+  /** The route or NOAA could not be reached. */
+  failed: boolean
+}
+
+const cells = new Map<string, Promise<WreckCell>>()
 
 export const cellKey = (w: number, s: number) => `${w},${s}`
 
-/** One cell's wrecks; [] when NOAA or the route cannot be reached (a failure is not kept). */
-export function cellWrecks(w: number, s: number): Promise<NoaaWreck[]> {
+const EMPTY: WreckCell = { wrecks: [], truncated: false, failed: true }
+
+/** One cell's wrecks. A failure comes back flagged and is not kept, so a retry asks again. */
+export function cellWrecks(w: number, s: number): Promise<WreckCell> {
   const key = cellKey(w, s)
   const hit = cells.get(key)
   if (hit) {
@@ -38,17 +54,18 @@ export function cellWrecks(w: number, s: number): Promise<NoaaWreck[]> {
   }
   const p = fetchWithTimeout(`/api/noaa-wrecks?cell=${key}`, { timeout: 20_000 })
     .then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : null))
-    .then((j: unknown) => {
-      const list = j && typeof j === 'object' ? (j as { wrecks?: unknown }).wrecks : null
-      if (!Array.isArray(list)) throw new Error('no wrecks')
-      return list as NoaaWreck[]
+    .then((j: unknown): WreckCell => {
+      const o = j && typeof j === 'object' ? (j as { wrecks?: unknown; truncated?: unknown }) : null
+      if (!o || !Array.isArray(o.wrecks)) return EMPTY
+      return { wrecks: o.wrecks as NoaaWreck[], truncated: o.truncated === true, failed: false }
     })
+    .catch((): WreckCell => EMPTY)
   cells.set(key, p)
   while (cells.size > MAX_CELLS) cells.delete(cells.keys().next().value as string)
-  return p.catch(() => {
-    cells.delete(key)
-    return []
+  void p.then((c) => {
+    if (c.failed) cells.delete(key)
   })
+  return p
 }
 
 /** The 1° cells covering a view, at most `max` of them, nearest the centre first. */

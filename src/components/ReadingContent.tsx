@@ -27,7 +27,7 @@ import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
 import { visitKey, visited } from '../lib/visited'
 import { MediaGallery } from './MediaGallery'
-import { Model3DCard } from './Model3DCard'
+import { Model3DBadge, Model3DCard } from './Model3DCard'
 import { CuratedLinks, WreckVideoCard } from './WreckVideoCard'
 import { VesselSilhouette } from './VesselSilhouette'
 import { galleryFor, osmGallery } from '../utils/galleryQueries'
@@ -101,7 +101,7 @@ type EmblemKind = Parameters<typeof emblemSvg>[0]
 /** Where the open reading is: every header shows the civil time there. */
 const ReadingPlace = createContext<{ lat: number; lon: number } | null>(null)
 
-function Header({ eyebrow, title, lede, emblem, at }: { eyebrow: string; title: string; lede?: ReactNode; emblem?: EmblemKind; at?: { lat: number; lon: number; approx?: boolean; inland?: boolean } }) {
+function Header({ eyebrow, title, lede, emblem, at, badge }: { eyebrow: string; title: string; lede?: ReactNode; emblem?: EmblemKind; at?: { lat: number; lon: number; approx?: boolean; inland?: boolean }; badge?: ReactNode }) {
   const water = at ? (seaAt(at.lat, at.lon)?.name ?? (at.inland ? null : oceanAt(at.lat, at.lon))) : null
   const place = useContext(ReadingPlace)
   const zone = useMemo(() => (place ? zoneAt(place.lat, place.lon) : null), [place])
@@ -115,6 +115,7 @@ function Header({ eyebrow, title, lede, emblem, at }: { eyebrow: string; title: 
         <div className="flex min-w-0 flex-col gap-2">
           <span className="kl-eyebrow">{eyebrow}</span>
           <h2 className="font-display text-[2.1rem] font-bold leading-[1.05] text-ink">{title}</h2>
+          {badge && <div className="flex flex-wrap items-center gap-2">{badge}</div>}
           <SayIt name={title} />
         </div>
       </div>
@@ -336,7 +337,7 @@ function LighthouseReading({ id }: { id: string }) {
   if (!l) return null
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} emblem="lighthouse" />
+      <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} emblem="lighthouse" badge={<Model3DBadge model={l.model3d} />} />
       <Epigraph q={l.primaryQuote} />
       {lightState(l) === 'historical' && (
         <p className="self-start rounded-full border border-accent px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-accent">
@@ -354,7 +355,7 @@ function LighthouseReading({ id }: { id: string }) {
       )}
       {l.status && <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-accent">{l.status}</p>}
       <div className="grid grid-cols-3 gap-2">
-        <Readout label="First lit" value={String(l.built)} />
+        <Readout label={typeof l.built === 'number' ? 'First lit' : 'Built'} value={String(l.built)} />
         <Readout label="Tower" value={l.heightM ? `${l.heightM} m` : '—'} sub={l.heightM ? `${Math.round(l.heightM * 3.281)} ft` : undefined} />
         <Readout label="Focal plane" value={l.focalPlaneM ? `${l.focalPlaneM} m` : '—'} sub={l.focalPlaneM ? `${Math.round(l.focalPlaneM * 3.281)} ft` : undefined} />
       </div>
@@ -421,7 +422,13 @@ function WreckReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'
   if (!w) return null
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={w.isPirate ? 'Pirate wreck' : 'Shipwreck'} title={w.name} lede={w.vessel} emblem={w.isPirate ? 'pirate' : 'wreck'} />
+      <Header
+        eyebrow={w.isPirate ? 'Pirate wreck' : 'Shipwreck'}
+        title={w.name}
+        lede={w.vessel}
+        emblem={w.isPirate ? 'pirate' : 'wreck'}
+        badge={<Model3DBadge model={w.model3d} />}
+      />
       <Epigraph q={w.primaryQuote} />
       <div className="grid grid-cols-2 gap-2">
         <Readout label="Lost" value={w.date} />
@@ -536,6 +543,7 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
         lede={m.lede}
         emblem={m.category}
         at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' || isWonder(m) }}
+        badge={<Model3DBadge model={m.model3d} />}
       />
       <Epigraph q={m.primaryQuote} />
       {isWonder(m) && <WonderCertaintyBadge wonder={m} />}
@@ -1357,7 +1365,12 @@ function OsmLandmarkReading({ s }: { s: OsmSelection }) {
   ]
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={`${landmarkSubtitle(t)} · nautical landmark`} title={s.name ?? 'Unnamed landmark'} lede={kind ? LANDMARK_LEDE[kind] : undefined} />
+      <Header
+        eyebrow={`${landmarkSubtitle(t)} · nautical landmark`}
+        title={s.name ?? 'Unnamed landmark'}
+        lede={kind ? LANDMARK_LEDE[kind] : undefined}
+        badge={<Model3DBadge model={coastalModel3d(s.id)} />}
+      />
       {facts.some(([, v]) => v) && (
         <dl className="grid grid-cols-1 gap-1.5 rounded-lg border border-hairline px-3 py-2.5 sm:grid-cols-2">
           {facts
@@ -1481,6 +1494,9 @@ function CampaignReading({ s, onSelect }: { s: CampaignSelection; onSelect: Prop
   const title = battle?.name ?? zone?.name ?? phase.title
   const date = battle?.dateLabel ?? phase.dateLabel
   const tb = turningBattle(phase)
+  // The data files list battles as they were written, which is not always in
+  // date order; show them chronologically and keep the original index for the pin.
+  const orderedBattles = [...phase.keyBattles].sort((a, b) => a.isoDate.localeCompare(b.isoDate))
   const open = (i: number) => {
     const b = phase.keyBattles[i]
     onSelect({ kind: 'campaign', id: c.id, phaseId: phase.phaseId, battle: i, lng: b.lon, lat: b.lat })
@@ -1551,7 +1567,9 @@ function CampaignReading({ s, onSelect }: { s: CampaignSelection; onSelect: Prop
       </section>
       <section className="flex flex-col gap-2 border-t border-hairline pt-5" aria-label="Key battles of this phase">
         <span className="kl-eyebrow">Turning point · {phase.turningPointBattle}</span>
-        {phase.keyBattles.map((b, i) => (
+        {orderedBattles.map((b) => {
+          const i = phase.keyBattles.indexOf(b)
+          return (
           <button
             key={b.name}
             type="button"
@@ -1565,7 +1583,8 @@ function CampaignReading({ s, onSelect }: { s: CampaignSelection; onSelect: Prop
             </span>
             <span aria-hidden="true" className="text-accent">⚔</span>
           </button>
-        ))}
+          )
+        })}
       </section>
       {phase.campaignArrows.features.length > 0 && (
         <section className="flex flex-col gap-1.5 border-t border-hairline pt-5" aria-label="Movements">

@@ -57,7 +57,8 @@ export function datedEvents(): DatedEvent[] {
     if (d) out.push({ selection, title, what, label: String(label), lat, lon, ...d })
   }
   for (const w of SHIPWRECKS) add({ kind: 'wreck', id: w.id }, w.name, /abandon/i.test(w.date) ? 'Abandoned' : 'Lost', w.date, w.lat, w.lon)
-  for (const l of LIGHTHOUSES) add({ kind: 'lighthouse', id: l.id }, l.name, 'First lit', l.built, l.lat, l.lon)
+  for (const l of LIGHTHOUSES)
+    add({ kind: 'lighthouse', id: l.id }, l.name, typeof l.built === 'number' ? 'First lit' : 'Built', l.built, l.lat, l.lon)
   for (const p of PIRATE_SITES) {
     if (p.kind === 'route') continue
     add({ kind: 'pirate', id: p.id }, p.name, p.kind === 'battle' ? 'Pirate battle' : 'Pirate history', p.era, p.lat, p.lon)

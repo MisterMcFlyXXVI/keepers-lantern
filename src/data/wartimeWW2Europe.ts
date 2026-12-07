@@ -278,10 +278,10 @@ export const WW2_EUROPE: Campaign = {
         arrow('amphibious', 'allied', 'Torch: Eastern Task Force to Algiers', [[2.0, 38.0], [3.06, 36.78]]),
       ]),
       keyBattles: [
-        battle('Battle of Stalingrad', 44.516, 48.708, '19 Nov 1942', '1942-11-19', 'Paulus’ Sixth Army has fought its way to the Volga bank through the ruins. On 19 November the Soviet counter-offensive breaks the Romanian armies on its flanks; four days later the pincers meet at Kalach and 290,000 men are trapped.'),
+        battle('Battle of Stalingrad', 44.516, 48.708, '23 Aug 1942', '1942-08-23', 'The battle opens on 23 August 1942, when Paulus’ Sixth Army reaches the Volga bank through the burning city. On 19 November the Soviet counter-offensive, Operation Uranus, breaks the Romanian armies on the flanks; four days later the pincers meet at Kalach and 290,000 men are trapped.'),
         battle('Second Battle of El Alamein', 28.95, 30.83, '23 Oct – 11 Nov 1942', '1942-10-23', 'After a barrage of nearly 900 guns, Montgomery’s Eighth Army grinds through the minefields of the Alamein line. Rommel disobeys Hitler’s order to stand and retreats 1,400 miles to Tunisia.'),
         battle('Operation Torch: Algiers', 3.06, 36.78, '8 Nov 1942', '1942-11-08', 'The largest amphibious landing yet: American and British troops come ashore at Casablanca, Oran and Algiers. After three days the Vichy French forces cease fire.'),
-        battle('Siege of Leningrad', 30.32, 59.94, 'Sep 1941 – Jan 1944', '1942-11-19', 'The city has been cut off since September 1941. Through its second winter it is supplied across the frozen Lake Ladoga by the “Road of Life”; perhaps a million civilians die.'),
+        battle('Siege of Leningrad', 30.32, 59.94, 'Sep 1941 – Jan 1944', '1941-09-08', 'The city has been cut off since September 1941. Through its second winter it is supplied across the frozen Lake Ladoga by the “Road of Life”; perhaps a million civilians die.'),
       ],
     },
     {

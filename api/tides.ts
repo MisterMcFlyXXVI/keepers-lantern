@@ -84,8 +84,13 @@ export default async function handler(req: Req, res: Res) {
     res.setHeader('Allow', 'GET, HEAD')
     return bad(res, 405, 'Only GET and HEAD are allowed.')
   }
-  const lat = Number(one(req.query.lat))
-  const lon = Number(one(req.query.lon))
+  // Number('') is 0, so an empty parameter must be rejected before it becomes
+  // a request for the tide at 0°N, 0°E.
+  const rawLat = one(req.query.lat).trim()
+  const rawLon = one(req.query.lon).trim()
+  if (!rawLat || !rawLon) return bad(res, 400, 'Pass lat and lon in degrees.')
+  const lat = Number(rawLat)
+  const lon = Number(rawLon)
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return bad(res, 400, 'Pass lat and lon in degrees.')
 
   try {

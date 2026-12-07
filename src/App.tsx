@@ -57,6 +57,7 @@ import { useMediaQuery } from './hooks/useMediaQuery'
 import { discoverAllmaps, fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
 import { checkChart, type ChartHealth } from './lib/chartHealth'
 import { safeSetItem, useStore } from './lib/persisted'
+import { ConnectionBanner } from './components/ConnectionBanner'
 import { StorageNotice } from './components/StorageNotice'
 import { SeamarkWatch } from './components/SeamarkWatch'
 import { dismissWelcome, welcomed } from './lib/welcome'
@@ -1046,6 +1047,7 @@ export default function App() {
       )}
 
       <DedicationBar />
+      <ConnectionBanner />
       <StorageNotice />
       <ReleaseUpdateCard />
       <InstallBanner hidden={drawerOpen || mobileFootCard || (!isDesktop && (!!activeChart || !!skin))} />

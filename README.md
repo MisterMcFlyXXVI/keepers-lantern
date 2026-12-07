@@ -6,12 +6,14 @@ and sea worked out for any point you tap.
 
 Built with React 19, Vite, TypeScript, Tailwind CSS 4, MapLibre GL (globe projection)
 and astronomy-engine. There are no accounts and nothing is required to run it: it is a
-static site whose data sources are free and keyless. Two small optional server routes
-run beside it on Vercel (`api/relay.ts`, which keeps the site's own OpenWeatherMap and
-OpenWaters keys off the client, and `api/allmaps-title.ts`, which reads antique-chart
-titles), and **Device Sync** can copy a reader's treasures between devices through an
-optional Supabase vault (see *Device Sync*, below). Without them the atlas still works
-in full on its keyless feeds.
+static site. Nine small server routes (`api/*.ts`) run beside it on Vercel: the keyless
+ones (NOAA tides, NDBC buoys, NOAA charted wrecks, OpenSky aircraft, Native Land and
+antique-chart titles), the `relay` that keeps the site's own OpenWeatherMap, OpenWaters
+and NASA keys off the client, and two thin proxies (`nasa-tile`, `historical-weather`).
+`npm run dev` serves the same routes through Vite, so the live feeds work locally too.
+**Device Sync** can copy a reader's treasures between devices through an optional
+Supabase vault (see *Device Sync*, below). Without any of it the atlas still works on
+its bundled data.
 
 ## Run it locally
 
@@ -87,8 +89,10 @@ sw/sw.template.js      service worker, filled in with the build's file list
   (`EXPLORE_TABS` in `data/catalogRegistry.ts`), each with a badge counting what is on:
   - **Atlas**: Show All / Hide All, the chart key, and four cards of curated layers
     (Maritime & Beacons; Voyages & Pirates; Wonders & Sacred Sites; Astronomy & Cams),
-    each layer with its pin and count, the pirate-era, tradition and wonder pills, and
-    the OpenStreetMap deep-zoom layers.
+    each layer with its pin and count, the pirate-era, tradition and wonder pills, the
+    OpenStreetMap deep-zoom layers, NOAA's official charted wrecks for U.S. coasts and
+    the Great Lakes (zoom 7+), and the ten historic hurricane tracks (category-coloured
+    and era-synced).
   - **Live Sea & Sky**: Live Sunlight & City Lights, Time Zones, Trade Winds &
     Currents, sea temperature, live currents, clouds, rain radar and seamarks (with
     status lines, opacity sliders and Try again on a failed feed), the Moon's arc and
@@ -495,8 +499,8 @@ Atlas tab, the OpenStreetMap layers).
 - **Device Sync** (`utils/vaultSync.ts`, `components/DeviceSync.tsx`, in the Saved
   Treasures drawer under Export / Import): Saved Treasures with their notes, Explored
   stamps and settings (theme, base map, vintage skin, night lights, time zones,
-  currents, sky overlays, clock, reader, myth filter, Allmaps-in-view, AIS feed) follow
-  the reader between devices by a **Sync Code** such as `LANTERN-84K2`, made on first
+  currents, sky overlays, clock, reader, myth filter, Allmaps-in-view) follow
+  the reader between devices by a **Sync Code** such as `LANTERN-7KQ4-M2XD`, made on first
   visit and kept in `kl_sync_code_v1`. No login. Copy the code, then on another device
   choose **Link Another Device / Change Code** and **Link & Merge**.
 - Everything stays in localStorage first and works offline. Sync runs on load, when
@@ -511,7 +515,9 @@ Atlas tab, the OpenStreetMap layers).
   (`supabase/atlas_vaults.sql`) lets a request see only the row whose code it sends,
   so the table can't be listed, but a 4-character code can be guessed with enough
   tries: share it only with your own devices, and link a longer code of your own
-  (up to 40 letters, numbers and hyphens) for anything private.
+  (up to 40 letters, numbers and hyphens) for anything private. A new code is twelve
+  characters, about 60 bits, so it is not guessable in practice. (A reader's own AIS
+  key stays in their browser and never travels with Device Sync.)
 - **Setting it up** (only needed once; without it the card says "Sync off" and
   nothing is sent anywhere):
   1. Create a free project at supabase.com.
@@ -727,10 +733,13 @@ World, Overland Across Continents, Pioneers of the Sky, The Middle Sea, The Spic
 Monsoon Route, South China Sea & Malacca, The Roaring Forties & Cape Horn, and High
 Arctic Explorers: 18 in all (the last five in `data/toursMore.ts`). One is featured
 each ISO week; the picker in the card switches to any other. **Guided Voyages** is in
-the top bar on desktop and at the top of Explore & Layers on phones.
+the top bar on desktop and at the top of Explore & Layers on phones. Six more,
+from the Wartime Campaigns (Rome, the Revolution, the Civil War, the Western Front,
+WW2 Europe and the Pacific), live in `data/toursWartime.ts` and bring the directory
+to 24 guided tours.
 
 **Voyages & Tours Directory** (`components/VoyageDirectory.tsx`, groups in
-`data/directory.ts`): all 30 historic voyages and 18 guided tours, grouped by region
+`data/directory.ts`): all 30 historic voyages and 24 guided tours (18 + the 6 wartime campaigns), grouped by region
 (with Overland Expeditions and Across the Continents groups), each with its years or
 era, its number of stops and a **Start** button; the counts are of what is listed, and
 in development `directoryProblems()` warns of anything left out. It is the **Tours**
@@ -787,6 +796,13 @@ card.
 | `voyageOfTheWeek.ts`, `toursMore.ts` | The 18 Guided Voyages. |
 | `maritimeMyths.ts` | 40 myths and sea legends in five traditions, each with its story, primary source, the Mariner's Reality and a Wikipedia/Commons art query; the two mythic voyages with their stops. |
 | `historicCharts.ts` | 18 Time-Travel Charts (three Allmaps maps and fifteen USGS historical topographic views of U.S. harbours and the Great Lakes) and the six regional collections with their Allmaps query ports. Add a chart from anywhere with `allmapsChart('<map id>')` after georeferencing it on allmaps.org. |
+| `wartimeCampaigns.ts`, `wartimeRome.ts`, `wartimeRevolution.ts`, `wartimeCivilWar.ts`, `wartimeWW1.ts`, `wartimeWW2Europe.ts`, `wartimeWW2Pacific.ts` | 6 campaigns, 36 phases and 140 key battles, each with zones of control, frontlines, movement arrows, commanders, a dispatch and an `isoDate` for the sky on the day. `wartimeGeo.ts` holds the shapes, `lib/wartime.ts` the phase logic. |
+| `historicHurricanes.ts` | 10 storm tracks (Sea Venture 1609 to the Perfect Storm 1991) with category, track points and the atlas entries they touch. |
+| `indigenousNations.ts`, `utils/indigenousNations.ts` | 34 Indigenous nations and ancestral territories with language and treaty notes; Native Land Digital adds live territories through `/api/native-land`. |
+| `colonialNorthAmerica.ts` | Colonial powers in North America by era, for the historic-borders atlas. |
+| `thenVsNow.ts` | Then-and-now pairs for six well-documented places (Port Royal, Suez, Panama, Malacca, Cape Hatteras, the Pharos). |
+| `toursWartime.ts` | The six Wartime Campaign tours and their eras. |
+| 3D models (`model3d` on an entry) | Twelve curated Sketchfab scans across fourteen readings (the Monitor, the Batavia jug, the Castillo de San Marcos seawall, the Giza capstone, the Mary Rose, Vasa, the Cutty Sark cat's head, Stonehenge, the Caracol, Petra, the Colosseum, Angkor Wat). Nothing loads until the reader presses launch. |
 | `timeZones.topo.json` | Natural Earth `ne_10m_time_zones` (public domain), 120 zones, shared borders simplified once (0.08°) and the date line extracted. |
 | `livestreams.ts` | 14 cameras. Each links to the broadcaster's own page; an `embedUrl` or `youtubeChannelId` adds an in-drawer player; `highlightsYoutubeId` offers a recorded highlights video for when the channel is off the air (E/V Nautilus); `links` adds the expedition or institution behind it. `auditLivestreams()` checks the links in development. |
 | `seaRegions.ts`, `continents.ts` | Approximate named-water boxes and ocean rules; country code to continent. |
@@ -812,15 +828,20 @@ and has not been checked line by line against sources; corrections are welcome.
 
 ## Optional keys (environment variables)
 
-Nothing is required. Two optional server keys widen what the atlas can show. They
-are read only by the key relay (`api/relay.ts`), never compiled into the app, so they
-carry no `VITE_` prefix. (Separately, a reader can paste their own AIS key into the
-Radar Console; that stays in their browser and never travels with Device Sync.)
+Nothing is required. Optional server keys widen what the atlas can show. They are read
+only on the server (`api/relay.ts`, `api/opensky.ts`, `api/nasa-tile.ts`,
+`api/native-land.ts`), never compiled into the app, so they carry no `VITE_` prefix.
+The keyless routes need nothing at all. (Separately, a reader can paste their own AIS
+key into the Radar Console; that stays in their browser and never travels with Device
+Sync.)
 
 | Variable | What it does |
 | --- | --- |
 | `OPENWATERS_TOKEN` | Widens the live OpenWaters window from 4° × 4° to 18° × 18° (the view, clamped). |
-| `OWM_KEY` | OpenWeatherMap key, used only if Open-Meteo's clouds cannot load. |
+| `OWM_KEY` | OpenWeatherMap key: the first-choice cloud layer, and the live wind and pressure maps. |
+| `OPEN_SKY_CLIENT_ID`, `OPEN_SKY_CLIENT_SECRET` | An OpenSky API client, which raises the aircraft layer's daily allowance above the small anonymous one. |
+| `NASA_EARTHDATA_TOKEN` | NASA Earthdata login, for the chlorophyll and sharper sea-temperature tiles through `/api/nasa-tile`. |
+| `NATIVE_LAND_KEY` | Native Land Digital's free API key, for the live territories, treaties and languages. |
 
 On Vercel: Project → Settings → Environment Variables, then redeploy. Without them
 (or when running `npm run dev`, which has no relay) the app uses its open feeds.

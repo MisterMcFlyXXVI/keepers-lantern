@@ -4,7 +4,8 @@
  * shared and cached at the edge for a day.
  *
  *   GET /api/noaa-wrecks?cell=-76,35   (the cell's south-west corner, whole degrees)
- *     → { wrecks: [{ id, name, kind, lat, lon, depth, depthUnit, yearSunk, quality, history }] }
+ *     → { wrecks: [{ id, name, kind, lat, lon, depth, depthUnit, yearSunk, quality, history }],
+ *         truncated }   truncated is true when NOAA held more than we asked for.
  */
 
 interface Req {
@@ -57,7 +58,11 @@ export default async function handler(req: Req, res: Res) {
   try {
     const r = await fetch(`${SERVICE}?${q}`, { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' })
     if (!r.ok) return bad(res, 502, `NOAA answered ${r.status}.`)
-    const j = (await r.json()) as { features?: { attributes?: Record<string, unknown>; geometry?: { x?: number; y?: number } }[]; error?: unknown }
+    const j = (await r.json()) as {
+      features?: { attributes?: Record<string, unknown>; geometry?: { x?: number; y?: number } }[]
+      exceededTransferLimit?: boolean
+      error?: unknown
+    }
     if (j.error) return bad(res, 502, 'NOAA reported an error.')
     const wrecks = (j.features ?? []).flatMap((f) => {
       const a = f.attributes ?? {}
@@ -86,7 +91,8 @@ export default async function handler(req: Req, res: Res) {
       ]
     })
     res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800')
-    return res.status(200).json({ wrecks })
+    // ArcGIS caps a page at resultRecordCount, so a dense cell needs to say so.
+    return res.status(200).json({ wrecks, truncated: j.exceededTransferLimit === true })
   } catch {
     return bad(res, 504, 'NOAA did not answer.')
   }

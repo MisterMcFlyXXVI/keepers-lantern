@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { clockFor, clockMode } from '../lib/clock'
 import { coastDistanceNm, prepareCoast } from '../lib/landLookup'
 import { useStore } from '../lib/persisted'
-import { fetchNoaaTides, inUsWaters, type NoaaTides } from '../lib/noaaTides'
+import { fetchNoaaTides, inUsWaters, type NoaaTides, type NoaaTidesResult } from '../lib/noaaTides'
 import { readTide, type TideReading, type TideTurn } from '../lib/tides'
 
 /**
@@ -194,18 +194,22 @@ export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; 
     }
   }, [coastalOnly, lat, lon])
   // Real station tides in U.S. waters; the astronomical curve stays as the backdrop.
-  const [noaa, setNoaa] = useState<{ key: string; tides: NoaaTides | null } | null>(null)
+  const [noaa, setNoaa] = useState<{ key: string; result: NoaaTidesResult } | null>(null)
+  const [tries, setTries] = useState(0)
   const noaaKey = `${lat.toFixed(2)},${lon.toFixed(2)}`
   const usable = !!coastal && inUsWaters(lat, lon)
   useEffect(() => {
     if (!usable) return
     let live = true
-    void fetchNoaaTides(lat, lon).then((tides) => live && setNoaa({ key: noaaKey, tides }))
+    void fetchNoaaTides(lat, lon).then((result) => live && setNoaa({ key: noaaKey, result }))
     return () => {
       live = false
     }
-  }, [usable, lat, lon, noaaKey])
-  const station = usable && noaa?.key === noaaKey ? noaa.tides : null
+  }, [usable, lat, lon, noaaKey, tries])
+  const answer = usable && noaa?.key === noaaKey ? noaa.result : null
+  const station = answer?.tides ?? null
+  const noaaFailed = answer?.failed === true
+  const nextTurn = station?.turns.find((t) => t.t > now) ?? null
   if (!coastal) return null
 
   const spring = r.phase === 'spring'
@@ -225,6 +229,13 @@ export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; 
           {spring ? (r.perigean && Math.abs(r.daysFromSyzygy) < 2 ? 'Spring Tide · perigean' : 'Spring Tide') : 'Neap Tide'}
         </span>
       </div>
+      {/* NOAA's own high and low waters are the headline wherever a U.S. station covers this place. */}
+      {station && <NoaaTable tides={station} now={now} hhmm={clock.hhmm} day={clock.day} zone={clock.long} />}
+      {nextTurn && (
+        <p className="font-serif text-[1rem] leading-snug text-ink/90">
+          Next {nextTurn.type === 'H' ? 'high' : 'low'} water {clock.day(nextTurn.t)} at {clock.hhmm(nextTurn.t)} — {nextTurn.ft.toFixed(1)} ft above MLLW.
+        </p>
+      )}
       <p className="font-serif text-[1rem] leading-snug text-ink/90" aria-live="polite">
         The tide is <strong className="font-semibold">{r.rising ? 'rising (on the flood)' : 'falling (on the ebb)'}</strong>.{' '}
         {spring
@@ -235,7 +246,14 @@ export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; 
             ? 'The Moon is at a quarter today: neaps.'
             : `${r.daysFromQuarter > 0 ? 'Neaps come in' : 'Neaps were'} ${daysText(r.daysFromQuarter)}${r.daysFromQuarter > 0 ? '' : ' ago'}, at the quarter Moon.`}
       </p>
-      {station && <NoaaTable tides={station} now={now} hhmm={clock.hhmm} day={clock.day} zone={clock.long} />}
+      <details open={!station} className="rounded-lg border border-hairline px-3 py-2" data-tide-model>
+        <summary className="kl-focus cursor-pointer font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted">
+          How the astronomical tide model is calculated
+        </summary>
+        <p className="mt-2 font-serif text-[0.9rem] leading-relaxed text-muted">
+          Basins, wind and pressure shift real tide times from this pure lunar model, so where a NOAA table is shown above, that is the one to trust.
+        </p>
+        <div className="mt-3 flex flex-col gap-3">
       <TideWave r={r} hhmm={clock.hhmm} />
       {!station && (
         <div className="grid grid-cols-2 gap-1.5">
@@ -271,6 +289,20 @@ export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; 
         drawn as the Moon crosses the meridian; each real port lags that by its own interval (HWF&amp;C on old charts), and basins, wind and
         pressure change heights and times. Not for navigation: use official tide tables.
       </p>
+        </div>
+      </details>
+      {usable && !station && noaaFailed && (
+        <p className="flex flex-wrap items-center gap-2 font-mono text-[0.7rem] text-faint" data-noaa-tides-failed>
+          NOAA’s tide table isn’t answering just now.
+          <button
+            type="button"
+            onClick={() => setTries((t) => t + 1)}
+            className="kl-focus min-h-[44px] rounded-full border border-line px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+          >
+            Try again
+          </button>
+        </p>
+      )}
     </section>
   )
 }

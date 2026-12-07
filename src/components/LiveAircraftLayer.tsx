@@ -1,6 +1,6 @@
 import type { Map as MLMap } from 'maplibre-gl'
 import { useEffect } from 'react'
-import { aircraftOn, aircraftStatus, fetchAircraft, type Aircraft } from '../lib/aircraft'
+import { aircraftOn, aircraftRetry, aircraftStatus, fetchAircraft, type Aircraft } from '../lib/aircraft'
 import { RADAR_ANCHOR } from '../lib/basemaps'
 import { registerMapClick } from '../lib/mapClick'
 import { useStore } from '../lib/persisted'
@@ -8,14 +8,17 @@ import type { Selection } from '../state'
 
 /**
  * Live Transoceanic Aircraft: cruising flights above 5,000 m from the OpenSky
- * Network, refreshed every minute while the switch is on. Each is a small plane
- * turned to its track; a tap opens its reading.
+ * Network, refreshed every ten minutes while the switch is on (the server shares
+ * one snapshot with every visitor, and the anonymous allowance is per server).
+ * Polling pauses on a hidden tab and stops for good once OpenSky says the daily
+ * allowance is spent. Each aircraft is a small plane turned to its track; a tap
+ * opens its reading.
  */
 
 const SRC = 'live-aircraft'
 const LAYER = { plane: 'live-aircraft-plane', selected: 'live-aircraft-selected' } as const
 const ICON = 'live-aircraft-icon'
-const REFRESH_MS = 60_000
+const REFRESH_MS = 600_000
 
 function planeSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24">
@@ -34,6 +37,7 @@ const toFeatures = (list: Aircraft[]): GeoJSON.FeatureCollection => ({
 
 export function LiveAircraftLayer({ map, selection, onSelect }: { map: MLMap; selection: Selection | null; onSelect: (s: Selection) => void }) {
   const on = useStore(aircraftOn)
+  const retry = useStore(aircraftRetry)
 
   useEffect(() => {
     if (!on) {
@@ -41,6 +45,7 @@ export function LiveAircraftLayer({ map, selection, onSelect }: { map: MLMap; se
       return
     }
     let live = true
+    let stopped = false
     let latest: Aircraft[] = []
     map.addSource(SRC, { type: 'geojson', data: toFeatures([]) })
     const addLayers = () => {
@@ -79,19 +84,30 @@ export function LiveAircraftLayer({ map, selection, onSelect }: { map: MLMap; se
       addLayers()
     })
     const refresh = async () => {
+      if (document.hidden || stopped) return
       if (!latest.length) aircraftStatus.set({ state: 'loading' })
-      const { list, error } = await fetchAircraft()
+      const { list, error, quota } = await fetchAircraft()
       if (!live) return
       if (error && !list.length) {
         aircraftStatus.set({ state: 'unavailable', detail: error })
+        // A spent daily allowance does not refill until tomorrow: stop asking.
+        if (quota) {
+          stopped = true
+          window.clearInterval(timer)
+        }
         return
       }
       latest = list
       ;(map.getSource(SRC) as { setData?: (d: GeoJSON.FeatureCollection) => void } | undefined)?.setData?.(toFeatures(list))
-      aircraftStatus.set({ state: 'ready', detail: `${list.length.toLocaleString()} aircraft above 5,000 m · OpenSky Network · every minute` })
+      aircraftStatus.set({ state: 'ready', detail: `${list.length.toLocaleString()} aircraft above 5,000 m · OpenSky · updates every 10 minutes` })
     }
     void refresh()
     const timer = window.setInterval(() => void refresh(), REFRESH_MS)
+    // Nothing is fetched while the tab is in the background; catch up on return.
+    const onVisible = () => {
+      if (!document.hidden && !stopped) void refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
     const unregister = registerMapClick([LAYER.plane], 5, (f) => {
       const a = latest.find((x) => x.id === f.properties?.id)
       if (a) onSelect({ kind: 'aircraft', id: a.id, lng: a.lon, lat: a.lat, callsign: a.callsign, country: a.country, altM: a.altM, speedKn: a.speedKn, trackDeg: a.trackDeg })
@@ -99,12 +115,13 @@ export function LiveAircraftLayer({ map, selection, onSelect }: { map: MLMap; se
     return () => {
       live = false
       window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
       unregister()
       if (!map.style) return
       for (const id of Object.values(LAYER)) if (map.getLayer(id)) map.removeLayer(id)
       if (map.getSource(SRC)) map.removeSource(SRC)
     }
-  }, [map, on, onSelect])
+  }, [map, on, onSelect, retry])
 
   const selectedId = selection?.kind === 'aircraft' ? selection.id : ''
   useEffect(() => {

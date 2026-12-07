@@ -37,7 +37,9 @@ export const THEN_VS_NOW: Record<string, ThenVsNow> = {
     then: 'First lit on 16 December 1870, the tower stood about 1,500 ft (457 m) from the sea on a wide beach of Hatteras Island.',
     now: 'By the 1990s the Atlantic had eaten the beach to within about 120 ft (37 m) of the tower. In the summer of 1999 it was moved 2,900 ft (884 m) inland on rails, and relit that November. It again stands about 1,600 ft from the surf.',
   },
-  'maritime:pharos-alexandria': {
+  // Keyed by the reading that actually exists (the lighthouse); the maritime
+  // alias below covers a wonder reading of the same name.
+  'lighthouse:pharos-alexandria': {
     thenLabel: 'c. 280 BC',
     then: 'Built under the first Ptolemies on the island of Pharos, the tower was perhaps more than 100 m tall, with a fire burning at its summit. It was counted among the Seven Wonders of the World and gave its name to the word for lighthouse in several languages.',
     now: 'Earthquakes ruined it in the Middle Ages, and in 1477 the Mamluk sultan Qaitbay built a fort on the site with its stones. Since 1994 divers have mapped thousands of granite blocks, columns and statues on the seabed just off the fort.',
@@ -45,7 +47,7 @@ export const THEN_VS_NOW: Record<string, ThenVsNow> = {
 }
 
 // The Pharos has both a wonder and a lighthouse reading.
-THEN_VS_NOW['lighthouse:pharos-alexandria'] = THEN_VS_NOW['maritime:pharos-alexandria']
+THEN_VS_NOW['maritime:pharos-alexandria'] = THEN_VS_NOW['lighthouse:pharos-alexandria']
 
 export function thenVsNowFor(kind: string, id: string): ThenVsNow | undefined {
   return THEN_VS_NOW[`${kind}:${id}`]

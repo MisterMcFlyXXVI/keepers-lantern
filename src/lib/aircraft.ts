@@ -5,6 +5,8 @@ import type { FeedStatus } from './scienceOverlays'
 /** Live Transoceanic Aircraft (OpenSky Network via /api/opensky): off by default. */
 export const aircraftOn = memoryStore<boolean>(false)
 export const aircraftStatus = memoryStore<FeedStatus>({ state: 'off' })
+/** Bumped by "Try again" in the panel: the layer starts its poll afresh. */
+export const aircraftRetry = memoryStore<number>(0)
 
 export interface Aircraft {
   id: string
@@ -20,11 +22,12 @@ export interface Aircraft {
 /** The latest snapshot, by ICAO address, so a reading can follow its aircraft. */
 export const aircraftById = new Map<string, Aircraft>()
 
-export async function fetchAircraft(): Promise<{ list: Aircraft[]; error?: string }> {
+export async function fetchAircraft(): Promise<{ list: Aircraft[]; error?: string; quota?: boolean }> {
   try {
     const r = await fetchWithTimeout('/api/opensky', { timeout: 20_000 })
-    const j = (await r.json().catch(() => null)) as { aircraft?: unknown[][]; error?: string } | null
-    if (!r.ok || !j || !Array.isArray(j.aircraft)) return { list: [], error: j?.error ?? 'OpenSky can’t be reached just now.' }
+    const j = (await r.json().catch(() => null)) as { aircraft?: unknown[][]; error?: string; quota?: boolean } | null
+    if (!r.ok || !j || !Array.isArray(j.aircraft))
+      return { list: [], error: j?.error ?? 'OpenSky can’t be reached just now.', quota: j?.quota === true }
     const list = j.aircraft.flatMap((a) => {
       if (!Array.isArray(a) || typeof a[3] !== 'number' || typeof a[4] !== 'number') return []
       return [

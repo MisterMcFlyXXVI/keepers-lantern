@@ -101,7 +101,10 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
 
     for (const l of LIGHTHOUSES) {
       const state = lightState(l)
-      const sub = state === 'lit' ? l.character : state === 'historical' ? `Historical light · first lit ${l.built}` : `First lit ${l.built}`
+      // A numeric `built` is a first-lighting year; a string (e.g. a replica) is
+      // a building date and is labelled as one.
+      const builtText = typeof l.built === 'number' ? `First lit ${l.built}` : `Built ${l.built}`
+      const sub = state === 'lit' ? l.character : state === 'historical' ? `Historical light · ${builtText}` : builtText
       add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id }), state === 'historical'), group: 'lighthouse', year: firstYear(l.built) ?? undefined, name: l.name, sub }, [l.lon, l.lat], 'bottom')
     }
     for (const w of SHIPWRECKS) {

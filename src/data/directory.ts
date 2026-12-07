@@ -69,8 +69,9 @@ export function directoryProblems(): string[] {
   }
   return [
     ...check(VOYAGE_GROUPS, VOYAGES.map((v) => v.id), 'Voyage'),
-    ...check(TOUR_GROUPS, TOURS.map((t) => t.id), 'Tour'),
-    ...TOURS.filter((t) => !TOUR_ERA[t.id]).map((t) => `Tour ${t.id} has no era`),
+    // The Tours tab also lists the wartime campaigns, so both sets belong here.
+    ...check(TOUR_GROUPS, [...TOURS, ...TOURS_WARTIME].map((t) => t.id), 'Tour'),
+    ...[...TOURS, ...TOURS_WARTIME].filter((t) => !TOUR_ERA[t.id]).map((t) => `Tour ${t.id} has no era`),
   ]
 }
 

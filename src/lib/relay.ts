@@ -19,15 +19,29 @@ export interface RelayStatus {
 const NONE: RelayStatus = { owm: false, openwaters: false, nasa: false }
 let statusPromise: Promise<RelayStatus> | null = null
 
+/**
+ * Whether this address serves the /api routes at all. 'missing' is the normal
+ * answer for a static host or a file opened from disk, where every live feed is
+ * off; the banner explains it once instead of every layer failing silently.
+ */
+export type ServerRoutes = 'unknown' | 'ok' | 'missing'
+export const serverRoutes = memoryStore<ServerRoutes>('unknown')
+
 /** Which server keys are set. Asked once per visit. */
 export function relayStatus(): Promise<RelayStatus> {
   statusPromise ??= fetch(`${RELAY}?op=status`, { signal: AbortSignal.timeout(8_000) })
-    .then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : NONE))
+    .then((r) => {
+      serverRoutes.set(r.ok ? 'ok' : 'missing')
+      return r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : NONE
+    })
     .then((j: unknown) => {
       const o = (j && typeof j === 'object' ? j : {}) as Partial<RelayStatus>
       return { owm: o.owm === true, openwaters: o.openwaters === true, nasa: o.nasa === true }
     })
-    .catch(() => NONE)
+    .catch(() => {
+      serverRoutes.set('missing')
+      return NONE
+    })
   return statusPromise
 }
 

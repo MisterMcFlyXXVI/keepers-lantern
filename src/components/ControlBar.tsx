@@ -38,7 +38,8 @@ import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } fro
 import { currentsOn } from '../lib/currents'
 import { chlorophyllOverlay, chlorophyllRetry, chlorophyllStatus, cToF, currentsOpacity, liveCurrentsOn, liveCurrentsRetry, liveCurrentsStatus, pressureOverlay, pressureStatus, seamarkStatus, sstOverlay, sstRetry, sstStatus, sstUnit, windOverlay, windStatus, type FeedStatus } from '../lib/scienceOverlays'
 import { relayStatus } from '../lib/relay'
-import { aircraftOn, aircraftStatus } from '../lib/aircraft'
+import { aircraftOn, aircraftRetry, aircraftStatus } from '../lib/aircraft'
+import { noaaWrecksRetry, noaaWrecksStatus } from '../lib/noaaWrecks'
 import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
 import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel, snapshotNote } from '../lib/historicBorders'
 import { dividers, toggleDividers } from '../lib/dividers'
@@ -1035,14 +1036,20 @@ function AircraftToggle() {
   const status = useStore(aircraftStatus)
   return (
     <>
-      <Toggle icon={G.plane} label="Live Transoceanic Aircraft" hint="Cruising flights above 5,000 m · OpenSky Network, every minute" checked={on} onChange={aircraftOn.set} />
+      <Toggle icon={G.plane} label="Live Transoceanic Aircraft" hint="Cruising flights above 5,000 m · OpenSky Network, updates every 10 minutes" checked={on} onChange={aircraftOn.set} />
       {on && (
         <div className="pl-9">
-          <FeedLine s={status} />
+          <FeedLine s={status} onRetry={() => aircraftRetry.set(aircraftRetry.get() + 1)} />
         </div>
       )}
     </>
   )
+}
+
+/** NOAA's charted wrecks: zoom hint, count and Try again, like the other live feeds. */
+function NoaaWrecksLine() {
+  const status = useStore(noaaWrecksStatus)
+  return <FeedLine s={status} onRetry={() => noaaWrecksRetry.set(noaaWrecksRetry.get() + 1)} />
 }
 
 /** The colour of the live streamlines, by speed. */
@@ -1330,6 +1337,11 @@ function CatalogRow({ p, e }: { p: AtlasControls; e: CatalogEntry }) {
       {on && e.id === 'myths' && (
         <div className="mb-1 px-1">
           <TraditionPills />
+        </div>
+      )}
+      {on && e.id === 'noaaWrecks' && (
+        <div className="pl-9">
+          <NoaaWrecksLine />
         </div>
       )}
       {on && e.control === 'pirate' && (
