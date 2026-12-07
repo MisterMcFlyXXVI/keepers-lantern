@@ -6,6 +6,7 @@ import { FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
+import { campaignSubject } from '../data/wartimeCampaigns'
 import { isWaypoint } from '../lib/curves'
 import { formatDM } from '../lib/format'
 import { vesselStore } from '../lib/vessels'
@@ -50,6 +51,10 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
     case 'ship': {
       const v = vesselStore.get(s.id)
       return { title: v?.name ?? 'Vessel', subtitle: 'Vessel (last fix)' }
+    }
+    case 'campaign': {
+      const { title, subtitle } = campaignSubject(s)
+      return { title, subtitle: `Dispatch · ${subtitle}` }
     }
     case 'aircraft':
       return { title: s.callsign || s.id.toUpperCase(), subtitle: `Live aircraft · ${s.country}` }

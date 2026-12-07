@@ -21,6 +21,9 @@ import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
 import { WondersLayer } from './components/WondersLayer'
 import { TradeRoutesLayer } from './components/TradeRoutesLayer'
 import { HurricanesLayer } from './components/HurricanesLayer'
+import { WartimeLayer } from './components/WartimeLayer'
+import { exitCampaign, startCampaign } from './lib/wartime'
+import { CampaignScrubberBar } from './components/CampaignControls'
 import { NoaaWrecksLayer } from './components/NoaaWrecksLayer'
 import { LiveAircraftLayer } from './components/LiveAircraftLayer'
 import { AviationLayer } from './components/AviationLayer'
@@ -530,6 +533,9 @@ export default function App() {
     return () => window.clearTimeout(t)
   }, [suggestOpen])
 
+  // The wartime campaign's own camera moves keep the place clear of the open panel.
+  const wartimePadding = useCallback(() => cameraPadding(isDesktop, drawerOpenRef.current, snapRef.current), [isDesktop])
+
   // ---- Voyage of the Week: a narrated tour across the globe ----------------------
   const weekTour = useMemo(() => tourOfTheWeek(), [])
   const [tourId, setTourId] = useState(weekTour.id)
@@ -547,13 +553,16 @@ export default function App() {
       setTourStop(i)
       setSuggestOpen(false)
       if (stop.voyageId) setLayers((l) => ({ ...l, voyages: { ...l.voyages, [stop.voyageId!]: true } }))
+      // A wartime stop puts its campaign phase on the globe (the tour does the flying).
+      if (stop.campaign) startCampaign(stop.campaign.id, stop.campaign.phase, { fly: false })
       const padding = select(stop.selection, false, undefined, isDesktop ? undefined : 'half')
       const chartReady = stop.chart && charts.some((c) => c.id === stop.chart!.id)
       if (stop.chart && chartReady) {
         flyToChart(stop.chart.id)
         setChartOpacity(stop.chart.opacity)
       } else {
-        const at = selectionPosition(stop.selection, vesselStore.get)
+        const pos = selectionPosition(stop.selection, vesselStore.get)
+        const at = stop.center ? { lon: stop.center[0], lat: stop.center[1] } : pos
         if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: stop.zoom, duration: 2600, padding, essential: true })
       }
       if (stop.chartNear) {
@@ -605,10 +614,11 @@ export default function App() {
     [tour, select, isDesktop, charts, flyToChart, map, setLayers, pickInView],
   )
   const endTour = useCallback(() => {
+    if (tour.stops.some((st) => st.campaign)) exitCampaign()
     tourSeq.current++
     historicalSkyRequest.set(null)
     setTourStop(null)
-  }, [])
+  }, [tour])
   const tourCard =
     tourStop !== null ? (
       <GuidedVoyage
@@ -896,6 +906,7 @@ export default function App() {
           <WondersLayer map={map} on={layers.wonders} biblicalOn={layers.biblical} skyOn={layers.skyMonuments} lostCitiesOn={layers.lostCities} selection={selection} onSelect={select} />
           <TradeRoutesLayer map={map} on={layers.tradeRoutes} selection={selection} onSelect={select} />
           <HurricanesLayer map={map} on={layers.hurricanes} selection={selection} onSelect={select} />
+          <WartimeLayer map={map} selection={selection} onSelect={select} padding={wartimePadding} />
           <NoaaWrecksLayer map={map} on={layers.noaaWrecks} selection={selection} onSelect={select} />
           <LiveAircraftLayer map={map} selection={selection} onSelect={select} />
           <AviationLayer map={map} on={layers.aviation} selection={selection} onSelect={select} />
@@ -1008,6 +1019,8 @@ export default function App() {
       )}
       {/* The year control for Historic Borders & Empires, shown whenever the borders are on. */}
       {(isDesktop || !drawerOpen || snap !== 'full') && <HistoricYearScrubberBar isDesktop={isDesktop} drawerOpen={drawerOpen} />}
+      {/* While a wartime campaign is on, the Campaign Phase Scrubber takes the year bar's place. */}
+      {(isDesktop || !drawerOpen || snap !== 'full') && <CampaignScrubberBar isDesktop={isDesktop} drawerOpen={drawerOpen} />}
       {showWelcome && <WelcomeCard compact={!isDesktop} />}
       {isDesktop && map && welcomeSeen && tourStop === null && !panelOpen && !suggestOpen && (
         <OnThisDayCard key={drawerOpen ? 'beside-reading' : 'free'} autoFold={drawerOpen} onSail={sailTo} style={{ left: 20, bottom: 'calc(var(--kl-ded-h, 0px) + 82px)' }} />

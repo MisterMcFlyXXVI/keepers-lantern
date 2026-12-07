@@ -27,7 +27,7 @@ const ALL: Journey[] = [
     id: t.id,
     title: t.title,
     sub: t.subtitle,
-    meta: `Guided tour${TOUR_ERA[t.id] ? ` · ${TOUR_ERA[t.id]}` : ''}`,
+    meta: `${t.stops.some((st) => st.campaign) ? 'Wartime campaign tour' : 'Guided tour'}${TOUR_ERA[t.id] ? ` · ${TOUR_ERA[t.id]}` : ''}`,
     stops: t.stops.length,
     themes: journeyThemes(t.id),
   })),

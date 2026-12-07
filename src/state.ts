@@ -17,10 +17,28 @@ export type Selection =
   /** A live aircraft (OpenSky Network); its fix and flight data as they were when it was tapped. */
   | AircraftSelection
   /**
+   * A Wartime Frontlines dispatch (data/wartimeCampaigns): a phase of a campaign,
+   * opened from a key battle or a zone of control; lng/lat is the place tapped.
+   */
+  | CampaignSelection
+  /**
    * A feature streamed from OpenStreetMap. It carries its own name and tags so a
    * Saved Treasure can be reopened on a later visit without fetching it again.
    */
   | OsmSelection
+
+export interface CampaignSelection {
+  kind: 'campaign'
+  /** The campaign id. */
+  id: string
+  phaseId: string
+  /** Index into the phase's keyBattles, when a battle was tapped. */
+  battle?: number
+  /** Index into the phase's zones, when a zone of control was tapped. */
+  zone?: number
+  lng: number
+  lat: number
+}
 
 export interface AircraftSelection {
   kind: 'aircraft'
@@ -160,6 +178,8 @@ export function selectionKey(s: Selection | null): string | null {
       return null
     case 'waypoint':
       return `waypoint:${s.voyageId}:${s.index}`
+    case 'campaign':
+      return `campaign:${s.id}:${s.phaseId}:${s.battle ?? (s.zone != null ? `z${s.zone}` : '')}`
     default:
       return `${s.kind}:${s.id}`
   }

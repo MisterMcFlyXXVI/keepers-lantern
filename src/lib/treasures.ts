@@ -78,6 +78,8 @@ function isSelection(v: unknown): v is Selection {
       return typeof s.id === 'string' && isNum(s.lat) && isNum(s.lng)
     case 'waypoint':
       return typeof s.voyageId === 'string' && isNum(s.index)
+    case 'campaign':
+      return typeof s.id === 'string' && typeof s.phaseId === 'string' && isNum(s.lat) && isNum(s.lng)
     case 'osm':
       return typeof s.id === 'string' && isNum(s.lat) && isNum(s.lng) && !!s.tags && typeof s.tags === 'object'
     case 'lighthouse':
@@ -142,6 +144,8 @@ export function categoryFor(s: Selection): TreasureCategory {
       return findMaritime(s.id)?.myth ? 'myth' : 'landmark'
     case 'ship':
       return 'vessel'
+    case 'campaign':
+      return 'landmark'
     case 'osm':
       return s.layer === 'lighthouse' ? 'lighthouse' : s.layer === 'wreck' ? 'shipwreck' : s.layer === 'landmark' ? 'landmark' : 'island'
     default:

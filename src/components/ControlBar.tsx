@@ -2,6 +2,8 @@ import { InstallAppButton } from './InstallAppGuide'
 import { AtlasKey, MarkerGlyph } from './AtlasMarkers'
 import { ToursDirectory } from './ToursDirectory'
 import { InlineYearScrubber } from './HistoricEraSlider'
+import { WartimeCampaignsPanel } from './CampaignControls'
+import { activeCampaign } from '../lib/wartime'
 import { ATLAS_GROUPS, CATALOG, EXPLORE_TABS, groupCount, groupEntries, PIN_LAYER_KEYS, subEntries, type CatalogEntry, type CatalogIcon, type ExploreTab } from '../data/catalogRegistry'
 import type { GlyphKind } from '../lib/markerGlyphs'
 import { moonArcOn, nightSkyOn } from '../lib/skyOverlays'
@@ -1450,6 +1452,11 @@ function TimeTab(p: AtlasControls) {
       <HistoricEraSlider />
       <HistoricBordersToggle />
       <InlineYearScrubber />
+      {CATALOG.filter((e) => e.tab === 'time' && e.control === 'campaign').map((e) => (
+        <div key={e.id} className="mt-2 border-t border-hairline pt-3">
+          <WartimeCampaignsPanel entry={e} />
+        </div>
+      ))}
       <h4 className="kl-eyebrow px-1 pb-1 pt-3">Time-Travel Antique Charts · {p.charts.length} {p.charts.length === 1 ? 'chart' : 'charts'}</h4>
       <ChartsPanel {...p} />
     </div>
@@ -1464,7 +1471,7 @@ function tabCount(p: AtlasControls, tab: ExploreTab): number {
     case 'live':
       return scienceCount(p) + (p.shipsOn ? 1 : 0) + (aircraftOn.get() ? 1 : 0)
     case 'time':
-      return [eraOn.get(), bordersOn.get(), !!p.chartId].filter(Boolean).length
+      return [eraOn.get(), bordersOn.get(), !!p.chartId, !!activeCampaign.get()].filter(Boolean).length
     case 'tours':
       return (p.activeTourId ? 1 : 0) + (p.voyageActive ? 1 : 0)
   }
@@ -1475,6 +1482,7 @@ function ExploreTabBar({ p, sticky }: { p: AtlasControls; sticky?: boolean }) {
   const tab = useStore(exploreTab)
   useStore(eraOn)
   useStore(bordersOn)
+  useStore(activeCampaign)
   useStore(timeZonesOn)
   useStore(currentsOn)
   useStore(sstOverlay)

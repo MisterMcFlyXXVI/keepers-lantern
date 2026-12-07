@@ -119,6 +119,7 @@ export function selectionPosition(s: Selection, vessels?: (id: string) => Vessel
     }
     case 'osm':
     case 'aircraft':
+    case 'campaign':
       return { lat: s.lat, lon: s.lng }
   }
 }
