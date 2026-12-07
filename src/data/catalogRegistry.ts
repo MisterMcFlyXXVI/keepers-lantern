@@ -10,6 +10,7 @@ import { VOYAGES } from './voyages'
 import { WONDERS } from './wonders'
 import { TRADE_ROUTES, TRADE_STOPS } from './tradeRoutes'
 import { AVIATION_FLIGHTS, AVIATION_STOPS } from './aviationRoutes'
+import { HISTORIC_STORMS, STORM_ENTRIES } from './historicHurricanes'
 
 /**
  * The catalog registry: one entry per layer the Explore & Layers drawer offers,
@@ -122,6 +123,8 @@ export const CATALOG: CatalogEntry[] = [
   { id: 'cables', tab: 'atlas', group: 'maritime', label: 'Telegraph Cables & Wireless', hint: 'Valentia, Heart’s Content, Signal Hill · cable routes', icon: 'cable', count: MARITIME_COUNTS.cable, defaultVisible: true, control: 'toggle', layerKey: 'cables', pin: true },
   { id: 'museums', tab: 'atlas', group: 'maritime', label: 'Maritime Museums & Tall Ships', hint: 'Victory, Vasa, Cutty Sark, Constitution…', icon: 'museum', count: MARITIME_COUNTS.museum, defaultVisible: true, control: 'toggle', layerKey: 'museums', pin: true },
   { id: 'mysteries', tab: 'atlas', group: 'maritime', label: 'Sea Mysteries & Ghost Ships', hint: 'Mary Celeste, Waratah, Joyita · drift lines', icon: 'mystery', count: MARITIME_COUNTS.mystery, defaultVisible: true, control: 'toggle', layerKey: 'mysteries', pin: true },
+  { id: 'noaaWrecks', tab: 'atlas', group: 'maritime', label: 'Official NOAA Charted Wrecks (US Coasts & Great Lakes)', hint: 'NOAA Office of Coast Survey wrecks & obstructions · names, depths, years sunk · zoom 7+', icon: 'wreck', defaultVisible: false, control: 'toggle', layerKey: 'noaaWrecks' },
+  { id: 'hurricanes', tab: 'atlas', group: 'maritime', label: 'Historic Hurricanes & Tempests', hint: `Sea Venture 1609 to the Perfect Storm 1991 · ${HISTORIC_STORMS.length} storm tracks by category, era-synced`, icon: 'mystery', count: STORM_ENTRIES.length, defaultVisible: false, control: 'toggle', layerKey: 'hurricanes', pin: true },
   { id: 'wreckHeatmap', tab: 'atlas', group: 'maritime', label: 'Seafloor Graveyard Heatmap', hint: 'Outer Banks, Goodwin Sands, Cape Horn…', icon: 'heat', defaultVisible: false, control: 'toggle', layerKey: 'wreckHeatmap' },
 
   // --- 2. Voyages & Pirates ---------------------------------------------------------

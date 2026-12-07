@@ -30,6 +30,18 @@ const wreck = (id: string): ThemeMember => ({ kind: 'wreck', id })
 
 export const THEMES: Theme[] = [
   {
+    id: 'sea-venture-tempest',
+    title: 'The 1609 tempest and the rescue of Jamestown',
+    why: 'The hurricane that wrecked the Sea Venture on Bermuda, and the voyage on to Virginia in the boats her castaways built.',
+    members: [m('storm-1609-sea-venture'), wreck('sea-venture-1609'), voyage('sea-venture-deliverance-patience-1609')],
+  },
+  {
+    id: 'gales-of-november',
+    title: 'The gales of November, 1975',
+    why: 'The storm that sank the Edmund Fitzgerald, and the lights she was steering for.',
+    members: [m('storm-1975-great-lakes-gale'), wreck('edmund-fitzgerald'), light('whitefish-point'), light('split-rock')],
+  },
+  {
     id: 'silk-roads',
     title: 'The Silk Roads by land and sea',
     why: 'Caravan oases and the monsoon ports that carried the same silk, spice and ideas between China and the Mediterranean.',

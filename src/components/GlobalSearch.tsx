@@ -54,6 +54,7 @@ const MARITIME_TAG: Record<MaritimeCategory, string> = {
   'sky-monument': 'Sky monument',
   'trade-route': 'Trade route stop',
   aviation: 'Historic flight',
+  hurricane: 'Historic storm',
   'lost-city': 'Lost city & oasis',
 }
 const MARITIME_WORDS: Record<MaritimeCategory, string> = {
@@ -73,6 +74,7 @@ const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   'trade-route': 'trade route caravan spice silk incense tin waystation port',
   aviation: 'aviation flight aircraft airship zeppelin flying boat clipper airfield transatlantic transpacific polar pilot',
   'lost-city': 'lost city ancient capital ruins archaeology silk road caravan oasis sahara',
+  hurricane: 'hurricane storm tempest typhoon gale noreaster nor’easter cyclone weather',
 }
 
 /** Everything the bar can find, built once (plus the reader's treasures and loaded islands). */

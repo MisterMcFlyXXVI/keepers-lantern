@@ -8,6 +8,7 @@ import { VOYAGES } from '../data/voyages'
 import { THEMES, type ThemeMember } from '../data/thematicLinks'
 import { AVIATION_STOPS, flightOf } from '../data/aviationRoutes'
 import { TRADE_STOPS, tradeRouteOf } from '../data/tradeRoutes'
+import { STORM_ENTRIES, findStorm, stormPath } from '../data/historicHurricanes'
 import { isWaypoint } from '../lib/curves'
 import type { OsmFeature } from '../lib/overpass'
 import type { Vessel } from '../lib/vessels'
@@ -197,7 +198,18 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
     consider({ key, kind: 'pirate', selection: { kind: 'pirate', id: p.id }, title: p.name, subtitle: `${PIRATE_KIND[p.kind] ?? 'Pirate history'} · ${p.era}`, ...at })
   }
   for (const m of MARITIME_LANDMARKS) {
+    // Storms cross over along their whole track, below.
+    if (m.category === 'hurricane') continue
     consider({ key: `maritime:${m.id}`, kind: 'maritime', selection: { kind: 'maritime', id: m.id }, title: m.name, subtitle: m.myth ? `Sea legend · ${m.myth.figures}` : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`, lat: m.lat, lon: m.lon })
+  }
+  // Historic storms: a place near any part of a storm's track crosses over with it.
+  for (const e of STORM_ENTRIES) {
+    const key = `maritime:${e.id}`
+    if (key === skip) continue
+    const storm = findStorm(e.stormId)
+    if (!storm) continue
+    const near = nearestOnPath(origin, stormPath(storm))
+    consider({ key, kind: 'maritime', selection: { kind: 'maritime', id: e.id }, title: e.name, subtitle: `Storm track passes · ${e.date}`, ...near.point })
   }
   for (const v of VOYAGES) {
     v.route.filter(isWaypoint).forEach((wp, i) => {

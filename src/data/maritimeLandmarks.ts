@@ -3,6 +3,7 @@ import { EXPANDED_MARITIME_ATLAS } from './expandedMaritimeAtlas'
 import { MARITIME_MYTHS } from './maritimeMyths'
 import { WONDERS, type WonderCategory } from './wonders'
 import { TRADE_STOPS } from './tradeRoutes'
+import { STORM_ENTRIES } from './historicHurricanes'
 import { AVIATION_STOPS } from './aviationRoutes'
 import type { PrimaryQuote } from './types'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
@@ -19,7 +20,7 @@ import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MO
  * is not well recorded, the entry says so rather than guess.
  */
 
-export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | 'trade-route' | 'aviation' | WonderCategory
+export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | 'trade-route' | 'aviation' | 'hurricane' | WonderCategory
 
 export type MythTradition = 'greek' | 'norse' | 'polynesian' | 'eastern' | 'phantom'
 
@@ -96,6 +97,7 @@ export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
   myth: 'Myth & sea legend',
   'trade-route': 'Trade & spice route waystation',
   aviation: 'Historic flight airfield & waypoint',
+  hurricane: 'Historic hurricane & tempest',
   'lost-city': 'Lost city & caravan oasis',
   'ancient-wonder': 'Ancient wonder of the world',
   'modern-wonder': 'New wonder & landmark',
@@ -638,6 +640,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   ...WONDERS,
   ...TRADE_STOPS,
   ...AVIATION_STOPS,
+  ...STORM_ENTRIES,
 ]
 
 export const findMaritime = (id: string) => MARITIME_LANDMARKS.find((m) => m.id === id)
