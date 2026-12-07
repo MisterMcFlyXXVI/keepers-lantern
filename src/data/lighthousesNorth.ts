@@ -14,6 +14,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 37.6342,
     lon: -0.6911,
     built: 1865,
+    character: 'Fl (2) W 10s',
     heightM: 51,
     story:
       'A tall stone tower on the cape that closes the Mar Menor lagoon, first lit in 1865. It stands on the site of an old watchtower built against Barbary corsairs, who raided this coast for centuries.\n\nThe sea off the cape, around the Islas Hormigas, is now a marine reserve and one of the best dive sites in the western Mediterranean.',
@@ -27,6 +28,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 39.9619,
     lon: 3.2128,
     built: 1863,
+    character: 'Fl (4) W 20s',
     story:
       'First lit in 1863 at the north-eastern tip of Mallorca, on a cliff some 200 metres above the sea. For decades the keepers could reach it only by boat or by a mule track.\n\nThe road that winds along the peninsula’s ridge, built in the 1920s and 1930s by the engineer Antonio Parietti, is now one of the most famous drives in the Mediterranean.',
     keepers:
@@ -40,7 +42,8 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     place: 'Chia, Domus de Maria, Sardinia, Italy',
     lat: 38.8789,
     lon: 8.8442,
-    built: '19th century',
+    built: 1866,
+    character: 'Fl (3) W 15s',
     story:
       'Capo Spartivento, “the cape that divides the wind”, is the southern tip of Sardinia. Its nineteenth-century lighthouse stands on a granite headland above the beaches of Chia.\n\nThe keeper’s house has been converted into a guesthouse, one of several Italian lighthouses given new life after automation.',
     wreckLore:
@@ -53,6 +56,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 37.0016,
     lon: 15.3343,
     built: '19th century',
+    character: 'Fl W 5s',
     story:
       'A white tower at the tip of the Maddalena peninsula, which closes the Great Harbour of Syracuse on the south. Its odd name means “pig’s snout cape”.\n\nThe harbour it guards was the scene of the great sea battles of 413 BC, when the Syracusans destroyed the Athenian fleet. The waters around the cape are now a marine reserve.',
     wreckLore:
@@ -65,6 +69,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 37.825,
     lon: -25.1356,
     built: 1876,
+    character: 'Fl (2) W 10s',
     story:
       'First lit in 1876, Ponta do Arnel is the oldest lighthouse in the Azores. It sits on a ledge at the foot of a high cliff at the eastern end of São Miguel, reached by a road so steep that visitors usually walk down.\n\nFor ships coming from Europe, it is the first light of the archipelago.',
     wreckLore:
@@ -92,7 +97,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     place: 'Off Land’s End, Cornwall, England',
     lat: 49.9453,
     lon: -5.8083,
-    built: 1869,
+    built: '1 Jan 1870',
     heightM: 41,
     character: 'Fl W 15s',
     story:
@@ -142,6 +147,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 58.9161,
     lon: 22.1997,
     built: 1531,
+    character: 'Fl (2) W 10s',
     story:
       'Kõpu is one of the oldest lighthouses in the world still in use. The massive square stone tower was completed in 1531, on the highest point of Hiiumaa, at the request of the Hanseatic merchants of Tallinn, to mark the Hiiu shoal for ships bound in and out of the Gulf of Finland.\n\nFor its first centuries a wood fire burned on top; the tower was later raised and given a lantern. Its walls are so thick that it looks more like a fortress than a lighthouse.',
     wreckLore:
@@ -153,7 +159,8 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     place: 'Archipelago Sea, off Hanko, Finland',
     lat: 59.7228,
     lon: 22.5025,
-    built: 1906,
+    built: '19 Dec 1906',
+    character: 'Fl (3) W 20s',
     heightM: 52,
     story:
       'At 52 metres, Bengtskär is the tallest lighthouse in the Nordic countries. It was built of granite in 1906 on a bare skerry at the mouth of the Gulf of Finland, after a run of wrecks in the outer archipelago.\n\nThe tower and keepers’ quarters form one large building. It is now a museum and guesthouse, reached by boat in summer.',
@@ -221,6 +228,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 43.93,
     lon: -60.02,
     built: 1873,
+    status: 'Deactivated in July 2004; only red aircraft-warning lights now flash on the station.',
     story:
       'Sable Island is a 40-km crescent of sand far out in the Atlantic, home to wild horses and seals. Lighthouses were built at both ends in 1873. The sea eats away the west end so fast that the west light has had to be moved inland several times.\n\nThe island is now a national park reserve.',
     keepers:
@@ -264,7 +272,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     place: 'Corolla, Outer Banks, North Carolina, USA',
     lat: 36.3767,
     lon: -75.8306,
-    built: 1875,
+    built: '1 Dec 1875',
     heightM: 49,
     character: 'Fl W 20s',
     story:
@@ -320,6 +328,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 24.6333,
     lon: -82.92,
     built: 1858,
+    status: 'Inactive since 2015.',
     heightM: 46,
     story:
       'At the far western end of the Florida Keys, 110 km beyond Key West, the tower on Loggerhead Key was first lit in 1858 to replace a weaker light on nearby Garden Key. Fort Jefferson, the huge unfinished brick fortress where Dr Samuel Mudd was imprisoned after Lincoln’s assassination, is within sight.\n\nThe islands are now a national park, one of the most remote in the United States.',
@@ -334,7 +343,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     place: 'Cabrillo National Monument, San Diego, California, USA',
     lat: 32.6722,
     lon: -117.2408,
-    built: 1855,
+    built: '15 Nov 1855',
     status: 'Retired in 1891; a new light lower on the point replaced it.',
     story:
       'One of the first lighthouses on the US Pacific coast, Old Point Loma was lit in 1855 on the high ridge at the entrance to San Diego Bay. At 129 metres above the sea, its light was often hidden by low cloud and fog, and in 1891 it was replaced by a tower near the water.\n\nIt stands within the monument to Juan Rodríguez Cabrillo, who in 1542 led the first European expedition to sail into San Diego Bay.',
@@ -348,6 +357,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 37.8263,
     lon: -122.4222,
     built: 1909,
+    character: 'Fl W 5s',
     story:
       'The first lighthouse on the US West Coast was lit on Alcatraz in 1854. When the military prison was enlarged in 1909, its new cellhouse blocked the old tower’s light, and the present concrete tower replaced it.\n\nThe island later became the federal penitentiary, and its light shone over the cellblocks through the years of Al Capone and the famous 1962 escape.',
     wreckLore:
@@ -359,7 +369,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     place: 'Newport, Oregon, USA',
     lat: 44.6767,
     lon: -124.0794,
-    built: 1873,
+    built: '20 Aug 1873',
     heightM: 28,
     character: 'Fl (2) W 20s',
     story:
@@ -373,7 +383,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     place: 'Off Tillamook Head, Oregon, USA',
     lat: 45.9375,
     lon: -124.0186,
-    built: 1881,
+    built: '21 Jan 1881',
     status: 'Retired in 1957; later a private columbarium.',
     wreckLore:
       'Just days before the light was first shown, the barque Lupatia was wrecked nearby with the loss of all hands; only the ship’s dog survived.',
@@ -387,6 +397,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 48.3917,
     lon: -124.7369,
     built: 1857,
+    status: 'The 1857 tower has been inactive since 2009; the working light now stands on a skeletal tower beside it.',
     story:
       'The light on Tatoosh Island, off the north-western tip of the contiguous United States, was first lit in 1857 to mark the entrance to the Strait of Juan de Fuca. The island is part of the Makah Nation’s lands.\n\nCaptain James Cook named Cape Flattery in 1778, because the cape had flattered him with hope of a harbour.',
     wreckLore:
@@ -399,6 +410,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 58.9711,
     lon: -135.2214,
     built: 1906,
+    character: 'Fl W 6s',
     story:
       'An octagonal lighthouse on a small rock in Lynn Canal, the fjord that led prospectors to Skagway and the Klondike gold fields. First lit in 1906, it was the last of the early Alaskan lighthouses to be built and is the oldest standing in its original form.',
     wreckLore:
@@ -411,6 +423,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 21.2553,
     lon: -157.8094,
     built: 1918,
+    character: 'Oc (2) WR 10s',
     story:
       'A first light tower stood here from 1899; the present white tower was built in 1917–18 on the seaward slope of Diamond Head crater, marking the approach to Honolulu.\n\nThe keeper’s house is the official residence of a US Coast Guard commander, so the lighthouse is seen from the beach road and the sea rather than visited.',
     wreckLore:
@@ -423,6 +436,7 @@ export const LIGHTHOUSES_NORTH: Lighthouse[] = [
     lat: 47.1836,
     lon: -87.2253,
     built: 1882,
+    character: 'Fl W 6s',
     heightM: 31,
     story:
       'Stannard Rock is a reef rising from deep water in the middle of Lake Superior, about 24 miles from the nearest land and some 45 miles from Marquette. It was found in 1835 by Capt. Charles Stannard of the American Fur Company. For decades it was marked only by a daybeacon, and it lay right across the shipping lanes of the iron-ore trade.\n\nBuilding on it was one of the great engineering feats of the Great Lakes. From 1877 a timber crib was floated out and sunk around the reef, then filled with concrete to make a pier above the waves. On it, in 1882, the US Lighthouse Board raised a stone tower of cut blocks, first lit on 4 July 1882. At about 24 miles from shore it is the farthest lighthouse from land in the United States.\n\nWinter ice buries the tower in great frozen sheets, and the lake’s storms raise waves as high as any on the ocean.',

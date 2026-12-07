@@ -47,6 +47,7 @@ import { WRECK_CATEGORY, worldWrecks } from '../utils/globalShipwrecks'
 import { composeCharacter, worldLighthouses } from '../utils/globalLighthouses'
 import { isWonder } from '../data/wonders'
 import { BiblicalSiteCallout, WonderCertaintyBadge } from './WondersLayer'
+import { thenVsNowFor } from '../data/thenVsNow'
 import {
   CROSSOVER_RADIUS_NM,
   findCrossovers,
@@ -308,6 +309,26 @@ function Epigraph({ q }: { q?: PrimaryQuote }) {
   )
 }
 
+function ThenVsNowPanel({ kind, id }: { kind: string; id: string }) {
+  const t = thenVsNowFor(kind, id)
+  if (!t) return null
+  return (
+    <section className="flex flex-col gap-2" data-then-vs-now aria-label="Then and now">
+      <span className="kl-eyebrow">Then &amp; Now</span>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="kl-parchment rounded-md px-3.5 py-3">
+          <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#6b4a22]">Then · {t.thenLabel}</p>
+          <p className="mt-1.5 font-serif text-[0.95rem] leading-snug text-[#3b2a16]">{t.then}</p>
+        </div>
+        <div className="rounded-md border border-hairline px-3.5 py-3">
+          <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-faint">Now</p>
+          <p className="mt-1.5 font-serif text-[0.95rem] leading-snug text-ink">{t.now}</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function LighthouseReading({ id }: { id: string }) {
   const l = LIGHTHOUSES.find((x) => x.id === id)
   if (!l) return null
@@ -338,6 +359,7 @@ function LighthouseReading({ id }: { id: string }) {
       <EngineeringProfile l={l} />
       <MediaGallery query={galleryFor({ kind: 'lighthouse', id: l.id })} />
       <Chapter numeral="I." title="The Light">{l.story}</Chapter>
+      <ThenVsNowPanel kind="lighthouse" id={l.id} />
       {l.keepers && <Chapter numeral="II." title="Keepers & Rescues">{l.keepers}</Chapter>}
       <Chapter numeral={l.keepers ? 'III.' : 'II.'} title="Wrecks & Lore">{l.wreckLore}</Chapter>
       <Position lat={l.lat} lon={l.lon} />
@@ -461,6 +483,7 @@ function PirateReading({ id }: { id: string }) {
         </div>
       )}
       <Chapter numeral="I." title="The Account">{p.narrative}</Chapter>
+      <ThenVsNowPanel kind="pirate" id={p.id} />
       {p.periodExcerpt && (
         <figure className="kl-parchment rounded-md px-4 py-3.5" aria-label="Period document">
           <figcaption className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#6b4a22]">{p.periodExcerpt.title}</figcaption>
@@ -529,6 +552,7 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
       <Chapter numeral="I." title={MARITIME_CHAPTER[m.category]}>
         {m.story}
       </Chapter>
+      <ThenVsNowPanel kind="maritime" id={m.id} />
       {m.weather && (
         <Chapter numeral="II." title="Wind & Weather">
           {m.weather}

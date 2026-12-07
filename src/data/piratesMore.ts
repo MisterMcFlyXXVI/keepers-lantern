@@ -23,6 +23,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Kemal Reis, Antonio Grimani',
     narrative:
       'Kemal Reis began as a corsair raiding the coasts of Spain and Italy and rose to command the Ottoman fleet. Off Zonchio, near Navarino, in August 1499, his fleet fought the Venetians in the first great sea battle in which cannon fired from ships played a major part.\n\nThe Venetians were beaten, and their admiral Antonio Grimani was put on trial at home. Kemal’s nephew, Piri Reis, sailed with him and later drew the famous world map of 1513.',
+    wikiQuery: { title: 'Battle of Zonchio (1499)', search: 'Kemal Reis Zonchio 1499' },
   },
   {
     id: 'elba-1504',
@@ -38,6 +39,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Oruç Reis (Barbarossa), the papal galleys of Julius II',
     narrative:
       'Oruç Reis, the elder of the two Barbarossa brothers, made his name off the island of Elba in 1504 by capturing two war galleys of Pope Julius II with a single galliot. The second fell when its crew mistook his men, dressed in captured clothes, for friends.\n\nOruç went on to seize Algiers in 1516, the beginning of its three centuries as the greatest corsair port of the Mediterranean. He was killed fighting the Spanish near Tlemcen in 1518.',
+    wikiQuery: { title: 'Oruç Reis', search: 'Oruç Reis papal galleys 1504' },
   },
   {
     id: 'penon-of-algiers-1529',
@@ -52,6 +54,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Hayreddin Barbarossa, the Spanish garrison of the Peñón',
     narrative:
       'For nearly twenty years a Spanish fortress on an islet in front of Algiers had held the city’s harbour under its guns. In May 1529 Hayreddin Barbarossa bombarded it for weeks and took it by storm.\n\nHe then had the islet joined to the shore by a mole, building the sheltered harbour from which the corsairs of Algiers sailed for the next three hundred years.',
+    wikiQuery: { title: 'Peñón of Algiers', search: 'Peñón of Algiers 1529' },
   },
   {
     id: 'tetouan-sayyida',
@@ -66,6 +69,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Sayyida al-Hurra, governor of Tétouan; Hayreddin Barbarossa',
     narrative:
       'Sayyida al-Hurra was a Muslim noblewoman whose family had been driven out of Granada by the Spanish conquest. As governor of Tétouan from about 1515, she sent corsairs against Spanish and Portuguese shipping in the Strait of Gibraltar and worked with Barbarossa in the east.\n\nSpanish and Portuguese documents treated her as a ruler to be negotiated with. In 1541 she married the Sultan of Morocco, and she was deposed in 1542. Her title, al-Hurra, means “the free woman” or “the sovereign lady”.',
+    wikiQuery: { title: 'Sayyida al Hurra', search: 'Sayyida al-Hurra Tétouan' },
   },
   {
     id: 'tripoli-1551',
@@ -80,6 +84,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Turgut Reis (Dragut), Sinan Pasha; the Knights of St John',
     narrative:
       'Turgut Reis, called Dragut by Christians, was Barbarossa’s heir as the greatest of the corsair captains. In August 1551 he and the Ottoman admiral Sinan Pasha besieged Tripoli, held by the Knights of St John, and forced it to surrender after a short bombardment.\n\nTripoli became Turgut’s base and later one of the Barbary states. Earlier, in 1540, he had been captured by the Genoese and spent four years chained to an oar before Barbarossa ransomed him.',
+    wikiQuery: { title: 'Siege of Tripoli (1551)', search: 'Turgut Reis Tripoli 1551' },
   },
   {
     id: 'malta-1565-turgut',
@@ -94,6 +99,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Turgut Reis, Grand Master Jean de Valette',
     narrative:
       'Turgut arrived late at the Great Siege of Malta and took charge of the bombardment of Fort St Elmo at the mouth of the Grand Harbour. In June 1565 he was struck in the head by a stone splinter thrown up by a cannon shot and died days later, just as St Elmo fell.\n\nThe Ottomans lost thousands of men taking that one small fort, and the siege as a whole failed. The point across the harbour where his battery stood is still called Dragut Point.',
+    wikiQuery: { title: 'Great Siege of Malta', search: 'Turgut Reis Malta 1565' },
   },
   {
     id: 'lepanto-uluj-ali',
@@ -109,6 +115,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Uluç Ali (Occhiali), Giovanni Andrea Doria',
     narrative:
       'Uluç Ali was born in Calabria, captured by corsairs as a young man and rose to become Beylerbey of Algiers. At Lepanto he commanded the Ottoman left wing. While the rest of the fleet was destroyed, he outmanoeuvred the Genoese admiral Doria, captured the flagship of the Knights of Malta and escaped with its banner.\n\nHe brought the survivors home, and within a year had rebuilt the Ottoman navy as its Kapudan Pasha.',
+    wikiQuery: { title: 'Uluj Ali', search: 'Uluç Ali Lepanto 1571' },
   },
   {
     id: 'algiers-danziker',
@@ -123,6 +130,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Simon de Danser (Zymen Danziker, “Dali Kapitan”), the corsairs of Algiers',
     narrative:
       'Simon de Danser was a Dutch sailor who turned corsair in Algiers around 1606. He is usually credited with teaching the Algerines to build and sail square-rigged “round ships” instead of oared galleys, which let them raid far out into the Atlantic.\n\nIn 1609 he deserted the city with Algerine guns and slipped home to France. Within a few years the corsairs were reaching the English Channel, Ireland and Iceland.',
+    wikiQuery: { title: 'Simon de Danser', search: 'Danziker Algiers round ship' },
   },
 
   // --- Atlantic Europe & Morocco --------------------------------------------------
@@ -138,6 +146,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Gráinne Ní Mháille, Sir Richard Bingham, Queen Elizabeth I',
     flagship: 'Galleys rowed and sailed from her castles on Clew Bay',
     narrative: 'Gráinne Ní Mháille led the O’Malley fleet from castles around Clew Bay in the west of Ireland. Her galleys traded with Spain and Scotland, raided rival clans and took tolls from ships along the coast for forty years, in defiance of the English governors of Connacht. Legend says she gave birth at sea and the next day fought off Algerian corsairs.\n\nHer great enemy was Sir Richard Bingham, governor of Connacht, who seized her cattle and lands and in 1593 arrested her son Tibbott and her half-brother. At over sixty, she sailed to England to petition the Queen in person.',
+    wikiQuery: { title: 'Grace O\'Malley', search: 'Gráinne Mhaol Clew Bay' },
   },
   {
     id: 'mamora-mainwaring',
@@ -153,6 +162,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Henry Mainwaring, King James I',
     narrative:
       'Henry Mainwaring was an Oxford-educated gentleman sent to hunt pirates who became one himself. From Mamora on the Atlantic coast of Morocco he took Spanish and Portuguese ships and was courted by princes for his fleet.\n\nKing James pardoned him in 1616. He came home, was knighted, and wrote a Discourse of Pirates explaining to the government how pirates worked and how to stop them.',
+    wikiQuery: { title: 'Henry Mainwaring', search: 'Mainwaring Mamora pirate' },
   },
   {
     id: 'harbour-grace-easton',
@@ -168,6 +178,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Peter Easton, the Newfoundland fishing fleets',
     narrative:
       'Peter Easton, once a commissioned English captain, built a pirate fleet of perhaps forty ships and made Harbour Grace in Newfoundland his base around 1611. He took guns, stores and men from the fishing fleets, and many fishermen joined him willingly.\n\nHe later sailed to the Mediterranean and settled at Villefranche under the Duke of Savoy, where he is said to have lived out his days as a wealthy marquis.',
+    wikiQuery: { title: 'Peter Easton', search: 'Peter Easton Harbour Grace' },
   },
 
   // --- The Spanish Main & the buccaneers --------------------------------------------
@@ -184,6 +195,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Elizabeth Bonaventure',
     narrative:
       'On his great raid on the Spanish Indies, Drake sacked Santo Domingo and then landed troops at Cartagena, the richest port of the Spanish Main. Carleill’s soldiers waded along the beach to take the defences from behind, and the city fell in a night.\n\nDrake held it for weeks and took a ransom, but fever killed many of his men. Spain answered by building the massive fortifications that still surround the city.',
+    wikiQuery: { title: 'Battle of Cartagena de Indias (1586)', search: 'Drake Cartagena 1586' },
   },
   {
     id: 'atacames-1594',
@@ -198,6 +210,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Dainty',
     narrative:
       'Richard Hawkins, son of Sir John, sailed through the Strait of Magellan in the Dainty to raid the Pacific coast of Spanish America. Off the coast of Ecuador he was caught by two Spanish warships under Beltrán de Castro and fought for three days before surrendering, badly wounded.\n\nHe spent years as a prisoner in Peru and Spain. His Observations, written after his release, include one of the first clear descriptions of scurvy and the value of citrus juice against it.',
+    wikiQuery: { title: 'Richard Hawkins', search: 'Richard Hawkins Dainty 1594' },
   },
   {
     id: 'matanzas-1628',
@@ -213,6 +226,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Amsterdam',
     narrative:
       'Piet Hein, admiral of the Dutch West India Company, waited off Cuba for the New Spain treasure fleet. The Spanish commander Juan de Benavides fled into Matanzas Bay and ran his ships aground, and the Dutch took them almost without a fight.\n\nIt was the only time an entire Spanish treasure fleet was captured. The silver paid a large dividend to the Company’s shareholders and funded the Dutch war against Spain for years. Benavides was beheaded in Seville.',
+    wikiQuery: { title: 'Battle in the Bay of Matanzas', search: 'Piet Hein Matanzas 1628' },
   },
   {
     id: 'campeche-1663',
@@ -227,6 +241,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'HMS Centurion',
     narrative:
       'Christopher Myngs, a Royal Navy captain at Port Royal, led an army of buccaneers across the Gulf of Mexico in early 1663 and stormed Campeche. The town was looted for two weeks.\n\nThe raid trained a generation of buccaneer leaders, including the young Henry Morgan, and showed that Jamaica could make war on Spain with privateers alone.',
+    wikiQuery: { title: 'Christopher Myngs', search: 'Myngs Campeche 1663' },
   },
   {
     id: 'campeche-braziliano',
@@ -241,6 +256,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Roche Braziliano',
     narrative:
       'Roche Braziliano was a Dutch-born buccaneer named for his years in Brazil. According to Alexandre Exquemelin’s history of the buccaneers, he was shipwrecked near Campeche, taken prisoner, and saved himself by sending the governor a forged letter, apparently from his comrades, threatening revenge if he were harmed.\n\nExquemelin portrays him as one of the cruellest buccaneers of Jamaica; much of what is told of him rests on that one book.',
+    wikiQuery: { title: 'Roche Braziliano', search: 'Roche Braziliano buccaneer' },
   },
   {
     id: 'campeche-bartolomeu',
@@ -255,6 +271,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Bartolomeu Português',
     narrative:
       'Another of Exquemelin’s buccaneers, the Portuguese Bartolomeu, was captured off Campeche and held on a ship in the harbour, sentenced to hang. Unable to swim, he escaped by night using two empty wine jars as floats, then walked for weeks through the coastal forest to reach friends.\n\nLike many buccaneers, he is said to have won great prizes and lost everything, dying poor in Jamaica.',
+    wikiQuery: { title: 'Bartolomeu Português', search: 'Bartolomeu Português Campeche' },
   },
   {
     id: 'darien-lolonnais',
@@ -270,6 +287,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'François l’Olonnais',
     narrative:
       'After sacking Maracaibo and Gibraltar in 1666, l’Olonnais led a raid into Central America that went wrong. His ship ran aground, his men deserted, and he made for the coast of Darién in a small boat.\n\nAccording to Exquemelin, he was captured there by local people and killed and eaten, a fate the buccaneers’ chronicler presented as just punishment for his cruelty. The story cannot be checked; it is the only account of his death.',
+    wikiQuery: { title: 'François l\'Olonnais', search: 'l\'Olonnais death Darién' },
   },
   {
     id: 'rosario-1681',
@@ -284,6 +302,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Trinity',
     narrative:
       'On their long raid in the South Sea, Sharp’s buccaneers took the Spanish ship Rosario off the coast of Ecuador. In the cabin they found a derrotero, a book of secret Spanish sailing directions and charts of the Pacific coast, which a Spaniard tried to throw overboard.\n\nIt was the real treasure of the voyage. Back in London, Sharp was tried for piracy and acquitted, and a copy of the atlas was presented to King Charles II.',
+    wikiQuery: { title: 'Bartholomew Sharp', search: 'Bartholomew Sharp Rosario sea atlas 1681' },
   },
   {
     id: 'rio-1711',
@@ -298,6 +317,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Lys',
     narrative:
       'René Duguay-Trouin, the most famous French privateer of Louis XIV’s wars, sailed into the bay of Rio de Janeiro in September 1711 under fire from the forts, with a squadron of warships lent by the king and financed by investors.\n\nHe captured the city and held it until the Portuguese paid a large ransom in gold, sugar and cattle. His backers made a handsome profit.',
+    wikiQuery: { title: 'Battle of Rio de Janeiro', search: 'Duguay-Trouin Rio de Janeiro 1711' },
   },
   {
     id: 'gambia-1719',
@@ -312,6 +332,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Buck, a sloop',
     narrative:
       'Howell Davis was a Welsh pirate known for cunning rather than cannon. At the Royal African Company’s fort on James Island in the River Gambia, he posed as a merchant, dined with the governor, and then took him at pistol point. The garrison surrendered without a fight.\n\nThe pirates plundered the fort and sailed on along the coast. Bartholomew Roberts, Davis’s most famous recruit, joined him a few months later.',
+    wikiQuery: { title: 'Howell Davis', search: 'Howell Davis Gambia Castle 1719' },
   },
   {
     id: 'nixs-mate-1726',
@@ -326,6 +347,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'William Fly, Cotton Mather',
     narrative:
       'William Fly led a mutiny on the slaver Elizabeth in 1726 and turned pirate. His career lasted barely a month before captured sailors overpowered him.\n\nHe was hanged in Boston on 12 July 1726, after refusing to repent to the minister Cotton Mather. His body was hung in chains on Nix’s Mate, an island in Boston Harbor, as a warning to sailors. His death is often taken as the end of the Golden Age of Piracy.',
+    wikiQuery: { title: 'William Fly', search: 'William Fly hanged Boston 1726' },
   },
   {
     id: 'tenerife-amaro-pargo',
@@ -340,6 +362,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Amaro Rodríguez Felipe (Amaro Pargo)',
     narrative:
       'Amaro Rodríguez Felipe, known as Amaro Pargo, was a merchant and corsair of La Laguna on Tenerife. Licensed by the Spanish crown, he took English and Dutch ships in the Atlantic and traded with the Americas, and became one of the richest men of the Canaries.\n\nHe was also famous for his charity and his friendship with the nun Sor María de Jesús. Stories of a hidden treasure of his still circulate on the island.',
+    wikiQuery: { title: 'Amaro Pargo', search: 'Amaro Pargo corsair Tenerife' },
   },
 
   // --- The treasure fleets lost to hurricanes --------------------------------------
@@ -357,6 +380,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Capitana, Ubilla’s flagship',
     narrative:
       'Eleven Spanish ships of the combined treasure fleet left Havana late in the hurricane season of 1715. Off the east coast of Florida a hurricane drove almost all of them onto the reefs; about 1,000 people died, among them the commander, Ubilla.\n\nThe Spanish set up a salvage camp to dive for the silver. In early 1716 the English privateer Henry Jennings raided it and carried off a fortune to Jamaica and Nassau. Thousands of jobless sailors flocked to the wreck coast and to Nassau, and the Golden Age of Piracy took off. Coins still wash up on the “Treasure Coast” after storms.',
+    wikiQuery: { title: '1715 Treasure Fleet', search: '1715 Plate Fleet Florida wrecks' },
   },
   {
     id: 'plate-fleet-1733',
@@ -372,6 +396,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'El Rubí, Torres’s flagship',
     narrative:
       'A New Spain fleet of about twenty ships under Rodrigo de Torres sailed from Havana in July 1733. A hurricane caught it in the Florida Straits and scattered the ships along the Florida Keys; most were wrecked or ran aground, but most people survived.\n\nThe Spanish recovered much of the silver. Several of the wrecks, among them the San Pedro, are now underwater preserves where divers can visit the ballast piles.',
+    wikiQuery: { title: '1733 Spanish treasure fleet', search: '1733 Plate Fleet Florida Keys' },
   },
 
   // --- The Indian Ocean & the Pirate Round -----------------------------------------
@@ -388,6 +413,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Speaker',
     narrative:
       'John Bowen, a Bermudian pirate of the Madagascar settlements, lost his ship Speaker on a reef off Mauritius. The Dutch governor treated the castaways well, and they left with a new vessel to carry on raiding.\n\nBowen captured rich Indian ships off the Malabar coast in the following years and died on Mauritius around 1704, by some accounts of a sickness he had caught on his voyages.',
+    wikiQuery: { title: 'John Bowen (pirate)', search: 'John Bowen Speaker Mauritius' },
   },
   {
     id: 'madagascar-north',
@@ -403,6 +429,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Nathaniel North',
     narrative:
       'Nathaniel North was another Bermudian who joined the Madagascar pirates. He settled at Ambonavola on the north-east coast of the island, married a Malagasy woman and became a kind of chief and judge among the settlers and local people.\n\nHe was killed in his bed in about 1712, during a local war. His story is told in Captain Johnson’s General History of the Pyrates.',
+    wikiQuery: { title: 'Nathaniel North', search: 'Nathaniel North pirate Madagascar' },
   },
   {
     id: 'libertatia',
@@ -418,6 +445,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Captain Misson, the priest Caraccioli, Thomas Tew',
     narrative:
       'In the second volume of the General History of the Pyrates (1728), Captain Johnson tells of Libertatia, a pirate republic in northern Madagascar where all men were free and equal, property was shared, and freed slaves lived alongside pirates of every nation.\n\nNo other source mentions Captain Misson or his colony, and most historians think the story was invented, perhaps as a political parable. The great bay of Diego-Suarez, where it is usually placed, is real.',
+    wikiQuery: { title: 'Libertatia', search: 'Libertatia Misson pirate utopia' },
   },
   {
     id: 'johanna-1720',
@@ -433,6 +461,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Fancy (England); Cassandra (Macrae)',
     narrative:
       'At the island of Johanna (Anjouan) in the Comoros, the East India Company ship Cassandra under James Macrae fought two pirate ships under Edward England and John Taylor. After hours of fighting, Macrae ran his ship aground and escaped ashore.\n\nLater, unarmed, he went to the pirates to ask for mercy. England let him go, and his crew marooned England on Mauritius for his softness. The pirates took the Cassandra and later sailed her to the Caribbean.',
+    wikiQuery: { title: 'James Macrae', search: 'Cassandra Fancy Johanna 1720 Macrae' },
   },
   {
     id: 'kolaba-angre',
@@ -447,6 +476,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Kanhoji Angre, the Bombay Marine',
     narrative:
       'Kanhoji Angre was admiral of the Maratha navy and ruled the coast south of Bombay from the island fort of Kolaba at Alibag. He made every ship sailing along the coast buy a pass from him and seized those that did not, including East India Company ships.\n\nThe British called him a pirate; the Marathas called him their admiral. Joint British and Portuguese attacks on Kolaba in 1721–22 failed, and he was never defeated.',
+    wikiQuery: { title: 'Kanhoji Angre', search: 'Kanhoji Angre Kolaba fort' },
   },
   {
     id: 'kent-1800',
@@ -463,6 +493,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Confiance',
     narrative:
       'Robert Surcouf of Saint-Malo was the most famous French privateer of the Napoleonic wars in the Indian Ocean. Off the mouth of the Hooghly in October 1800, his Confiance, with fewer than 200 men, boarded the East India Company ship Kent, which carried more than 400 people.\n\nAfter fierce fighting on deck the Kent surrendered. Surcouf came home a hero and rich, and became one of Saint-Malo’s leading shipowners.',
+    wikiQuery: { title: 'Robert Surcouf', search: 'Surcouf Confiance Kent 1800' },
   },
   {
     id: 'dammam-rahmah',
@@ -479,6 +510,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Rahmah ibn Jabir al-Jalahimah, the Al Khalifa of Bahrain',
     narrative:
       'Rahmah ibn Jabir was the most feared raider of the Persian Gulf in the early nineteenth century, waging a feud with the Al Khalifa rulers of Bahrain for decades. The traveller James Silk Buckingham, who met him, described a one-eyed man covered in scars.\n\nIn 1826, old and nearly blind, he was cornered at sea by a Bahraini fleet. Rather than surrender, he set fire to his powder and blew up his ship, with himself and his young son aboard.',
+    wikiQuery: { title: 'Rahmah ibn Jabir al-Jalahimah', search: 'Rahmah ibn Jabir Gulf' },
   },
 
   // --- The Eastern Seas & the Wokou -------------------------------------------------
@@ -495,6 +527,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Liang Daoming, Chen Zuyi, Admiral Zheng He',
     narrative:
       'In the 1390s Palembang, the old capital of Srivijaya on Sumatra, was taken over by Chinese settlers led by Liang Daoming, who ran it as their own port. His successor, Chen Zuyi, preyed on the shipping of the Strait of Malacca.\n\nIn 1407, returning from his first voyage to India, Zheng He’s treasure fleet attacked Chen Zuyi’s fleet, killed thousands of his men and took him to Nanjing, where he was executed.',
+    wikiQuery: { title: 'Chen Zuyi', search: 'Chen Zuyi Palembang Zheng He 1407' },
   },
   {
     id: 'hirado-wang-zhi',
@@ -509,6 +542,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Wang Zhi, Hu Zongxian',
     narrative:
       'The Wokou, “dwarf pirates”, raided the coasts of China and Korea for centuries. By the sixteenth century most were Chinese smugglers defying the Ming ban on private sea trade. The greatest, Wang Zhi, ran a smuggling empire from the Japanese island of Hirado and is said to have been aboard the ship that brought the first Portuguese, and their guns, to Japan in 1543.\n\nIn 1557 the Ming official Hu Zongxian lured him home with promises of pardon. Wang Zhi was executed in 1559, and the raids grew worse before the Ming lifted the sea ban in 1567.',
+    wikiQuery: { title: 'Wang Zhi (pirate)', search: 'Wang Zhi wokou Hirado' },
   },
   {
     id: 'seto-murakami',
@@ -524,6 +558,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'The three Murakami clans of Noshima, Kurushima and Innoshima',
     narrative:
       'The Murakami clans controlled the narrow channels of the Seto Inland Sea from island castles such as Noshima, collecting tolls from passing ships and fighting for the great lords of western Japan. Their fleets helped win the Battle of Itsukushima in 1555.\n\nIn 1588 Toyotomi Hideyoshi banned piracy throughout Japan and the clans became retainers of the great lords. The ruins of Noshima castle cover an entire tiny island.',
+    wikiQuery: { title: 'Murakami Kaizoku', search: 'Murakami pirates Seto Inland Sea' },
   },
   {
     id: 'manila-1574',
@@ -538,6 +573,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Limahong (Lin Feng), Juan de Salcedo',
     narrative:
       'Limahong was a Chinese pirate driven from the coast of China by the Ming navy. In November 1574 he sailed into Manila Bay with a large fleet and thousands of men and attacked the young Spanish settlement. Juan de Salcedo hurried back with reinforcements and the attack was beaten off.\n\nLimahong fortified himself in Pangasinan, where the Spanish besieged him. In 1575 he escaped by digging a canal to the sea and vanished.',
+    wikiQuery: { title: 'Limahong', search: 'Limahong Manila 1574' },
   },
   {
     id: 'zeelandia-1662',
@@ -552,6 +588,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Zheng Chenggong (Koxinga), Frederick Coyett',
     narrative:
       'Zheng Chenggong, known to Europeans as Koxinga, was the son of the merchant and pirate lord Zheng Zhilong and a Japanese mother. He fought on for the fallen Ming dynasty with one of the largest fleets in Asia.\n\nIn 1661 he crossed to Taiwan with hundreds of ships and besieged the Dutch East India Company’s Fort Zeelandia at Tainan. After nine months the governor, Frederick Coyett, surrendered on 1 February 1662, ending Dutch rule on the island.',
+    wikiQuery: { title: 'Siege of Fort Zeelandia', search: 'Koxinga Fort Zeelandia 1662' },
   },
   {
     id: 'balangingi-1848',
@@ -566,6 +603,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Governor Narciso Clavería; the Balangingi Sama',
     narrative:
       'The Balangingi Sama of the Sulu archipelago launched slave raids across South-East Asia, sending fleets of fast prahus as far as Java and the Philippines. Their island fortresses in the Samales group were the heart of the trade.\n\nIn February 1848 a Spanish expedition with steam gunboats under Governor-General Clavería stormed the forts. Hundreds were killed and the survivors resettled, and the Balangingi raids never recovered.',
+    wikiQuery: { title: 'Balangingi', search: 'Balangingi 1848 Spanish expedition' },
   },
   {
     id: 'beting-maru-1849',
@@ -580,6 +618,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Rajah James Brooke, Capt. Arthur Farquhar; the Saribas and Skrang raiders',
     narrative:
       'The Iban and Malay raiders of the Saribas and Skrang rivers in Borneo sent fleets of war boats along the coast. In July 1849 James Brooke, the English Rajah of Sarawak, with the Royal Navy steamer Nemesis, ambushed a returning fleet at the Beting Maru sandbank near the mouth of the Saribas.\n\nHundreds of raiders were killed. The scale of the killing caused an outcry in Britain and an official inquiry into Brooke’s conduct.',
+    wikiQuery: { title: 'Battle of Beting Maru', search: 'Beting Maru 1849 Brooke' },
   },
   {
     id: 'bias-bay-1849',
@@ -595,6 +634,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Chui A-poo, Shap Ng-tsai, Cdr John Dalrymple Hay',
     narrative:
       'After the Opium War, pirate fleets swarmed the coast around the new colony of Hong Kong. Chui A-poo became notorious after his men killed two British army officers near Stanley in 1849.\n\nIn September 1849 a Royal Navy squadron under John Dalrymple Hay, with a Chinese squadron, destroyed his fleet in Bias Bay (Daya Bay). Chui escaped wounded, was later handed over and took his own life in prison.',
+    wikiQuery: { title: 'Battle of Tysami', search: 'Chui A-poo 1849' },
   },
   {
     id: 'tonkin-1849',
@@ -610,6 +650,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Shap Ng-tsai, Cdr John Dalrymple Hay',
     narrative:
       'Shap Ng-tsai commanded one of the largest pirate fleets of the South China Sea, with dozens of junks. In October 1849 Hay’s squadron, with the steamer Phlegethon, followed him into the Gulf of Tonkin and destroyed almost the whole fleet among the islands near the Vietnamese coast.\n\nShap Ng-tsai escaped and later accepted a Qing pardon and an official post, as Zhang Bao of the Red Flag Fleet had done forty years before.',
+    wikiQuery: { title: 'Battle of Tonkin River', search: 'Shap Ng-tsai 1849' },
   },
 
   // --- The last pirates of the Americas --------------------------------------------
@@ -626,6 +667,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'La Argentina',
     narrative:
       'Hippolyte Bouchard was a French-born privateer sailing for the newly independent United Provinces of the River Plate (Argentina) against Spain. After a voyage round the world, he attacked Spanish California in November 1818, took Monterey, the colonial capital, and burned much of it.\n\nHe went on to raid other missions on the coast. Argentines remember him as a hero of independence; in California he is remembered as its only pirate.',
+    wikiQuery: { title: 'Hipólito Bouchard', search: 'Bouchard Monterey 1818' },
   },
   {
     id: 'cabo-rojo-cofresi',
@@ -640,6 +682,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Anne, a schooner (also called El Mosquito)',
     narrative:
       'Roberto Cofresí, from Cabo Rojo in the south-west of Puerto Rico, preyed on shipping around the island in small, fast boats in the 1820s. Puerto Rican legend made him a Robin Hood who shared his plunder with the poor.\n\nIn March 1825 the US Navy schooner Grampus and Spanish forces trapped his schooner. He was captured on shore, tried in San Juan and shot on 29 March 1825.',
+    wikiQuery: { title: 'Roberto Cofresí', search: 'Cofresí pirate Cabo Rojo' },
   },
   {
     id: 'gibraltar-de-soto',
@@ -654,6 +697,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Burla Negra (Black Joke), a captured slave ship',
     narrative:
       'Benito de Soto, a Galician sailor, took over a slave ship in a mutiny and turned pirate. In 1828 he plundered the British ship Morning Star in the South Atlantic and left her crew and passengers locked below to drown; they broke free and survived.\n\nHis ship was later wrecked near Cádiz. He was recognised in Gibraltar, tried and hanged there in 1830.',
+    wikiQuery: { title: 'Benito de Soto', search: 'Benito de Soto pirate Black Joke' },
   },
   {
     id: 'salem-panda',
@@ -668,6 +712,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     flagship: 'Panda, a schooner',
     narrative:
       'In September 1832 the Salem brig Mexican was stopped in the Atlantic by the schooner Panda. The pirates took $20,000 in silver, locked the crew below and set the ship on fire, but the crew broke out and put the fire out.\n\nThe Panda was later taken by a Royal Navy ship off West Africa. Her captain, Pedro Gilbert, and his men were tried in Boston in 1834; several were hanged in 1835, among the last people executed for piracy in the United States.',
+    wikiQuery: { title: 'Pedro Gilbert', search: 'Panda pirates Mexican 1832 Salem' },
   },
   {
     id: 'charles-gibbs-1831',
@@ -682,6 +727,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'Charles Gibbs (James Jeffers), Thomas Wansley',
     narrative:
       'Charles Gibbs, whose real name was James Jeffers, led a mutiny on the brig Vineyard in 1830, killing the captain and mate and making off with the silver she carried. The mutineers were caught after their boat came ashore on Long Island.\n\nBefore his execution on Ellis Island in April 1831, Gibbs confessed to years of piracy in the Caribbean. How much of his confession was true is still argued over.',
+    wikiQuery: { title: 'Charles Gibbs', search: 'Charles Gibbs pirate Ellis Island' },
   },
   {
     id: 'gasparilla',
@@ -698,6 +744,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
     figures: 'José Gaspar (Gasparilla)',
     narrative:
       'Legend tells of José Gaspar, a Spanish naval officer turned pirate who preyed on ships from a base on Gasparilla Island on Florida’s Gulf Coast until the US Navy caught him in 1821, when he wrapped himself in an anchor chain and leapt overboard.\n\nNo record of Gaspar has ever been found, and historians regard him as invented, probably for a railway or resort brochure in the early 1900s. Tampa has celebrated him with a pirate festival since 1904.',
+    wikiQuery: { title: 'José Gaspar', search: 'Gasparilla legend' },
   },
   {
     id: 'greenwich-audience-1593',

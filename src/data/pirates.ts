@@ -57,6 +57,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Adventure, a sloop; Queen Anne’s Revenge had been lost at Beaufort Inlet that June',
     narrative:
       'Sent by Virginia’s governor, Lt. Maynard caught Blackbeard at anchor in Ocracoke Inlet. After a broadside raked his sloop, Maynard hid his men below decks and drew the pirates aboard. In the hand-to-hand fight that followed, Blackbeard fell with five pistol wounds and some twenty sword cuts. Maynard sailed home with Blackbeard’s head hanging from his bowsprit.',
+    wikiQuery: { title: 'Blackbeard', search: 'Blackbeard Ocracoke battle Maynard' },
   },
   {
     id: 'tortuga',
@@ -125,6 +126,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'From Grand Terre in the Louisiana bayous, the Lafitte brothers ran a smuggling and privateering empire that sold captured goods in New Orleans. When the British offered Jean Lafitte a commission in 1814, he warned the Americans instead. His men and their guns fought for Andrew Jackson at the Battle of New Orleans.',
     flagship: 'Fast privateer schooners and brigs sailing under letters of marque from Cartagena de Indias',
+    wikiQuery: { title: 'Jean Lafitte', search: 'Barataria Bay Lafitte privateers' },
   },
   {
     id: 'charleston-blockade',
@@ -144,6 +146,7 @@ export const PIRATE_SITES: PirateSite[] = [
       source: 'Condensed from Captain Charles Johnson, A General History of the Pyrates (1724); spelling as printed',
       text: 'Teach detained all the Ships and Prisoners, and being in want of Medicines, resolved to demand a Chest from the Government of the Province… with Threats, that if they did not send immediately the Chest of Medicines, and let the Pyrate-Ambassadors return without offering any Violence to their Persons, they would murder all their Prisoners, send up their Heads to the Governor, and set the Ships they had taken on Fire.',
     },
+    wikiQuery: { title: 'Blackbeard', search: 'Blackbeard blockade Charleston 1718' },
   },
   {
     id: 'sack-of-panama',
@@ -180,6 +183,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'The Spanish flagship Magdalena, destroyed by Morgan’s fireship',
     narrative:
       'Caught inside Lake Maracaibo by a Spanish squadron blocking the narrow exit, Morgan sent a fireship disguised as a warship among them, with logs dressed as crew. Then he faked a landing to draw the fort’s guns inland and slipped out past it by night with his plunder.',
+    wikiQuery: { title: 'Henry Morgan\'s raid on Lake Maracaibo', search: 'Morgan Maracaibo 1669' },
   },
   {
     id: 'algiers',
@@ -352,6 +356,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'William, a sloop Rackham stole from Nassau harbour',
     narrative:
       'Pirate hunter Jonathan Barnet surprised Rackham’s sloop off Negril Point while the crew were drinking. Accounts say only Bonny and Read stood and fought. Rackham was hanged at Port Royal. Both women avoided execution by declaring they were pregnant; Read died in prison.',
+    wikiQuery: { title: 'Calico Jack', search: 'Rackham Anne Bonny Mary Read capture' },
   },
   {
     id: 'gardiners-island',
@@ -407,6 +412,7 @@ export const PIRATE_SITES: PirateSite[] = [
     ],
     flagship: 'San José, capitana of the 1708 galleons, about 64 guns, sunk off Cartagena by Commodore Wager’s squadron',
     approximateLocation: true,
+    wikiQuery: { title: 'Spanish treasure fleet', search: 'Tierra Firme galleons' },
   },
   {
     id: 'manila-galleon-west',
@@ -512,6 +518,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Morgan came up the coast by canoe and fell on the treasure port of Tierra Firme at dawn. When the Santiago castle held out, he drove captured friars and nuns ahead of his scaling ladders. The town was held for weeks and ransomed for 100,000 pesos, and Morgan returned to Port Royal a hero.',
     flagship: 'No single flagship: the buccaneers lay offshore in small ships and went in by canoe at night',
+    wikiQuery: { title: 'Henry Morgan', search: 'Morgan Portobelo 1668' },
   },
   {
     id: 'oxford-explosion',
@@ -526,6 +533,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'HMS Oxford, a 34-gun frigate lent to Morgan by the Jamaica government',
     narrative:
       'Morgan gathered his captains aboard his flagship, the frigate Oxford, to plan a raid on Cartagena. During the drinking that followed, sparks reached the powder magazine and the ship blew apart. More than 200 men died; Morgan, at the head of the table, was thrown clear and survived. He turned instead to Maracaibo.',
+    wikiQuery: { title: 'Henry Morgan', search: 'Morgan Oxford Île-à-Vache 1669' },
   },
   {
     id: 'providencia',
@@ -540,6 +548,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Mansvelt seized the Spanish garrison island of Santa Catalina in 1666, hoping to make it a permanent buccaneer base; Spain took it back within months. In December 1670 Morgan captured it again, without a fight, as the springboard for his march on Panama.',
     flagship: 'The buccaneer fleet of Edward Mansvelt, small ships and sloops raised at Port Royal',
+    wikiQuery: { title: 'Providencia Island', search: 'Old Providence buccaneers Mansvelt' },
   },
   {
     id: 'perico-1680',
@@ -554,6 +563,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Having crossed the Darién on foot, a few hundred buccaneers in canoes attacked the Spanish armadilla off Panama and took its ships after a hard fight. With them they raided the Pacific coast of South America for over a year. Sharp captured a book of secret Spanish sea charts, which he presented to King Charles II to escape a piracy charge.',
     flagship: 'Santísima Trinidad, the largest ship of the Spanish armadilla, taken in the battle and sailed as the buccaneers’ flagship',
+    wikiQuery: { title: 'Bartholomew Sharp', search: 'buccaneers Pacific 1680 Perico' },
   },
   {
     id: 'veracruz-1683',
@@ -568,6 +578,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Some 1,300 buccaneers slipped ashore by night, took the treasure port of New Spain, and held its people in the cathedral for days with little food or water while they plundered the town. They sailed off with ransom and hostages. Van Hoorn and de Graaf fought a duel over the spoils; van Hoorn died of his wound.',
     flagship: 'The buccaneer fleet of de Graaf, van Hoorn and Grammont, whose leading ships the town took for the Spanish vessels it was expecting',
+    wikiQuery: { title: 'Laurens de Graaf', search: 'de Graaf Veracruz 1683' },
   },
   {
     id: 'campeche-1685',
@@ -582,6 +593,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'The flibustiers of Saint-Domingue landed outside the walled town and took it after a short fight. They stayed about two months, searching the countryside for loot. When the governor would not pay ransom, they burned much of the town before leaving. The raid helped persuade Spain to build the fortifications that still stand.',
     flagship: 'The flibustier fleet of Laurens de Graaf and Michel de Grammont',
+    wikiQuery: { title: 'Laurens de Graaf', search: 'de Graaf Grammont Campeche 1685' },
   },
   {
     id: 'petit-goave',
@@ -596,6 +608,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'After Tortuga faded, the French buccaneers gathered at Petit-Goâve on Saint-Domingue, where the governors sold them commissions against Spain and took a share of the prizes. From here sailed the raids on Veracruz and Campeche. The Treaty of Ryswick in 1697 ended the commissions, and many flibustiers turned planter, or pirate.',
     flagship: 'The flibustier ships of Saint-Domingue, sailing under French governors’ commissions',
+    wikiQuery: { title: 'Petit-Goâve', search: 'flibustiers Saint-Domingue' },
   },
   {
     id: 'cartagena-1697',
@@ -610,6 +623,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'A French royal squadron and some 650 buccaneers besieged and took the richest city of the Spanish Main. De Pointis carried off the lion’s share of the treasure and cheated the buccaneers of theirs, so they went back and plundered the town a second time. It was the last great buccaneer raid.',
     flagship: 'Sceptre, de Pointis’s flagship, with the flibustiers’ own frigates and barques',
+    wikiQuery: { title: 'Raid on Cartagena (1697)', search: 'de Pointis Cartagena 1697' },
   },
 
   // ---------------------------------------------- the golden age, 1700–1730
@@ -662,6 +676,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Royal James (formerly Revenge)',
     narrative:
       'Rhett’s two sloops from Charleston found Bonnet careening in the Cape Fear River. All three vessels ran aground on the bars, and the crews traded musket fire for some five hours until the tide lifted Rhett’s ships first. Bonnet surrendered. He was hanged at White Point in Charleston that December.',
+    wikiQuery: { title: 'Battle of Cape Fear River', search: 'Stede Bonnet Cape Fear 1718' },
   },
   {
     id: 'principe-1719',
@@ -681,6 +696,7 @@ export const PIRATE_SITES: PirateSite[] = [
       source: 'Bartholomew Roberts, as reported in Captain Charles Johnson, A General History of the Pyrates (1724)',
       text: 'In an honest Service, there is thin Commons, low Wages, and hard Labour; in this, Plenty and Satiety, Pleasure and Ease, Liberty and Power … No, a merry Life and a short one, shall be my Motto.',
     },
+    wikiQuery: { title: 'Howell Davis', search: 'Príncipe 1719 pirates' },
   },
   {
     id: 'trepassey-1720',
@@ -695,6 +711,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Roberts sailed his small sloop into the Newfoundland fishing harbour with drums beating and black flags flying. The crews of some twenty-two vessels fled ashore without a fight. He plundered the fleet, burned most of it, and kept a Bristol galley as his new ship.',
     flagship: 'Fortune, a sloop of about ten guns; Roberts swapped her for a captured Bristol galley in the harbour',
+    wikiQuery: { title: 'Bartholomew Roberts', search: 'Trepassey 1720 Roberts' },
   },
   {
     id: 'ouidah-1722',
@@ -709,6 +726,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Royal Fortune, about 40 guns',
     narrative:
       'At the slaving port of Ouidah, Roberts found eleven ships at anchor and demanded ransom for each. One captain refused; the pirates set his ship, the Porcupine, on fire with some eighty enslaved Africans chained below, few of whom escaped. HMS Swallow, already hunting Roberts, followed his trail south to Cape Lopez.',
+    wikiQuery: { title: 'Bartholomew Roberts', search: 'Ouidah Whydah 1722 Roberts' },
   },
   {
     id: 'cape-coast-trial',
@@ -723,6 +741,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'HMS Swallow, Capt. Chaloner Ogle, which took Roberts’s ships',
     narrative:
       'After Cape Lopez, the 272 survivors of Roberts’ crews were tried at the Royal African Company’s castle in the largest pirate trial of the age. Fifty-two were hanged on the shore below the walls; others were sent to the mines or the plantations. Seventy-odd Black crewmen were sold into slavery.',
+    wikiQuery: { title: 'Cape Coast Castle', search: 'pirate trial 1722 Roberts crew' },
   },
   {
     id: 'execution-dock',
@@ -762,6 +781,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Fancy, about 46 guns',
     narrative:
       'The Round ended at the narrow mouth of the Red Sea, where every Mughal pilgrim ship returning from Mocha had to pass. In August 1695 six pirate ships gathered at Perim island to wait for the convoy. Tew was killed attacking the Fath Mahmamadi; Every’s Fancy went on to catch the Ganj-i-Sawai.',
+    wikiQuery: { title: 'Henry Every', search: 'Fancy Perim Bab-el-Mandeb 1695' },
   },
   {
     id: 'johanna',
@@ -799,6 +819,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Victory (La Buse) and Cassandra (Taylor)',
     narrative:
       'Storm-damaged and at anchor off Réunion, the Portuguese great ship was taken almost without a fight, with the returning Viceroy of Goa aboard. The haul in diamonds, gold and church treasure was one of the richest of all time. Levasseur was hanged on Réunion in 1730; the legend says he threw a coded map of his hoard into the crowd.',
+    wikiQuery: { title: 'Olivier Levasseur', search: 'Nossa Senhora do Cabo 1721' },
   },
   {
     id: 'vijaydurg',
@@ -832,6 +853,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'The British East India Company blamed attacks on Gulf shipping on the Qawasim of Ras al-Khaimah and sent fleets against them in 1809 and 1819, the second destroying the town’s fleet. The General Maritime Treaty of 1820 followed. Whether the Qawasim were pirates at all is disputed; some historians argue the charge served the Company’s trade.',
     flagship: 'Baghlahs and battils, the Qawasim’s large and small dhows; HMS Liverpool led the British expedition of 1819',
+    wikiQuery: { title: 'Qawasim', search: 'Ras al-Khaimah Qawasim dhows' },
   },
 
   // --------------------------------------------- eastern seas, 1790–1820
@@ -849,6 +871,7 @@ export const PIRATE_SITES: PirateSite[] = [
       'In their wars for Vietnam, the Tây Sơn gave Chinese pirate chiefs titles, ships and bases on the Gulf of Tonkin, and sent them raiding the China coast. When the dynasty fell in 1802, the fleets lost their patrons and turned to piracy on their own. They soon joined together in the great confederation that became the Red Flag Fleet.',
     flagship: 'Large war-junks commissioned by the Tây Sơn court, which gave Chinese pirate captains rank and a base',
     approximateLocation: true,
+    wikiQuery: { title: 'Tây Sơn dynasty', search: 'Tây Sơn pirates junks' },
   },
   {
     id: 'chek-lap-kok-1809',
@@ -864,6 +887,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Qing war junks and Portuguese ships from Macau trapped Zhang Bao’s Red Flag Fleet in Tung Chung Bay off Lantau for over a week. Fireships drifted harmlessly; a change of wind let the pirates break out with almost no loss. The defeat convinced the government that it could not beat the confederation at sea.',
     flagship: 'Zhang Bao’s Red Flag junks, trapped in Tung Chung Bay and breaking out through the blockade',
+    wikiQuery: { title: 'Ching Shih', search: 'Zhang Bao Red Flag Fleet 1809' },
   },
   {
     id: 'cheung-po-tsai-cave',
@@ -915,6 +939,7 @@ export const PIRATE_SITES: PirateSite[] = [
       'Fed by trade with British and Chinese merchants, the Sulu Sultanate sent fleets of fast prahus raiding across Southeast Asia for captives, from the Philippines to Sulawesi and the Malay coast. Tens of thousands were taken. Spanish steam gunboats destroyed the Balangingi forts in 1848.',
     flagship: 'Lanong and garay: large oared war-prahus with swivel guns, crewed by Iranun and Balangingi raiders',
     approximateLocation: true,
+    wikiQuery: { title: 'Iranun people', search: 'Iranun raiders Jolo' },
   },
   {
     id: 'galveston-campeche',
@@ -929,6 +954,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'After Barataria, Lafitte set up a new privateering base on Galveston Island under commissions from rebel Latin American governments. His men seized Spanish ships and sold their cargoes, including enslaved people, into Louisiana. When one of his captains attacked an American ship, the US Navy ordered him off the island. Lafitte burned the settlement and sailed away in 1821.',
     flagship: 'Lafitte’s privateer schooners and brigs, sailing under commissions from Mexican insurgents',
+    wikiQuery: { title: 'Jean Lafitte', search: 'Lafitte Galveston Campeche' },
   },
 
   // ----------------------------------------------- the Barbary corsairs
@@ -1059,6 +1085,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'USS Philadelphia, burned in harbour by Decatur from the ketch Intrepid',
     narrative:
       'When the US refused tribute to Tripoli, war followed. The frigate Philadelphia ran aground and was captured with her crew. Decatur sailed a captured ketch into the harbour by night, boarded the frigate, set her on fire and escaped under the guns of the forts without losing a man. Nelson is said to have called it the most daring act of the age.',
+    wikiQuery: { title: 'USS Philadelphia (1799)', search: 'Decatur Philadelphia Tripoli 1804' },
   },
   {
     id: 'san-juan-de-ulua-1568',
@@ -1073,6 +1100,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Jesus of Lübeck, an old royal carrack lent by Queen Elizabeth; lost in the fight',
     narrative:
       'John Hawkins’ third slaving voyage was battered by a storm and put into San Juan de Ulúa, the island fortress that guarded Veracruz, for repairs. Next day the annual fleet arrived carrying the new viceroy of New Spain. The two sides agreed a truce and exchanged hostages.\n\nOn 23 September the Spanish attacked. Only two English ships escaped: Hawkins in the Minion and his young cousin Francis Drake in the Judith. Drake never forgave the treachery, and it set the course of his life against Spain.',
+    wikiQuery: { title: 'Battle of San Juan de Ulúa', search: 'Hawkins Drake San Juan de Ulúa' },
   },
   {
     id: 'nombre-de-dios-1572',
@@ -1087,6 +1115,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Pasha, about 70 tons, with the little Swan',
     narrative:
       'Nombre de Dios on the Isthmus of Panama was where Peru’s silver came overland by mule train to meet the treasure fleet. In July 1572 Drake stormed the town at night, but he was wounded and his men fell back without the treasure.\n\nDrake stayed on the coast for months. He allied with the Cimarrons, Africans who had escaped slavery and built free communities in the jungle, and from a tree on the isthmus he became the first Englishman to see the Pacific. In April 1573, with the French corsair Guillaume Le Testu, he ambushed a mule train near Nombre de Dios and carried off so much gold and silver that the men buried much of the silver.',
+    wikiQuery: { title: 'Francis Drake', search: 'Drake Nombre de Dios 1572' },
   },
   {
     id: 'cacafuego-1579',
@@ -1106,6 +1135,7 @@ export const PIRATE_SITES: PirateSite[] = [
       source: 'Paraphrased from Sir Francis Drake, The World Encompassed (1628), compiled from the voyage’s chaplain Francis Fletcher',
       text: 'The ship had been called Cacafuego by the Spaniards; after she was taken, a Spanish boy aboard her joked that she should now be called Cacaplata, “Shitsilver”, and Drake’s ship the Cacafuego instead.',
     },
+    wikiQuery: { title: 'Golden Hind', search: 'Golden Hind Cacafuego 1579' },
   },
   {
     id: 'cadiz-1587',
@@ -1120,6 +1150,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Elizabeth Bonaventure',
     narrative:
       'As Philip II gathered the Armada to invade England, Drake sailed into the harbour of Cádiz with some two dozen ships. Over a day and a half he burned or captured a large number of ships and their stores. He then cruised off Cape St Vincent destroying barrel staves, which spoiled the Armada’s food and water the next year.\n\nDrake boasted that he had “singed the King of Spain’s beard”. The raid delayed the Armada by a year.',
+    wikiQuery: { title: 'Singeing the King of Spain\'s Beard', search: 'Drake Cádiz 1587' },
   },
   {
     id: 'santa-ana-1587',
@@ -1135,6 +1166,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Thomas Cavendish followed Drake’s path into the Pacific and lay in wait off Cabo San Lucas at the tip of Baja California, the landfall of the Manila galleon after its long crossing from Asia. When the Santa Ana appeared, he attacked her and took her after a long fight.\n\nHer silks, spices and gold were more than his two ships could carry. He burned the rest with the galleon, and came home by way of the Cape of Good Hope as the third captain to sail around the world.',
     approximateLocation: true,
+    wikiQuery: { title: 'Thomas Cavendish', search: 'Cavendish Santa Ana 1587' },
   },
   {
     id: 'gibraltar-1666',
@@ -1149,6 +1181,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'François l’Olonnais was the most feared buccaneer of Tortuga, notorious even among his own kind for cruelty to prisoners. In 1666 he led a fleet of eight ships and about 650 men into Lake Maracaibo, took the town of Maracaibo, then crossed the lake and stormed Gibraltar.\n\nHe held both towns to ransom and came home with a fortune in coin, jewels and church silver. Two years later, shipwrecked on the coast of Darién, he was killed by the local people.',
     flagship: 'L’Olonnais’s buccaneer fleet of eight ships out of Tortuga',
+    wikiQuery: { title: 'François l\'Olonnais', search: 'l\'Olonnais Maracaibo Gibraltar 1666' },
   },
   {
     id: 'green-cay-1718',
@@ -1163,6 +1196,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Benjamin Hornigold had been the founding commodore of the pirates of Nassau, the mentor of Blackbeard and Sam Bellamy. Yet he refused to attack English ships, and in 1718 he took the King’s pardon. Woodes Rogers sent him out to hunt the pirates who had not.\n\nIn late 1718 Hornigold captured John Augur and his crew among the cays of the Bahamas. They were tried in Nassau, and eight men were hanged from the battery. Hornigold himself was lost the next year when his ship struck a reef.',
     flagship: 'Hornigold’s sloop, as a pirate hunter for Woodes Rogers',
+    wikiQuery: { title: 'Benjamin Hornigold', search: 'Hornigold pirate hunter 1718' },
   },
   {
     id: 'gallows-point',
@@ -1177,6 +1211,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Ranger, a brigantine',
     narrative:
       'Charles Vane was the most defiant of the Nassau pirates. When Woodes Rogers arrived in July 1718 with the King’s pardon, Vane sent a blazing fire ship into the harbour at the governor’s squadron and escaped through the other channel, firing a parting shot.\n\nLater that year his crew voted him out for refusing to attack a French warship, and Jack Rackham took command. Shipwrecked in the Bay of Honduras, Vane was recognised, brought to Jamaica and hanged at Gallows Point, Port Royal, in March 1721. His body was hung in chains at the harbour mouth.',
+    wikiQuery: { title: 'Charles Vane', search: 'Charles Vane hanged Port Royal' },
   },
   {
     id: 'saint-denis-1730',
@@ -1214,6 +1249,7 @@ export const PIRATE_SITES: PirateSite[] = [
     flagship: 'Amity, a sloop of eight guns',
     narrative:
       'Thomas Tew sailed from Bermuda in 1692 with a privateering commission against the French in West Africa. Instead he persuaded his crew to sail for the Red Sea, where they captured a rich ship of the Mughal empire without losing a man.\n\nTew came home to Newport, Rhode Island, in 1694 with treasure enough to give each man a fortune. His success opened the Pirate Round from American ports to the Indian Ocean. On his next voyage, with Henry Every in 1695, he was killed attacking another Mughal ship.',
+    wikiQuery: { title: 'Thomas Tew', search: 'Thomas Tew Amity Newport' },
   },
   {
     id: 'toulon-1543',
@@ -1247,6 +1283,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'In September 1809 Richard Glasspoole, an officer of the East India Company ship Marquis of Ely, was rowing to Macau when the boat was seized by the Red Flag Fleet. He spent eleven weeks as a prisoner while the fleet raided villages along the Pearl River delta.\n\nHis written account, published after the East India Company paid his ransom, is one of the few eyewitness descriptions of the fleet at the height of its power under Zheng Yi Sao and Zhang Bao.',
     approximateLocation: true,
+    wikiQuery: { title: 'Ching Shih', search: 'Red Flag Fleet Glasspoole 1809' },
   },
   // More of the encyclopedia, kept in its own file.
   ...PIRATE_SITES_MORE,
