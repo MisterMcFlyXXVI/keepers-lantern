@@ -1,4 +1,3 @@
-import { LanternRoomView } from './LanternRoomView'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../data/maritimeLandmarks'
 import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
@@ -260,7 +259,6 @@ function LighthouseReading({ id }: { id: string }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} emblem="lighthouse" />
-      <LanternRoomView key={l.id} lat={l.lat} lon={l.lon} what="lantern room" />
       {l.extinguished && (
         <p className="self-start rounded-full border border-accent px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-accent">
           Extinguished · historical monument
@@ -452,9 +450,6 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
         emblem={m.category}
         at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' || isWonder(m) }}
       />
-      {(m.category === 'island' || (m.category === 'strait' && /\bcape\b/i.test(m.name))) && (
-        <LanternRoomView key={m.id} lat={m.lat} lon={m.lon} what={m.category === 'island' ? 'island' : 'cape'} />
-      )}
       {isWonder(m) && <WonderCertaintyBadge wonder={m} />}
       {isWonder(m) && m.category === 'biblical-speculated' && <BiblicalSiteCallout wonder={m} />}
       <div className="rounded-lg border border-hairline px-3 py-2.5">
@@ -1058,7 +1053,6 @@ function OsmLighthouseReading({ s }: { s: OsmSelection }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Lighthouse · ${t.operator ?? 'charted light'}`} title={s.name ?? 'Unnamed light'} />
-      <LanternRoomView key={s.id} lat={s.lat} lon={s.lng} what="lantern room" />
       {character ? (
         <LiveLamp character={character} />
       ) : (
@@ -1126,7 +1120,6 @@ function OsmIslandReading({ s }: { s: OsmSelection }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={ISLAND_WORD[kind]} title={s.name ?? 'Unnamed island'} />
-      <LanternRoomView key={s.id} lat={s.lat} lon={s.lng} what={kind === 'cape' ? 'cape' : 'island'} />
       {(ele !== undefined || s.tags.population) && (
         <div className="grid grid-cols-2 gap-2">
           <Readout label="Highest point" value={ele !== undefined ? `${ele} m` : '—'} />
@@ -1164,7 +1157,6 @@ function OsmLandmarkReading({ s }: { s: OsmSelection }) {
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`${landmarkSubtitle(t)} · nautical landmark`} title={s.name ?? 'Unnamed landmark'} lede={kind ? LANDMARK_LEDE[kind] : undefined} />
-      {kind === 'fort' && <LanternRoomView key={s.id} lat={s.lat} lon={s.lng} what="ramparts" />}
       {facts.some(([, v]) => v) && (
         <dl className="grid grid-cols-1 gap-1.5 rounded-lg border border-hairline px-3 py-2.5 sm:grid-cols-2">
           {facts
