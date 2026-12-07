@@ -69,6 +69,8 @@ export interface LoaderSpec {
    * again later for the full set.
    */
   fallback?: (bbox: Bbox, signal?: AbortSignal) => Promise<OsmElement[]>
+  /** Awaited before a reply is parsed (e.g. building the coastline index the parser needs). */
+  prepare?: () => Promise<void>
 }
 
 export interface ViewState {
@@ -211,8 +213,11 @@ export function createOverpassLoader(spec: LoaderSpec) {
     const merged = compact && boxes.length > 1 ? [union] : boxes
     const body = merged.map((b) => spec.statements(b.join(','), variant)).join('\n')
     const query = `[out:json][timeout:10];\n(\n${body}\n);\nout center tags ${spec.outLimit ?? 3000};`
+    // After a wait, a layer switched off in the meantime stays 'off' rather than showing ready or busy.
+    const settle = (s: LoaderStatus) => setStatus(enabled ? s : { state: 'off' })
     try {
       const json = await overpassQuery(query)
+      await spec.prepare?.().catch(() => {})
       const b = bucket(variant)
       for (const el of json.elements ?? []) {
         const f = spec.parse(el)
@@ -221,7 +226,7 @@ export function createOverpassLoader(spec: LoaderSpec) {
       const have = cellsOf(variant)
       for (const [x, y] of cells) have.add(`${x}:${y}`)
       inFlight = false
-      setStatus({ state: 'ready', count: b.size })
+      settle({ state: 'ready', count: b.size })
       // More cells still in view: keep going.
       if (enabled && variant === variantNow && !pending) {
         const more = missingCells(view, variant)
@@ -246,7 +251,7 @@ export function createOverpassLoader(spec: LoaderSpec) {
       inFlight = false
       // Rest, then ask Overpass again for the full set.
       backoffUntil = Date.now() + 15_000
-      setStatus(rescued ? { state: 'ready', count: count() } : { state: 'busy', count: count() })
+      settle(rescued ? { state: 'ready', count: count() } : { state: 'busy', count: count() })
       if (enabled && !pending) {
         window.setTimeout(() => enabled && !pending && !inFlight && request(view, variantNow), 16_000)
       }

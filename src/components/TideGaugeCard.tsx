@@ -174,10 +174,10 @@ export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; 
         {spring
           ? Math.abs(r.daysFromSyzygy) < 0.5
             ? 'The Moon and Sun are in line today: springs.'
-            : `${r.daysFromSyzygy < 0 ? 'Springs come in' : 'Springs were'} ${daysText(r.daysFromSyzygy)}${r.daysFromSyzygy < 0 ? '' : ' ago'}, at the ${Math.abs(((r.phaseAngle + 360) % 360) - 180) < 90 ? 'full' : 'new'} Moon.`
+            : `${r.daysFromSyzygy > 0 ? 'Springs come in' : 'Springs were'} ${daysText(r.daysFromSyzygy)}${r.daysFromSyzygy > 0 ? '' : ' ago'}, at the ${Math.abs(((r.phaseAngle + 360) % 360) - 180) < 90 ? 'full' : 'new'} Moon.`
           : Math.abs(r.daysFromQuarter) < 0.5
             ? 'The Moon is at a quarter today: neaps.'
-            : `${r.daysFromQuarter < 0 ? 'Neaps come in' : 'Neaps were'} ${daysText(r.daysFromQuarter)}${r.daysFromQuarter < 0 ? '' : ' ago'}, at the quarter Moon.`}
+            : `${r.daysFromQuarter > 0 ? 'Neaps come in' : 'Neaps were'} ${daysText(r.daysFromQuarter)}${r.daysFromQuarter > 0 ? '' : ' ago'}, at the quarter Moon.`}
       </p>
       <TideWave r={r} hhmm={clock.hhmm} />
       <div className="grid grid-cols-2 gap-1.5">

@@ -14,7 +14,9 @@ const pct = (v: number) => (Number.isFinite(v) ? Math.round(v) : 0)
 
 /** Three decks of cloud over a sea drawn to the Beaufort force. */
 function CloudLayerDiagram({ c }: { c: Conditions }) {
-  const force = beaufort(c.windKn).force
+  const known = beaufort(c.windKn).force
+  // An unknown wind draws a calm sea with no force number.
+  const force = Math.max(0, known)
   const decks = [
     { id: 'high', label: 'High', kind: 'Cirrus', band: 'above 6 km', value: pct(c.cloudHigh), y: 18 },
     { id: 'mid', label: 'Mid', kind: 'Altocumulus', band: '2–6 km', value: pct(c.cloudMid), y: 74 },
@@ -84,7 +86,7 @@ function CloudLayerDiagram({ c }: { c: Conditions }) {
           <path key={k} d={`M${(k * 53) % 330 + 6} ${189 + (k % 3) * 5}l5 -2l5 2`} stroke="#FFFFFF" strokeWidth="1.2" fill="none" opacity="0.85" />
         ))}
       <text x="328" y="206" textAnchor="end" fill="#C8A252" fontFamily="JetBrains Mono, monospace" fontSize="9" letterSpacing="1.5">
-        SEA · FORCE {force}
+        SEA · FORCE {known < 0 ? '—' : force}
       </text>
     </svg>
   )
@@ -121,7 +123,7 @@ export function Telemetry({ w }: { w: WeatherState }) {
       <div className="grid grid-cols-2 gap-2">
         <Readout
           label="Wind"
-          value={`${c.windKn.toFixed(0)} kn`}
+          value={Number.isFinite(c.windKn) ? `${c.windKn.toFixed(0)} kn` : '—'}
           sub={Number.isFinite(c.windFrom) ? `from ${compassPoint(c.windFrom)} · ${formatAzimuth(c.windFrom)}` : undefined}
         />
         <Readout
@@ -142,7 +144,7 @@ export function Telemetry({ w }: { w: WeatherState }) {
       <section className="kl-crossover rounded-xl px-4 py-3">
         <span className="kl-eyebrow">Beaufort Wind Scale</span>
         <p className="mt-1 font-display text-[1.35rem] font-semibold leading-tight text-ink">
-          Force {b.force}: {b.name}
+          {b.force < 0 ? b.name : `Force ${b.force}: ${b.name}`}
         </p>
         <p className="mt-1 font-serif text-[1rem] leading-snug text-ink/90">{b.sea}</p>
         <p className="mt-2 font-serif text-[0.9rem] italic leading-snug text-muted">

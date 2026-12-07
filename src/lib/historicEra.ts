@@ -70,14 +70,24 @@ export const ERA_TICKS: { label: string; year: number }[] = [
   { label: '1914–1945 World Wars', year: 1945 },
 ]
 
-/** The first year written in a date ("28 Jul 1609", "c. 1300", "480 BC", 1854), or null. */
+/**
+ * The first year written in a date ("28 Jul 1609", "21 Oct 1805", "c. 1300", "480 BC",
+ * "AD 79", 1854), or null. A day of the month is never taken for a year: a BC year is
+ * read first, then the first three- or four-digit number, then an AD/CE year.
+ */
 export function firstYear(v: string | number | undefined): number | null {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null
   if (!v) return null
-  const m = v.match(/(\d{1,4})(?:\s*(BCE?|BC))?/)
-  if (!m) return null
-  const y = Number(m[1])
-  return m[2] ? -y : y
+  const bc = v.match(/\b(\d{1,4})\s*(?:BCE|BC)\b/)
+  const full = v.match(/\b(\d{3,4})\b/)
+  // A BC year counts when it comes before any full year ("480 BC–AD 1571"), not after ("1805 … 50 BC").
+  if (bc && (!full || (bc.index ?? 0) <= (full.index ?? 0))) return -Number(bc[1])
+  if (full) return Number(full[1])
+  const ad = v.match(/\b(?:AD|CE)\s*(\d{1,4})\b|\b(\d{1,4})\s*(?:AD|CE)\b/)
+  if (ad) return Number(ad[1] ?? ad[2])
+  const century = v.match(/\b(\d{1,2})(?:st|nd|rd|th)[\s-]+century(\s*BCE?)?/i)
+  if (century) return century[2] ? -Number(century[1]) * 100 : (Number(century[1]) - 1) * 100
+  return null
 }
 
 /** Whether a thing dated to `year` shows under the slider (undated things always do). */

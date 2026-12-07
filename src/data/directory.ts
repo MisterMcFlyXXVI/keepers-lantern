@@ -14,19 +14,21 @@ export interface DirectoryGroup {
 
 export const VOYAGE_GROUPS: DirectoryGroup[] = [
   { title: 'Around the World', ids: ['magellan', 'golden-hind', 'endeavour', 'beagle', 'challenger'] },
-  { title: 'Atlantic & Northern Europe', ids: ['pytheas', 'mayflower', 'carpathia'] },
+  { title: 'Atlantic & Northern Europe', ids: ['pytheas', 'mayflower', 'sea-venture-deliverance-patience-1609', 'carpathia'] },
   { title: 'Indian Ocean, Asia & Australia', ids: ['zheng-he', 'da-gama', 'investigator', 'cutty-sark'] },
-  { title: 'The Pacific', ids: ['kon-tiki', 'polynesian-star-compass'] },
-  { title: 'Polar Seas', ids: ['fram', 'gjoa', 'endurance', 'franklin-1845', 'south-pole-race-1911', 'mawson-aae-1911'] },
+  { title: 'The Pacific', ids: ['kon-tiki', 'polynesian-star-compass', 'hokulea-1976', 'bounty-launch-1789', 'trieste-1960'] },
+  { title: 'Polar Seas', ids: ['fram', 'gjoa', 'jeannette-1879', 'franklin-1845', 'endurance', 'james-caird-1916', 'south-pole-race-1911', 'mawson-aae-1911'] },
+  { title: 'Overland Expeditions', ids: ['marco-polo-1271', 'lewis-clark-1804', 'humboldt-1799', 'trans-siberian-1916'] },
 ]
 
 export const TOUR_GROUPS: DirectoryGroup[] = [
-  { title: 'The Americas & the Caribbean', ids: ['outer-cape', 'graveyard-atlantic', 'pirate-republic', 'sea-dogs', 'gales-of-november'] },
+  { title: 'The Americas & the Caribbean', ids: ['outer-cape', 'sea-venture-1609', 'graveyard-atlantic', 'pirate-republic', 'sea-dogs', 'gales-of-november'] },
   { title: 'Europe & the Mediterranean', ids: ['hebrides', 'middle-sea'] },
   { title: 'Indian Ocean & Asia', ids: ['spice-monsoon', 'south-china-sea', 'silk-spice-routes'] },
   { title: 'Southern & Polar Seas', ids: ['roaring-forties', 'high-arctic', 'race-bottom-world'] },
-  { title: 'Across the Oceans', ids: ['deep-finds'] },
+  { title: 'Across the Oceans', ids: ['deep-finds', 'pioneers-sky'] },
   { title: 'Ancient Wonders & Sacred Sites', ids: ['ancient-crossroads'] },
+  { title: 'Across the Continents', ids: ['overland-continents'] },
 ]
 
 /** The span of history each tour visits, for the directory's era line. */
@@ -46,6 +48,9 @@ export const TOUR_ERA: Record<string, string> = {
   'ancient-crossroads': 'c. 2560–586 BC',
   'silk-spice-routes': 'c. 400 BC–AD 1500',
   'race-bottom-world': '1911–1916',
+  'sea-venture-1609': '1609–1610',
+  'overland-continents': '1271–1806',
+  'pioneers-sky': '1919–1937',
 }
 
 export const voyageStops = (id: string) => VOYAGES.find((v) => v.id === id)?.route.filter(isWaypoint).length ?? 0
@@ -66,8 +71,17 @@ export function directoryProblems(): string[] {
   ]
 }
 
+/** How many journeys each directory tab really lists. */
+export const listedCount = (groups: DirectoryGroup[]) => groups.reduce((n, g) => n + g.ids.length, 0)
+
+// In development, say at once if a voyage or tour is missing from the directory.
+if (import.meta.env?.DEV) {
+  const problems = directoryProblems()
+  if (problems.length) console.warn(`[directory] ${problems.join('; ')}`)
+}
+
 /** The Tours tab's filters. Every journey is in at least one. */
-export type JourneyTheme = 'maritime' | 'pirates' | 'ancient' | 'polar'
+export type JourneyTheme = 'maritime' | 'pirates' | 'ancient' | 'polar' | 'overland'
 
 export const JOURNEY_FILTERS: { id: 'all' | JourneyTheme; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -75,6 +89,7 @@ export const JOURNEY_FILTERS: { id: 'all' | JourneyTheme; label: string }[] = [
   { id: 'pirates', label: 'Pirates' },
   { id: 'ancient', label: 'Ancient & Biblical' },
   { id: 'polar', label: 'Polar' },
+  { id: 'overland', label: 'Overland & Air' },
 ]
 
 const THEMES: Record<string, JourneyTheme[]> = {
@@ -89,6 +104,10 @@ const THEMES: Record<string, JourneyTheme[]> = {
   'franklin-1845': ['maritime', 'polar'],
   'south-pole-race-1911': ['polar'],
   'mawson-aae-1911': ['maritime', 'polar'],
+  'lewis-clark-1804': ['overland'],
+  'marco-polo-1271': ['overland', 'ancient'],
+  'humboldt-1799': ['overland'],
+  'trans-siberian-1916': ['overland'],
   // Tours
   'outer-cape': ['maritime', 'pirates'],
   'graveyard-atlantic': ['maritime', 'pirates'],
@@ -100,6 +119,8 @@ const THEMES: Record<string, JourneyTheme[]> = {
   'ancient-crossroads': ['ancient'],
   'silk-spice-routes': ['maritime', 'ancient'],
   'race-bottom-world': ['maritime', 'polar'],
+  'overland-continents': ['overland'],
+  'pioneers-sky': ['overland', 'polar'],
 }
 
 /** The filters a voyage or tour answers to (maritime unless listed otherwise). */

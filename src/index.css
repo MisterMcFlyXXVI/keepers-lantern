@@ -621,6 +621,10 @@ body {
   pointer-events: none;
   mix-blend-mode: screen;
 }
+/* Extinguished or retired lights: a faint, steady glow. */
+.kl-pin-light.is-historical .kl-beam {
+  opacity: 0.3;
+}
 [data-theme='vellum'] .kl-beam {
   mix-blend-mode: normal;
 }

@@ -1,6 +1,6 @@
-import type { Map as MLMap } from 'maplibre-gl'
+import type { ErrorEvent, Map as MLMap, MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useState } from 'react'
-import { SEAMARK_LAYER_ID } from '../lib/basemaps'
+import { CLOUD_ANCHOR } from '../lib/basemaps'
 import { fetchRadarFrames, type RadarFrame } from '../lib/weather'
 import type { OverlaySetting } from '../state'
 
@@ -57,21 +57,36 @@ export function RadarLayer({ map, setting, playing, onStatus }: Props) {
     return playing ? frames.slice(-LOOP_FRAMES) : frames.slice(-1)
   }, [frames, playing, setting.on])
 
-  // Add one raster source per frame shown.
+  // Add one raster source per frame shown, beneath the clouds and the night side.
+  // "Ready" is reported only once a radar tile has really drawn; several tile errors
+  // before any has drawn mean RainViewer's tiles are not coming.
   useEffect(() => {
+    if (!shown.length) return
+    const sources = new Set(shown.map((_, i) => ids(i).source))
+    let loads = 0
+    let errors = 0
+    const last = shown[shown.length - 1]
+    const onData = (e: MapSourceDataEvent) => {
+      if (!e.tile || !sources.has(e.sourceId)) return
+      if (loads++ === 0) onStatus({ state: 'ready', time: last.time, frameCount: shown.length })
+    }
+    const onError = (e: ErrorEvent) => {
+      if (!sources.has((e as { sourceId?: string }).sourceId ?? '')) return
+      if (loads === 0 && ++errors >= 4) onStatus({ state: 'unavailable' })
+    }
+    map.on('sourcedata', onData)
+    map.on('error', onError)
     shown.forEach((f, i) => {
       const { source, layer } = ids(i)
       map.addSource(source, { type: 'raster', tiles: [f.tiles], tileSize: 256, maxzoom: 7, attribution: ATTRIBUTION })
       map.addLayer(
         { id: layer, type: 'raster', source, paint: { 'raster-opacity': 0, 'raster-fade-duration': 0 } },
-        SEAMARK_LAYER_ID,
+        map.getLayer(CLOUD_ANCHOR) ? CLOUD_ANCHOR : undefined,
       )
     })
-    if (shown.length) {
-      const last = shown[shown.length - 1]
-      onStatus({ state: 'ready', time: last.time, frameCount: shown.length })
-    }
     return () => {
+      map.off('sourcedata', onData)
+      map.off('error', onError)
       shown.forEach((_, i) => {
         const { source, layer } = ids(i)
         if (map.getLayer(layer)) map.removeLayer(layer)
@@ -93,7 +108,7 @@ export function RadarLayer({ map, setting, playing, onStatus }: Props) {
     shown.forEach((f, i) => {
       const { layer } = ids(i)
       if (map.getLayer(layer)) map.setPaintProperty(layer, 'raster-opacity', i === current ? setting.opacity : 0)
-      if (i === current && playing) onStatus({ state: 'ready', time: f.time, frameCount: shown.length })
+      if (i === current && playing && map.getSource(ids(i).source)?.loaded()) onStatus({ state: 'ready', time: f.time, frameCount: shown.length })
     })
   }, [map, shown, tick, playing, setting.opacity, onStatus])
 

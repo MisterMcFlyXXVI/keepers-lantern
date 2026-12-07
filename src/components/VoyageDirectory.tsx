@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TOUR_ERA, TOUR_GROUPS, VOYAGE_GROUPS, voyageStops } from '../data/directory'
+import { listedCount, TOUR_ERA, TOUR_GROUPS, VOYAGE_GROUPS, voyageStops } from '../data/directory'
 import { tourById } from '../data/voyageOfTheWeek'
 import { VOYAGES } from '../data/voyages'
 
@@ -37,8 +37,8 @@ export function VoyageDirectory({ onLaunchVoyage, onLaunchTour, initial = 'voyag
   return (
     <div className="flex flex-col gap-2" data-directory>
       <div role="tablist" aria-label="Voyages and tours" className="flex gap-1 rounded-full border border-hairline p-1">
-        {tabBtn('voyages', `Voyages · ${VOYAGES.length}`)}
-        {tabBtn('tours', `Guided Tours · ${TOUR_GROUPS.reduce((n, g) => n + g.ids.length, 0)}`)}
+        {tabBtn('voyages', `Voyages · ${listedCount(VOYAGE_GROUPS)}`)}
+        {tabBtn('tours', `Guided Tours · ${listedCount(TOUR_GROUPS)}`)}
       </div>
       <div role="tabpanel" aria-label={tab === 'voyages' ? 'Historic voyages' : 'Guided tours'} tabIndex={0} className="kl-focus -mx-1 overflow-y-auto overscroll-contain px-1" style={{ maxHeight }}>
         {(tab === 'voyages' ? VOYAGE_GROUPS : TOUR_GROUPS).map((g) => (
@@ -58,8 +58,8 @@ export function VoyageDirectory({ onLaunchVoyage, onLaunchTour, initial = 'voyag
                           {v.routeType === 'overland' ? 'Overland · ' : ''}{v.years} · {voyageStops(id)} stops · {v.ship}
                         </span>
                       </span>
-                      <button type="button" className={launch} onClick={() => onLaunchVoyage(id)} aria-label={`Launch ${v.name}`}>
-                        Launch <span aria-hidden="true">→</span>
+                      <button type="button" className={launch} onClick={() => onLaunchVoyage(id)} aria-label={`Start the voyage: ${v.name}`}>
+                        Start <span aria-hidden="true">→</span>
                       </button>
                     </li>
                   )
@@ -76,8 +76,8 @@ export function VoyageDirectory({ onLaunchVoyage, onLaunchTour, initial = 'voyag
                       </span>
                       <span className="truncate font-serif text-[0.78rem] italic text-muted">{t.subtitle}</span>
                     </span>
-                    <button type="button" className={launch} onClick={() => onLaunchTour(id)} aria-label={`Launch the tour ${t.title}`}>
-                      {active ? 'Restart' : 'Launch'} <span aria-hidden="true">→</span>
+                    <button type="button" className={launch} onClick={() => onLaunchTour(id)} aria-label={`Start the tour: ${t.title}`}>
+                      {active ? 'Restart' : 'Start'} <span aria-hidden="true">→</span>
                     </button>
                   </li>
                 )

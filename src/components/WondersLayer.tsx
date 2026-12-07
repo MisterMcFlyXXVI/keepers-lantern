@@ -11,6 +11,7 @@ import { eraOn, eraYear, inEra } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
 import { WONDER_LAYER as LAYER, wonderAt, wonderFilter } from '../lib/wonders'
 import type { Selection } from '../state'
+import { addAtlasLayer } from '../lib/basemaps'
 
 /**
  * World Wonders & Monuments on the globe: antique-brass markers whose drawing
@@ -268,15 +269,15 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, lostCitiesOn, selecti
     map.addSource(SRC.zoneLabels, { type: 'geojson', data: zoneLabels() })
     map.addSource(SRC.pins, { type: 'geojson', data: pins() })
 
-    map.addLayer({ id: LAYER.fill, type: 'fill', source: SRC.zones, paint: { 'fill-pattern': HATCH, 'fill-opacity': 1, 'fill-antialias': false } })
-    map.addLayer({
+    addAtlasLayer(map, { id: LAYER.fill, type: 'fill', source: SRC.zones, paint: { 'fill-pattern': HATCH, 'fill-opacity': 1, 'fill-antialias': false } })
+    addAtlasLayer(map, {
       id: LAYER.casing,
       type: 'line',
       source: SRC.zones,
       layout: { 'line-join': 'round' },
       paint: { 'line-color': 'rgba(8, 14, 24, 0.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 2.4, 10, 4] },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.line,
       type: 'line',
       source: SRC.zones,
@@ -288,7 +289,7 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, lostCitiesOn, selecti
       },
     })
     for (const z of LABEL_ZOOMS)
-      map.addLayer({
+      addAtlasLayer(map, {
         id: labelLayer(z),
         type: 'symbol',
         source: SRC.zoneLabels,
@@ -297,7 +298,7 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, lostCitiesOn, selecti
         layout: { 'icon-image': ['get', 'img'], 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-padding': 2 },
         paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], z, 0, z + 0.4, 0.95] },
       })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.selected,
       type: 'circle',
       source: SRC.pins,
@@ -313,7 +314,7 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, lostCitiesOn, selecti
 
     void addIcons(map).then(() => {
       if (disposed || map.getLayer(LAYER.pin)) return
-      map.addLayer({
+      addAtlasLayer(map, {
         id: LAYER.pin,
         type: 'symbol',
         source: SRC.pins,
@@ -324,7 +325,7 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, lostCitiesOn, selecti
           'symbol-sort-key': ['get', 'rank'],
         },
       })
-      map.addLayer({
+      addAtlasLayer(map, {
         id: LAYER.name,
         type: 'symbol',
         source: SRC.pins,

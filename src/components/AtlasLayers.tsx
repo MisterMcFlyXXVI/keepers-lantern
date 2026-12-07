@@ -1,6 +1,6 @@
 import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
-import { LIGHTHOUSES } from '../data/lighthouses'
+import { LIGHTHOUSES, lightState } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
 import { isWonder } from '../data/wonders'
 import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory, type MythTradition } from '../data/maritimeLandmarks'
@@ -15,6 +15,7 @@ import { VOYAGES } from '../data/voyages'
 import { isWaypoint, legAzimuth, routeLine, smoothLine } from '../lib/curves'
 import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { CATEGORY_LAYER, inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
+import { addAtlasLayer } from '../lib/basemaps'
 
 interface Props {
   map: MLMap
@@ -95,7 +96,9 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
 
     for (const l of LIGHTHOUSES) {
-      add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id })), group: 'lighthouse', year: firstYear(l.built) ?? undefined, name: l.name, sub: l.character ?? `First lit ${l.built}` }, [l.lon, l.lat], 'bottom')
+      const state = lightState(l)
+      const sub = state === 'lit' ? l.character : state === 'historical' ? `Historical light · first lit ${l.built}` : `First lit ${l.built}`
+      add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id }), state === 'historical'), group: 'lighthouse', year: firstYear(l.built) ?? undefined, name: l.name, sub }, [l.lon, l.lat], 'bottom')
     }
     for (const w of SHIPWRECKS) {
       const y = Number(String(w.date).match(/\d{4}/)?.[0])
@@ -140,14 +143,14 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         })),
       },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: 'voyage-glow',
       type: 'line',
       source: VOYAGE_SOURCE,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': ['get', 'color'], 'line-width': 7, 'line-blur': 6, 'line-opacity': 0.35 },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: 'voyage-line',
       type: 'line',
       source: VOYAGE_SOURCE,
@@ -166,14 +169,14 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         })),
       },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: 'pirate-route-glow',
       type: 'line',
       source: PIRATE_ROUTE_SOURCE,
       layout: { visibility: 'none', 'line-cap': 'round' },
       paint: { 'line-color': ['case', ['get', 'treasure'], '#C9D6E3', '#D9B062'], 'line-width': 8, 'line-blur': 7, 'line-opacity': 0.35 },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: 'pirate-route-line',
       type: 'line',
       source: PIRATE_ROUTE_SOURCE,
@@ -203,14 +206,14 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         ],
       },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: 'atlas-route-glow',
       type: 'line',
       source: ATLAS_ROUTE_SOURCE,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': ROUTE_COLOR, 'line-width': 6, 'line-blur': 5, 'line-opacity': 0 },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: 'atlas-route-line',
       type: 'line',
       source: ATLAS_ROUTE_SOURCE,

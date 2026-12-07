@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../data/maritimeLandmarks'
 import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
-import { LIGHTHOUSES } from '../data/lighthouses'
+import { LIGHTHOUSES, lightState } from '../data/lighthouses'
 import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
@@ -275,16 +275,16 @@ function LighthouseReading({ id }: { id: string }) {
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} emblem="lighthouse" />
       <Epigraph q={l.primaryQuote} />
-      {l.extinguished && (
+      {lightState(l) === 'historical' && (
         <p className="self-start rounded-full border border-accent px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-accent">
-          Extinguished · historical monument
+          {l.extinguished ? 'Extinguished · historical monument' : 'Historical light'}
         </p>
       )}
-      {l.character && !l.extinguished ? (
+      {l.character && lightState(l) === 'lit' ? (
         <LiveLamp character={l.character} />
       ) : (
         <p className="rounded-lg border border-hairline px-3 py-3 font-serif text-[0.92rem] italic text-muted">
-          {l.status
+          {lightState(l) === 'historical'
             ? 'Historical light: it no longer shows a flash pattern to shipping, so none is drawn here.'
             : 'The light’s present characteristic is not given here: see the national List of Lights for its flash pattern.'}
         </p>

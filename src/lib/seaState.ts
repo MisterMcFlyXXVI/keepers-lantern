@@ -39,6 +39,8 @@ export async function fetchSeaState(lat: number, lon: number, signal?: AbortSign
     wavePeriodS: n('wave_period'),
     swellHeightM: n('swell_wave_height'),
     currentKn: kmh === null ? null : kmh / 1.852,
+    // Open-Meteo gives the direction the current is going towards (0° = flowing north),
+    // which is the mariner's "set", so it is used as is.
     currentSetDeg: n('ocean_current_direction'),
     waterTempC: n('sea_surface_temperature'),
   }

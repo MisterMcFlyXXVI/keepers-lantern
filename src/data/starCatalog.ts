@@ -338,10 +338,19 @@ const RAD = Math.PI / 180
 /** J2000 obliquity of the ecliptic, degrees. */
 const OBLIQUITY = 23.4393
 
-/** The ecliptic as (RA hours, Dec degrees) points every `step` degrees of longitude. */
-export function eclipticPoints(step = 5): [number, number][] {
+/** Mean obliquity of the ecliptic of date, degrees (IAU 1980, Meeus 22.2; T in Julian centuries from J2000). */
+export function obliquityOfDate(date: Date): number {
+  const T = (date.getTime() - Date.UTC(2000, 0, 1, 12)) / (36_525 * 86_400_000)
+  return OBLIQUITY - (46.815 * T + 0.00059 * T * T - 0.001813 * T * T * T) / 3600
+}
+
+/**
+ * The ecliptic as (RA hours, Dec degrees) points every `step` degrees of longitude:
+ * of date when `date` is given (equinox and obliquity of that date), else J2000.
+ */
+export function eclipticPoints(step = 5, date?: Date): [number, number][] {
   const out: [number, number][] = []
-  const ε = OBLIQUITY * RAD
+  const ε = (date ? obliquityOfDate(date) : OBLIQUITY) * RAD
   for (let l = 0; l <= 360; l += step) {
     const λ = l * RAD
     const ra = Math.atan2(Math.sin(λ) * Math.cos(ε), Math.cos(λ))

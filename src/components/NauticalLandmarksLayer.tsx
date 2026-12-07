@@ -5,6 +5,7 @@ import { OSM_LANDMARK_BUNDLED, OSM_LANDMARK_PIN, registerOsmLoader } from '../li
 import type { ViewState } from '../lib/overpass'
 import type { Selection } from '../state'
 import { LANDMARK_RANK, landmarkKind, worldLandmarks, type LandmarkKind } from '../utils/globalNauticalLandmarks'
+import { addAtlasLayer } from '../lib/basemaps'
 
 registerOsmLoader('landmark', worldLandmarks)
 
@@ -99,7 +100,7 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
     let disposed = false
     map.addSource(SRC, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
     map.addSource(SELECTED, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: SELECTED,
       type: 'circle',
       source: SELECTED,
@@ -114,7 +115,7 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
     void addIcons(map).then(() => {
       if (disposed || map.getLayer(OSM_LANDMARK_PIN)) return
       // The bundled forts, dockyards and canals: at every zoom, sized down for the whole globe.
-      map.addLayer({
+      addAtlasLayer(map, {
         id: OSM_LANDMARK_BUNDLED,
         type: 'symbol',
         source: SRC,
@@ -127,7 +128,7 @@ export function NauticalLandmarksLayer({ map, on, selection }: Props) {
           'symbol-sort-key': ['get', 'rank'],
         },
       })
-      map.addLayer({
+      addAtlasLayer(map, {
         id: OSM_LANDMARK_PIN,
         type: 'symbol',
         source: SRC,

@@ -49,6 +49,8 @@ export const VOYAGES: Voyage[] = [
       [-120, -10],
       [-146.92, -16.86],
       { name: 'Tahiti', lat: -17.53, lon: -149.57, date: 'Nov 1835', log: 'Darwin climbs the island’s steep valleys and begins to think about how coral reefs form around sinking volcanic islands.', prevailingWindOrCurrent: 'South-east trade winds and the South Equatorial Current', legDistanceNm: 3673, navigationMethod: 'Chronometers (the Beagle carried 22) and sextant sights' },
+      // Deliberately unwrapped (−185° = 175°E): keeps the Tahiti → New Zealand leg on the short way
+      // across the antimeridian instead of a line drawn back around the globe.
       [-185, -30],
       { name: 'Bay of Islands, New Zealand', lat: -35.26, lon: 174.12, date: 'Dec 1835', log: 'A short and rather gloomy stay. Darwin is unimpressed by the settlers and visits the mission at Waimate.', prevailingWindOrCurrent: 'Westerlies at the edge of the Roaring Forties', legDistanceNm: 2393, navigationMethod: 'Chronometers (the Beagle carried 22) and sextant sights' },
       [172.67, -34.15], [153.41, -33.89],
@@ -338,7 +340,7 @@ export const VOYAGES: Voyage[] = [
       { name: 'Melbourne', lat: -37.85, lon: 144.9, date: 'Mar 1874', log: 'A crowded welcome in Port Phillip after the cold of the far south.', prevailingWindOrCurrent: 'Westerlies at the edge of the Roaring Forties', legDistanceNm: 3035, navigationMethod: 'Chronometers and sextant sights' },
       [144.78, -38.22], [144.68, -38.33], [145.63, -39.27], [148.53, -39.22],
       [151.38, -36.12], [151.33, -34.05],
-      { name: 'Sydney', lat: -33.85, lon: 151.2, date: 'Apr–Jun 1874', log: 'A long stay for refit while the scientists pack collections to send home.', prevailingWindOrCurrent: 'Horse latitudes: light and variable winds', legDistanceNm: 389, navigationMethod: 'Chronometers and sextant sights' },
+      { name: 'Sydney', lat: -33.85, lon: 151.2, date: 'Apr–Jun 1874', log: 'A long stay for refit while the scientists pack collections to send home.', prevailingWindOrCurrent: 'Horse latitudes: light and variable winds', legDistanceNm: 606, navigationMethod: 'Chronometers and sextant sights' },
       [153.27, -34.47], [170.71, -39.68], [174.17, -40.71],
       { name: 'Wellington', lat: -41.28, lon: 174.78, date: 'Jun–Jul 1874', log: 'Across the Tasman to New Zealand, sounding the sea floor between the two countries.', prevailingWindOrCurrent: 'Roaring Forties westerlies and the West Wind Drift', legDistanceNm: 1202, navigationMethod: 'Chronometers and sextant sights' },
       [175.86, -41.7], [179.08, -38.03],
@@ -358,6 +360,8 @@ export const VOYAGES: Voyage[] = [
       { name: 'Yokohama', lat: 35.44, lon: 139.65, date: 'Apr–Jun 1875', log: 'Rest and refit in Japan before the long crossing of the North Pacific.', prevailingWindOrCurrent: 'Kuroshio, setting north-east along the coast of Japan', legDistanceNm: 1453, navigationMethod: 'Chronometers and sextant sights' },
       [139.75, 35.25], [139.7, 34.95], [140.36, 34.8], [141.58, 34.81],
       [170, 35],
+      // Deliberately unwrapped past 180° (194.71° = 165.29°W): the Yokohama → Honolulu leg crosses
+      // the antimeridian the short way, east across the Pacific.
       [194.71, 24.79], [200.78, 22.28], [201.88, 21.23],
       { name: 'Honolulu', lat: 21.3, lon: -157.86, date: 'Jul–Aug 1875', log: 'The scientists visit the volcanoes of Hawaiʻi while the ship is coaled.', prevailingWindOrCurrent: 'North-east trade winds and the North Equatorial Current', legDistanceNm: 3359, navigationMethod: 'Chronometers and sextant sights' },
       [-157.65, 20.31], [-157.44, 19.33], [-152.31, -4.68], [-149.74, -16.73],
@@ -446,7 +450,7 @@ export const VOYAGES: Voyage[] = [
       [120, -6],
       [119.71, -6.98],
       [118, -9.6],
-      { name: 'Java', lat: -8.4, lon: 111, date: 'Mar 1580', log: 'Fresh food and trade on the coast of Java before the long Indian Ocean crossing.', prevailingWindOrCurrent: 'South-east trade winds and the South Equatorial Current', legDistanceNm: 915, navigationMethod: 'Dead reckoning by compass; latitude by astrolabe and cross-staff' },
+      { name: 'Java', lat: -8.4, lon: 111, date: 'Mar 1580', log: 'Fresh food and trade on the coast of Java before the long Indian Ocean crossing.', prevailingWindOrCurrent: 'South-east trade winds and the South Equatorial Current', legDistanceNm: 1078, navigationMethod: 'Dead reckoning by compass; latitude by astrolabe and cross-staff' },
       [107.91, -10.06],
       [80, -25],
       [20.05, -35.15],

@@ -385,6 +385,8 @@ export const WONDERS: Wonder[] = [
     id: 'great-wall',
     category: 'modern-wonder',
     certainty: 'exact',
+    // Deliberate split: `built` (220 BC, Qin Shi Huang joins the earlier walls) sets when the
+    // wonder appears under the Era Slider; `date` (1505) is the Ming Badaling section at this pin.
     built: -220,
     zoom: 11,
     name: 'Great Wall of China (Badaling & Jinshanling)',

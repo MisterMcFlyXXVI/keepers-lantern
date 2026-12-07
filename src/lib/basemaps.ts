@@ -86,8 +86,20 @@ export const SEAMARK_LAYER_ID = 'seamarks'
 export const RADAR_ANCHOR = 'anchor-radar'
 /** Solar terminator bands are inserted directly beneath this layer. */
 export const TERMINATOR_ANCHOR = 'anchor-terminator'
-/** Live cloud cover is inserted directly beneath this layer; historic charts go beneath the clouds. */
+/** Live cloud cover (and radar) is inserted directly beneath this layer. */
 export const CLOUD_ANCHOR = 'anchor-clouds'
+/**
+ * The atlas's drawn lines and zones (voyages, trade routes, flights, wonders, coastal
+ * landmarks) go beneath this layer, so clouds, radar and the night side lie over them.
+ */
+export const ATLAS_ANCHOR = 'anchor-atlas'
+/** Historic charts and sea temperature go beneath this layer, under the atlas's lines. */
+export const CHART_ANCHOR = 'anchor-charts'
+
+/** Adds an atlas line or zone layer beneath the clouds and the night side (at the top if the anchor is missing). */
+export function addAtlasLayer(map: { addLayer: (l: never, before?: string) => unknown; getLayer: (id: string) => unknown }, layer: object) {
+  map.addLayer(layer as never, map.getLayer(ATLAS_ANCHOR) ? ATLAS_ANCHOR : undefined)
+}
 export const WAYBACK_RELEASE = 10
 /** OpenFreeMap vector base map layers are inserted directly beneath this layer. */
 export const VECTOR_ANCHOR = 'anchor-vector'
@@ -242,7 +254,10 @@ export function buildAtlasStyle(initial: BaseMapId): StyleSpecification {
         paint: { 'line-color': BRASS, 'line-width': 0.5, 'line-opacity': 0.3 },
       },
 
-      // Historic charts, then live clouds, are inserted beneath this anchor at runtime.
+      // Historic charts and sea temperature, then the atlas's lines, then live clouds and radar,
+      // are inserted beneath these anchors at runtime.
+      { id: CHART_ANCHOR, type: 'background', layout: { visibility: 'none' } },
+      { id: ATLAS_ANCHOR, type: 'background', layout: { visibility: 'none' } },
       { id: CLOUD_ANCHOR, type: 'background', layout: { visibility: 'none' } },
       // Solar terminator bands go beneath this anchor; radar goes above them.
       { id: TERMINATOR_ANCHOR, type: 'background', layout: { visibility: 'none' } },

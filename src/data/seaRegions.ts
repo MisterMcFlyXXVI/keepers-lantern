@@ -64,7 +64,8 @@ export const SEA_REGIONS: SeaRegion[] = [
   { name: 'Ionian Sea', kind: 'sea', boxes: [[15.5, 35, 23, 40.3]], enclosed: true },
   { name: 'Aegean Sea', kind: 'sea', boxes: [[22.5, 35, 28.5, 41]], enclosed: true },
   { name: 'Levantine Sea', kind: 'sea', boxes: [[28, 31, 36.5, 37]], enclosed: true },
-  { name: 'Mediterranean Sea', kind: 'sea', boxes: [[-5.6, 30, 36.5, 46]], enclosed: true },
+  // Two boxes, so the Suez Canal and the head of the Gulf of Suez (south of 31°N, east of 32.2°E) are not called the Mediterranean.
+  { name: 'Mediterranean Sea', kind: 'sea', boxes: [[-5.6, 30, 32.2, 46], [32.2, 31, 36.5, 46]], enclosed: true },
   { name: 'Sea of Azov', kind: 'sea', boxes: [[34.8, 45.2, 39.5, 47.3]], enclosed: true },
   { name: 'Black Sea', kind: 'sea', boxes: [[27.3, 40.8, 41.8, 46.8]], enclosed: true },
   { name: 'Caspian Sea', kind: 'sea', boxes: [[46.5, 36.5, 54.8, 47.2]], enclosed: true, lake: true },
@@ -81,7 +82,8 @@ export const SEA_REGIONS: SeaRegion[] = [
   { name: 'Great Australian Bight', kind: 'bay', boxes: [[124, -38, 141, -31.5]] },
   // Western Pacific
   { name: 'Gulf of Thailand', kind: 'gulf', boxes: [[99, 6, 105, 13.8]] },
-  { name: 'Java Sea', kind: 'sea', boxes: [[105.5, -8, 119, -3]] },
+  // North of Java: its southern edge follows Java's north coast (about 7°S), not the Indian Ocean shore.
+  { name: 'Java Sea', kind: 'sea', boxes: [[105.5, -7.2, 119, -3]] },
   { name: 'Sulu Sea', kind: 'sea', boxes: [[117, 6, 123, 12]] },
   { name: 'Celebes Sea', kind: 'sea', boxes: [[118, 1, 126, 7]] },
   { name: 'South China Sea', kind: 'sea', boxes: [[102, 0, 121, 23]] },
@@ -123,11 +125,15 @@ export function seaAt(lat: number, lon: number): SeaRegion | undefined {
 
 /** The ocean a point at sea belongs to, by rough meridians and parallels. */
 export function oceanAt(lat: number, lon: number): string {
-  if (lat <= -60) return 'Southern Ocean'
+  // South of 50°S, so the sub-Antarctic islands the atlas places in the Southern Ocean
+  // (South Georgia, Macquarie, the Auckland and Campbell Islands) are named alike.
+  if (lat <= -50) return 'Southern Ocean'
   if (lat >= 66.5) return 'Arctic Ocean'
   if (lat < 0) {
-    if (lon >= 20 && (lat < -15 ? lon < 147 : lat < -10 ? lon < 130 : lon < 105)) return 'Indian Ocean'
-    if (lon > -67 && lon < 20) return 'Atlantic Ocean'
+    // The Indian–Pacific seam runs through the Indonesian islands (about 114°E, Bali and Lombok)
+    // near the equator; the Atlantic–Pacific one along about 70°W, off Cape Horn.
+    if (lon >= 20 && (lat < -15 ? lon < 147 : lat < -10 ? lon < 130 : lon < 114)) return 'Indian Ocean'
+    if (lon > -70 && lon < 20) return 'Atlantic Ocean'
     return 'Pacific Ocean'
   }
   // Northern hemisphere

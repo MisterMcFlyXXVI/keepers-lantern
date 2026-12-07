@@ -115,7 +115,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: 'lighthouses', tab: 'atlas', group: 'maritime', label: 'Featured Lighthouses', hint: 'Brass lights flashing at their true cadence', icon: 'lighthouse', count: LIGHTHOUSES.length, defaultVisible: true, control: 'toggle', layerKey: 'lighthouses', pin: true },
   { id: 'shipwrecks', tab: 'atlas', group: 'maritime', label: 'Featured Shipwrecks', hint: 'Iconic wrecks, with vessel tables', icon: 'wreck', count: SHIPWRECKS.length, defaultVisible: true, control: 'toggle', layerKey: 'shipwrecks', pin: true },
   { id: 'straits', tab: 'atlas', group: 'maritime', label: 'Historic Straits & Canals', hint: 'Gibraltar, Bosporus, Suez, Cape Horn…', icon: 'strait', count: MARITIME_COUNTS.strait, defaultVisible: true, control: 'toggle', layerKey: 'straits', pin: true },
-  { id: 'landmarks', tab: 'atlas', group: 'maritime', label: 'Coastal Forts & Harbors', hint: 'forts, harbours, locks & reefs', icon: 'landmark', count: COASTAL_LANDMARKS.length, defaultVisible: true, control: 'osm', layerKey: 'landmarks', osm: 'landmarks', bundled: COASTAL_LANDMARKS.length, pin: true },
+  { id: 'landmarks', tab: 'atlas', group: 'maritime', label: 'Coastal Forts & Harbours', hint: 'forts, harbours, locks & reefs', icon: 'landmark', count: COASTAL_LANDMARKS.length, defaultVisible: true, control: 'osm', layerKey: 'landmarks', osm: 'landmarks', bundled: COASTAL_LANDMARKS.length, pin: true },
   { id: 'osmLighthouses', tab: 'atlas', group: 'maritime', label: 'World Lighthouses (OSM)', hint: 'lights', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmLighthouses', osm: 'lighthouses' },
   { id: 'osmWrecks', tab: 'atlas', group: 'maritime', label: 'Charted Wrecks (OSM)', hint: 'wrecks', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmWrecks', osm: 'wrecks' },
   { id: 'osmWrecksNamedOnly', tab: 'atlas', group: 'maritime', label: 'Named Only', hint: 'Hides unnamed charted obstructions', icon: 'osm', defaultVisible: true, control: 'toggle', layerKey: 'osmWrecksNamedOnly', subOf: 'osmWrecks' },
@@ -143,7 +143,7 @@ export const CATALOG: CatalogEntry[] = [
 
   // --- 4. Astronomy & Cams ----------------------------------------------------------
   { id: 'observatories', tab: 'atlas', group: 'astro', label: 'Maritime Observatories & Meridians', hint: 'Greenwich, Paris, San Fernando, Sydney…', icon: 'observatory', count: MARITIME_COUNTS.observatory, defaultVisible: true, control: 'toggle', layerKey: 'observatories', pin: true },
-  { id: 'livestreams', tab: 'atlas', group: 'astro', label: 'Harbor & Expedition Livestreams', hint: 'Harbour, lighthouse & shipboard cameras', icon: 'stream', count: LIVESTREAMS.length, defaultVisible: true, control: 'toggle', layerKey: 'livestreams', pin: true },
+  { id: 'livestreams', tab: 'atlas', group: 'astro', label: 'Harbour & Expedition Livestreams', hint: 'Harbour, lighthouse & shipboard cameras', icon: 'stream', count: LIVESTREAMS.length, defaultVisible: true, control: 'toggle', layerKey: 'livestreams', pin: true },
 ]
 
 export const catalogEntry = (id: string) => CATALOG.find((e) => e.id === id)
@@ -154,7 +154,11 @@ export const groupEntries = (g: AtlasGroup) => CATALOG.filter((e) => e.group ===
 /** The sub-options shown under an entry. */
 export const subEntries = (id: string) => CATALOG.filter((e) => e.subOf === id)
 
-/** The items a card holds (OpenStreetMap layers add theirs as they stream). */
+/**
+ * The curated items a card holds: bundled entries only. Streamed OpenStreetMap
+ * layers have no fixed count, so they are never in this total; the card labels it
+ * "curated" to keep the two apart.
+ */
 export const groupCount = (g: AtlasGroup) => groupEntries(g).reduce((n, e) => n + (e.count ?? 0), 0)
 
 /** The starting value of every boolean layer switch. */

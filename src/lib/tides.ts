@@ -133,8 +133,9 @@ export function readTide(lat: number, lon: number, now = new Date(), stepMin = 1
     phaseAngle,
     phase,
     pull,
-    daysFromSyzygy: toSyz / DEG_PER_DAY,
-    daysFromQuarter: toQuarter / DEG_PER_DAY,
+    // toSyz/toQuarter are degrees past the nearest one, so negate: positive means still to come.
+    daysFromSyzygy: -toSyz / DEG_PER_DAY,
+    daysFromQuarter: -toQuarter / DEG_PER_DAY,
     nextSpring: earliest(next(0), next(180)),
     nextNeap: earliest(next(90), next(270)),
     moonKm,

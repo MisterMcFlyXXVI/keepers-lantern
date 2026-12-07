@@ -42,6 +42,8 @@ export interface Vessel {
   time: number
   /** When this browser last heard of it, ms since epoch (for the stream cache). */
   heard?: number
+  /** Set by the parser on a static-data message (AIS types 5 and 24): names the ship, never moves it. */
+  staticOnly?: boolean
 }
 
 // ---- store ------------------------------------------------------------------
@@ -103,11 +105,17 @@ export const vesselStore = {
     const now = Date.now()
     for (const v of list) {
       const old = m.get(v.id)
-      const next = old ? ({ ...old, ...defined(v), heard: now } as Vessel) : { ...v, heard: now }
-      // A static-data message names the ship but may not move it.
+      const { staticOnly, ...fix } = v
+      // A static-data message names the ship but may not move it: its position, fix time
+      // and "last heard" stay those of the last position report.
+      const next: Vessel = !old
+        ? { ...fix, heard: now }
+        : staticOnly
+          ? { ...old, ...defined(fix), lat: old.lat, lon: old.lon, time: old.time, heard: old.heard }
+          : ({ ...old, ...defined(fix), heard: now } as Vessel)
       if (old && next.name.startsWith('MMSI ') && !old.name.startsWith('MMSI ')) next.name = old.name
       m.set(v.id, next)
-      remember(next)
+      if (!staticOnly || !old) remember(next)
     }
     emit()
   },
@@ -159,6 +167,13 @@ const NAV_STATUS = [
   'Aground',
   'Engaged in fishing',
   'Under way sailing',
+  'Reserved (dangerous goods, HSC)',
+  'Reserved (dangerous goods, WIG)',
+  'Power-driven vessel towing astern',
+  'Power-driven vessel pushing ahead or towing alongside',
+  'Reserved for future use',
+  'AIS-SART, MOB or EPIRB active',
+  // 15 is "not defined", the default: shown as nothing.
 ]
 export const navStatusText = (code: number | undefined) =>
   code === undefined || code < 0 ? undefined : (NAV_STATUS[code] ?? undefined)
@@ -167,12 +182,20 @@ export function shipTypeText(code: number | undefined): string | undefined {
   if (code === undefined || code <= 0) return undefined
   if (code === 30) return 'Fishing vessel'
   if (code === 31 || code === 32 || code === 52) return 'Tug'
+  if (code === 33) return 'Dredging or underwater operations'
+  if (code === 34) return 'Diving operations'
   if (code === 35) return 'Military vessel'
   if (code === 36) return 'Sailing vessel'
   if (code === 37) return 'Pleasure craft'
   if (code >= 40 && code < 50) return 'High-speed craft'
   if (code === 50) return 'Pilot vessel'
   if (code === 51) return 'Search & rescue'
+  if (code === 53) return 'Port tender'
+  if (code === 54) return 'Anti-pollution vessel'
+  if (code === 55) return 'Law enforcement'
+  if (code === 56 || code === 57) return 'Local vessel'
+  if (code === 58) return 'Medical transport'
+  if (code === 59) return 'Noncombatant ship'
   if (code >= 60 && code < 70) return 'Passenger ship'
   if (code >= 70 && code < 80) return 'Cargo ship'
   if (code >= 80 && code < 90) return 'Tanker'
@@ -186,6 +209,8 @@ const clean = (v: unknown, max: number): number | undefined =>
 // ---- Digitraffic -------------------------------------------------------------------
 
 const DIGITRAFFIC = 'https://meri.digitraffic.fi/api/ais/v1'
+/** Digitraffic asks every client to name itself in this header (it is allowed by their CORS rules). */
+const DIGITRAFFIC_HEADERS = { 'Digitraffic-User': 'KeepersLantern/1.0' }
 let digitrafficMeta: Promise<Map<number, { name?: string; destination?: string; shipType?: number }>> | null = null
 
 interface DigitrafficFeature {
@@ -195,7 +220,7 @@ interface DigitrafficFeature {
 }
 
 function loadDigitrafficMeta() {
-  digitrafficMeta ??= fetchWithTimeout(`${DIGITRAFFIC}/vessels`, { timeout: 20_000 })
+  digitrafficMeta ??= fetchWithTimeout(`${DIGITRAFFIC}/vessels`, { timeout: 20_000, headers: DIGITRAFFIC_HEADERS })
     .then((r) => (r.ok ? r.json() : []))
     .then((list: { mmsi: number; name?: string; destination?: string; shipType?: number }[]) => {
       const m = new Map<number, { name?: string; destination?: string; shipType?: number }>()
@@ -212,7 +237,7 @@ function loadDigitrafficMeta() {
 /** Vessels heard in the last 30 minutes around Finland and the northern Baltic. */
 export async function fetchDigitraffic(signal?: AbortSignal): Promise<Vessel[]> {
   const from = Date.now() - 30 * 60 * 1000
-  const [res, meta] = await Promise.all([fetchWithTimeout(`${DIGITRAFFIC}/locations?from=${from}`, { signal, timeout: 15_000 }), loadDigitrafficMeta()])
+  const [res, meta] = await Promise.all([fetchWithTimeout(`${DIGITRAFFIC}/locations?from=${from}`, { signal, timeout: 15_000, headers: DIGITRAFFIC_HEADERS }), loadDigitrafficMeta()])
   if (!res.ok) throw new Error(`Digitraffic ${res.status}`)
   const json = (await res.json()) as { features?: DigitrafficFeature[] }
   const out: Vessel[] = []
@@ -294,6 +319,7 @@ export function parseAisMessage(raw: unknown, source: 'openwaters' | 'aisstream'
       imo: num(r.imo, stat.ImoNumber) || undefined,
       source,
       time: Date.now(),
+      ...(isStatic ? { staticOnly: true } : {}),
     },
   ]
 }

@@ -1,8 +1,7 @@
 import type { ErrorEvent, Map as MLMap, MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect } from 'react'
 import type { HistoricChart } from '../data/historicCharts'
-import { CLOUD_ANCHOR } from '../lib/basemaps'
-import { CLOUD_LAYER } from './CloudLayer'
+import { CHART_ANCHOR } from '../lib/basemaps'
 
 const SOURCE = 'historic-chart'
 const LAYER = 'historic-chart'
@@ -32,7 +31,7 @@ export function ChartLayer({ map, chart, bounds, opacity, hidden, onFail }: Prop
     })
     map.addLayer(
       { id: LAYER, type: 'raster', source: SOURCE, paint: { 'raster-fade-duration': 250 } },
-      map.getLayer(CLOUD_LAYER) ? CLOUD_LAYER : CLOUD_ANCHOR,
+      map.getLayer(CHART_ANCHOR) ? CHART_ANCHOR : undefined,
     )
     // Several tile errors before a single tile has drawn means the server is not answering.
     let errors = 0

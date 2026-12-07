@@ -273,7 +273,7 @@ export function GlobalSearch({ onPick, onClose }: Props) {
       </div>
       {q.trim() && results.length === 0 && (
         <p className="px-2 font-serif text-[0.92rem] italic text-muted">
-          Nothing by that name. Try a lighthouse, a wreck, a ship, a pirate, or a position such as 41.93, -69.98.
+          Nothing by that name. Try a lighthouse, a wreck, a voyage, a pirate, or a position such as 41.93, -69.98.
         </p>
       )}
       {results.length > 0 && (

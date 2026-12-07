@@ -32,7 +32,11 @@ export const BEAUFORT: BeaufortForce[] = [
   { force: 12, name: 'Hurricane', below: Infinity, sea: 'The air is filled with foam and spray; sea completely white with driving spray; visibility very seriously affected.', sail: 'To which she could show no canvas.' },
 ]
 
+/** Shown when the wind speed is missing or not a number, rather than reading it as a hurricane. */
+export const BEAUFORT_UNKNOWN: BeaufortForce = { force: -1, name: 'Wind not reported', below: 0, sea: 'The wind speed for this spot is not available right now, so no sea state is given.', sail: '—' }
+
 export function beaufort(knots: number): BeaufortForce {
+  if (!Number.isFinite(knots)) return BEAUFORT_UNKNOWN
   const k = Math.round(Math.max(0, knots))
   return BEAUFORT.find((b) => k < b.below) ?? BEAUFORT[12]
 }

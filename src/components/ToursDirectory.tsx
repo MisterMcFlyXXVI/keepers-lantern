@@ -36,7 +36,7 @@ const ALL: Journey[] = [
     id: v.id,
     title: v.name,
     sub: `${v.ship} · ${v.commander}`,
-    meta: `Voyage · ${v.years}`,
+    meta: `${v.routeType === 'overland' ? 'Overland voyage' : 'Voyage'} · ${v.years}`,
     stops: voyageStops(v.id),
     color: v.color,
     themes: journeyThemes(v.id),
@@ -113,10 +113,10 @@ export function ToursDirectory({ onLaunchVoyage, onLaunchTour, activeTourId }: P
               <button
                 type="button"
                 onClick={() => (j.kind === 'tour' ? onLaunchTour(j.id) : onLaunchVoyage(j.id))}
-                aria-label={`Start the journey: ${j.title}`}
+                aria-label={`Start the ${j.kind}: ${j.title}`}
                 className="kl-touch kl-focus inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1 rounded-full border border-accent px-3 font-mono text-[0.58rem] uppercase tracking-[0.1em] text-accent hover:bg-accent-soft"
               >
-                {active ? 'Restart' : 'Start Journey'} <span aria-hidden="true">→</span>
+                {active ? 'Restart' : 'Start'} <span aria-hidden="true">→</span>
               </button>
             </li>
           )

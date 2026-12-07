@@ -2,6 +2,7 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from
 import { eraOn, eraYear } from './historicEra'
 import { memoryStore, persistedStore } from './persisted'
 import { loadWireframe } from './wireframe'
+import { fetchWithTimeout } from './net'
 
 /**
  * Historic Borders & Empires: world political maps from the open-source
@@ -135,7 +136,7 @@ export function loadBorders(s: Snapshot): Promise<BordersData> {
   const p: Promise<BordersData> =
     s.id === 'modern'
       ? loadWireframe().then((w) => normalise(w.land.features as Feature[], 'name', null))
-      : fetch(URL_FOR(s.id))
+      : fetchWithTimeout(URL_FOR(s.id), { timeout: 30_000 })
           .then((r) => {
             if (!r.ok) throw new Error(`HTTP ${r.status}`)
             return r.json() as Promise<FeatureCollection>

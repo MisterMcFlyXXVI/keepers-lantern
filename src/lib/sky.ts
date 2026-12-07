@@ -105,12 +105,16 @@ export function readSky(lat: number, lon: number, date: Date): SkyReading {
 /**
  * The next good look at tonight's sky: now, if the Sun is already 12° or more
  * below the horizon; otherwise 9 pm local mean solar time today (or tomorrow,
- * if that has passed).
+ * if that has passed). Where 9 pm is still twilight (high latitudes in summer,
+ * and the polar day that nightWindow() calls 'polar-day'), local solar midnight,
+ * the darkest moment of that night.
  */
 export function tonight(lat: number, lon: number, now = new Date()): Date {
   const observer = new Observer(lat, lon, 0)
   if (bodyPlace(Body.Sun, now, observer).alt <= -12) return now
-  return localSolar(now, lon, 21, true)
+  const nine = localSolar(now, lon, 21, true)
+  if (bodyPlace(Body.Sun, nine, observer).alt <= -12) return nine
+  return new Date(nine.getTime() + 3 * 3600_000)
 }
 
 /** A clock time in local mean solar time (longitude / 15 hours from UTC) on the given UTC day. */

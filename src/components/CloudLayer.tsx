@@ -123,8 +123,12 @@ interface Props {
 }
 
 export function CloudLayer({ map, setting, onStatus }: Props) {
-  const [attempt, setAttempt] = useState(0)
   const [epoch, setEpoch] = useState(0)
+  // Which provider is being tried. Switching the layer on again, or the half-hourly refresh,
+  // starts from the first: the count belongs to that run only.
+  const run = `${setting.on}:${epoch}`
+  const [tries, setTries] = useState({ run, attempt: 0 })
+  const attempt = tries.run === run ? tries.attempt : 0
   // Whether the server holds an OpenWeatherMap key; asked once, quietly.
   const [owm, setOwm] = useState(false)
   useEffect(() => {
@@ -155,7 +159,7 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
     let cancelled = false
     let errors = 0
     let loads = 0
-    const next = () => !cancelled && setAttempt((a) => a + 1)
+    const next = () => !cancelled && setTries((t) => ({ run, attempt: (t.run === run ? t.attempt : 0) + 1 }))
 
     const onError = (e: ErrorEvent) => {
       if ((e as { sourceId?: string }).sourceId !== SOURCE) return
@@ -202,7 +206,7 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
     }
     // Opacity is applied below without rebuilding the source.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, setting.on, provider, epoch, onStatus])
+  }, [map, setting.on, provider, epoch, run, onStatus])
 
   useEffect(() => {
     if (map.getLayer(CLOUD_LAYER)) map.setPaintProperty(CLOUD_LAYER, 'raster-opacity', setting.opacity)

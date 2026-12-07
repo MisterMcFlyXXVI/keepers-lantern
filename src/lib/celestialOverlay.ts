@@ -216,7 +216,8 @@ export function nightSky(date: Date): NightSky {
     if (isNight(lon, lat)) labels.push({ id: d.id, text: d.designation, kind: 'dso', lon, lat })
   }
 
-  // The ecliptic and celestial equator are of date already (equinox of date ≈ J2000 at this scale).
+  // Both circles are drawn of date: the equator is Dec 0 of date, and the ecliptic uses the
+  // obliquity of date in the equinox-of-date frame (no precession step needed).
   const great = (kind: 'ecliptic' | 'equator', pts: [number, number][]) => {
     const gps = pts.map(([ra, dec]) => gpOf(ra, dec, false))
     for (const run of nightRuns(gps, isNight, 2)) lines.push({ type: 'Feature', properties: { kind, id: kind }, geometry: { type: 'LineString', coordinates: run } })
@@ -232,7 +233,7 @@ export function nightSky(date: Date): NightSky {
     }
     if (best) labels.push({ id: kind, text: kind === 'ecliptic' ? 'Ecliptic' : 'Celestial equator', kind: 'circle', lon: best[0], lat: best[1] })
   }
-  great('ecliptic', eclipticPoints(4))
+  great('ecliptic', eclipticPoints(4, date))
   great('equator', equatorPoints(4))
 
   return { lines: { type: 'FeatureCollection', features: lines }, stars: { type: 'FeatureCollection', features: starFeatures }, labels, shown }
