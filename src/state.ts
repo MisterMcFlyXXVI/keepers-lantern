@@ -146,6 +146,8 @@ export interface AtlasLayerState {
   aviation: boolean
   /** Lost cities & Silk Road / Sahara caravan oases (data/wonders, category lost-city). */
   lostCities: boolean
+  /** Norse & Viking strongholds, thing sites, emporia and runestones (data/wonders, category norse-site). */
+  norseSites: boolean
   /** Odysseus' and the Argonauts' voyages, dashed. */
   mythVoyages: boolean
   /** Voyage id → shown on the globe. */
@@ -153,7 +155,7 @@ export interface AtlasLayerState {
 }
 
 /** The Explore & Layers switch for each curated maritime category. */
-export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes' | 'aviation' | 'lostCities' | 'hurricanes'> = {
+export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes' | 'aviation' | 'lostCities' | 'norseSites' | 'hurricanes'> = {
   battle: 'battles',
   strait: 'straits',
   island: 'islands',
@@ -171,6 +173,7 @@ export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'i
   aviation: 'aviation',
   hurricane: 'hurricanes',
   'lost-city': 'lostCities',
+  'norse-site': 'norseSites',
 }
 
 export function selectionKey(s: Selection | null): string | null {

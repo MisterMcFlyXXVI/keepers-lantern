@@ -127,6 +127,7 @@ const MARITIME_PIN = {
   aviation: ['Historic flight airfield or waypoint', glyphSvg('observatory')],
   hurricane: ['Historic hurricane or tempest', glyphSvg('mystery')],
   'lost-city': ['Lost city or caravan oasis', glyphSvg('wonder')],
+  'norse-site': ['Norse or Viking site', glyphSvg('wonder')],
 } as const
 
 /** The pin artwork, for the brass emblem at the head of a reading. */

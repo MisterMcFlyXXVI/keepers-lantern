@@ -27,9 +27,9 @@ export type WonderCertainty = 'exact' | 'destroyed-known' | 'estimated-zone'
  * World Wonders switch and its sub-pills; speculated biblical sites have their
  * own switch.
  */
-export type WonderCategory = 'ancient-wonder' | 'modern-wonder' | 'lost-legend' | 'biblical-speculated' | 'sky-monument' | 'lost-city'
+export type WonderCategory = 'ancient-wonder' | 'modern-wonder' | 'lost-legend' | 'biblical-speculated' | 'sky-monument' | 'lost-city' | 'norse-site'
 
-export const WONDER_CATEGORIES: WonderCategory[] = ['ancient-wonder', 'modern-wonder', 'lost-legend', 'biblical-speculated', 'sky-monument', 'lost-city']
+export const WONDER_CATEGORIES: WonderCategory[] = ['ancient-wonder', 'modern-wonder', 'lost-legend', 'biblical-speculated', 'sky-monument', 'lost-city', 'norse-site']
 
 /** One dotted, cross-hatched candidate zone: a GeoJSON Polygon's rings ([lon, lat]). */
 export interface UncertaintyPolygon {
@@ -1652,6 +1652,188 @@ export const WONDERS: Wonder[] = [
     certaintyNote: 'The city and its great mosques stand; the marker is drawn solid.',
   },
 
+  // --- The Norse & Viking world (norse-site) ----------------------------------------
+  {
+    id: 'thingvellir',
+    primaryQuote: { text: 'With law shall our land be built up, but with lawlessness laid waste.', attribution: 'Njáls saga, ch. 70, the Icelandic legal proverb (translations vary)', year: 'c. 1280' },
+    category: 'norse-site',
+    certainty: 'exact',
+    built: 930,
+    zoom: 11,
+    name: 'Þingvellir (Thingvellir) & the Alþingi',
+    place: 'Þingvellir National Park, Iceland',
+    lat: 64.2559,
+    lon: -21.1299,
+    date: 'Jun 930',
+    dateWhat: 'First Alþingi meets (traditional year; it met at midsummer)',
+    lede: 'The open-air parliament of the Icelanders, in the rift where two continents pull apart.',
+    facts: [
+      { label: 'Founded', value: '930, by the traditional reckoning of Ari Þorgilsson’s Íslendingabók' },
+      { label: 'Assembly', value: 'Two weeks every midsummer; the Lawspeaker recited a third of the law each year from the Lögberg, the Law Rock' },
+      { label: 'Turning point', value: 'In 999 or 1000 the Alþingi accepted Christianity as the law of Iceland' },
+      { label: 'Heritage', value: 'UNESCO World Heritage Site (2004); national park since 1930' },
+    ],
+    story:
+      'Some sixty years after the first settlers came, the chieftains of Iceland agreed to meet every summer at Þingvellir, the “assembly plains”, in a valley a few days’ ride from most of the island. There, without king or palace, they made law and settled feuds; the sagas are full of lawsuits, killings and marriages arranged at the Thing.\n\nThe valley is the visible crest of the Mid-Atlantic Ridge. The North American and Eurasian plates are pulling apart here by about 2 cm a year, opening fissures such as Almannagjá beneath the Law Rock and Silfra, where divers float between the continents in glacial water.',
+    wiki: 'Þingvellir',
+    certaintyNote: 'The assembly site, the Law Rock area and the ruins of the booths are known and protected, so the marker is drawn solid.',
+  },
+  {
+    id: 'birka-hovgarden',
+    primaryQuote: { text: 'Many rich merchants, and abundance of all goods, and much money and treasure.', attribution: 'Rimbert, Life of Saint Ansgar, of Birka in the 820s (translations vary)', year: 'c. 870' },
+    category: 'norse-site',
+    certainty: 'destroyed-known',
+    built: 750,
+    zoom: 12,
+    name: 'Birka & Hovgården',
+    place: 'Björkö and Adelsö, Lake Mälaren, Sweden',
+    lat: 59.3347,
+    lon: 17.5436,
+    date: 'c. 750',
+    dateWhat: 'Trading town founded',
+    lede: 'The Viking-age emporium where Baltic furs met Abbasid silver.',
+    facts: [
+      { label: 'Flourished', value: 'About 750 to 975; home to perhaps 700–1,000 people' },
+      { label: 'Trade', value: 'Furs, amber and slaves out; Arab silver dirhams, Frankish glass, Chinese silk and Byzantine goods in' },
+      { label: 'Royal estate', value: 'Hovgården on neighbouring Adelsö, with its great burial mounds and the king’s hall' },
+      { label: 'Heritage', value: 'UNESCO World Heritage Site with Hovgården (1993)' },
+    ],
+    story:
+      'On the island of Björkö, in a lake that was then still an arm of the sea, a market grew up under the eye of the Svea kings on Adelsö next door. The missionary Ansgar came here in about 830 and found merchants with silver to spare. Excavations of the “Black Earth” of the town and its 3,000 graves have yielded Arab coins, silks and even a ring inscribed “for Allah”.\n\nRising land cut Birka off from the sea, and around 975 it was abandoned; Sigtuna took over. The Varangian and Ingvar voyages on the globe start here, in the waters of Mälaren.',
+    wiki: 'Birka',
+    certaintyNote: 'The town is gone, but its rampart, hillfort, harbour and grave fields are excavated and mapped, so the marker is drawn solid.',
+  },
+  {
+    id: 'hedeby-danevirke',
+    primaryQuote: { text: 'Hedeby is a very large town at the far end of the world ocean.', attribution: 'Ibrahim ibn Yaqub al-Turtushi, recorded by al-Qazwini (translations vary)', year: 'c. 965' },
+    category: 'norse-site',
+    certainty: 'destroyed-known',
+    built: 800,
+    zoom: 11,
+    name: 'Hedeby (Haithabu) & the Danevirke',
+    place: 'Schleswig, Schleswig-Holstein, Germany',
+    lat: 54.4911,
+    lon: 9.5653,
+    date: 'c. 800',
+    dateWhat: 'Market town grows',
+    lede: 'The Danish gateway between the North Sea and the Baltic, behind a wall across Jutland.',
+    facts: [
+      { label: 'First named', value: '804, when the Danish king Godfred is at Sliesthorp; in 808 he moves the merchants of Reric here' },
+      { label: 'The portage', value: 'Goods crossed the 15 km neck of Jutland from the Schlei to the Treene and Eider, avoiding the voyage round the Skaw' },
+      { label: 'Danevirke', value: 'Earthworks some 30 km long, begun about 500 and much rebuilt; a major phase dated by tree rings to 737' },
+      { label: 'End', value: 'Burned by Harald Hardrada about 1050, sacked by Slavs in 1066' },
+    ],
+    story:
+      'Hedeby lay where the Jutland peninsula is narrowest, at the head of the long Schlei inlet. Ships from the Baltic unloaded here and goods went overland a few kilometres to rivers that ran to the North Sea. Merchants came from the Frankish Rhineland, England, Norway and the Slav lands, and Hedeby struck its own coins.\n\nA semicircular rampart, still standing, enclosed the town, and the Danevirke, the great wall across Jutland, linked to it and guarded the Danish border against the Franks. Haithabu’s harbour wrecks, in Featured Shipwrecks, lie just offshore of the town.',
+    wiki: 'Hedeby',
+    certaintyNote: 'The town is gone, but its semicircular rampart and the Danevirke still stand and the town is excavated, so the marker is drawn solid.',
+  },
+  {
+    id: 'jelling',
+    primaryQuote: {
+      text: 'King Haraldr ordered this monument made in memory of Gormr, his father, and in memory of Thyrvé, his mother; that Haraldr who won for himself all of Denmark and Norway and made the Danes Christian.',
+      attribution: 'The larger Jelling stone (DR 42), raised by Harald Bluetooth (Rundata translation)',
+      year: 'c. 965',
+    },
+    category: 'norse-site',
+    certainty: 'exact',
+    built: 965,
+    zoom: 14,
+    name: 'Jelling Rune Stones & Royal Mounds',
+    place: 'Jelling, Vejle, Denmark',
+    lat: 55.7565,
+    lon: 9.4196,
+    date: 'c. 965',
+    dateWhat: 'Harald Bluetooth raises the great stone',
+    lede: 'Denmark’s “baptismal certificate”: two runestones, two mounds and a giant stone ship.',
+    facts: [
+      { label: 'Monuments', value: 'Two burial mounds, two runestones, a church, and a stone ship setting some 356 m long inside a palisade' },
+      { label: 'Gorm’s stone', value: 'King Gorm’s memorial to Queen Thyra, “Denmark’s adornment”, the first written use of the name Denmark in Denmark' },
+      { label: 'Harald’s stone', value: 'A three-sided granite block with the oldest image of Christ in Scandinavia' },
+      { label: 'Heritage', value: 'UNESCO World Heritage Site (1994)' },
+    ],
+    story:
+      'Gorm the Old and his son Harald Bluetooth made Jelling the showpiece of the first Danish kingdom. Gorm raised a stone for his queen; Harald raised a larger one for both his parents, carved with a great beast entwined with a serpent and a figure of Christ, boasting that he had won Denmark and Norway and made the Danes Christian.\n\nHarald also built the Trelleborg ring fortresses and the Ravning bridge. His nickname lives on in Bluetooth wireless, whose logo joins his initials in runes.',
+    wiki: 'Jelling stones',
+    certaintyNote: 'The stones, mounds and church stand where they were raised, so the marker is drawn solid.',
+  },
+  {
+    id: 'trelleborg-slagelse',
+    category: 'norse-site',
+    certainty: 'destroyed-known',
+    built: 980,
+    zoom: 14,
+    name: 'Trelleborg Viking Ring Fortress',
+    place: 'Hejninge, near Slagelse, Zealand, Denmark',
+    lat: 55.3942,
+    lon: 11.265,
+    date: 'c. 980',
+    dateWhat: 'Fortress built (tree-ring date 980–981)',
+    lede: 'A perfect circle of earth and timber, laid out with a surveyor’s precision.',
+    facts: [
+      { label: 'Built', value: 'From oak felled in 980 or 981, in the reign of Harald Bluetooth' },
+      { label: 'Plan', value: 'A circular rampart about 136 m across inside, cut by two roads at right angles into four quarters, each with four longhouses in a square' },
+      { label: 'Sisters', value: 'Aggersborg, Fyrkat, Nonnebakken and Borgring, found in 2014; together a UNESCO World Heritage Site (2023)' },
+    ],
+    story:
+      'Trelleborg was one of a set of identical ring fortresses built across the Danish kingdom in a few years around 980. Their geometry is strict: the gates face the four quarters, the roads are paved with timber, and the boat-shaped halls, each about 29 m long, are laid out in the same pattern at every site.\n\nWho they were for is still argued: a royal army to hold the realm together after a revolt, a base for the attacks on England that ended with Sweyn Forkbeard on the English throne, or both. They were used only for a few years before they were abandoned.',
+    wiki: 'Trelleborg (Slagelse)',
+    certaintyNote: 'The timber buildings are gone, but the rampart stands and the house footprints are excavated and marked out, so the marker is drawn solid.',
+  },
+  {
+    id: 'rok-runestone',
+    primaryQuote: { text: 'In memory of Vámóðr stand these runes. And Varinn coloured them, the father, in memory of his dead son.', attribution: 'The Rök runestone (Ög 136), its opening lines (Rundata translation)', year: 'c. 800' },
+    category: 'norse-site',
+    certainty: 'exact',
+    built: 800,
+    zoom: 15,
+    name: 'Rök Runestone',
+    place: 'Rök church, Ödeshög, Östergötland, Sweden',
+    lat: 58.2949,
+    lon: 14.7757,
+    date: 'c. 800',
+    dateWhat: 'Stone raised',
+    lede: 'The longest runic inscription in the world, full of riddles.',
+    facts: [
+      { label: 'Inscription', value: 'Some 760 runes on all five faces, in long-branch and short-twig runes and cipher' },
+      { label: 'Found', value: 'Built into the wall of the old church; taken out in 1862 and set up in the churchyard' },
+      { label: 'Reading', value: 'A father’s memorial to his son, posed as a series of questions about legends, heroes and the turning of the world' },
+    ],
+    story:
+      'Varinn raised the stone for his dead son Vámóðr and covered it with riddles: who were the twenty kings who sat on Zealand, what were the two war-booties taken twelve times, and the tale of Theodoric riding his horse by the shore of the Hreiðsea.\n\nA 2020 study by Per Holmberg and colleagues read the riddles as fear of cosmic cold: the sun’s battle with darkness, and a dread of another “Fimbulwinter” like the years of famine after the eruptions of 536. Others read it as heroic legend or ritual. Either way, it is the first great work of Swedish literature, carved in stone.',
+    wiki: 'Rök runestone',
+    certaintyNote: 'The stone stands by Rök church, a few metres from where it was found, so the marker is drawn solid.',
+  },
+  {
+    id: 'jomsborg',
+    primaryQuote: { text: 'It is truly the largest of all the cities in Europe.', attribution: 'Adam of Bremen, Deeds of the Bishops of Hamburg, of Jumne at the mouth of the Oder (translations vary)', year: 'c. 1075' },
+    category: 'norse-site',
+    certainty: 'estimated-zone',
+    built: 960,
+    zoom: 9,
+    name: 'Jomsborg: Stronghold of the Jomsvikings',
+    place: 'Wolin Island and the Oder (Szczecin) Lagoon, Poland',
+    lat: 53.84,
+    lon: 14.61,
+    approx: true,
+    date: 'c. 960',
+    dateWhat: 'Fortress founded (in the sagas)',
+    lede: 'The sea-fortress of a legendary mercenary brotherhood, still unfound.',
+    facts: [
+      { label: 'The sagas', value: 'Jómsvíkinga saga and Heimskringla: founded by Palnatoki, with a harbour inside the walls for 360 longships behind an arched sea-gate' },
+      { label: 'The laws', value: 'No man under 18 or over 50, no women in the fort, no fleeing from an equal foe, all booty shared' },
+      { label: 'The real town', value: 'Wolin, a great Slavic and Scandinavian market town of the 9th–12th centuries, Adam of Bremen’s “Jumne”' },
+    ],
+    story:
+      'The Jomsvikings were said to be a brotherhood of sworn warriors who sold their swords to Danish kings and Wendish princes from a fortress at Jómsborg on the southern Baltic coast. Their vow brought them to disaster at Hjörungavágr in Norway, and they fought on both sides of the wars that ended with Svolder.\n\nNo fortress has been found. Excavations at Wolin since the 1950s have revealed a rich trading town with Scandinavian finds, harbour quays and a hill, the Silberberg, where some place the stronghold; others think Jomsborg was a Danish garrison within or beside Wolin, or a saga invention. The hatched zones show where the search looks.',
+    wiki: 'Jomsborg',
+    certaintyNote:
+      'No Jomsvikings’ fortress has been found. The map draws two search zones: the Wolin town site, Adam of Bremen’s Jumne, which most scholars favour; and the wider mouths of the Oder around the lagoon, where other candidates have been proposed.',
+    uncertaintyPolygons: [
+      { label: 'Wolin town & Silberberg — leading candidate', note: 'Excavated Viking-age port with Scandinavian finds (Polish Academy of Sciences, since the 1950s)', coordinates: ellipse(14.61, 53.84, 2.5, 2) },
+      { label: 'Oder mouths & Szczecin Lagoon — wider search zone', note: 'The Dziwna, Świna and Peene mouths, where other sites have been proposed', coordinates: ellipse(14.35, 53.8, 32, 18) },
+    ],
+  },
 ]
 
 export const WONDER_CERTAINTY_LABEL: Record<WonderCertainty, string> = {
@@ -1667,6 +1849,7 @@ export const WONDER_CATEGORY_LABEL: Record<WonderCategory, string> = {
   'biblical-speculated': 'Speculated Biblical Site',
   'sky-monument': 'Archaeoastronomy & Sky Monument',
   'lost-city': 'Lost City & Caravan Oasis',
+  'norse-site': 'Norse & Viking Site',
 }
 
 /** The Wonders sub-pill: all, the ancient and lost, or the modern and standing. Remembered. */

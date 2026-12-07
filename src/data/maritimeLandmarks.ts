@@ -9,7 +9,7 @@ import type { Model3D, PrimaryQuote } from './types'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 
 /**
- * Four curated layers of maritime history: 25 naval battles; 25 straits, canals
+ * Four curated layers of maritime history: 29 naval battles; 25 straits, canals
  * and great capes; 12 observatories that gave sailors their time and longitude;
  * and 30 remote and historic islands. The later batches live in
  * maritimeMore.ts and maritimeIslands.ts.
@@ -106,6 +106,7 @@ export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
   'lost-legend': 'Legendary & disputed site',
   'biblical-speculated': 'Speculated biblical site',
   'sky-monument': 'Archaeoastronomy & sky monument',
+  'norse-site': 'Norse & Viking site',
 }
 
 export const MARITIME_LANDMARKS: MaritimePoi[] = [
@@ -334,6 +335,54 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   },
 
   ...MARITIME_BATTLES_MORE,
+  // The Viking Age at sea.
+  {
+    id: 'svolder',
+    primaryQuote: { text: '“What was it that broke so loudly?” “Norway, king, from your hands.”', attribution: 'Snorri Sturluson, Heimskringla, Saga of Olaf Tryggvason, when Einar Thambarskelfir’s bow is shot in two (translations vary)', year: 'c. 1230' },
+    category: 'battle',
+    name: 'Battle of Svolder',
+    place: 'Western Baltic: the Øresund, or off the island of Svolder near Rügen',
+    lat: 55.85,
+    lon: 12.75,
+    approx: true,
+    date: '9 Sep 1000',
+    dateWhat: 'Battle',
+    lede: 'King Olaf Tryggvason’s last stand on the Long Serpent.',
+    facts: [
+      { label: 'Commanders', value: 'Olaf Tryggvason, King of Norway; against Sweyn Forkbeard of Denmark, Olof Skötkonung of Sweden and Earl Eric Hákonarson of Lade' },
+      { label: 'Fleets', value: 'Olaf’s 11 ships, led by the Long Serpent (Ormen Lange), against a coalition fleet the sagas put at some 70 ships' },
+      { label: 'Outcome', value: 'Olaf leapt overboard in his mail and was never seen again; Norway was divided among the victors' },
+      { label: 'Where', value: 'Adam of Bremen puts the battle in the Øresund; the sagas at an island called Svolder off the Wendish coast. The pin marks the Øresund' },
+    ],
+    weather: 'Not recorded. The sagas describe a fine late-summer day, with the fleets waiting in the lee of the island for Olaf’s ships to pass.',
+    story:
+      'Olaf Tryggvason, who had forced Christianity on Norway, was sailing home from Wendland with a fleet strung out along the coast. His enemies lay in wait behind an island and let the smaller ships pass until the Long Serpent came by. Olaf’s flagship, built at Nidaros, was the largest longship of her day, with 34 rowing benches a side by the saga’s count.\n\nOlaf lashed his ships together into a floating fortress, and the fight became a slaughter across the decks. The Danes and Swedes were beaten off; Earl Eric of Lade, in his iron-rammed ship Járnbarðinn, cleared the Norwegian ships one by one until he boarded the Long Serpent. When all was lost, Olaf leapt over the side with his shield and sank. Legends that he swam away and lived as a monk in the Holy Land grew up soon after.',
+    wiki: 'Battle of Svolder',
+  },
+  {
+    id: 'hjorungavagr',
+    primaryQuote: { text: 'Overboard, all Bui’s men!', attribution: 'Bui the Stout, leaping into the sea with his gold, in Snorri Sturluson’s Heimskringla, Saga of Olaf Tryggvason (translations vary)', year: 'c. 1230' },
+    category: 'battle',
+    name: 'Battle of Hjörungavágr',
+    place: 'Hjørungavåg, Hareidlandet, Sunnmøre, Norway',
+    lat: 62.36,
+    lon: 6.07,
+    approx: true,
+    date: '15 Sep 986',
+    dateWhat: 'Battle (the sagas give no day)',
+    lede: 'The Jomsvikings broken by Earl Haakon’s fleet in a freak hailstorm.',
+    facts: [
+      { label: 'Commanders', value: 'Earl Haakon Sigurdsson and his son Eric of Lade; against the Jomsvikings under Sigvaldi Strut-Haraldsson, Bui the Stout and Vagn Åkesson' },
+      { label: 'Fleets', value: 'The sagas give the Jomsvikings 60 ships and Earl Haakon about 180' },
+      { label: 'Outcome', value: 'Norwegian victory; Sigvaldi fled, Bui leapt overboard with his chests of gold, and the young Vagn was spared' },
+      { label: 'Date', value: 'The year is uncertain (between about 974 and 987). The sagas give no day: 15 September 986 is a working date for the sky' },
+    ],
+    weather:
+      'The sagas tell of a sudden storm from the north, with hail so heavy that it drove into the Jomsvikings’ faces and soaked their bowstrings, while Haakon’s men had it at their backs. Haakon is said to have bought it from his patron goddess Thorgerd Hölgabrúd with the sacrifice of his son.',
+    story:
+      'The Jomsvikings, a brotherhood of mercenaries sworn to fear no one and never flee, made a drunken vow at a funeral feast in Denmark to drive Earl Haakon out of Norway. They sailed north with 60 ships and met the earl’s fleet in the bay of Hjörungavágr, on the Sunnmøre coast.\n\nThe battle went against Haakon until he went ashore to pray to Thorgerd. The sky darkened, hail struck from the north, and the tide of the fight turned. Sigvaldi fled with his ships. Bui the Stout, his lips cut away by a sword-blow, took two chests of gold under his arms and leapt into the sea. The captured Jomsvikings were beheaded one by one on a log, joking to the end, until the young Vagn was spared for his courage.',
+    wiki: 'Battle of Hjörungavágr',
+  },
 
   // --- Historic Straits, Canals & Capes --------------------------------------
   {

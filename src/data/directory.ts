@@ -19,12 +19,14 @@ export const VOYAGE_GROUPS: DirectoryGroup[] = [
   { title: 'Indian Ocean, Asia & Australia', ids: ['zheng-he', 'da-gama', 'investigator', 'cutty-sark'] },
   { title: 'The Pacific', ids: ['kon-tiki', 'polynesian-star-compass', 'hokulea-1976', 'bounty-launch-1789', 'trieste-1960'] },
   { title: 'Polar Seas', ids: ['fram', 'gjoa', 'jeannette-1879', 'franklin-1845', 'endurance', 'james-caird-1916', 'south-pole-race-1911', 'mawson-aae-1911'] },
+  { title: 'The Norse & Viking World', ids: ['erik-red-greenland-982', 'leif-erikson-vinland-1000', 'ohthere-white-sea-890', 'varangian-route-900', 'ingvar-caspian-1036'] },
   { title: 'Overland Expeditions', ids: ['marco-polo-1271', 'lewis-clark-1804', 'humboldt-1799', 'trans-siberian-1916'] },
 ]
 
 export const TOUR_GROUPS: DirectoryGroup[] = [
   { title: 'The Americas & the Caribbean', ids: ['outer-cape', 'sea-venture-1609', 'graveyard-atlantic', 'pirate-republic', 'sea-dogs', 'gales-of-november'] },
   { title: 'Europe & the Mediterranean', ids: ['hebrides', 'middle-sea'] },
+  { title: 'The Norse & Viking World', ids: ['saga-longships'] },
   { title: 'Indian Ocean & Asia', ids: ['spice-monsoon', 'south-china-sea', 'silk-spice-routes'] },
   { title: 'Southern & Polar Seas', ids: ['roaring-forties', 'high-arctic', 'race-bottom-world'] },
   { title: 'Across the Oceans', ids: ['deep-finds', 'pioneers-sky'] },
@@ -53,6 +55,7 @@ export const TOUR_ERA: Record<string, string> = {
   'sea-venture-1609': '1609–1610',
   'overland-continents': '1271–1806',
   'pioneers-sky': '1919–1937',
+  'saga-longships': 'AD 930–1070',
   ...WARTIME_TOUR_ERA,
 }
 
@@ -113,6 +116,11 @@ const THEMES: Record<string, JourneyTheme[]> = {
   'marco-polo-1271': ['overland', 'ancient'],
   'humboldt-1799': ['overland'],
   'trans-siberian-1916': ['overland'],
+  'leif-erikson-vinland-1000': ['maritime', 'polar'],
+  'erik-red-greenland-982': ['maritime', 'polar'],
+  'ohthere-white-sea-890': ['maritime', 'polar'],
+  'varangian-route-900': ['maritime', 'overland'],
+  'ingvar-caspian-1036': ['maritime', 'overland'],
   // Tours
   'outer-cape': ['maritime', 'pirates'],
   'graveyard-atlantic': ['maritime', 'pirates'],
@@ -126,6 +134,7 @@ const THEMES: Record<string, JourneyTheme[]> = {
   'race-bottom-world': ['maritime', 'polar'],
   'overland-continents': ['overland'],
   'pioneers-sky': ['overland', 'polar'],
+  'saga-longships': ['maritime', 'polar'],
   ...Object.fromEntries(TOURS_WARTIME.map((t): [string, JourneyTheme[]] => [t.id, t.id === 'war-rome' ? ['wartime', 'ancient'] : ['wartime']])),
 }
 

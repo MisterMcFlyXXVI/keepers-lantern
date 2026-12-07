@@ -11,23 +11,23 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Stepping Stones Update',
+  title: 'The Norse & Viking Update',
   highlights: [
     {
-      lead: 'Shetland on the Viking route',
-      text: 'The North Atlantic stepping-stone route now calls at Unst in Shetland, thought to be the Vikings’ first landfall, between Bergen and the Faroes.',
+      lead: 'Five Viking voyages',
+      text: 'Follow Erik the Red to Greenland, Leif Erikson to Vinland, Ohthere round the North Cape to the White Sea, the Varangians down the rivers to Constantinople, and Ingvar the Far-Travelled to the Caspian. River and portage legs are marked as such.',
     },
     {
-      lead: 'Franklin’s last harbours',
-      text: 'Franklin’s 1845 voyage gains three stops: Stromness in Orkney, the last sighting by whalers in Baffin Bay, and Peel Sound. Every stop now links to the wrecks of HMS Erebus and HMS Terror.',
+      lead: 'Viking ships and sea battles',
+      text: 'The Skuldelev ships, the Oseberg and Gokstad burials and the Hedeby harbour wrecks join Featured Shipwrecks, and the battles of Hjörungavágr and Svolder join Naval Battles, each with the sky on the day.',
     },
     {
-      lead: 'Truer straits',
-      text: 'The Maritime Silk Route now threads the Strait of Hormuz and Bab-el-Mandeb at their charted mid-channel points, and the Phoenician route passes the Pillars of Hercules mid-strait.',
+      lead: 'Norse & Viking Sites',
+      text: 'A new Atlas switch under Wonders & Sacred Sites: Þingvellir, Birka, Hedeby and the Danevirke, Jelling, Trelleborg, the Rök runestone, and a hatched search zone for the lost Jomsborg.',
     },
     {
-      lead: 'The Pole on foot',
-      text: 'The Race to the South Pole is now marked as an overland expedition, since its whole course runs across ice shelf and polar plateau.',
+      lead: 'Sagas of the sea',
+      text: 'Three Norse sea legends (Rán and Ægir, the hafgufa, and Raven-Flóki’s ravens and sun-stone) and a new tour, Saga of the Longships: From Scandinavia to Vinland.',
     },
   ],
 }

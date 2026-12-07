@@ -1,7 +1,7 @@
 import type { MaritimeFact, MaritimePoi, MythTradition } from './maritimeLandmarks'
 
 /**
- * Myths & Legends of the Sea: 40 stories anchored to the real islands, straits,
+ * Myths & Legends of the Sea: 43 stories anchored to the real islands, straits,
  * cliffs and shoals where sailors and storytellers set them, in five traditions,
  * and two mythic voyages drawn as dashed lines.
  *
@@ -418,7 +418,7 @@ export const MARITIME_MYTHS: MaritimePoi[] = [
     },
   },
 
-  // --- Norse, Celtic & North Atlantic (9) ---------------------------------------
+  // --- Norse, Celtic & North Atlantic (12) --------------------------------------
   {
     id: 'myth-maelstrom',
     category: 'myth',
@@ -674,6 +674,94 @@ export const MARITIME_MYTHS: MaritimePoi[] = [
     },
   },
 
+  {
+    id: 'myth-ran-aegir',
+    category: 'myth',
+    name: 'Rán & Ægir: The Sea-Net of the Drowned',
+    place: 'Hlésey (Læsø), Kattegat, Denmark',
+    lat: 57.27,
+    lon: 11.02,
+    approx: true,
+    date: '13th century',
+    dateWhat: 'Written down in the Prose Edda',
+    lede: 'The sea-giant who brews ale for the gods, and the goddess who nets drowned sailors.',
+    facts: [
+      f('Figures', 'Ægir, the giant of the sea; Rán, his wife; their nine daughters, the waves'),
+      f('Ægir’s hall', 'On Hlésey, the island of Læsø in the Kattegat, lit by shining gold instead of fire'),
+      f('In the sagas', 'Egil Skallagrímsson curses Rán for taking his son; in Eyrbyggja saga the drowned come to their own funeral feast, a sign that Rán has welcomed them'),
+    ],
+    story:
+      'Ægir lives on Hlésey and brews ale for the gods in a cauldron Thor stole from the giant Hymir; at one of his feasts Loki insults every guest in turn. His hall is lit by gold, so the skalds call gold “Ægir’s fire”. His wife Rán owns a net, and with it she catches those who drown and drags them down to her hall.\n\nTheir nine daughters are the waves, with names such as Hrönn (the swell), Bylgja (the billow), Kólga (the cold one) and Blóðughadda (bloody-hair). Sailors said a man going to sea should carry a little gold, so that he would not come empty-handed to Rán’s hall.',
+    wiki: 'Rán',
+    myth: {
+      tradition: 'norse',
+      figures: 'Rán and Ægir',
+      source: 'Snorri Sturluson, Prose Edda (Skáldskaparmál); Poetic Edda (Lokasenna, Hymiskviða); Egil Skallagrímsson, Sonatorrek',
+      sourceNote: 'Written down in Iceland in the 13th century from older skaldic poetry, some of it from the 10th.',
+      reality:
+        'The Kattegat is shallow and quick to rise. Short, steep seas build fast over its sandbanks, and Læsø is ringed by reefs and shoals where hundreds of ships have been lost; its saltworkers stripped the island’s forests, and it was long known for its wrecks and its poverty.\n\nFor Norse seafarers drowning was a common death, and a body lost at sea had no grave. The sagas give drowned men a hall and a host, and a feast at home to mark that they had arrived.',
+      art: { wiki: 'Rán', search: 'Ran Aegir daughters waves', context: 'Norse mythology' },
+    },
+  },
+  {
+    id: 'myth-hafgufa',
+    category: 'myth',
+    name: 'Hafgufa & Lyngbakr: The Island-Beasts of the Greenland Sea',
+    place: 'The Greenland Sea (Grænlandshaf), between Iceland and Greenland',
+    lat: 66.5,
+    lon: -27,
+    approx: true,
+    date: '13th century',
+    dateWhat: 'Described in the King’s Mirror',
+    lede: 'The sea-mist monster that baits fish with its breath, and the whale mistaken for an island.',
+    facts: [
+      f('Figures', 'The hafgufa (“sea-mist”) and the lyngbakr (“heather-back”), the two greatest monsters of the sea'),
+      f('The King’s Mirror', 'A Norwegian handbook of about 1250 lists the whales and wonders of the Greenland Sea, the hafgufa among them'),
+      f('Later', 'Olaus Magnus’s Carta Marina (1539) and Bishop Pontoppidan’s kraken (1752) grew from these tales'),
+    ],
+    story:
+      'The King’s Mirror says the hafgufa is so huge it is rarely seen, and that when it feeds it belches up food so that fish crowd into its open mouth, and then it shuts its jaws on them all. In Örvar-Odds saga the hero meets both monsters: the hafgufa, whose head and jaws look like two rocks rising from the sea, and the lyngbakr, a beast so vast and covered in heather that sailors take it for an island.\n\nSeafarers land on the lyngbakr, light a fire to cook, and it dives, drowning them all. The same tale is told of the whale Jasconius in the voyage of Saint Brendan.',
+    wiki: 'Hafgufa',
+    myth: {
+      tradition: 'norse',
+      figures: 'Hafgufa and Lyngbakr',
+      source: 'Konungs skuggsjá (the King’s Mirror); Örvar-Odds saga',
+      sourceNote: 'The King’s Mirror was written in Norway about 1250; Örvar-Odds saga in Iceland in the late 13th century.',
+      reality:
+        'In 2023 the scholar John McCarthy and colleagues linked the hafgufa to “trap-feeding”, filmed in humpback and Bryde’s whales only since about 2011: the whale lies still with its jaws open at the surface until fish swim in, as if to shelter, and then closes them.\n\nThe Denmark Strait, where cold polar water meets the warm Irminger Current, is famous for mirages (the Norse called them hafgerðingar, “sea-fences”): islands and walls of water that loom above the horizon and vanish. Whales basking at the surface, and icebergs dark with gravel, could pass for islands.',
+      art: { wiki: 'Hafgufa', search: 'Kraken Olaus Magnus sea monster', context: 'Carta Marina' },
+    },
+  },
+  {
+    id: 'myth-floki-ravens',
+    category: 'myth',
+    name: 'Hrafna-Flóki’s Three Ravens & Sun-Stone Navigation',
+    place: 'Vatnsfjörður, Barðaströnd, Iceland',
+    lat: 65.53,
+    lon: -23.17,
+    approx: true,
+    date: '9th century',
+    dateWhat: 'Flóki sails for Iceland (Landnámabók)',
+    lede: 'The Viking who found Iceland by following a raven, and the crystal that found the Sun in cloud.',
+    facts: [
+      f('Figures', 'Flóki Vilgerðarson (Raven-Flóki), with his shipmates Herjólfr and Þórólfr'),
+      f('The ravens', 'The first flew back astern, the second circled and returned, the third flew ahead to land'),
+      f('The name', 'From a mountain he saw a fjord full of drift ice and called the land Ísland, Iceland'),
+      f('Sun-stone', 'Rauðúlfs þáttr tells of King Olaf finding the hidden Sun with a sólarsteinn'),
+    ],
+    story:
+      'Landnámabók tells that Flóki made a sacrifice and took three ravens to sea, for in those days sailors had no lodestone. Off the Faroes he set them free one at a time. The first flew back the way they had come; the second flew up, found nothing and came back to the ship; the third flew straight ahead, and they followed it to land.\n\nThey wintered at Vatnsfjörður in the west. The fishing was so good that they forgot to make hay, and their cattle died. In spring Flóki climbed a mountain, saw a fjord choked with drift ice, and named the country Iceland. He went home disgusted; but Þórólfr swore that butter dripped from every blade of grass.',
+    wiki: 'Hrafna-Flóki Vilgerðarson',
+    myth: {
+      tradition: 'norse',
+      figures: 'Hrafna-Flóki',
+      source: 'Landnámabók (the Book of Settlements); Rauðúlfs þáttr (the sun-stone)',
+      sourceNote: 'Landnámabók survives in 13th-century versions, Sturlubók and Hauksbók, drawing on older lists of settlers.',
+      reality:
+        'Ravens are land birds that will not settle on the sea. Freed from a ship, one flies high, looks for land, and heads for it if it sees any; if not, it comes back. From 1,000 m a raven can see a mountain more than 100 km away, much further than a lookout at the masthead.\n\nIceland spar, a clear calcite found in eastern Iceland, splits light in two. Turning it against a cloudy sky, the two images match in brightness when it points at the hidden Sun. Experiments since 2011 have found the Sun this way to within a few degrees in overcast, and a calcite crystal was found beside the navigation instruments of an Elizabethan wreck off Alderney.',
+      art: { wiki: 'Hrafna-Flóki Vilgerðarson', search: 'Iceland spar calcite sunstone', context: 'Viking navigation' },
+    },
+  },
   // --- Polynesian & Pacific (6) --------------------------------------------------
   {
     id: 'myth-taputapuatea',
