@@ -103,6 +103,10 @@ export interface AtlasLayerState {
   skyMonuments: boolean
   /** Historic trade & spice routes (data/tradeRoutes), filtered by the Era Slider. */
   tradeRoutes: boolean
+  /** Historic transoceanic & polar flights (data/aviationRoutes), great-circle arcs. */
+  aviation: boolean
+  /** Lost cities & Silk Road / Sahara caravan oases (data/wonders, category lost-city). */
+  lostCities: boolean
   /** Odysseus' and the Argonauts' voyages, dashed. */
   mythVoyages: boolean
   /** Voyage id → shown on the globe. */
@@ -110,7 +114,7 @@ export interface AtlasLayerState {
 }
 
 /** The Explore & Layers switch for each curated maritime category. */
-export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes'> = {
+export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes' | 'aviation' | 'lostCities'> = {
   battle: 'battles',
   strait: 'straits',
   island: 'islands',
@@ -125,6 +129,8 @@ export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'i
   'biblical-speculated': 'biblical',
   'sky-monument': 'skyMonuments',
   'trade-route': 'tradeRoutes',
+  aviation: 'aviation',
+  'lost-city': 'lostCities',
 }
 
 export function selectionKey(s: Selection | null): string | null {

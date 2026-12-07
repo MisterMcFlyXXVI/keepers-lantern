@@ -53,6 +53,8 @@ const MARITIME_TAG: Record<MaritimeCategory, string> = {
   'biblical-speculated': 'Biblical site',
   'sky-monument': 'Sky monument',
   'trade-route': 'Trade route stop',
+  aviation: 'Historic flight',
+  'lost-city': 'Lost city & oasis',
 }
 const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   battle: 'battle',
@@ -69,6 +71,8 @@ const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   'biblical-speculated': 'biblical bible sacred holy land speculated old testament exodus',
   'sky-monument': 'archaeoastronomy astronomy solstice equinox alignment megalith observatory sky',
   'trade-route': 'trade route caravan spice silk incense tin waystation port',
+  aviation: 'aviation flight aircraft airship zeppelin flying boat clipper airfield transatlantic transpacific polar pilot',
+  'lost-city': 'lost city ancient capital ruins archaeology silk road caravan oasis sahara',
 }
 
 /** Everything the bar can find, built once (plus the reader's treasures and loaded islands). */

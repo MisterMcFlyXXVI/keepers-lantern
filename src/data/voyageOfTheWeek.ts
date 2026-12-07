@@ -639,6 +639,143 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    id: 'overland-continents',
+    title: 'Overland Across Continents: Silk Road & Corps of Discovery',
+    subtitle: 'Marco Polo’s caravans to Cathay, and Lewis and Clark up the Missouri to the Pacific',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'Leaving Venice',
+        narration:
+          'In 1271 the 17-year-old Marco Polo leaves Venice with his father and uncle, bound for the court of Kublai Khan. This and the next stops follow his road east; switch on Lost Cities & Silk Road Oases in the Atlas to see the caravan cities along it.',
+        selection: waypoint('marco-polo-1271', 'Venice'),
+        voyageId: 'marco-polo-1271',
+        zoom: 5,
+      },
+      {
+        chapter: 'II',
+        title: 'The roof of the world',
+        narration:
+          'From Hormuz the Polos turned inland, across Persia and up into Badakhshan, then over the high Pamir, where Marco wrote that fire burned weakly in the thin cold air.',
+        selection: waypoint('marco-polo-1271', 'Pamir Plateau'),
+        voyageId: 'marco-polo-1271',
+        zoom: 6,
+      },
+      {
+        chapter: 'III',
+        title: 'The oasis at the mountains’ foot',
+        narration:
+          'Kashgar, at the western end of the Tarim Basin, was where every road over the mountains came down into the desert. The northern and southern Silk Roads met here again after skirting the Taklamakan.',
+        selection: { kind: 'maritime', id: 'kashgar' },
+        zoom: 9,
+      },
+      {
+        chapter: 'IV',
+        title: 'The caves of a thousand Buddhas',
+        narration:
+          'At Dunhuang, the gateway to China, travellers gave thanks for surviving the desert by paying for caves to be cut and painted at Mogao. The sky in the reading is shown for the year the first cave was dug.',
+        selection: { kind: 'maritime', id: 'dunhuang-mogao' },
+        zoom: 10,
+        historicalSky: true,
+      },
+      {
+        chapter: 'V',
+        title: 'The Khan’s winter city',
+        narration:
+          'At Cambaluc, today’s Beijing, Marco marvelled at paper money and the Khan’s post-horse relays. He would serve Kublai for some 17 years.',
+        selection: waypoint('marco-polo-1271', 'Cambaluc (Khanbaliq, Beijing)'),
+        voyageId: 'marco-polo-1271',
+        zoom: 7,
+      },
+      {
+        chapter: 'VI',
+        title: 'Winter among the Mandan',
+        narration:
+          'Five centuries later and half a world away, the Corps of Discovery winters at Fort Mandan on the upper Missouri. Here they hire Charbonneau, and with him Sacagawea, whose people will give them the horses to cross the mountains.',
+        selection: waypoint('lewis-clark-1804', 'Fort Mandan'),
+        voyageId: 'lewis-clark-1804',
+        zoom: 6,
+      },
+      {
+        chapter: 'VII',
+        title: 'Over the Divide',
+        narration:
+          'At Lemhi Pass Lewis crosses the Continental Divide and finds not one easy portage to the Columbia but range after range of mountains. The dream of a water route across the continent ends here.',
+        selection: waypoint('lewis-clark-1804', 'Lemhi Pass, Continental Divide'),
+        voyageId: 'lewis-clark-1804',
+        zoom: 7,
+      },
+      {
+        chapter: 'VIII',
+        title: 'Ocean in view',
+        narration:
+          'Down the Clearwater, the Snake and the Columbia to the Pacific. The Corps winters in the rain at Fort Clatsop. The sky in the reading is shown for their first month there.',
+        selection: waypoint('lewis-clark-1804', 'Fort Clatsop'),
+        voyageId: 'lewis-clark-1804',
+        zoom: 8,
+        historicalSky: true,
+      },
+    ],
+  },
+  {
+    id: 'pioneers-sky',
+    title: 'Pioneers of the Sky: 1919–1937 Transoceanic Flights',
+    subtitle: 'From a bomber in an Irish bog to the last radio call near Howland Island',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'Nose-down in a bog',
+        narration:
+          'In June 1919 Alcock and Brown fly a converted bomber from Newfoundland to Ireland, the first non-stop crossing of the Atlantic. Switch on Historic Aviation Crossings in the Atlas to see every flight’s great-circle arcs.',
+        selection: { kind: 'maritime', id: 'ab-derrygimlagh' },
+        zoom: 8,
+      },
+      {
+        chapter: 'II',
+        title: 'Over the top of the world',
+        narration:
+          'In May 1926 the airship Norge flies from Svalbard over the North Pole to Alaska. Open the sky on the event date: at the Pole the Sun neither rises nor sets, but circles the horizon.',
+        selection: { kind: 'maritime', id: 'norge-north-pole' },
+        zoom: 3,
+        historicalSky: true,
+      },
+      {
+        chapter: 'III',
+        title: 'Paris at night',
+        narration:
+          'A year later Charles Lindbergh lands alone at Le Bourget after 33½ hours, to a crowd that swarms his plane.',
+        selection: { kind: 'maritime', id: 'lindbergh-le-bourget' },
+        zoom: 9,
+        historicalSky: true,
+      },
+      {
+        chapter: 'IV',
+        title: 'Around the world by airship',
+        narration:
+          'In August 1929 the Graf Zeppelin crosses Siberia without a stop and comes down at Kasumigaura near Tokyo, before making the first non-stop flight across the Pacific.',
+        selection: { kind: 'maritime', id: 'zeppelin-kasumigaura' },
+        zoom: 7,
+      },
+      {
+        chapter: 'V',
+        title: 'An airport on an atoll',
+        narration:
+          'In November 1935 the China Clipper island-hops to Manila by Pan Am’s new bases. On Wake Island even the soil for the gardens was shipped in. Its navigator was Fred Noonan.',
+        selection: { kind: 'maritime', id: 'clipper-wake' },
+        zoom: 8,
+      },
+      {
+        chapter: 'VI',
+        title: 'The line 157 337',
+        narration:
+          'On 2 July 1937 Amelia Earhart and Fred Noonan leave Lae for Howland Island and are never seen again. The dotted line is the course they meant to fly; the hatched zones show where the search and the Nikumaroro theory look.',
+        selection: { kind: 'maritime', id: 'earhart-howland' },
+        zoom: 5,
+        historicalSky: true,
+      },
+    ],
+  },
   ...TOURS_MORE,
 ]
 

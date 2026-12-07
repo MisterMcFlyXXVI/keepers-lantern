@@ -232,11 +232,13 @@ interface Props {
   biblicalOn: boolean
   /** Archaeoastronomy & Sky Monuments. */
   skyOn: boolean
+  /** Lost cities & caravan oases (category lost-city). */
+  lostCitiesOn: boolean
   selection: Selection | null
   onSelect: (s: Selection) => void
 }
 
-export function WondersLayer({ map, on, biblicalOn, skyOn, selection, onSelect }: Props) {
+export function WondersLayer({ map, on, biblicalOn, skyOn, lostCitiesOn, selection, onSelect }: Props) {
   const filter = useStore(wonderFilter)
   const era = useStore(eraOn)
   const year = useStore(eraYear)
@@ -354,7 +356,7 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, selection, onSelect }
   useEffect(() => {
     apply.current = () => {
       const shown = (w: Wonder) =>
-        (w.category === 'biblical-speculated' ? biblicalOn : w.category === 'sky-monument' ? skyOn : on && inWonderFilter(w, filter)) && inEra(w.built, era, year)
+        (w.category === 'biblical-speculated' ? biblicalOn : w.category === 'sky-monument' ? skyOn : w.category === 'lost-city' ? lostCitiesOn : on && inWonderFilter(w, filter)) && inEra(w.built, era, year)
       const ids = WONDERS.filter((w) => w.id === selectedId || shown(w)).map((w) => w.id)
       const show: FilterSpecification = ['in', ['get', 'id'], ['literal', ids]]
       for (const id of ALL_LAYERS) {
@@ -365,7 +367,7 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, selection, onSelect }
       }
     }
     apply.current()
-  }, [map, on, biblicalOn, skyOn, filter, era, year, selectedId])
+  }, [map, on, biblicalOn, skyOn, lostCitiesOn, filter, era, year, selectedId])
 
   // ---- a tap on a marker or inside a zone opens the reading ------------------------
   useEffect(() => {

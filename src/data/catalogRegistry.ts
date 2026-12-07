@@ -10,6 +10,7 @@ import { TOURS } from './voyageOfTheWeek'
 import { VOYAGES } from './voyages'
 import { WONDERS } from './wonders'
 import { TRADE_ROUTES, TRADE_STOPS } from './tradeRoutes'
+import { AVIATION_FLIGHTS, AVIATION_STOPS } from './aviationRoutes'
 
 /**
  * The catalog registry: one entry per layer the Explore & Layers drawer offers,
@@ -104,7 +105,8 @@ export interface CatalogEntry {
   pin?: boolean
 }
 
-const wonders = WONDERS.filter((w) => w.category !== 'biblical-speculated' && w.category !== 'sky-monument').length
+const wonders = WONDERS.filter((w) => w.category !== 'biblical-speculated' && w.category !== 'sky-monument' && w.category !== 'lost-city').length
+const lostCities = WONDERS.filter((w) => w.category === 'lost-city').length
 const biblical = WONDERS.filter((w) => w.category === 'biblical-speculated').length
 const skyMonuments = WONDERS.filter((w) => w.category === 'sky-monument').length
 
@@ -128,12 +130,14 @@ export const CATALOG: CatalogEntry[] = [
   { id: 'pirates', tab: 'atlas', group: 'voyages', label: 'Pirate Lore & Treasure Routes', hint: 'Havens, battles, treasure lanes · pirate wrecks', icon: 'pirate', count: PIRATE_SITES.length, defaultVisible: false, control: 'pirate' },
   { id: 'myths', tab: 'atlas', group: 'voyages', label: 'Myths & Sea Legends', hint: 'Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman', icon: 'myth', count: MARITIME_COUNTS.myth, defaultVisible: true, control: 'toggle', layerKey: 'myths', pin: true },
   { id: 'tradeRoutes', tab: 'atlas', group: 'voyages', label: 'Historic Trade & Spice Routes', hint: `Silk & spice, Phoenician tin, Viking Atlantic, incense · ${TRADE_ROUTES.length} routes, era-synced`, icon: 'voyage', count: TRADE_STOPS.length, defaultVisible: false, control: 'toggle', layerKey: 'tradeRoutes', pin: true },
+  { id: 'aviation', tab: 'atlas', group: 'voyages', label: 'Historic Aviation Crossings', hint: `Alcock & Brown, Lindbergh, the Norge, Graf Zeppelin, China Clipper, Earhart · ${AVIATION_FLIGHTS.length} flights, great-circle arcs`, icon: 'voyage', count: AVIATION_STOPS.length, defaultVisible: false, control: 'toggle', layerKey: 'aviation', pin: true },
   { id: 'mythVoyages', tab: 'atlas', group: 'voyages', label: 'Mythic Voyages', hint: 'Odysseus’ homecoming · the Argo to Colchis · dashed', icon: 'voyage', count: MYTHIC_VOYAGES.length, defaultVisible: false, control: 'toggle', layerKey: 'mythVoyages', subOf: 'myths' },
 
   // --- 3. Wonders & Sacred Sites ----------------------------------------------------
   { id: 'wonders', tab: 'atlas', group: 'wonders', label: 'Seven Wonders & Modern Landmarks', hint: 'Giza, Petra, Machu Picchu… lost sites in dotted, hatched zones', icon: 'wonder', count: wonders, defaultVisible: true, control: 'toggle', layerKey: 'wonders', pin: true },
   { id: 'biblical', tab: 'atlas', group: 'wonders', label: 'Speculated Biblical & Ancient Sites', hint: 'Sinai, Solomon’s Temple, Ararat, Babel… candidate zones', icon: 'sacred', count: biblical, defaultVisible: true, control: 'toggle', layerKey: 'biblical', pin: true },
   { id: 'skyMonuments', tab: 'atlas', group: 'wonders', label: 'Archaeoastronomy & Sky Monuments', hint: 'Newgrange, Carnac, Karnak, Chaco… sky on the alignment day', icon: 'observatory', count: skyMonuments, defaultVisible: true, control: 'toggle', layerKey: 'skyMonuments', pin: true },
+  { id: 'lostCities', tab: 'atlas', group: 'wonders', label: 'Lost Cities & Silk Road Oases', hint: 'Pompeii, Troy, Persepolis, Tikal, Samarkand, Timbuktu… sky on the day', icon: 'wonder', count: lostCities, defaultVisible: true, control: 'toggle', layerKey: 'lostCities', pin: true },
   { id: 'islands', tab: 'atlas', group: 'wonders', label: 'Remote Islands & Capes', hint: 'Tristan da Cunha, Pitcairn, South Georgia…', icon: 'island', count: MARITIME_COUNTS.island, defaultVisible: true, control: 'toggle', layerKey: 'islands', pin: true },
   { id: 'osmIslands', tab: 'atlas', group: 'wonders', label: 'Islands & Capes (OSM)', hint: 'islands & capes', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmIslands', osm: 'islands' },
 

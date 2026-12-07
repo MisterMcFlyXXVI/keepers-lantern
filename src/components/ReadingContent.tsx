@@ -433,6 +433,8 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   'biblical-speculated': 'The Site & the Story',
   'sky-monument': 'The Monument & the Sky',
   'trade-route': 'The Waystation',
+  aviation: 'The Flight',
+  'lost-city': 'The City',
 }
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
 
@@ -563,7 +565,7 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
   const go = (i: number) => onSelect({ kind: 'waypoint', voyageId, index: i })
   return (
     <article className="flex flex-col gap-6 pb-6">
-      <Header eyebrow={`Voyage · ${v.years}`} title={v.name} lede={v.summary} />
+      <Header eyebrow={`${v.routeType === 'overland' ? 'Overland expedition' : 'Voyage'} · ${v.years}`} title={v.name} lede={v.summary} />
       <p className="-mt-3 font-mono text-[0.72rem] text-faint">
         {v.ship} — {v.commander}
       </p>

@@ -3,8 +3,8 @@ import type { MaritimePoi } from './maritimeLandmarks'
 /**
  * Wonders of the World — Ancient, Modern & Lost: 24 curated monuments, and 7
  * speculated biblical and Near Eastern sites, and 8 archaeoastronomy monuments
- * whose sky on the event date is the sky they were aligned with, inland
- * and coastal, drawn by components/WondersLayer.tsx.
+ * whose sky on the event date is the sky they were aligned with, and 14 lost
+ * cities and Silk Road / Sahara caravan oases, inland and coastal, drawn by components/WondersLayer.tsx.
  *
  * Each entry says how sure the map can be of where the wonder stood:
  * - `exact`: the monument stands, or its excavated footprint is known.
@@ -27,9 +27,9 @@ export type WonderCertainty = 'exact' | 'destroyed-known' | 'estimated-zone'
  * World Wonders switch and its sub-pills; speculated biblical sites have their
  * own switch.
  */
-export type WonderCategory = 'ancient-wonder' | 'modern-wonder' | 'lost-legend' | 'biblical-speculated' | 'sky-monument'
+export type WonderCategory = 'ancient-wonder' | 'modern-wonder' | 'lost-legend' | 'biblical-speculated' | 'sky-monument' | 'lost-city'
 
-export const WONDER_CATEGORIES: WonderCategory[] = ['ancient-wonder', 'modern-wonder', 'lost-legend', 'biblical-speculated', 'sky-monument']
+export const WONDER_CATEGORIES: WonderCategory[] = ['ancient-wonder', 'modern-wonder', 'lost-legend', 'biblical-speculated', 'sky-monument', 'lost-city']
 
 /** One dotted, cross-hatched candidate zone: a GeoJSON Polygon's rings ([lon, lat]). */
 export interface UncertaintyPolygon {
@@ -1232,6 +1232,348 @@ export const WONDERS: Wonder[] = [
     wiki: 'Jantar Mantar, Jaipur',
     certaintyNote: 'The instruments stand and were restored in the 20th century. The marker is drawn solid.',
   },
+  // --- Lost & Rediscovered Cities ------------------------------------------------------
+  {
+    id: 'pompeii-herculaneum',
+    category: 'lost-city',
+    certainty: 'destroyed-known',
+    built: 79,
+    zoom: 11,
+    name: 'Pompeii & Herculaneum',
+    place: 'Bay of Naples, Campania, Italy',
+    lat: 40.7489,
+    lon: 14.4848,
+    date: '24 Aug 79',
+    dateWhat: 'Vesuvius erupts',
+    ancient: {
+      year: 79,
+      month: 8,
+      day: 24,
+      note: 'The day is the one in the surviving manuscripts of Pliny the Younger’s letters. A charcoal inscription found at Pompeii in 2018, dated to mid-October, and autumn fruit in the ruins suggest the eruption came on about 24 October instead. Shown as a Julian date.',
+    },
+    lede: 'Two Roman towns buried in a day and uncovered, street by street, from 1748.',
+    facts: [
+      { label: 'Buried by', value: 'Pumice and ash at Pompeii; pyroclastic flows and up to 20 m of volcanic deposit at Herculaneum' },
+      { label: 'Eyewitness', value: 'Pliny the Younger, who watched from Misenum across the bay; his uncle Pliny the Elder died at Stabiae' },
+      { label: 'Rediscovered', value: 'Herculaneum in 1738 and Pompeii in 1748, under the Bourbon kings of Naples' },
+    ],
+    story:
+      'Pompeii was a busy country town of perhaps 11,000 people, with a forum, two theatres, an amphitheatre and dozens of bakeries and bars. Herculaneum, smaller and richer, lay on the shore to the north-west. When Vesuvius erupted, a column of ash and pumice rose some 30 km into the sky and fell on Pompeii for hours, before surges of hot gas and rock swept down the mountain and killed those who had stayed.\n\nThe ash kept wall paintings, graffiti, loaves of bread and the hollow shapes of the dead, which Giuseppe Fiorelli filled with plaster from 1863. At Herculaneum the deep, hot deposit even preserved wood and the carbonised scrolls of the Villa of the Papyri, now being read by X-ray scanning. The pin marks Pompeii’s forum; Herculaneum lies 13 km along the coast.',
+    wiki: 'Pompeii',
+    certaintyNote: 'Both towns are excavated and their walls surveyed. They are ruins, so the marker is drawn as known ruins; about a third of Pompeii is still unexcavated.',
+  },
+  {
+    id: 'troy-hisarlik',
+    category: 'lost-city',
+    certainty: 'destroyed-known',
+    built: -1180,
+    zoom: 12,
+    name: 'Troy (Hisarlik)',
+    place: 'Hisarlik, Çanakkale, Türkiye',
+    lat: 39.9575,
+    lon: 26.2389,
+    date: 'c. 1180 BC',
+    dateWhat: 'Troy VIIa destroyed (traditional era of the Trojan War)',
+    ancient: { year: -1179, month: 7, day: 1, note: 'Only the era is known: the sky is shown for 1 July 1180 BC, as a proleptic Julian date.' },
+    lede: 'A mound of nine cities, one on top of the next, above the mouth of the Dardanelles.',
+    facts: [
+      { label: 'Excavated by', value: 'Frank Calvert, then Heinrich Schliemann from 1871, Wilhelm Dörpfeld, Carl Blegen and Manfred Korfmann' },
+      { label: 'Layers', value: 'Nine main cities from about 3000 BC to Roman Ilion; Troy VI and VIIa are the candidates for Homer’s Troy' },
+      { label: 'Recognition', value: 'UNESCO World Heritage Site since 1998' },
+    ],
+    story:
+      'The mound of Hisarlik commands the plain where the Scamander river meets the sea, close to the entrance of the Hellespont. Schliemann dug a great trench through it looking for Homer’s city and, in his haste, cut through the very layers he sought; the gold he called “Priam’s Treasure” came from a city a thousand years too old.\n\nDörpfeld and later excavators sorted the layers out. Troy VI, with its fine sloping walls, was a rich Late Bronze Age citadel, and Troy VIIa ended in fire around 1180 BC. Korfmann’s work from 1988 showed a large lower town around the citadel. Whether either is the city of the Iliad is still argued, so the hatched zone covers the citadel and its lower town rather than a single spot.',
+    wiki: 'Troy',
+    certaintyNote: 'The ruins of Hisarlik are certain and excavated. That they are Homer’s Troy is the accepted view but cannot be proved; the hatched zone marks the citadel and lower town where the Bronze Age city lay.',
+    uncertaintyPolygons: [
+      {
+        label: 'Hisarlik — citadel and Late Bronze Age lower town',
+        note: 'Korfmann’s magnetometer survey traced a ditch and a lower town of perhaps 30 hectares south of the citadel.',
+        coordinates: ellipse(26.2389, 39.955, 0.9, 0.7),
+      },
+    ],
+  },
+  {
+    id: 'persepolis',
+    category: 'lost-city',
+    certainty: 'destroyed-known',
+    built: -515,
+    zoom: 13,
+    name: 'Persepolis',
+    place: 'Marvdasht plain, Fars, Iran',
+    lat: 29.9355,
+    lon: 52.8916,
+    date: 'c. 515 BC',
+    dateWhat: 'Darius the Great begins the terrace',
+    ancient: { year: -514, month: 7, day: 1, note: 'Only the era is known: the sky is shown for 1 July 515 BC, as a proleptic Julian date.' },
+    lede: 'The ceremonial capital of the Persian kings, burned by Alexander.',
+    facts: [
+      { label: 'Built by', value: 'Darius I, continued by Xerxes I and Artaxerxes I' },
+      { label: 'Apadana', value: 'An audience hall with 72 columns, about 20 m tall; its stairs show 23 nations bringing gifts' },
+      { label: 'Destroyed', value: 'Burned by Alexander the Great in 330 BC' },
+    ],
+    story:
+      'On a great stone terrace at the foot of the Mountain of Mercy, Darius and his successors built palaces and halls for the court of the Achaemenid empire, which stretched from Egypt to India. Carved stairways show Medes and Persians, and envoys from across the empire leading horses, camels and bringing gold, cloth and vessels.\n\nAlexander burned the palaces in 330 BC, perhaps in revenge for the Persian burning of Athens. Thousands of clay tablets from the treasury and fortification archives survived the fire, baked hard, and tell how the workers who built the city were paid.',
+    wiki: 'Persepolis',
+    certaintyNote: 'The terrace and its ruined palaces stand and are excavated, so the site is drawn as known ruins.',
+  },
+  {
+    id: 'palmyra',
+    category: 'lost-city',
+    certainty: 'destroyed-known',
+    built: 200,
+    zoom: 13,
+    name: 'Palmyra',
+    place: 'Tadmur, Homs Governorate, Syria',
+    lat: 34.5517,
+    lon: 38.2694,
+    date: 'c. 200',
+    dateWhat: 'Palmyra at its height under Rome',
+    lede: 'The caravan city in the Syrian desert that rose against Rome under Queen Zenobia.',
+    facts: [
+      { label: 'Trade', value: 'Caravans between the Euphrates and the Mediterranean, linking Rome with Parthia and India' },
+      { label: 'Queen', value: 'Zenobia, who ruled from 267 and took Egypt and much of Anatolia before Aurelian defeated her in 272' },
+      { label: 'Damage', value: 'The Temple of Bel and other monuments were blown up by ISIS in 2015' },
+    ],
+    story:
+      'Palmyra grew up around the Efqa spring, the only water for a long way in the desert between Syria and Mesopotamia. Its merchants organised the caravans that crossed to the Euphrates and on to the Persian Gulf, and the city grew rich on the trade in silk, spices and perfumes. Its colonnaded street, temples and tower tombs mixed Greek, Roman and Persian styles.\n\nAfter the emperor Aurelian crushed Zenobia’s revolt, Palmyra declined to a small town. In 2015 ISIS fighters killed the site’s veteran antiquities chief, Khaled al-Asaad, and destroyed several monuments; restoration work has begun.',
+    wiki: 'Palmyra',
+    certaintyNote: 'The ruins are known and surveyed; several monuments were destroyed in 2015, so the marker is drawn as known ruins.',
+  },
+  {
+    id: 'great-zimbabwe',
+    category: 'lost-city',
+    certainty: 'exact',
+    built: 1300,
+    zoom: 13,
+    name: 'Great Zimbabwe',
+    place: 'Near Masvingo, Zimbabwe',
+    lat: -20.2674,
+    lon: 30.9338,
+    date: 'c. 1300',
+    dateWhat: 'The Great Enclosure is built',
+    lede: 'Massive walls of granite blocks, laid without mortar, at the heart of a gold-trading kingdom.',
+    facts: [
+      { label: 'Built by', value: 'Ancestors of the Shona people, from the 11th to the 15th century' },
+      { label: 'Great Enclosure', value: 'Walls up to 11 m high and 250 m around, with a solid conical tower' },
+      { label: 'Trade', value: 'Gold and ivory to the Swahili coast; Chinese porcelain and Persian glass found in the ruins' },
+    ],
+    story:
+      'At its height the city may have held 10,000 to 18,000 people. Its rulers controlled the gold fields of the plateau, and goods passed down to the Swahili ports such as Sofala and Kilwa for the Indian Ocean trade. Soapstone birds carved on tall columns, found in the ruins, are now the national emblem of Zimbabwe.\n\nColonial writers refused to believe Africans had built it and credited Phoenicians or the Queen of Sheba. Archaeologists from David Randall-MacIver in 1905 and Gertrude Caton-Thompson in 1929 showed it was an African city, and the country took its name from it at independence in 1980.',
+    wiki: 'Great Zimbabwe',
+    certaintyNote: 'The walls stand and are surveyed, so the marker is drawn solid.',
+  },
+  {
+    id: 'tikal',
+    category: 'lost-city',
+    certainty: 'exact',
+    built: 700,
+    zoom: 13,
+    name: 'Tikal',
+    place: 'Petén, Guatemala',
+    lat: 17.222,
+    lon: -89.6237,
+    date: 'c. 700',
+    dateWhat: 'Tikal’s revival under Jasaw Chan Kʼawiil',
+    lede: 'Temple-pyramids of a great Classic Maya city, rising above the rainforest canopy.',
+    facts: [
+      { label: 'Temple I', value: 'The Temple of the Great Jaguar, about 47 m tall, the tomb of king Jasaw Chan Kʼawiil I' },
+      { label: 'Temple IV', value: 'About 65 m tall, among the tallest buildings of the pre-Columbian Americas' },
+      { label: 'Recognition', value: 'UNESCO World Heritage Site since 1979' },
+    ],
+    story:
+      'Tikal was one of the greatest cities of the Classic Maya, with perhaps tens of thousands of people around its plazas and reservoirs. It fought a long war with the rival kingdom of Calakmul, and after a defeat in 562 entered a long silence. Jasaw Chan Kʼawiil I restored its power with a victory over Calakmul in 695, and the great temples of the Central Acropolis date from his reign and his son’s.\n\nThe city was abandoned in the 10th century and swallowed by the forest. Its temple tops still break through the canopy, and the Maya aligned many buildings on the rising and setting points of the Sun.',
+    wiki: 'Tikal',
+    certaintyNote: 'The temples stand and the city is mapped, recently by airborne lidar, so the marker is drawn solid.',
+  },
+  {
+    id: 'cahokia',
+    category: 'lost-city',
+    certainty: 'exact',
+    built: 1100,
+    zoom: 13,
+    name: 'Cahokia Mounds',
+    place: 'Collinsville, Illinois, USA',
+    lat: 38.6604,
+    lon: -90.062,
+    date: 'c. 14 Jun 1100',
+    dateWhat: 'Summer solstice at Woodhenge (Julian date; 21 June in today’s calendar)',
+    lede: 'The largest city north of Mexico before Columbus, with a sun calendar of wooden posts.',
+    facts: [
+      { label: 'Monks Mound', value: 'About 30 m high, the largest earthwork in the Americas' },
+      { label: 'Population', value: 'Perhaps 10,000–20,000 at its height, about AD 1050–1150' },
+      { label: 'Woodhenge', value: 'Circles of red-cedar posts that marked the solstice and equinox sunrises' },
+    ],
+    story:
+      'On the floodplain called the American Bottom, near where the Missouri and Illinois rivers join the Mississippi, the Mississippian people built a city of more than 100 earthen mounds, plazas and wooden palisades. Monks Mound held a great building on its summit, and people came from far away for feasts and ceremonies.\n\nWarren Wittry found the post pits of several great timber circles in the 1960s. From a central post, the sunrise at the solstices and equinoxes lines up with particular posts on the rim, with the equinox sun rising over Monks Mound. The date shown is a summer solstice of the city’s heyday, written as the Julian calendar of the time, seven days behind ours.',
+    wiki: 'Cahokia',
+    certaintyNote: 'The mounds stand and the Woodhenge post pits are excavated and marked, so the marker is drawn solid.',
+  },
+  {
+    id: 'mohenjo-daro',
+    category: 'lost-city',
+    certainty: 'destroyed-known',
+    built: -2500,
+    zoom: 13,
+    name: 'Mohenjo-daro',
+    place: 'Larkana, Sindh, Pakistan',
+    lat: 27.3243,
+    lon: 68.1357,
+    date: 'c. 2500 BC',
+    dateWhat: 'The Indus city at its height',
+    ancient: { year: -2499, month: 7, day: 1, note: 'Only the era is known: the sky is shown for 1 July 2500 BC, as a proleptic Julian date.' },
+    lede: 'A grid-planned brick city of the Indus Valley, with drains under its streets.',
+    facts: [
+      { label: 'Great Bath', value: 'A brick tank about 12 by 7 m, made watertight with bitumen' },
+      { label: 'Planning', value: 'Streets on a grid, standard-sized bricks, and covered drains from most houses' },
+      { label: 'Found', value: 'R. D. Banerji, 1922; excavated by John Marshall’s team from 1924' },
+    ],
+    story:
+      'Mohenjo-daro was one of the largest cities of the Indus civilisation, which spread across what is now Pakistan and north-west India around 2600–1900 BC. Perhaps 40,000 people lived there. Its houses had wells, bathrooms and drains, and a raised citadel held the Great Bath and a large building once called a granary.\n\nThe Indus script, found on hundreds of small seals, has never been deciphered, so we do not know what the city’s people called it or how they were ruled. Its name means “mound of the dead” in Sindhi. Salt and flooding now threaten the excavated walls.',
+    wiki: 'Mohenjo-daro',
+    certaintyNote: 'The city is excavated and its walls surveyed; it is ruined and partly unexcavated, so it is drawn as known ruins.',
+  },
+  {
+    id: 'ani',
+    category: 'lost-city',
+    certainty: 'destroyed-known',
+    built: 1000,
+    zoom: 13,
+    name: 'Ani — “City of 1,001 Churches”',
+    place: 'Kars Province, Türkiye, on the Armenian border',
+    lat: 40.5075,
+    lon: 43.5728,
+    date: '1001',
+    dateWhat: 'Cathedral of Ani completed',
+    lede: 'The ruined capital of medieval Armenia, on a cliff above the Akhurian River gorge.',
+    facts: [
+      { label: 'Capital of', value: 'The Bagratid kings of Armenia from 961' },
+      { label: 'Cathedral', value: 'Designed by the architect Trdat and finished in 1001' },
+      { label: 'Recognition', value: 'UNESCO World Heritage Site since 2016' },
+    ],
+    story:
+      'Ani sat on a triangle of land defended by ravines on two sides and the Akhurian river gorge, which is now the border between Türkiye and Armenia. Around the year 1000 it may have held tens of thousands of people and rivalled Constantinople and Baghdad. Its churches were famous for their pointed arches and clustered piers, long before Gothic Europe used them.\n\nThe city was taken by the Byzantines in 1045, by the Seljuks in 1064 and later by Georgians and Mongols, and an earthquake in 1319 sped its decline. Today its walls and a handful of churches stand alone on the empty plateau.',
+    wiki: 'Ani',
+    certaintyNote: 'The walls and several churches stand and the site is surveyed; most of the city is ruined, so it is drawn as known ruins.',
+  },
+
+  // --- Silk Road & Trans-Saharan Caravan Oases -------------------------------------------
+  {
+    id: 'samarkand-registan',
+    category: 'lost-city',
+    certainty: 'exact',
+    built: 1400,
+    zoom: 13,
+    name: 'Samarkand — Registan',
+    place: 'Samarkand, Uzbekistan',
+    lat: 39.6547,
+    lon: 66.9758,
+    date: '1420',
+    dateWhat: 'Ulugh Beg’s madrasa completed on the Registan',
+    lede: 'Timur’s capital, at the crossroads of the Silk Road, faced in blue tile.',
+    facts: [
+      { label: 'Sogdian city', value: 'Afrasiyab, the ancient city on the hill to the north, traded across Asia from the 6th century BC' },
+      { label: 'Registan', value: 'Three madrasas around a square: Ulugh Beg (1417–1420), Sher-Dor (1636) and Tilya-Kori (1660)' },
+      { label: 'See also', value: 'Ulugh Beg’s Observatory in Archaeoastronomy & Sky Monuments' },
+    ],
+    story:
+      'Sogdian merchants from Samarkand ran much of the Silk Road trade between China and Persia for centuries; their letters have been found as far away as the Great Wall. Genghis Khan sacked the city in 1220, and Timur rebuilt it from 1370 as the capital of an empire, bringing craftsmen from every land he conquered.\n\nHis grandson Ulugh Beg made it a centre of learning. His madrasa on the Registan taught astronomy and mathematics, and his observatory on the hill north of the city produced a star catalogue of more than a thousand stars.',
+    wiki: 'Registan',
+    certaintyNote: 'The madrasas stand and were restored in the 20th century, so the marker is drawn solid.',
+  },
+  {
+    id: 'bukhara',
+    category: 'lost-city',
+    certainty: 'exact',
+    built: 1000,
+    zoom: 13,
+    name: 'Bukhara — Oasis of the Kyzylkum',
+    place: 'Bukhara, Uzbekistan',
+    lat: 39.7759,
+    lon: 64.4146,
+    date: 'c. 1000',
+    dateWhat: 'Bukhara as the Samanid capital',
+    lede: 'A holy city of madrasas, domes and covered bazaars on the edge of the desert.',
+    facts: [
+      { label: 'Capital of', value: 'The Samanid dynasty, 9th–10th century, when Ibn Sina (Avicenna) studied here' },
+      { label: 'Kalyan Minaret', value: 'Built in 1127, about 45 m tall; Genghis Khan is said to have spared it' },
+      { label: 'Bazaars', value: 'Domed trading crossroads (toqi) where money-changers and hatmakers kept stalls' },
+    ],
+    story:
+      'Bukhara lay in the oasis of the Zarafshan river between the Kyzylkum and Karakum deserts, a natural halt for caravans between China, India, Persia and the steppe. Under the Samanids it was one of the great cities of the Islamic world, famous for its scholars, its libraries and its money-changers.\n\nThe Samanid Mausoleum, from the early 10th century, is built of baked brick laid in patterns like woven cloth. The covered bazaars of the 16th century, where caravans unloaded, still stand at the old crossroads.',
+    wiki: 'Bukhara',
+    certaintyNote: 'The historic centre stands and is a UNESCO World Heritage Site, so the marker is drawn solid.',
+  },
+  {
+    id: 'dunhuang-mogao',
+    category: 'lost-city',
+    certainty: 'exact',
+    built: 366,
+    zoom: 12,
+    name: 'Dunhuang & the Mogao Caves',
+    place: 'Dunhuang, Gansu, China',
+    lat: 40.0369,
+    lon: 94.8089,
+    date: '366',
+    dateWhat: 'The monk Lezun cuts the first cave',
+    lede: 'Where the Silk Road split to pass north and south of the Taklamakan Desert.',
+    facts: [
+      { label: 'Caves', value: 'About 490 decorated caves, with some 45,000 m² of wall paintings' },
+      { label: 'Library Cave', value: 'Sealed about AD 1000, found in 1900: tens of thousands of manuscripts, including the Diamond Sutra of 868, the oldest dated printed book' },
+      { label: 'Gates', value: 'The Jade Gate and Yang Pass forts guarded the roads west' },
+    ],
+    story:
+      'At the western end of the Gansu Corridor, Dunhuang was the last Chinese garrison before the desert. Caravans heading west chose here between the northern road through Turpan and Kucha and the southern road through Khotan, both skirting the Taklamakan. Monks, merchants and pilgrims prayed for safe passage, and over a thousand years they paid for caves to be cut and painted in the cliff of Mogao.\n\nIn 1900 the Daoist caretaker Wang Yuanlu found a sealed room crammed with scrolls in many languages. Aurel Stein, Paul Pelliot and others bought much of it, and the manuscripts are now spread across libraries from London to Paris to Beijing.',
+    wiki: 'Mogao Caves',
+    certaintyNote: 'The caves are intact, conserved and mapped, so the marker is drawn solid.',
+  },
+  {
+    id: 'kashgar',
+    category: 'lost-city',
+    certainty: 'exact',
+    built: 100,
+    zoom: 12,
+    name: 'Kashgar',
+    place: 'Kashgar, Xinjiang, China',
+    lat: 39.4721,
+    lon: 75.9876,
+    date: 'c. 100',
+    dateWhat: 'Han general Ban Chao holds the Tarim Basin',
+    lede: 'The westernmost oasis of the Tarim Basin, where roads came down from the Pamir and Tian Shan.',
+    facts: [
+      { label: 'Ancient name', value: 'Shule, one of the oasis kingdoms of the Western Regions' },
+      { label: 'Passes', value: 'Roads west over the Terek and Irkeshtam passes to Fergana, and south over the Pamir to Bactria and India' },
+      { label: 'Market', value: 'Its Sunday market has drawn traders from across Central Asia for centuries' },
+    ],
+    story:
+      'Every caravan crossing between China and the lands to the west had to pass Kashgar, where the northern and southern roads around the Taklamakan met again. The Han general Ban Chao spent some 30 years bringing the oasis kingdoms of the Tarim under Chinese control, and Kashgar was a key base.\n\nMarco Polo passed through in the 1270s and praised its gardens and vineyards. The Id Kah Mosque, the largest in China, stands near the heart of the old town.',
+    wiki: 'Kashgar',
+    certaintyNote: 'The oasis city has been lived in continuously; the marker shows the old town and is drawn solid.',
+  },
+  {
+    id: 'timbuktu',
+    category: 'lost-city',
+    certainty: 'exact',
+    built: 1450,
+    zoom: 12,
+    name: 'Timbuktu',
+    place: 'Tombouctou, Mali',
+    lat: 16.7735,
+    lon: -3.0074,
+    date: 'c. 1450',
+    dateWhat: 'Sankore and the scholars of Timbuktu',
+    lede: 'Where the camel caravans of the Sahara met the boats of the Niger.',
+    facts: [
+      { label: 'Trade', value: 'Salt slabs from Taghaza and Taoudenni came south; gold, ivory and enslaved people went north' },
+      { label: 'Mosques', value: 'Djinguereber (1327), Sankore and Sidi Yahia, built of mud brick and rebuilt each year' },
+      { label: 'Manuscripts', value: 'Hundreds of thousands of manuscripts in family libraries, many smuggled to safety in 2012–13' },
+    ],
+    story:
+      'Timbuktu was founded by Tuareg herders around 1100 near the northernmost bend of the Niger, where desert met river. It grew rich as the meeting place of the trans-Saharan caravans and the river trade, under the empires of Mali and then Songhai. Mansa Musa built the Djinguereber Mosque after his famous pilgrimage to Mecca in 1324.\n\nIn the 15th and 16th centuries scholars gathered at the Sankore Mosque and in private libraries to teach law, theology, astronomy and medicine. In 2012 militants destroyed several of the city’s saints’ tombs; they have since been rebuilt.',
+    wiki: 'Timbuktu',
+    certaintyNote: 'The city and its great mosques stand; the marker is drawn solid.',
+  },
+
 ]
 
 export const findWonder = (id: string) => WONDERS.find((w) => w.id === id)
@@ -1248,6 +1590,7 @@ export const WONDER_CATEGORY_LABEL: Record<WonderCategory, string> = {
   'lost-legend': 'Legendary & Disputed Site',
   'biblical-speculated': 'Speculated Biblical Site',
   'sky-monument': 'Archaeoastronomy & Sky Monument',
+  'lost-city': 'Lost City & Caravan Oasis',
 }
 
 /** The Wonders sub-pill: all, the ancient and lost, or the modern and standing. Remembered. */

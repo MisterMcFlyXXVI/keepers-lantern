@@ -3,6 +3,7 @@ import { EXPANDED_MARITIME_ATLAS } from './expandedMaritimeAtlas'
 import { MARITIME_MYTHS } from './maritimeMyths'
 import { WONDERS, type WonderCategory } from './wonders'
 import { TRADE_STOPS } from './tradeRoutes'
+import { AVIATION_STOPS } from './aviationRoutes'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 
 /**
@@ -17,7 +18,7 @@ import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MO
  * is not well recorded, the entry says so rather than guess.
  */
 
-export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | 'trade-route' | WonderCategory
+export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | 'trade-route' | 'aviation' | WonderCategory
 
 export type MythTradition = 'greek' | 'norse' | 'polynesian' | 'eastern' | 'phantom'
 
@@ -91,6 +92,8 @@ export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
   mystery: 'Sea mystery & ghost ship',
   myth: 'Myth & sea legend',
   'trade-route': 'Trade & spice route waystation',
+  aviation: 'Historic flight airfield & waypoint',
+  'lost-city': 'Lost city & caravan oasis',
   'ancient-wonder': 'Ancient wonder of the world',
   'modern-wonder': 'New wonder & landmark',
   'lost-legend': 'Legendary & disputed site',
@@ -625,6 +628,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   ...MARITIME_MYTHS,
   ...WONDERS,
   ...TRADE_STOPS,
+  ...AVIATION_STOPS,
 ]
 
 export const findMaritime = (id: string) => MARITIME_LANDMARKS.find((m) => m.id === id)
