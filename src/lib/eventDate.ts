@@ -3,6 +3,7 @@ import { findMaritime } from '../data/maritimeLandmarks'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
+import { campaignSubject } from '../data/wartimeCampaigns'
 import type { Selection } from '../state'
 import { isWaypoint } from './curves'
 import { localSolar } from './sky'
@@ -93,6 +94,27 @@ export function ancientEventDate(d: { year: number; month: number; day: number; 
   return { date, label, what, precision: 'day', approximate: true, note: d.note }
 }
 
+/**
+ * A date written YYYY-MM-DD with an astronomical year (-0215 is 216 BCE), as the
+ * wartime campaigns carry it. Before 15 Oct 1582 it is a Julian-calendar date.
+ * A month-only date is shown for the 15th, a year-only date for 1 July.
+ */
+export function isoEventDate(iso: string, precision: DatePrecision, lon: number, label: string, what: string): EventDate | null {
+  const m = iso.match(/^(-?\d+)-(\d\d)-(\d\d)$/)
+  if (!m) return null
+  const year = Number(m[1])
+  const month = precision === 'year' ? 7 : Number(m[2])
+  const day = precision === 'day' ? Number(m[3]) : precision === 'month' ? 15 : 1
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null
+  const midnight = civilMidnightUtc(year, month, day)
+  const date = localSolar(new Date(midnight + 12 * 3600_000 - (lon / 15) * 3600_000), lon, 21)
+  const notes: string[] = []
+  if (precision === 'year') notes.push('Only the year is recorded: the sky is shown for 1 July.')
+  if (precision === 'month') notes.push('Only the month is recorded: the sky is shown for the 15th.')
+  if (year < 1582 || (year === 1582 && month < 10)) notes.push('Read as a Julian-calendar date, as recorded at the time.')
+  return { date, label, what, precision, approximate: precision !== 'day', note: notes.join(' ') || undefined }
+}
+
 const WRECK_VERB = (date: string) => (/abandon/i.test(date) ? 'Abandoned' : 'Lost')
 
 /** The historical moment behind a selection, if it has one the sky can be shown for. */
@@ -135,6 +157,12 @@ export function eventDateFor(s: Selection): EventDate | null {
         const d = osmDate(s.tags.start_date ?? s.tags.construction_date)
         return d ? parseEventDate(d, s.lng, 'Built') : null
       }
+      return null
+    }
+    case 'campaign': {
+      const { phase, battle } = campaignSubject(s)
+      if (battle) return isoEventDate(battle.isoDate, battle.precision ?? 'day', battle.lon, battle.dateLabel, 'Battle')
+      if (phase) return isoEventDate(phase.isoDate, phase.precision ?? 'day', s.lng, phase.dateLabel, phase.title)
       return null
     }
     default:

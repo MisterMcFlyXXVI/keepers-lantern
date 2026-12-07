@@ -265,6 +265,19 @@ export function loadAtlas(s: Snapshot): Promise<AtlasData> {
   return p
 }
 
+/**
+ * Any set of territory outlines softened and clipped to the Natural Earth
+ * coastline in the borders worker (used by the wartime zones of control).
+ * Resolves to null if the worker cannot shape them, so the caller draws them raw.
+ */
+export async function clipToCoast<P extends Record<string, unknown>>(
+  features: Feature<Polygon | MultiPolygon, P>[],
+  smooth = true,
+): Promise<Feature<MultiPolygon, P>[] | null> {
+  const r = await ask({ type: 'process', features: features as unknown as ProcessRequest['features'], smooth, clip: true, lines: false }).catch(() => null)
+  return r?.type === 'process' ? (r.fills as unknown as Feature<MultiPolygon, P>[]) : null
+}
+
 /** Whether a point is on land (Natural Earth 1:50m). Unknown (null) if the worker cannot answer. */
 export async function onLand(lon: number, lat: number): Promise<boolean | null> {
   const r = await ask({ type: 'onLand', lon, lat }).catch(() => null)

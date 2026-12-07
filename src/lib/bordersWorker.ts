@@ -14,6 +14,8 @@ export interface ProcessRequest {
   features: Feature<Polygon | MultiPolygon, Record<string, unknown>>[]
   smooth: boolean
   clip: boolean
+  /** False skips tracing frontier lines (the wartime zones draw their own fronts). */
+  lines?: boolean
 }
 export interface OnLandRequest {
   type: 'onLand'
@@ -74,7 +76,7 @@ async function process(req: ProcessRequest): Promise<ProcessResult> {
       geometry: { type: 'MultiPolygon' as const, coordinates: polys },
     }
   })
-  const lines = frontierLines(
+  const lines = req.lines === false ? [] : frontierLines(
     shaped.map((polys, i) => ({ polys, fluid: req.features[i].properties.fluid === true })),
     mask,
     req.clip,

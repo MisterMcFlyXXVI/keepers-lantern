@@ -1,6 +1,7 @@
 import type { Selection } from '../state'
 import { isWaypoint } from '../lib/curves'
 import { TOURS_MORE } from './toursMore'
+import { TOURS_WARTIME } from './toursWartime'
 import { VOYAGES } from './voyages'
 
 /**
@@ -31,6 +32,10 @@ export interface TourStop {
   chartNear?: { lon: number; lat: number; opacity: number }
   /** Open the reading's dome on the event's own night (Time-Travel Sky) rather than tonight. */
   historicalSky?: boolean
+  /** A wartime campaign phase to put on the globe (data/wartimeCampaigns). */
+  campaign?: { id: string; phase: string }
+  /** Where to fly, when it is not the selection's own place (a campaign's theater). */
+  center?: [number, number]
 }
 
 export interface Tour {
@@ -777,6 +782,7 @@ export const TOURS: Tour[] = [
     ],
   },
   ...TOURS_MORE,
+  ...TOURS_WARTIME,
 ]
 
 function isoWeek(d: Date): number {

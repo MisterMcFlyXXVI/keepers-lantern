@@ -11,23 +11,23 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Historical Atlas Update',
+  title: 'The Wartime Atlas Update',
   highlights: [
     {
-      lead: 'Borders That Follow the Coast',
-      text: 'Historic Borders & Empires now hug real coastlines, bays and peninsulas instead of cutting straight across the sea. Frontiers before 1850 are softened into hand-drawn curves, and a faint parchment wash keeps unmapped lands from showing as holes.',
+      lead: 'Wartime Frontlines & Campaigns',
+      text: 'Six campaigns, from Rome against Carthage to the fall of Berlin and the Pacific surrender, now live under Explore & Layers › Time & Maps. Pick one to see who held which lands, where the front ran and where the armies and fleets moved, phase by phase.',
     },
     {
-      lead: 'Two Kinds of Frontier',
-      text: 'Treaty borders are drawn in crisp antique brass. Homelands and frontiers that were never surveyed are drawn as soft dotted lines.',
+      lead: 'The Campaign Phase Scrubber',
+      text: 'While a campaign is on, the bar at the foot of the globe steps through its phases: ◀ Prev Phase, Next Phase ▶, or ▶ Play Campaign to cross-fade through the war one phase every few seconds. The legend shows each side, occupied ground and the frontline.',
     },
     {
-      lead: 'Play Through History',
-      text: 'Press ▶ Play History on the year bar to watch the map cross-fade through 19 eras, from 1500 to today, including 1763, 1860 and the Scramble for Africa.',
+      lead: 'Theater & Frontline Dispatches',
+      text: 'Tap a battle or a zone of control to open its dispatch: who held the ground on that date, what happened, who commanded, and a one-tap Sky on Event Date that shows the stars over the battlefield that night.',
     },
     {
-      lead: 'How This Land Changed Hands',
-      text: 'Tap any land while the borders are on to see who held it in each era, from 1500 to today. Tap an era to show it on the globe. Empires in View lists the largest powers on screen; tap one to light up all its territories.',
+      lead: 'Six Guided Wartime Tours',
+      text: 'The Tours tab has a new Wartime Campaigns filter. Each tour flies to the front, sets the map to that phase and opens its turning-point battle.',
     },
   ],
 }

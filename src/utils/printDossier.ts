@@ -6,6 +6,7 @@ import { FLOW_KIND_LABEL, findFlow } from '../data/oceanCurrents'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
+import { campaignSubject, factionLabel } from '../data/wartimeCampaigns'
 import { clockFor, clockMode } from '../lib/clock'
 import { isWaypoint } from '../lib/curves'
 import { eventDateFor } from '../lib/eventDate'
@@ -225,6 +226,23 @@ export function dossierFor(s: Selection): DossierEntry {
         ['OpenStreetMap', s.id],
       ])
       if (t.description) base.sections = [{ heading: 'Description', paras: paras(t.description) }]
+      break
+    }
+    case 'campaign': {
+      const { campaign, phase, battle, zone } = campaignSubject(s)
+      Object.assign(base, battle ? { lat: battle.lat, lon: battle.lon } : { lat: s.lat, lon: s.lng })
+      if (!campaign || !phase) break
+      base.specs = spec([
+        ['Campaign', `${campaign.title} (${campaign.span})`],
+        ['Phase', `${phase.dateLabel} · ${phase.title}`],
+        ['Held by', zone ? `${factionLabel(campaign, zone.faction)} (${zone.controlStatus})` : null],
+        ['Turning point', phase.turningPointBattle],
+        ...phase.commanders.map((c): [string, string] => [`Commanders, ${factionLabel(campaign, c.faction)}`, c.names.join(', ')]),
+      ])
+      base.sections = [
+        ...(battle ? [{ heading: 'Dispatch', paras: paras(battle.dispatch) }] : []),
+        { heading: 'The theater', paras: paras(phase.strategicSummary) },
+      ]
       break
     }
     case 'point': {

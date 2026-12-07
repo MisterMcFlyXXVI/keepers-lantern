@@ -11,6 +11,7 @@ import { WONDERS } from './wonders'
 import { TRADE_ROUTES, TRADE_STOPS } from './tradeRoutes'
 import { AVIATION_FLIGHTS, AVIATION_STOPS } from './aviationRoutes'
 import { HISTORIC_STORMS, STORM_ENTRIES } from './historicHurricanes'
+import { WARTIME_CAMPAIGNS } from './wartimeCampaigns'
 
 /**
  * The catalog registry: one entry per layer the Explore & Layers drawer offers,
@@ -78,6 +79,8 @@ export type CatalogControl =
   | 'voyages'
   /** Pirate Lore & Routes: the app's pirate mode, with the era pills. */
   | 'pirate'
+  /** Wartime Frontlines & Campaigns: the campaign pills (Time & Maps), driving the Campaign Phase Scrubber. */
+  | 'campaign'
 
 /** The AtlasLayerState switches that are plain booleans. */
 export type BooleanLayerKey = { [K in keyof AtlasLayerState]: AtlasLayerState[K] extends boolean ? K : never }[keyof AtlasLayerState]
@@ -85,7 +88,8 @@ export type BooleanLayerKey = { [K in keyof AtlasLayerState]: AtlasLayerState[K]
 export interface CatalogEntry {
   id: string
   tab: ExploreTab
-  group: AtlasGroup
+  /** The Atlas tab's accordion card (Atlas entries only). */
+  group?: AtlasGroup
   label: string
   hint: string
   icon: CatalogIcon
@@ -152,6 +156,9 @@ export const CATALOG: CatalogEntry[] = [
   // --- 4. Astronomy & Cams ----------------------------------------------------------
   { id: 'observatories', tab: 'atlas', group: 'astro', label: 'Maritime Observatories & Meridians', hint: 'Greenwich, Paris, San Fernando, Sydney…', icon: 'observatory', count: MARITIME_COUNTS.observatory, defaultVisible: false, control: 'toggle', layerKey: 'observatories', pin: true },
   { id: 'livestreams', tab: 'atlas', group: 'astro', label: 'Harbour & Expedition Livestreams', hint: 'Harbour, lighthouse & shipboard cameras', icon: 'stream', count: LIVESTREAMS.length, defaultVisible: false, control: 'toggle', layerKey: 'livestreams', pin: true },
+
+  // --- Time & Maps ----------------------------------------------------------------------
+  { id: 'wartime', tab: 'time', label: 'Wartime Frontlines & Campaigns', hint: 'Zones of control, frontlines and offensives, phase by phase · Rome to 1945', icon: 'battle', count: WARTIME_CAMPAIGNS.length, defaultVisible: false, control: 'campaign' },
 ]
 
 /** The entries of one Atlas card, sub-options left out. */

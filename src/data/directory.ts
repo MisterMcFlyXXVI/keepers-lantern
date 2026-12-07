@@ -1,6 +1,7 @@
 import { isWaypoint } from '../lib/curves'
 import { TOURS } from './voyageOfTheWeek'
 import { VOYAGES } from './voyages'
+import { TOURS_WARTIME, WARTIME_TOUR_ERA } from './toursWartime'
 
 /**
  * The Voyages & Tours Directory: every historic voyage and guided tour, grouped
@@ -29,6 +30,7 @@ export const TOUR_GROUPS: DirectoryGroup[] = [
   { title: 'Across the Oceans', ids: ['deep-finds', 'pioneers-sky'] },
   { title: 'Ancient Wonders & Sacred Sites', ids: ['ancient-crossroads'] },
   { title: 'Across the Continents', ids: ['overland-continents'] },
+  { title: 'Wartime Campaigns', ids: TOURS_WARTIME.map((t) => t.id) },
 ]
 
 /** The span of history each tour visits, for the directory's era line. */
@@ -51,6 +53,7 @@ export const TOUR_ERA: Record<string, string> = {
   'sea-venture-1609': '1609–1610',
   'overland-continents': '1271–1806',
   'pioneers-sky': '1919–1937',
+  ...WARTIME_TOUR_ERA,
 }
 
 export const voyageStops = (id: string) => VOYAGES.find((v) => v.id === id)?.route.filter(isWaypoint).length ?? 0
@@ -81,7 +84,7 @@ if (import.meta.env?.DEV) {
 }
 
 /** The Tours tab's filters. Every journey is in at least one. */
-export type JourneyTheme = 'maritime' | 'pirates' | 'ancient' | 'polar' | 'overland'
+export type JourneyTheme = 'maritime' | 'pirates' | 'ancient' | 'polar' | 'overland' | 'wartime'
 
 export const JOURNEY_FILTERS: { id: 'all' | JourneyTheme; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -90,6 +93,7 @@ export const JOURNEY_FILTERS: { id: 'all' | JourneyTheme; label: string }[] = [
   { id: 'ancient', label: 'Ancient & Biblical' },
   { id: 'polar', label: 'Polar' },
   { id: 'overland', label: 'Overland & Air' },
+  { id: 'wartime', label: 'Wartime Campaigns' },
 ]
 
 const THEMES: Record<string, JourneyTheme[]> = {
@@ -121,6 +125,7 @@ const THEMES: Record<string, JourneyTheme[]> = {
   'race-bottom-world': ['maritime', 'polar'],
   'overland-continents': ['overland'],
   'pioneers-sky': ['overland', 'polar'],
+  ...Object.fromEntries(TOURS_WARTIME.map((t): [string, JourneyTheme[]] => [t.id, t.id === 'war-rome' ? ['wartime', 'ancient'] : ['wartime']])),
 }
 
 /** The filters a voyage or tour answers to (maritime unless listed otherwise). */

@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 import { bordersOn, bordersPlaying, bordersStatus, currentSnapshot, scrubberHidden, scrubberPulse, setBordersYear, STEPS, togglePlayHistory } from '../lib/historicBorders'
 import { ERA_ANCIENT_SHARE, ERA_MAX, ERA_POSITIONS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
+import { activeCampaign } from '../lib/wartime'
 
 /**
  * The Historic Year Scrubber: the year control for Historic Borders & Empires.
@@ -163,6 +164,7 @@ export function HistoricYearScrubberBar({ isDesktop, drawerOpen }: { isDesktop: 
   const on = useStore(bordersOn)
   const hidden = useStore(scrubberHidden)
   const pulse = useStore(scrubberPulse)
+  const campaign = useStore(activeCampaign)
   const ref = useRef<HTMLDivElement>(null)
 
   // Switching the borders on always brings the bar back.
@@ -182,7 +184,8 @@ export function HistoricYearScrubberBar({ isDesktop, drawerOpen }: { isDesktop: 
     return () => window.clearTimeout(t)
   }, [pulse, hidden])
 
-  if (!on) return null
+  // A wartime campaign has the bar's place: its Campaign Phase Scrubber stands there instead.
+  if (!on || campaign) return null
   const style: CSSProperties = isDesktop
     ? { left: drawerOpen ? 'calc((100vw - 468px) / 2)' : '50%', bottom: 'calc(var(--kl-ded-h, 0px) + 24px)', transform: 'translateX(-50%)', width: 'min(600px, calc(100vw - 520px))', minWidth: 420 }
     : { left: 12, right: 12, bottom: 'calc(var(--kl-bottom-h, calc(var(--kl-ded-h, 0px) + env(safe-area-inset-bottom, 0px))) + 64px)' }
