@@ -1,33 +1,23 @@
-import { useEffect, useState } from 'react'
-import { lookupSketchfab, sketchfabEmbedUrl, type Model3DInfo } from '../utils/sketchfabLookup'
+import { useState } from 'react'
+import type { Model3D } from '../data/types'
+
+/** The Sketchfab player for a model ID, or null if it is not a Sketchfab ID. */
+function sketchfabEmbedUrl(modelId: string): string | null {
+  return /^[0-9a-f]{32}$/.test(modelId) ? `https://sketchfab.com/models/${modelId}/embed?autostart=1&ui_theme=dark&ui_infos=0` : null
+}
 
 /**
  * 3D Photogrammetry & Artifact Scan: a brass-framed card in a reading.
  *
- * With a curated `model` it shows that scan. Without one, and given a
- * `query`, it asks Sketchfab's keyless search (utils/sketchfabLookup) and
- * shows the best real scan it finds; if there is none, or the visitor is
- * offline, the card is not drawn at all.
+ * Drawn only for an entry with a curated, verified `model3d` in the atlas
+ * data. There is no live search: an entry without one shows no card.
  *
  * The <iframe> is mounted only after "Launch Interactive 3D Scan", so a
  * reading on a phone or tablet loads no 3D player until it is wanted.
  */
-export function Model3DCard({ model, query }: { model?: Model3DInfo; query?: string | null }) {
-  const [found, setFound] = useState<{ query: string; model: Model3DInfo | null } | null>(null)
+export function Model3DCard({ model }: { model?: Model3D }) {
   const [launched, setLaunched] = useState(false)
-
-  useEffect(() => {
-    if (model || !query) return
-    let live = true
-    lookupSketchfab(query).then((m) => {
-      if (live) setFound({ query, model: m })
-    })
-    return () => {
-      live = false
-    }
-  }, [model, query])
-
-  const m = model ?? (found && found.query === query ? found.model : null)
+  const m = model
   const embed = m ? sketchfabEmbedUrl(m.modelId) : null
   if (!m || !embed) return null
   const viewer = m.viewerUrl.startsWith('https://sketchfab.com/') ? m.viewerUrl : `https://sketchfab.com/3d-models/${m.modelId}`
@@ -36,7 +26,7 @@ export function Model3DCard({ model, query }: { model?: Model3DInfo; query?: str
     <section aria-label="3D photogrammetry and artifact scan" className="kl-plate-frame flex flex-col gap-2 p-2">
       <div className="flex items-baseline justify-between gap-3 px-1 pt-0.5">
         <span className="kl-eyebrow">3D Photogrammetry &amp; Artifact Scan</span>
-        <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">{model ? 'Curated' : 'Found on Sketchfab'}</span>
+        <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">Curated</span>
       </div>
       {launched ? (
         <div className="relative aspect-[16/10] overflow-hidden rounded border border-[#8A6A35]/60 bg-black">
