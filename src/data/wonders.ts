@@ -2,7 +2,8 @@ import type { MaritimePoi } from './maritimeLandmarks'
 
 /**
  * Wonders of the World — Ancient, Modern & Lost: 24 curated monuments, and 7
- * speculated biblical and Near Eastern sites, inland
+ * speculated biblical and Near Eastern sites, and 8 archaeoastronomy monuments
+ * whose sky on the event date is the sky they were aligned with, inland
  * and coastal, drawn by components/WondersLayer.tsx.
  *
  * Each entry says how sure the map can be of where the wonder stood:
@@ -26,9 +27,9 @@ export type WonderCertainty = 'exact' | 'destroyed-known' | 'estimated-zone'
  * World Wonders switch and its sub-pills; speculated biblical sites have their
  * own switch.
  */
-export type WonderCategory = 'ancient-wonder' | 'modern-wonder' | 'lost-legend' | 'biblical-speculated'
+export type WonderCategory = 'ancient-wonder' | 'modern-wonder' | 'lost-legend' | 'biblical-speculated' | 'sky-monument'
 
-export const WONDER_CATEGORIES: WonderCategory[] = ['ancient-wonder', 'modern-wonder', 'lost-legend', 'biblical-speculated']
+export const WONDER_CATEGORIES: WonderCategory[] = ['ancient-wonder', 'modern-wonder', 'lost-legend', 'biblical-speculated', 'sky-monument']
 
 /** One dotted, cross-hatched candidate zone: a GeoJSON Polygon's rings ([lon, lat]). */
 export interface UncertaintyPolygon {
@@ -1022,6 +1023,215 @@ export const WONDERS: Wonder[] = [
       },
     ],
   },
+  // --- Archaeoastronomy & megalithic sky monuments -----------------------------------
+  {
+    id: 'newgrange',
+    category: 'sky-monument',
+    certainty: 'exact',
+    built: -3200,
+    zoom: 15,
+    name: 'Newgrange Passage Tomb',
+    place: 'Brú na Bóinne, County Meath, Ireland',
+    lat: 53.6947,
+    lon: -6.4755,
+    date: 'c. 3200 BC',
+    dateWhat: 'Winter solstice sunrise (in the year of its building)',
+    ancient: {
+      year: -3198,
+      month: 1,
+      day: 14,
+      note: 'The winter solstice of 3200 BC, computed for that year and written as a proleptic Julian date (the Julian calendar had drifted about three weeks from the seasons by then).',
+    },
+    lede: 'A great mound built so that the midwinter sunrise reaches its inner chamber.',
+    facts: [
+      { label: 'Built', value: 'About 3200 BC, older than Stonehenge’s stones and the Great Pyramid' },
+      { label: 'Alignment', value: 'A roof-box above the entrance lets the rising sun shine 19 m down the passage for about 17 minutes around the winter solstice' },
+      { label: 'Rediscovered', value: 'The roof-box light was observed by the excavator Michael J. O’Kelly on 21 December 1967' },
+    ],
+    story:
+      'Newgrange is a mound about 85 m across, ringed by 97 kerbstones, many carved with spirals and lozenges. Inside, a stone passage leads to a cross-shaped chamber under a corbelled roof that has kept out the Irish rain for five thousand years.\n\nAbove the doorway is a slot, the roof-box, placed so that on the mornings around the winter solstice a beam of sunlight runs up the rising passage floor and lights the chamber. Each year a lottery decides who may stand inside to see it. The sky in the reading is set to the solstice in the year of its building.',
+    wiki: 'Newgrange',
+    certaintyNote: 'The tomb stands and its alignment can be observed each December. The marker is drawn solid.',
+  },
+  {
+    id: 'carnac',
+    category: 'sky-monument',
+    certainty: 'exact',
+    built: -4500,
+    zoom: 14,
+    name: 'Carnac Megalithic Alignments',
+    place: 'Carnac, Brittany, France',
+    lat: 47.5953,
+    lon: -3.0828,
+    date: 'c. 4500 BC',
+    dateWhat: 'Summer solstice (the stone rows’ suggested alignment)',
+    ancient: {
+      year: -4499,
+      month: 7,
+      day: 29,
+      note: 'The summer solstice of 4500 BC, computed for that year and written as a proleptic Julian date. Whether the rows were aligned on the sun is debated.',
+    },
+    lede: 'More than three thousand standing stones marching across the Breton heath in rows.',
+    facts: [
+      { label: 'Stones', value: 'Over 3,000 menhirs in the Ménec, Kermario and Kerlescan alignments' },
+      { label: 'Built', value: 'Mostly about 4500–3300 BC, by Neolithic farmers' },
+      { label: 'Alignment', value: 'Some rows run roughly toward the solstice sunrise or sunset; Alexander Thom argued for lunar sightlines too' },
+    ],
+    story:
+      'The Carnac stones stand in long parallel rows, tallest at the western end and smaller toward the east, often ending in a ring of stones. Local legend says they are a Roman legion turned to stone by Saint Cornelius.\n\nWhat the rows were for is unknown. Their rough orientation toward the solstices has led some to read them as a calendar, and the engineer Alexander Thom surveyed them in the 1970s as a lunar observatory, but the alignments are loose enough that many archaeologists doubt a precise astronomical purpose.',
+    wiki: 'Carnac stones',
+    certaintyNote: 'The stones stand. The marker is drawn solid; their astronomical purpose is less certain than their position.',
+  },
+  {
+    id: 'karnak-amun',
+    category: 'sky-monument',
+    certainty: 'exact',
+    built: -1500,
+    zoom: 15,
+    name: 'Temple of Amun-Ra at Karnak',
+    place: 'Luxor (ancient Thebes), Egypt',
+    lat: 25.7188,
+    lon: 32.6573,
+    date: 'c. 1500 BC',
+    dateWhat: 'Winter solstice sunrise (New Kingdom temple)',
+    ancient: {
+      year: -1498,
+      month: 1,
+      day: 2,
+      note: 'The winter solstice of 1500 BC, computed for that year and written as a proleptic Julian date.',
+    },
+    lede: 'The vast temple of Thebes, its axis pointed toward the midwinter sunrise.',
+    facts: [
+      { label: 'Built', value: 'Over some 2,000 years; much of the core under the 18th Dynasty, about 1500 BC' },
+      { label: 'Alignment', value: 'The main east–west axis points toward the winter solstice sunrise over the eastern hills' },
+      { label: 'Great Hypostyle Hall', value: '134 columns, the tallest about 21 m, raised under Seti I and Ramesses II' },
+    ],
+    story:
+      'Karnak grew for two millennia as each pharaoh added pylons, courts and obelisks to the home of Amun-Ra, king of the gods. Hatshepsut raised two obelisks here, one still standing at almost 30 m.\n\nIn the 1890s Norman Lockyer suggested the long axis was aimed at the sun. Later surveys found it points to sunrise at the winter solstice, when the light runs between the pylons toward the sanctuary. The reading’s sky is set to that sunrise in about 1500 BC.',
+    wiki: 'Karnak',
+    certaintyNote: 'The temple stands. The marker is drawn solid.',
+  },
+  {
+    id: 'chaco-pueblo-bonito',
+    category: 'sky-monument',
+    certainty: 'exact',
+    built: 1050,
+    zoom: 14,
+    name: 'Chaco Canyon / Pueblo Bonito',
+    place: 'Chaco Culture National Historical Park, New Mexico, USA',
+    lat: 36.0607,
+    lon: -107.9618,
+    date: '16 Jun 1050',
+    dateWhat: 'Summer solstice in the years of great building',
+    lede: 'A D-shaped great house laid out to the cardinal directions and the cycles of sun and moon.',
+    facts: [
+      { label: 'Built by', value: 'Ancestral Puebloans, in stages from about 850 to 1150' },
+      { label: 'Size', value: 'About 600–800 rooms, up to four storeys high' },
+      { label: 'Alignments', value: 'Pueblo Bonito’s dividing wall runs north–south and its south wall east–west; the Sun Dagger on Fajada Butte marks solstices and the lunar standstill' },
+    ],
+    story:
+      'Chaco Canyon was the centre of a world of roads and great houses across the San Juan Basin. Pueblo Bonito, the largest, is laid out with remarkable precision: one wall runs almost exactly north–south, another east–west, so that the building marks the meridian and the equinox sunrise and sunset.\n\nOn Fajada Butte, the Sun Dagger, a spiral pecked behind three leaning slabs and studied by Anna Sofaer from 1977, is crossed by daggers of light at the solstices and equinoxes, and its shadows track the 18.6-year cycle of the moon’s northern and southern limits, the lunar standstill. The sky in the reading is set to a summer solstice of 1050 (Julian calendar).',
+    wiki: 'Pueblo Bonito',
+    certaintyNote: 'The great house stands in ruins, fully mapped. The marker is drawn solid.',
+  },
+  {
+    id: 'teotihuacan-sun',
+    category: 'sky-monument',
+    certainty: 'exact',
+    built: 200,
+    zoom: 14,
+    name: 'Teotihuacan / Pyramid of the Sun',
+    place: 'San Juan Teotihuacán, State of Mexico, Mexico',
+    lat: 19.6925,
+    lon: -98.8438,
+    date: '17 May 200',
+    dateWhat: 'Pleiades heliacal rising, near the first zenith passage of the sun',
+    ancient: {
+      year: 200,
+      month: 5,
+      day: 17,
+      note: 'Around AD 200 the Pleiades first rose before dawn in mid-May, close to the day the noon sun first passes overhead (Anthony Aveni). Julian calendar date.',
+    },
+    lede: 'A city laid out on a skewed grid, and a pyramid of 1.2 million cubic metres at its heart.',
+    facts: [
+      { label: 'Built', value: 'The Pyramid of the Sun, about AD 200; the city then held perhaps 100,000 people' },
+      { label: 'Height', value: 'About 65 m, on a base some 220 m across' },
+      { label: 'Alignment', value: 'The grid runs about 15.5° east of north; its east–west line points to where the Pleiades set, and the pyramid faces sunset on 29 April and 12 August' },
+    ],
+    story:
+      'The city the Aztecs later named “the place where the gods were born” was laid out along the Avenue of the Dead. Its whole grid is turned about 15.5° from true north, an angle repeated in buildings across central Mexico.\n\nAnthony Aveni found that the east–west line of the grid points to the setting of the Pleiades, whose first dawn rising in the city’s heyday came on the same day the noon sun first stood overhead, the start of the season of rain. Others read the pyramid’s facing to the sunsets of 29 April and 12 August, dates that divide the year into a 260-day count. The sky is set to the Pleiades’ rising in AD 200.',
+    wiki: 'Pyramid of the Sun',
+    certaintyNote: 'The pyramid stands. The marker is drawn solid.',
+  },
+  {
+    id: 'nan-madol',
+    category: 'sky-monument',
+    certainty: 'exact',
+    built: 1200,
+    zoom: 14,
+    name: 'Nan Madol Basalt Islets',
+    place: 'Temwen Island, Pohnpei, Federated States of Micronesia',
+    lat: 6.8442,
+    lon: 158.3356,
+    date: 'c. 1200',
+    dateWhat: 'Megalithic building under the Saudeleur dynasty',
+    lede: 'A city of nearly a hundred artificial islets built from basalt logs on a coral reef.',
+    facts: [
+      { label: 'Built by', value: 'The Saudeleur dynasty, which ruled Pohnpei from about 1100 to 1628' },
+      { label: 'Islets', value: 'About 92, separated by tidal canals, across some 80 hectares of reef' },
+      { label: 'Stone', value: 'Columnar basalt, stacked in log-cabin fashion; some walls 7.5 m high' },
+    ],
+    story:
+      'At Nan Madol the Saudeleur rulers built a royal and mortuary centre in the lagoon off Pohnpei’s east coast, stacking prism-shaped basalt columns, some weighing several tonnes, criss-cross like logs. The mortuary islet of Nandauwas has walls up to 7.5 m high.\n\nNo one knows for certain how the stone was brought; Pohnpeian tradition says it was flown in by magic. A Pacific megalithic city, built and steered by people who navigated by the stars and swells, it was named a UNESCO World Heritage Site in 2016.',
+    wiki: 'Nan Madol',
+    certaintyNote: 'The islets stand, though mangroves and silt are encroaching. The marker is drawn solid.',
+  },
+  {
+    id: 'ulugh-beg-observatory',
+    category: 'sky-monument',
+    certainty: 'destroyed-known',
+    built: 1428,
+    zoom: 15,
+    name: 'Ulugh Beg Observatory',
+    place: 'Samarkand, Uzbekistan',
+    lat: 39.6745,
+    lon: 66.9945,
+    date: '1428',
+    dateWhat: 'Observatory built',
+    lede: 'A three-storey observatory around a meridian arc 40 m in radius, carved into the hill.',
+    facts: [
+      { label: 'Built by', value: 'Ulugh Beg, astronomer-prince and ruler of Samarkand, grandson of Timur' },
+      { label: 'Instrument', value: 'The Fakhri sextant: a meridian arc of about 40 m radius, set in a trench in the rock' },
+      { label: 'Work', value: 'The Zij-i-Sultani catalogue of 1,018 stars, the best since Ptolemy; a year length within a minute of the true value' },
+    ],
+    story:
+      'Ulugh Beg gathered the finest astronomers of his time, al-Kashi and Qadi Zada among them, at a great round observatory on a hill north of Samarkand. Its heart was a giant meridian arc, two marble rails laid in a trench along the north–south line, along which the sun and stars were timed as they crossed.\n\nAfter Ulugh Beg was murdered in 1449, the observatory was pulled down. The archaeologist Vasily Vyatkin found the buried arc in 1908, and its lower part can be seen today.',
+    wiki: 'Ulugh Beg Observatory',
+    certaintyNote: 'The building was destroyed in the 15th century; the excavated meridian arc fixes its site. The ring is dashed.',
+  },
+  {
+    id: 'jantar-mantar-jaipur',
+    category: 'sky-monument',
+    certainty: 'exact',
+    built: 1734,
+    zoom: 16,
+    name: 'Jantar Mantar, Jaipur',
+    place: 'Jaipur, Rajasthan, India',
+    lat: 26.9248,
+    lon: 75.8245,
+    date: '1734',
+    dateWhat: 'Completed under Sawai Jai Singh II',
+    lede: 'Nineteen giant masonry instruments, among them the world’s largest stone sundial.',
+    facts: [
+      { label: 'Built by', value: 'Maharaja Sawai Jai Singh II, founder of Jaipur, who built five such observatories' },
+      { label: 'Samrat Yantra', value: 'A gnomon about 27 m high; its shadow tells local time to about two seconds' },
+      { label: 'Recognition', value: 'UNESCO World Heritage Site since 2010' },
+    ],
+    story:
+      'Jai Singh distrusted the small brass instruments of his day and built in masonry instead, at a scale that made errors smaller. The Jaipur observatory, completed in 1734, has instruments for time, for the sun’s and stars’ altitude and position, and for the signs of the zodiac.\n\nThe Samrat Yantra’s shadow sweeps across its marble quadrants at about 6 cm a minute, fast enough to watch it move. Astrologers still use the instruments to forecast the monsoon.',
+    wiki: 'Jantar Mantar, Jaipur',
+    certaintyNote: 'The instruments stand and were restored in the 20th century. The marker is drawn solid.',
+  },
 ]
 
 export const findWonder = (id: string) => WONDERS.find((w) => w.id === id)
@@ -1037,6 +1247,7 @@ export const WONDER_CATEGORY_LABEL: Record<WonderCategory, string> = {
   'modern-wonder': 'New Wonder & Landmark',
   'lost-legend': 'Legendary & Disputed Site',
   'biblical-speculated': 'Speculated Biblical Site',
+  'sky-monument': 'Archaeoastronomy & Sky Monument',
 }
 
 /** The Wonders sub-pill: all, the ancient and lost, or the modern and standing. Remembered. */
@@ -1050,7 +1261,7 @@ export const WONDER_FILTERS: { id: WonderFilter; label: string }[] = [
 
 /** Whether a wonder shows under the sub-pill (speculated biblical sites have their own switch). */
 export const inWonderFilter = (w: Pick<Wonder, 'category'>, f: WonderFilter) =>
-  f === 'all' || (f === 'modern' ? w.category === 'modern-wonder' : w.category !== 'modern-wonder')
+  f === 'all' || (f === 'modern' ? w.category === 'modern-wonder' : w.category === 'ancient-wonder' || w.category === 'lost-legend')
 
 /** Whether a curated maritime entry is one of the wonders. */
 export const isWonder = (m: Pick<MaritimePoi, 'category'>): m is Wonder => (WONDER_CATEGORIES as string[]).includes(m.category)

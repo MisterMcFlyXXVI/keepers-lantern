@@ -16,15 +16,15 @@ export const VOYAGE_GROUPS: DirectoryGroup[] = [
   { title: 'Around the World', ids: ['magellan', 'golden-hind', 'endeavour', 'beagle', 'challenger'] },
   { title: 'Atlantic & Northern Europe', ids: ['pytheas', 'mayflower', 'carpathia'] },
   { title: 'Indian Ocean, Asia & Australia', ids: ['zheng-he', 'da-gama', 'investigator', 'cutty-sark'] },
-  { title: 'The Pacific', ids: ['kon-tiki'] },
-  { title: 'Polar Seas', ids: ['fram', 'gjoa', 'endurance'] },
+  { title: 'The Pacific', ids: ['kon-tiki', 'polynesian-star-compass'] },
+  { title: 'Polar Seas', ids: ['fram', 'gjoa', 'endurance', 'franklin-1845', 'south-pole-race-1911', 'mawson-aae-1911'] },
 ]
 
 export const TOUR_GROUPS: DirectoryGroup[] = [
   { title: 'The Americas & the Caribbean', ids: ['outer-cape', 'graveyard-atlantic', 'pirate-republic', 'sea-dogs', 'gales-of-november'] },
   { title: 'Europe & the Mediterranean', ids: ['hebrides', 'middle-sea'] },
-  { title: 'Indian Ocean & Asia', ids: ['spice-monsoon', 'south-china-sea'] },
-  { title: 'Southern & Polar Seas', ids: ['roaring-forties', 'high-arctic'] },
+  { title: 'Indian Ocean & Asia', ids: ['spice-monsoon', 'south-china-sea', 'silk-spice-routes'] },
+  { title: 'Southern & Polar Seas', ids: ['roaring-forties', 'high-arctic', 'race-bottom-world'] },
   { title: 'Across the Oceans', ids: ['deep-finds'] },
   { title: 'Ancient Wonders & Sacred Sites', ids: ['ancient-crossroads'] },
 ]
@@ -44,6 +44,8 @@ export const TOUR_ERA: Record<string, string> = {
   'high-arctic': '1553–1906',
   'deep-finds': 'Found 1985–2024',
   'ancient-crossroads': 'c. 2560–586 BC',
+  'silk-spice-routes': 'c. 400 BC–AD 1500',
+  'race-bottom-world': '1911–1916',
 }
 
 export const voyageStops = (id: string) => VOYAGES.find((v) => v.id === id)?.route.filter(isWaypoint).length ?? 0
@@ -84,6 +86,9 @@ const THEMES: Record<string, JourneyTheme[]> = {
   endurance: ['maritime', 'polar'],
   'james-caird-1916': ['maritime', 'polar'],
   'jeannette-1879': ['maritime', 'polar'],
+  'franklin-1845': ['maritime', 'polar'],
+  'south-pole-race-1911': ['polar'],
+  'mawson-aae-1911': ['maritime', 'polar'],
   // Tours
   'outer-cape': ['maritime', 'pirates'],
   'graveyard-atlantic': ['maritime', 'pirates'],
@@ -93,6 +98,8 @@ const THEMES: Record<string, JourneyTheme[]> = {
   'middle-sea': ['maritime', 'ancient'],
   'high-arctic': ['maritime', 'polar'],
   'ancient-crossroads': ['ancient'],
+  'silk-spice-routes': ['maritime', 'ancient'],
+  'race-bottom-world': ['maritime', 'polar'],
 }
 
 /** The filters a voyage or tour answers to (maritime unless listed otherwise). */
