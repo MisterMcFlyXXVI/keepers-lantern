@@ -82,7 +82,7 @@ export function DedicationBar() {
       <JollyRoger />
       <p className="kl-dedication-text">
         <span className="kl-dedication-line">Built for my dad, C. K. M.</span>
-        <span className="kl-dedication-sep"> - </span>
+        <span className="kl-dedication-sep"> – </span>
         <span className="kl-dedication-line">Would that I could give you real sails and the wind to fill them</span>
       </p>
       <JollyRoger />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PEEK_PX, SHEET_PAD_PX, sheetBase } from '../lib/sheetMetrics'
 import { DEDICATION_EVENT } from './DedicationBar'
+import { CloseIcon } from './icons'
 
 export type SheetSnap = 'peek' | 'half' | 'full'
 const ORDER: SheetSnap[] = ['peek', 'half', 'full']
@@ -12,6 +13,8 @@ interface Props {
   onSnapChange: (snap: SheetSnap) => void
   /** The sheet's title row. It sits in the drag zone with the grip and never scrolls. */
   header?: ReactNode
+  /** Closes the sheet (the same as the desktop drawer's close): the ✕ button and Escape. */
+  onClose: () => void
   children: ReactNode
 }
 
@@ -58,7 +61,32 @@ const tapTarget = (snap: SheetSnap): SheetSnap => (snap === 'peek' ? 'half' : sn
  * or down, or tap them: a tap steps between peek and half. In peek the whole
  * strip drags and nothing inside it scrolls.
  */
-export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
+export function BottomSheet({ snap, onSnapChange, header, onClose, children }: Props) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const sheetRef = useRef<HTMLElement>(null)
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+  // Focus the sheet's close button when it opens, hand focus back to what opened it when it
+  // closes, and let Escape close it.
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    closeRef.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      // Leave Escape to whatever else has focus (search, a menu, a gallery).
+      const t = e.target as Node | null
+      if (t && t !== document.body && !sheetRef.current?.contains(t)) return
+      e.preventDefault()
+      onCloseRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [])
   const { h: vh, base, top } = useViewport()
   // Content heights; the sheet adds `base` (padding and home-indicator inset) below them.
   // Full is 90% of the screen, but never so tall that the grip slides under the top bar.
@@ -145,6 +173,9 @@ export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
 
   return (
     <section
+      ref={sheetRef}
+      role="dialog"
+      aria-modal="true"
       aria-label="Reading sheet"
       data-snap={snap}
       className="kl-glass fixed inset-x-0 z-20 flex flex-col overflow-hidden rounded-t-[22px] border-b-0"
@@ -173,7 +204,19 @@ export function BottomSheet({ snap, onSnapChange, header, children }: Props) {
         >
           <span className="h-1.5 w-11 rounded-full bg-[#C9A25E]/80" />
         </div>
-        {header && <div className="px-3 pb-1">{header}</div>}
+        <div className="flex items-center gap-1 px-3 pb-1">
+          <div className="min-w-0 flex-1">{header}</div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close the reading sheet"
+            title="Close"
+            className="kl-touch kl-focus inline-flex shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink"
+          >
+            <CloseIcon />
+          </button>
+        </div>
       </div>
       <div
         {...(peek ? dragHandlers : {})}

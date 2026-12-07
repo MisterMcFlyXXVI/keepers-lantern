@@ -1,6 +1,7 @@
 import type { ExpressionSpecification, GeoJSONSource, Map as MLMap, MapMouseEvent, PointLike } from 'maplibre-gl'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { aisSettings, OPENWATERS_MIN_ZOOM, streamPlan } from '../lib/aisSettings'
+import { loadSiteOpenWatersToken, RELAY, siteOpenWatersToken } from '../lib/relay'
 import { useStore } from '../lib/persisted'
 import { fetchDigitraffic, parseAisMessage, SHIP_LAYER, shipAt, STREAM_CACHE_MS, vesselStore, type Vessel } from '../lib/vessels'
 import type { Selection } from '../state'
@@ -216,7 +217,12 @@ function toGeoJSON(list: Vessel[]): GeoJSON.FeatureCollection {
 export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onSelect, onStatus }: Props) {
   const version = useSyncExternalStore(vesselStore.subscribe, vesselStore.version)
   const settings = useStore(aisSettings)
-  const plan = streamPlan(settings)
+  const siteToken = useStore(siteOpenWatersToken)
+  // The site's own token is fetched from the server only once the radar is turned on.
+  useEffect(() => {
+    if (on) loadSiteOpenWatersToken()
+  }, [on])
+  const plan = streamPlan(settings, siteToken)
   const planKey = `${plan.provider}|${plan.key}`
   const status = useRef<ShipStatus>({
     on: false,
@@ -422,7 +428,7 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
   // ---- OpenWaters regional snapshot (zoom 4 and in) -------------------------------
   useEffect(() => {
     if (!on) return
-    const { key } = streamPlan(aisSettings.get())
+    const { key, keySource } = streamPlan(aisSettings.get())
     // Same window as the stream: 18° × 18° with a token, 4° × 4° without.
     const maxHalf = key ? 9 : 2
     let ctrl = new AbortController()
@@ -436,7 +442,11 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
       const halfLon = Math.min(maxHalf, Math.max(0.5, (b.getEast() - b.getWest()) / 2))
       const halfLat = Math.min(maxHalf, Math.max(0.5, (b.getNorth() - b.getSouth()) / 2))
       const [w, s, e, n] = [c.lng - halfLon, Math.max(-90, c.lat - halfLat), c.lng + halfLon, Math.min(90, c.lat + halfLat)].map((x) => +x.toFixed(4))
-      const url = `${OPENWATERS_VESSELS_URL}?bbox=${w},${s},${e},${n}${key ? `&key=${encodeURIComponent(key)}` : ''}`
+      // The site's token is added by the server relay; a reader's own key goes straight to OpenWaters.
+      const url =
+        keySource === 'site'
+          ? `${RELAY}?op=openwaters-vessels&bbox=${w},${s},${e},${n}`
+          : `${OPENWATERS_VESSELS_URL}?bbox=${w},${s},${e},${n}${key ? `&key=${encodeURIComponent(key)}` : ''}`
       fetch(url, { signal: ctrl.signal })
         .then((r) => (r.ok ? r.json() : null))
         .then((json) => {

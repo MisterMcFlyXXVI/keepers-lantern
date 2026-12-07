@@ -2,6 +2,7 @@ import { addProtocol, type ErrorEvent, type Map as MLMap, type MapSourceDataEven
 import { useEffect, useState } from 'react'
 import { CLOUD_ANCHOR } from '../lib/basemaps'
 import { fetchWithTimeout } from '../lib/net'
+import { RELAY, relayStatus } from '../lib/relay'
 import { gibsDate, gibsTrueColorTiles } from '../lib/weather'
 import type { OverlaySetting } from '../state'
 
@@ -14,8 +15,8 @@ import type { OverlaySetting } from '../state'
  * This is a model field refreshed with every run, not a photograph.
  *
  * If that cannot load (the package fails to start, or its tiles keep failing),
- * we fall back to OpenWeatherMap's clouds layer when a VITE_OWM_KEY was built
- * in, and otherwise to today's NASA VIIRS satellite passes.
+ * we fall back to OpenWeatherMap's clouds layer when the server relay holds an
+ * OWM_KEY (api/relay.ts), and otherwise to today's NASA VIIRS satellite passes.
  */
 
 export const CLOUD_LAYER = 'live-clouds'
@@ -29,14 +30,13 @@ export type CloudStatus =
   | { state: 'ready'; provider: CloudProvider; detail: string }
   | { state: 'unavailable' }
 
-// Read silently at build time. Never shown or asked for in the interface.
-const OWM_KEY: string = import.meta.env.VITE_OWM_KEY || ''
 
 const OM_META = 'https://openmeteo.s3.amazonaws.com/data_spatial/ecmwf_ifs/latest.json'
 const OM_URL = `om://${OM_META}?variable=cloud_cover&time_step=current_time_1H&interpolation=linear`
 const REFRESH_MS = 30 * 60 * 1000
 
-const PROVIDERS: CloudProvider[] = ['open-meteo', ...(OWM_KEY ? (['owm'] as const) : []), 'gibs']
+/** The order tried: OpenWeatherMap only when the server relay holds its key (api/relay.ts). */
+const providersFor = (owm: boolean): CloudProvider[] => ['open-meteo', ...(owm ? (['owm'] as const) : []), 'gibs']
 
 // White at full cover, fading through silver to clear sky.
 type RGBA = [number, number, number, number]
@@ -96,7 +96,7 @@ const SOURCE_SPEC = {
   }),
   owm: () => ({
     type: 'raster' as const,
-    tiles: [`https://tile.openweathermap.org/map/clouds_new/{z}/{x}/{y}.png?appid=${OWM_KEY}`],
+    tiles: [`${location.origin}${RELAY}?op=owm-tile&z={z}&x={x}&y={y}`],
     tileSize: 256,
     maxzoom: 10,
     attribution: 'Clouds © <a href="https://openweathermap.org" target="_blank" rel="noopener">OpenWeather</a>',
@@ -125,7 +125,16 @@ interface Props {
 export function CloudLayer({ map, setting, onStatus }: Props) {
   const [attempt, setAttempt] = useState(0)
   const [epoch, setEpoch] = useState(0)
-  const provider = PROVIDERS[attempt] as CloudProvider | undefined
+  // Whether the server holds an OpenWeatherMap key; asked once, quietly.
+  const [owm, setOwm] = useState(false)
+  useEffect(() => {
+    let live = true
+    void relayStatus().then((st) => live && setOwm(st.owm))
+    return () => {
+      live = false
+    }
+  }, [])
+  const provider = providersFor(owm)[attempt] as CloudProvider | undefined
 
   // Re-read the current model hour every half hour.
   useEffect(() => {

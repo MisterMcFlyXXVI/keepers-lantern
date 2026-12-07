@@ -47,15 +47,15 @@ async function summary(lang: string, title: string): Promise<WikiSummary | null>
   })
   if (unreachable(res.status)) throw new WikiUnreachable(`Wikipedia ${res.status}`)
   if (!res.ok) return null
-  const j = (await res.json()) as {
+  const j = (await res.json().catch(() => null)) as {
     type?: string
     title?: string
     extract?: string
     description?: string
     thumbnail?: { source: string; width: number; height: number }
     content_urls?: { desktop?: { page?: string } }
-  }
-  if (!j.extract || j.type === 'disambiguation') return null
+  } | null
+  if (!j?.extract || j.type === 'disambiguation') return null
   return {
     title: j.title ?? title,
     extract: j.extract,
@@ -74,8 +74,8 @@ async function enTitleFromWikidata(qid: string): Promise<string | null> {
   })
   if (unreachable(res.status)) throw new WikiUnreachable(`Wikidata ${res.status}`)
   if (!res.ok) return null
-  const j = (await res.json()) as { entities?: Record<string, { sitelinks?: { enwiki?: { title?: string } } }> }
-  return j.entities?.[qid]?.sitelinks?.enwiki?.title ?? null
+  const j = (await res.json().catch(() => null)) as { entities?: Record<string, { sitelinks?: { enwiki?: { title?: string } } }> } | null
+  return j?.entities?.[qid]?.sitelinks?.enwiki?.title ?? null
 }
 
 async function lookup(tags: Record<string, string>, name: string | undefined, topic: WikiTopic): Promise<WikiSummary | null> {

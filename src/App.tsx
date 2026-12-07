@@ -46,7 +46,8 @@ import { VOYAGES } from './data/voyages'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { discoverAllmaps, fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
 import { checkChart, type ChartHealth } from './lib/chartHealth'
-import { useStore } from './lib/persisted'
+import { safeSetItem, useStore } from './lib/persisted'
+import { StorageNotice } from './components/StorageNotice'
 import { dismissWelcome, welcomed } from './lib/welcome'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
@@ -84,15 +85,26 @@ const THEME_COLOR: Record<Theme, string> = { night: '#0B131E', vellum: '#F4EFE6'
 
 function useStoredState<T extends string>(key: string, fallback: T, allowed: readonly T[]) {
   const [value, setValue] = useState<T>(() => {
-    const stored = localStorage.getItem(key) as T | null
+    let stored: T | null = null
+    try {
+      stored = localStorage.getItem(key) as T | null
+    } catch {
+      /* storage blocked */
+    }
     return stored && allowed.includes(stored) ? stored : fallback
   })
   const firstWrite = useRef(true)
   useEffect(() => {
     const initial = firstWrite.current
     firstWrite.current = false
-    if (localStorage.getItem(key) === value) return
-    localStorage.setItem(key, value)
+    let stored: string | null = null
+    try {
+      stored = localStorage.getItem(key)
+    } catch {
+      /* storage blocked */
+    }
+    if (stored === value) return
+    safeSetItem(key, value)
     // A change the reader made (not the default written on a first visit): Device Sync
     // stamps it and carries it to other devices.
     if (!initial) window.dispatchEvent(new CustomEvent(PREF_CHANGED_EVENT, { detail: key }))
@@ -835,6 +847,13 @@ export default function App() {
   )
   const pointSelected = selection?.kind === 'point' ? { lng: selection.lng, lat: selection.lat } : null
 
+  /** Closes the reading drawer (desktop) or sheet (phone) the same way. */
+  const closeReading = () => {
+    setDrawerOpen(false)
+    setSelection(null)
+    setView('reading')
+  }
+
   return (
     <main className="fixed inset-0 overflow-hidden bg-bg">
       <Globe
@@ -936,7 +955,6 @@ export default function App() {
 
       {activeChart && (isDesktop || !drawerOpen || snap !== 'full') && (
         <ChartPlaque
-          key={isDesktop ? activeChart.id : `${activeChart.id}:${chartMode}`}
           chart={activeChart}
           mode={chartMode}
           compact={!isDesktop}
@@ -992,6 +1010,7 @@ export default function App() {
       )}
 
       <DedicationBar />
+      <StorageNotice />
       <ReleaseUpdateCard />
       <InstallBanner hidden={drawerOpen || mobileFootCard || (!isDesktop && (!!activeChart || !!skin))} />
       <InstallGuideModal />
@@ -1004,11 +1023,7 @@ export default function App() {
             open={drawerOpen}
             title={view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}
             tools={tools}
-            onClose={() => {
-              setDrawerOpen(false)
-              setSelection(null)
-              setView('reading')
-            }}
+            onClose={closeReading}
           >
             {drawerBody}
           </ReadingDrawer>
@@ -1021,6 +1036,7 @@ export default function App() {
             <BottomSheet
               snap={snap}
               onSnapChange={setSnap}
+              onClose={closeReading}
               header={
                 <div className="flex items-center justify-between gap-1">
                   <span className="kl-eyebrow pl-2">{view === 'treasures' ? 'Saved Treasures' : 'The Reading Room'}</span>

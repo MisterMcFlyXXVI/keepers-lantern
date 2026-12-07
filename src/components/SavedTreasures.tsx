@@ -1,5 +1,5 @@
 import { DeviceSync } from './DeviceSync'
-import { Fragment, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { HISTORIC_CHARTS } from '../data/historicCharts'
 import type { Selection } from '../state'
 import { OnThisDayCard } from './OnThisDayCard'
@@ -52,6 +52,13 @@ function TreasureCard({ t, onOpen }: { t: Treasure; onOpen: Props['onOpen'] }) {
   const [title, setTitle] = useState(t.title)
   const [notes, setNotes] = useState(t.notes)
   const [category, setCategory] = useState<TreasureCategory>(t.category)
+  // Remove asks once more before it deletes; the question folds away on its own after a few seconds.
+  const [confirmRemove, setConfirmRemove] = useState(false)
+  useEffect(() => {
+    if (!confirmRemove) return
+    const id = window.setTimeout(() => setConfirmRemove(false), 5000)
+    return () => window.clearTimeout(id)
+  }, [confirmRemove])
   const lng = ((((t.camera.lng + 180) % 360) + 360) % 360) - 180
   const chart = chartTitle(t.chartId)
   return (
@@ -132,9 +139,26 @@ function TreasureCard({ t, onOpen }: { t: Treasure; onOpen: Props['onOpen'] }) {
               Save
             </button>
           </>
+        ) : confirmRemove ? (
+          <>
+            <span className="font-serif text-[0.85rem] italic text-muted" role="status">
+              Remove this treasure?
+            </span>
+            <button type="button" onClick={() => setConfirmRemove(false)} className={`${small} text-muted hover:text-ink`}>
+              Keep
+            </button>
+            <button
+              type="button"
+              onClick={() => removeTreasure(t.key)}
+              aria-label={`Yes, remove ${t.title} from Saved Treasures`}
+              className={`${small} border border-accent text-ink hover:bg-accent-soft`}
+            >
+              Remove
+            </button>
+          </>
         ) : (
           <>
-            <button type="button" onClick={() => removeTreasure(t.key)} aria-label={`Remove ${t.title} from Saved Treasures`} className={`${small} text-muted hover:text-ink`}>
+            <button type="button" onClick={() => setConfirmRemove(true)} aria-label={`Remove ${t.title} from Saved Treasures`} className={`${small} text-muted hover:text-ink`}>
               Remove
             </button>
             <button type="button" onClick={() => setEditing(true)} className={`${small} text-muted hover:text-ink`}>

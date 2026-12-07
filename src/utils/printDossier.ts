@@ -303,14 +303,14 @@ function tideSummary(lat: number, lon: number): string[] {
 async function weatherFor(lat: number, lon: number): Promise<Conditions | null> {
   const hit = peekConditions(lat, lon)
   if (hit) return hit
+  const ctrl = new AbortController()
+  const timer = window.setTimeout(() => ctrl.abort(), 8_000)
   try {
-    const ctrl = new AbortController()
-    const timer = window.setTimeout(() => ctrl.abort(), 8_000)
-    const c = await fetchConditions(lat, lon, ctrl.signal)
-    window.clearTimeout(timer)
-    return c
+    return await fetchConditions(lat, lon, ctrl.signal)
   } catch {
     return null
+  } finally {
+    window.clearTimeout(timer)
   }
 }
 

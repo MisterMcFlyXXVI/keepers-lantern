@@ -1,11 +1,13 @@
 import type { ShipStatus } from '../components/LiveShipsLayer'
 import { persistedStore } from './persisted'
+import { siteOpenWatersToken } from './relay'
 
 /**
  * The reader's own AIS feed settings, kept only in this browser's
  * localStorage. A key entered here takes the place of any token built into
- * the site (`VITE_OPENWATERS_TOKEN`). Nothing here is sent anywhere except to
- * the AIS service it belongs to.
+ * the site (OPENWATERS_TOKEN on the server, see api/relay.ts). Nothing here is
+ * sent anywhere except to the AIS service it belongs to, and it never travels
+ * with Device Sync.
  */
 
 export type AisProvider = 'auto' | 'openwaters' | 'aisstream'
@@ -33,8 +35,6 @@ export const OPENWATERS_MIN_ZOOM = 3.5
 /** Shown when no real ship is in view once the feeds have had their say. */
 export const NO_COVERAGE_TEXT = 'No coastal AIS receiver coverage in this ocean sector — zoom into a coastline or major strait'
 
-/** A token built into the site at deploy time (may be empty). */
-export const BUILT_IN_OPENWATERS_TOKEN: string = import.meta.env.VITE_OPENWATERS_TOKEN || ''
 
 export interface StreamPlan {
   provider: 'openwaters' | 'aisstream'
@@ -43,15 +43,18 @@ export interface StreamPlan {
   keySource: 'browser' | 'site' | 'none'
 }
 
-/** Which AIS stream to open with the settings as they are. */
-export function streamPlan(s: AisSettings): StreamPlan {
+/**
+ * Which AIS stream to open with the settings as they are. AISStream needs a key,
+ * so without one (even when it is the chosen feed) the radar falls back to OpenWaters.
+ */
+export function streamPlan(s: AisSettings, siteToken: string = siteOpenWatersToken.get()): StreamPlan {
   const ais = s.aisstreamKey.trim()
   const ow = s.openwatersToken.trim()
-  if (s.provider === 'aisstream' || (s.provider === 'auto' && ais)) {
-    return { provider: 'aisstream', key: ais, keySource: ais ? 'browser' : 'none' }
+  if (ais && (s.provider === 'aisstream' || s.provider === 'auto')) {
+    return { provider: 'aisstream', key: ais, keySource: 'browser' }
   }
   if (ow) return { provider: 'openwaters', key: ow, keySource: 'browser' }
-  return { provider: 'openwaters', key: BUILT_IN_OPENWATERS_TOKEN, keySource: BUILT_IN_OPENWATERS_TOKEN ? 'site' : 'none' }
+  return { provider: 'openwaters', key: siteToken, keySource: siteToken ? 'site' : 'none' }
 }
 
 /** The real feeds supplying ships right now, in plain names. */

@@ -1,10 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Optional OpenWeatherMap key: only used if Open-Meteo's live clouds cannot load. */
-  readonly VITE_OWM_KEY?: string
-  /** Optional OpenWaters AIS token: widens the live-ship window from 4° to 18°. */
-  readonly VITE_OPENWATERS_TOKEN?: string
+  // The OpenWeatherMap key and OpenWaters token are server-only now (OWM_KEY and
+  // OPENWATERS_TOKEN, read by api/relay.ts), so they never reach the app's bundle.
   /** Optional Supabase project URL for Device Sync (https://<project>.supabase.co). */
   readonly VITE_SUPABASE_URL?: string
   /** Optional Supabase anon (public) key for Device Sync. */

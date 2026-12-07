@@ -26,6 +26,10 @@ export const syncConfigured = !!URL_BASE && !!ANON_KEY
 const CODE_KEY = 'kl_sync_code_v1'
 const META_KEY = 'kl_sync_meta_v1'
 const DEBOUNCE_MS = 1500
+/** Largest vault the app will store (the database enforces the same cap). */
+export const MAX_VAULT_BYTES = 512 * 1024
+/** Tries at a write that keeps losing to another device's write before giving up for now. */
+const MAX_WRITE_TRIES = 3
 /** Deletions older than this are forgotten: every device has long since seen them. */
 const TOMBSTONE_TTL_MS = 120 * 24 * 60 * 60_000
 
@@ -44,8 +48,10 @@ const PREF_KEYS = [
   'kl.reader',
   'kl.mythTradition',
   'kl_allmaps_in_view_v1',
-  'kl.aisFeed',
+  // Never 'kl.aisFeed': it holds the reader's personal AIS keys, which stay in this browser.
 ]
+/** Keys that must never leave this browser, even if an older vault or version lists them. */
+const LOCAL_ONLY_KEYS = new Set(['kl.aisFeed'])
 /** Settings App.tsx keeps as plain strings (not JSON), read once at start. */
 const RAW_PREF_KEYS = new Set(['kl.theme', 'kl.basemap'])
 /** Fired on window after a pulled setting is written, so plain-string settings re-read it. */
@@ -81,10 +87,16 @@ export const syncStatus = memoryStore<SyncStatus>(syncConfigured ? { state: 'syn
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
+/**
+ * A new code: LANTERN- and 12 random characters in groups of four (60 bits),
+ * e.g. LANTERN-7QK2-M9TX-4HWD. The alphabet has 32 letters, so each byte maps
+ * evenly. Codes made by older versions (LANTERN-84K2) keep working.
+ */
 function newCode(): string {
-  const bytes = new Uint8Array(4)
+  const bytes = new Uint8Array(12)
   crypto.getRandomValues(bytes)
-  return `LANTERN-${[...bytes].map((b) => ALPHABET[b % ALPHABET.length]).join('')}`
+  const chars = [...bytes].map((b) => ALPHABET[b % ALPHABET.length]).join('')
+  return `LANTERN-${chars.slice(0, 4)}-${chars.slice(4, 8)}-${chars.slice(8, 12)}`
 }
 
 /** A typed code, cleaned: upper case, trimmed, spaces to hyphens. Null if it cannot be a code. */
@@ -136,6 +148,7 @@ function localVault(): Vault {
   const prefsAt = readMeta().prefsAt
   const prefs: Record<string, Pref> = {}
   for (const k of PREF_KEYS) {
+    if (LOCAL_ONLY_KEYS.has(k)) continue
     const value = localStorage.getItem(k)
     if (value !== null) prefs[k] = { value, at: prefsAt[k] ?? 0 }
   }
@@ -157,7 +170,7 @@ function asVault(v: unknown): Vault {
   if (isObj(o.visited)) for (const [k, t] of Object.entries(o.visited)) if (num(t)) log[k] = t as number
   const prefs: Record<string, Pref> = {}
   if (isObj(o.prefs))
-    for (const [k, p] of Object.entries(o.prefs)) if (PREF_KEYS.includes(k) && isObj(p) && typeof p.value === 'string' && num(p.at)) prefs[k] = { value: p.value, at: p.at as number }
+    for (const [k, p] of Object.entries(o.prefs)) if (PREF_KEYS.includes(k) && !LOCAL_ONLY_KEYS.has(k) && isObj(p) && typeof p.value === 'string' && num(p.at)) prefs[k] = { value: p.value, at: p.at as number }
   return { v: 1, treasures: treasuresIn, deleted, visited: log, prefs }
 }
 
@@ -230,24 +243,68 @@ const headers = (code: string): Record<string, string> => ({
   'x-sync-code': code,
 })
 
-async function fetchRemote(code: string): Promise<Vault | null> {
-  const r = await fetchWithTimeout(`${URL_BASE}/rest/v1/atlas_vaults?sync_code=eq.${encodeURIComponent(code)}&select=data`, {
+interface Remote {
+  vault: Vault
+  /** The row's updated_at exactly as the server sent it: the version a write must still match. */
+  updatedAt: string
+  /** The stored copy held a setting that must stay local (an older version synced AIS keys): rewrite it without. */
+  scrub: boolean
+}
+
+/** Set once this visit if a personal AIS key was found in the vault and removed from it. */
+export const syncedKeyRemoved = memoryStore<boolean>(false)
+
+async function fetchRemote(code: string): Promise<Remote | null> {
+  const r = await fetchWithTimeout(`${URL_BASE}/rest/v1/atlas_vaults?sync_code=eq.${encodeURIComponent(code)}&select=data,updated_at`, {
     timeout: 15_000,
     headers: headers(code),
   })
   if (!r.ok) throw new Error(`Sync server answered ${r.status}`)
   const rows: unknown = await r.json()
-  return Array.isArray(rows) && rows.length && isObj(rows[0]) ? asVault(rows[0].data) : null
+  if (!Array.isArray(rows) || !rows.length || !isObj(rows[0])) return null
+  const raw = rows[0].data
+  const scrub = isObj(raw) && isObj(raw.prefs) && Object.keys(raw.prefs).some((k) => LOCAL_ONLY_KEYS.has(k))
+  return { vault: asVault(raw), updatedAt: typeof rows[0].updated_at === 'string' ? rows[0].updated_at : '', scrub }
 }
 
-async function storeRemote(code: string, v: Vault) {
-  const r = await fetchWithTimeout(`${URL_BASE}/rest/v1/atlas_vaults?on_conflict=sync_code`, {
+/** Thrown when another device wrote the vault between our read and our write. */
+class VaultConflict extends Error {}
+
+function vaultBody(v: Vault): string {
+  const data = JSON.stringify(v)
+  if (new TextEncoder().encode(data).length > MAX_VAULT_BYTES) throw new Error('This collection is too large to sync. Export it as a file instead.')
+  return data
+}
+
+/**
+ * Writes the vault only if nobody else has since: a new row is inserted (and a
+ * duplicate refused), an existing one is updated only while its updated_at still
+ * matches what was read. The server's trigger stamps updated_at itself.
+ */
+async function storeRemote(code: string, v: Vault, base: Remote | null) {
+  const data = vaultBody(v)
+  if (!base) {
+    const r = await fetchWithTimeout(`${URL_BASE}/rest/v1/atlas_vaults`, {
+      timeout: 15_000,
+      method: 'POST',
+      headers: { ...headers(code), Prefer: 'return=minimal' },
+      body: `[{"sync_code":${JSON.stringify(code)},"data":${data}}]`,
+    })
+    if (r.status === 409) throw new VaultConflict()
+    if (!r.ok) throw new Error(`Sync server answered ${r.status}`)
+    return
+  }
+  const match = base.updatedAt ? `&updated_at=eq.${encodeURIComponent(base.updatedAt)}` : ''
+  const r = await fetchWithTimeout(`${URL_BASE}/rest/v1/atlas_vaults?sync_code=eq.${encodeURIComponent(code)}${match}`, {
     timeout: 15_000,
-    method: 'POST',
-    headers: { ...headers(code), Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify([{ sync_code: code, data: v, updated_at: new Date().toISOString() }]),
+    method: 'PATCH',
+    headers: { ...headers(code), Prefer: 'return=representation' },
+    // updated_at is sent too, for a database that has not yet been given the trigger; the trigger overrides it.
+    body: `{"data":${data},"updated_at":${JSON.stringify(new Date().toISOString())}}`,
   })
   if (!r.ok) throw new Error(`Sync server answered ${r.status}`)
+  const rows: unknown = await r.json()
+  if (Array.isArray(rows) && rows.length === 0) throw new VaultConflict()
 }
 
 /* ------------------------------------------------------------ the sync loop */
@@ -271,12 +328,28 @@ export function syncNow(): Promise<void> {
     const code = syncCode.get()
     syncStatus.set({ state: 'syncing' })
     try {
-      const remote = await fetchRemote(code)
-      const merged = remote ? mergeVaults(remote, localVault()) : localVault()
-      applyVault(merged)
-      if (!remote || !same(remote, merged)) await storeRemote(code, merged)
+      // Read, merge, write; if another device wrote in between, read again and merge with theirs.
+      for (let tryNo = 1; ; tryNo++) {
+        const remote = await fetchRemote(code)
+        const merged = remote ? mergeVaults(remote.vault, localVault()) : localVault()
+        applyVault(merged)
+        if (remote && !remote.scrub && same(remote.vault, merged)) break
+        try {
+          await storeRemote(code, merged, remote)
+          if (remote?.scrub) syncedKeyRemoved.set(true)
+          break
+        } catch (e) {
+          if (!(e instanceof VaultConflict) || tryNo >= MAX_WRITE_TRIES) throw e
+        }
+      }
       syncStatus.set({ state: 'synced', at: Date.now() })
     } catch (e) {
+      if (e instanceof VaultConflict) {
+        // Still racing another device: try again shortly rather than report an error.
+        syncStatus.set({ state: 'syncing' })
+        schedule()
+        return
+      }
       syncStatus.set(navigator.onLine === false || e instanceof TypeError || (e instanceof DOMException && (e.name === 'AbortError' || e.name === 'TimeoutError')) ? { state: 'offline' } : { state: 'error', message: e instanceof Error ? e.message : 'Sync failed' })
     }
   })().finally(() => {
@@ -307,7 +380,7 @@ function schedule() {
  */
 export async function linkCode(input: string): Promise<{ ok: true; code: string } | { ok: false; message: string }> {
   const code = normaliseCode(input)
-  if (!code) return { ok: false, message: 'That doesn’t look like a Sync Code (letters, numbers and hyphens, e.g. LANTERN-84K2).' }
+  if (!code) return { ok: false, message: 'That doesn’t look like a Sync Code (letters, numbers and hyphens, e.g. LANTERN-7QK2-M9TX-4HWD).' }
   try {
     localStorage.setItem(CODE_KEY, code)
   } catch {
