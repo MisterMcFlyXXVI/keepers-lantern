@@ -8,10 +8,14 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.07.6',
+  version: '2026.12.07.7',
   date: 'December 2026',
   title: 'The Lore & Media Update',
   highlights: [
+    {
+      lead: 'Instant “Within 75 Nautical Miles”',
+      text: 'Tap anywhere and the nearby list now appears at once, from 89 ranges, plateaus, island arcs, trenches, mid-ocean ridges, banks and rifts kept in the app, plus the atlas’s own lights, wrecks, wonders and battles. No more “OpenStreetMap is busy”: when nothing is near, the card simply stays hidden.',
+    },
     {
       lead: 'Words From the Time',
       text: 'Thirty-six flagship entries now open with a period quotation in a brass-bordered epigraph: Clark’s “Ocian in view! O! the joy.”, Nelson’s signal at Trafalgar, Shackleton, Lindbergh and more.',

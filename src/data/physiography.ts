@@ -12,7 +12,19 @@
  * spine are to its nearest point.
  */
 
-export type PhysioKind = 'Mountain range' | 'Highlands' | 'Rift valley' | 'Mid-ocean ridge' | 'Ocean trench' | 'Marginal sea' | 'Bay'
+export type PhysioKind =
+  | 'Mountain range'
+  | 'Highlands'
+  | 'Plateau'
+  | 'Island arc'
+  | 'Rift valley'
+  | 'Mid-ocean ridge'
+  | 'Ocean trench'
+  | 'Continental shelf / bank'
+  | 'Marginal sea'
+  | 'Bay'
+
+import { MORE_PHYSIOGRAPHY } from './physiographyMore'
 
 export interface PhysioFeature {
   id: string
@@ -155,6 +167,8 @@ export const PHYSIOGRAPHY: PhysioFeature[] = [
     at: 'sea',
     ring: [[145.0, -10.5], [150.5, -10.5], [155.0, -10.0], [162.0, -11.0], [166.5, -15.0], [167.0, -20.0], [160.0, -24.0], [153.5, -24.5], [150.0, -22.0], [146.0, -18.5], [145.4, -15.0], [143.5, -11.0], [145.0, -10.5]],
   },
+  // The wider set: 75 more ranges, plateaus, arcs, trenches, ridges, shelves and rifts.
+  ...MORE_PHYSIOGRAPHY,
 ]
 
 export interface PhysioHit {
@@ -190,7 +204,14 @@ function nearestOnSpine(lat: number, lon: number, spine: [number, number][]): { 
   let best = { km: Infinity, x: 0, y: 0 }
   for (let i = 0; i < spine.length - 1; i++) {
     const [ax, ay] = toXY(spine[i])
-    const [bx, by] = toXY(spine[i + 1])
+    const b = toXY(spine[i + 1])
+    let bx = b[0]
+    const by = b[1]
+    // Keep the leg short: a leg whose ends fall either side of the far meridian
+    // (180° from the point) must not be drawn back across the near one.
+    const span = 360 * k * KM_PER_DEG
+    if (bx - ax > span / 2) bx -= span
+    else if (ax - bx > span / 2) bx += span
     const dx = bx - ax
     const dy = by - ay
     const len2 = dx * dx + dy * dy
@@ -224,4 +245,38 @@ export function physiographyAt(lat: number, lon: number, atSea: boolean): Physio
     out.push({ feature: f, distanceNm: nm, bearing })
   }
   return out.sort((a, b) => a.distanceNm - b.distanceNm)
+}
+
+export interface PhysioNear {
+  feature: PhysioFeature
+  /** Nautical miles to the feature's nearest edge: 0 when the point is in it. */
+  edgeNm: number
+  /** True bearing toward it (undefined when the point is in it or within 5 nm). */
+  bearing?: number
+}
+
+/**
+ * Every curated feature whose nearest edge lies within `radiusNm` of a point,
+ * nearest first. Pass `atSea` to drop sea outlines under a land tap and the reverse. Instant and on the device: no network.
+ */
+export function physiographyNear(lat: number, lon: number, radiusNm: number, atSea?: boolean): PhysioNear[] {
+  const out: PhysioNear[] = []
+  for (const f of PHYSIOGRAPHY) {
+    const lines = f.ring ? [f.ring] : (f.spines ?? [])
+    let best: { km: number; x: number; y: number } | null = null
+    for (const s of lines) {
+      const n = nearestOnSpine(lat, lon, s)
+      if (!best || n.km < best.km) best = n
+    }
+    if (!best) continue
+    const inside = f.ring ? inRing(lon, lat, f.ring) : best.km <= (f.halfWidthKm ?? 100)
+    const edgeKm = inside ? 0 : f.ring ? best.km : best.km - (f.halfWidthKm ?? 100)
+    const edgeNm = edgeKm * NM_PER_KM
+    if (edgeNm > radiusNm) continue
+    // Coarse outlines: a sea is not "here" on land, nor a range "here" at sea.
+    if (edgeNm === 0 && atSea !== undefined && ((f.at === 'sea' && !atSea) || (f.at === 'land' && atSea))) continue
+    const bearing = edgeNm < 5 ? undefined : ((Math.atan2(best.x, best.y) * 180) / Math.PI + 360) % 360
+    out.push({ feature: f, edgeNm, bearing })
+  }
+  return out.sort((a, b) => a.edgeNm - b.edgeNm)
 }
