@@ -80,6 +80,8 @@ const PIRATE_ROUTE_SOURCE = 'atlas-pirate-routes'
 /** Owns every curated pin and line on the globe; renders no React DOM itself. */
 export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onSelect }: Props) {
   const pins = useRef(new Map<string, PinEntry>())
+  /** Keys of the pins whose markers are on the map: only pins of visible layers are attached. */
+  const attachedRef = useRef(new Set<string>())
   const relabel = useRef<() => void>(() => {})
   const onSelectRef = useRef(onSelect)
   useEffect(() => {
@@ -89,9 +91,11 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
   // ---- build once per map --------------------------------------------------
   useEffect(() => {
     const select = (s: Selection) => onSelectRef.current(s)
+    const attached = attachedRef.current
     const add = (key: string, entry: Omit<PinEntry, 'marker' | 'lngLat'>, lngLat: [number, number], anchor: 'center' | 'bottom' = 'center') => {
       attachLabel(entry.el, entry.name, entry.sub)
-      const marker = new Marker({ element: entry.el, anchor, opacityWhenCovered: 0 }).setLngLat(lngLat).addTo(map)
+      // Not added to the map yet: the visibility pass attaches only the pins whose layer is shown.
+      const marker = new Marker({ element: entry.el, anchor, opacityWhenCovered: 0 }).setLngLat(lngLat)
       pins.current.set(key, { ...entry, marker, lngLat })
     }
 
@@ -232,8 +236,11 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     const container = map.getContainer()
     let band: ZoomBand | null = null
     let frame = 0
+    let timer = 0
+    let last = 0
     const occlude = () => {
       frame = 0
+      last = performance.now()
       const next = zoomBand(map.getZoom())
       // Heading-rotated marks (voyage ships) counter-rotate with the chart.
       container.style.setProperty('--kl-map-bearing', `${map.getBearing().toFixed(1)}deg`)
@@ -242,7 +249,9 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         container.classList.add(`kl-zoom-${next}`)
         band = next
       }
-      for (const p of pins.current.values()) {
+      for (const [key, p] of pins.current) {
+        // Only pins on the map and not filtered out need the far-side test.
+        if (!attached.has(key) || p.el.classList.contains('kl-hidden')) continue
         const [lon, lat] = p.lngLat
         const back = map.unproject(map.project(p.lngLat))
         const φ1 = (lat * Math.PI) / 180
@@ -253,8 +262,17 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         p.el.classList.toggle('kl-occluded', angle > 1.5)
       }
     }
+    // At most one occlusion pass every 100 ms while the globe moves, with a final pass at rest.
+    const OCCLUDE_MS = 100
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(occlude)
+      if (frame || timer) return
+      const wait = OCCLUDE_MS - (performance.now() - last)
+      if (wait <= 0) frame = requestAnimationFrame(occlude)
+      else
+        timer = window.setTimeout(() => {
+          timer = 0
+          frame = requestAnimationFrame(occlude)
+        }, wait)
     }
 
     /**
@@ -347,10 +365,12 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       map.off('moveend', scheduleLabels)
       map.off('resize', scheduleLabels)
       cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
       cancelAnimationFrame(labelFrame)
       relabel.current = () => {}
       if (band) container.classList.remove(`kl-zoom-${band}`)
-      for (const p of current.values()) p.marker.remove()
+      for (const [key, p] of current) if (attached.has(key)) p.marker.remove()
+      attached.clear()
       current.clear()
       for (const id of ['voyage-glow', 'voyage-line', 'pirate-route-glow', 'pirate-route-line', 'atlas-route-glow', 'atlas-route-line']) {
         if (map.getLayer(id)) map.removeLayer(id)
@@ -367,6 +387,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
   // ---- apply visibility, filter emphasis and selection ------------------------
   useEffect(() => {
     const selected = selectionKey(selection)
+    const onMap = attachedRef.current
     map.getContainer().classList.toggle('kl-pirate-mode', pirateMode)
 
     for (const [key, p] of pins.current) {
@@ -404,10 +425,21 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       const beacon = isSelected && !visible
       if (beacon) visible = true
       p.el.classList.toggle('kl-hidden', !visible)
+      // Attach a pin's marker the first time its layer shows, and take it off the map when hidden,
+      // so the map holds DOM nodes only for the layers in view.
+      if (visible && !onMap.has(key)) {
+        p.marker.addTo(map)
+        onMap.add(key)
+      } else if (!visible && onMap.has(key)) {
+        p.marker.remove()
+        onMap.delete(key)
+      }
       p.el.classList.toggle('kl-dim', visible && dim && !beacon)
       p.el.classList.toggle('is-selected', isSelected)
       p.el.classList.toggle('kl-beacon', beacon)
-      p.el.setAttribute('tabindex', visible ? '0' : '-1')
+      // Pins are reached by Search and the Directory, not by Tab: only the selected pin takes a
+      // tab stop, so keyboard users do not walk through hundreds of markers to reach the controls.
+      p.el.setAttribute('tabindex', visible && isSelected ? '0' : '-1')
     }
 
     const shown = Object.entries(layers.voyages)

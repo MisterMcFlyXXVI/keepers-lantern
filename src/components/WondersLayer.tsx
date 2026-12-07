@@ -10,6 +10,7 @@ import {
 import { eraOn, eraYear, inEra } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
 import { WONDER_LAYER as LAYER, wonderAt, wonderFilter } from '../lib/wonders'
+import { registerMapClick } from '../lib/mapClick'
 import type { Selection } from '../state'
 import { addAtlasLayer } from '../lib/basemaps'
 
@@ -372,10 +373,6 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, lostCitiesOn, selecti
 
   // ---- a tap on a marker or inside a zone opens the reading ------------------------
   useEffect(() => {
-    const click = (e: { point: { x: number; y: number } }) => {
-      const id = wonderAt(map, e.point)
-      if (id) onSelect({ kind: 'maritime', id })
-    }
     let pointing = false
     const move = (e: { point: { x: number; y: number } }) => {
       if (!ready.current) return
@@ -384,10 +381,14 @@ export function WondersLayer({ map, on, biblicalOn, skyOn, lostCitiesOn, selecti
       pointing = over
       map.getCanvas().style.cursor = over ? 'pointer' : ''
     }
-    map.on('click', click)
+    // Clicks come through Globe's single hit pass (lib/mapClick).
+    const unregister = registerMapClick([LAYER.pin, LAYER.fill], 3, (f) => {
+      const id = f.properties?.id as string | undefined
+      if (id) onSelect({ kind: 'maritime', id })
+    })
     map.on('mousemove', move)
     return () => {
-      map.off('click', click)
+      unregister()
       map.off('mousemove', move)
       if (pointing) map.getCanvas().style.cursor = ''
     }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { CURRENT_RELEASE } from '../data/releaseNotes'
 import { markReleaseSeen, seenRelease } from '../lib/releaseState'
 import { welcomed } from '../lib/welcome'
+import { useModal } from '../lib/useModal'
 
 const CLOSE_MS = 220
 
@@ -25,6 +26,8 @@ export function ReleaseUpdateCard() {
   const [open, setOpen] = useState(shouldShow)
   const [closing, setClosing] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const boxRef = useRef<HTMLElement>(null)
+  useModal(boxRef, open, { initialFocus: false })
 
   const closingRef = useRef(false)
   const close = useCallback(() => {
@@ -57,6 +60,8 @@ export function ReleaseUpdateCard() {
       onClick={close}
     >
       <section
+        ref={boxRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="kl-release-title"

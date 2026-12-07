@@ -1583,8 +1583,6 @@ export const WONDERS: Wonder[] = [
 
 ]
 
-export const findWonder = (id: string) => WONDERS.find((w) => w.id === id)
-
 export const WONDER_CERTAINTY_LABEL: Record<WonderCertainty, string> = {
   exact: 'Verified Site',
   'destroyed-known': 'Ruins Verified / Destroyed',

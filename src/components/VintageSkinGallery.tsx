@@ -161,7 +161,7 @@ export function VintageSkinGallery({ baseMap, setBaseMap, current, onWrapSkin }:
             role="radio"
             aria-checked={era === e}
             onClick={() => setEra(e)}
-            className={`kl-focus min-h-[32px] rounded-full border px-2.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] transition-colors ${
+            className={`kl-focus min-h-[44px] rounded-full border px-2.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] transition-colors ${
               era === e ? 'border-accent bg-accent text-on-accent' : 'border-line text-ink hover:bg-accent-soft'
             }`}
           >

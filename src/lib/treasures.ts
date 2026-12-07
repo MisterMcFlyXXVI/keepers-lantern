@@ -245,10 +245,6 @@ function clearTombstone(key: string) {
 
 /* ------------------------------------------------------------ changes */
 
-export function isSaved(s: Selection) {
-  return !!treasures.get()[treasureKey(s)]
-}
-
 function vesselSnapshot(s: Selection): { vessel?: Vessel } {
   if (s.kind !== 'ship') return {}
   const v = vesselStore.get(s.id)

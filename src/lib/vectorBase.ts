@@ -161,8 +161,6 @@ export function fetchOfmStyle(which: VectorBaseId): Promise<StyleSpecification> 
 
 /** Layer ids added for each vector base, for switching visibility. */
 const added: Partial<Record<VectorBaseId, string[]>> = {}
-/** Source ids the vector bases draw from: what the tile-health check watches. */
-export const vectorSourceIds = (map: MLMap) => Object.keys(map.getStyle().sources ?? {}).filter((id) => id.startsWith(SOURCE_PREFIX))
 
 /**
  * Add a vector base's layers to the globe (once) and resolve true, or false if

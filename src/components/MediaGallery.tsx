@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useModal } from '../lib/useModal'
 import { fetchGallery, type GalleryQuery, type MediaItem } from '../utils/wikimediaGallery'
 
 /**
@@ -138,6 +139,9 @@ function Plate({
 function Lightbox({ items, index, onIndex, onClose }: { items: MediaItem[]; index: number; onIndex: (i: number) => void; onClose: () => void }) {
   const item = items[index]
   const closeRef = useRef<HTMLButtonElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  // Traps Tab inside the lightbox and makes the page behind it inert; focus handling stays below.
+  useModal(boxRef, true, { initialFocus: false, restoreFocus: false })
   const go = useCallback((d: number) => onIndex((index + d + items.length) % items.length), [index, items.length, onIndex])
 
   useEffect(() => {
@@ -159,6 +163,8 @@ function Lightbox({ items, index, onIndex, onClose }: { items: MediaItem[]; inde
 
   return createPortal(
     <div
+      ref={boxRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={`Plate ${index + 1} of ${items.length}: ${item.title}`}

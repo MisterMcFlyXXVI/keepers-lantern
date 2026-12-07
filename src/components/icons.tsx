@@ -53,14 +53,6 @@ export const PirateIcon = () => (
   </svg>
 )
 
-export const BookIcon = () => (
-  <svg {...base}>
-    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
-    <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
-    <path d="M8.5 7.5h7M8.5 11h5" opacity="0.7" />
-  </svg>
-)
-
 export const StarIcon = ({ filled }: { filled?: boolean }) => (
   <svg {...base} fill={filled ? 'currentColor' : 'none'}>
     <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
@@ -82,14 +74,6 @@ export const CompassIcon = () => (
   </svg>
 )
 
-export const WavesIcon = () => (
-  <svg {...base}>
-    <path d="M2.5 9c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5" />
-    <path d="M2.5 14c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5" opacity="0.7" />
-    <path d="M2.5 19c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5" opacity="0.45" />
-  </svg>
-)
-
 /** A brass-bound treasure chest. */
 export const ChestIcon = () => (
   <svg {...base}>
@@ -105,12 +89,6 @@ export const SearchIcon = () => (
   <svg {...base}>
     <circle cx="10.5" cy="10.5" r="6.5" />
     <path d="m15.5 15.5 5 5" />
-  </svg>
-)
-
-export const MenuIcon = () => (
-  <svg {...base}>
-    <path d="M4 7h16M4 12h16M4 17h16" />
   </svg>
 )
 

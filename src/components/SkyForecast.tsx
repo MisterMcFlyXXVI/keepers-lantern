@@ -116,7 +116,7 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
       aria-checked={mode === m}
       title={hint}
       onClick={() => clockMode.set(m)}
-      className={`kl-focus min-h-[32px] rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
+      className={`kl-focus min-h-[44px] rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
         mode === m ? 'bg-accent text-on-accent' : 'text-muted hover:bg-accent-soft hover:text-ink'
       }`}
     >

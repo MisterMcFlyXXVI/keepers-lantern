@@ -2,6 +2,7 @@ import type { Map as MLMap } from 'maplibre-gl'
 import { useEffect } from 'react'
 import { FLOW_COLOR, OCEAN_FLOWS } from '../data/oceanCurrents'
 import { DASHES, FLOW_HIT_LAYER, FLOW_SOURCE, currentAt } from '../lib/currents'
+import { registerMapClick } from '../lib/mapClick'
 
 /**
  * Trade Winds & Currents: the great currents as animated dashed streamlines
@@ -171,10 +172,6 @@ export function OceanCurrentsLayer({
 
   // A tap on a flow opens its reading (the globe's own click handler steps aside).
   useEffect(() => {
-    const click = (e: { point: { x: number; y: number }; lngLat: { lng: number; lat: number } }) => {
-      const id = currentAt(map, e.point)
-      if (id) onSelect(id, e.lngLat.lng, e.lngLat.lat)
-    }
     let pointing = false
     const move = (e: { point: { x: number; y: number } }) => {
       const over = !!currentAt(map, e.point)
@@ -182,10 +179,14 @@ export function OceanCurrentsLayer({
       pointing = over
       map.getCanvas().style.cursor = over ? 'pointer' : ''
     }
-    map.on('click', click)
+    // Clicks come through Globe's single hit pass (lib/mapClick).
+    const unregister = registerMapClick([FLOW_HIT_LAYER], 2, (f, e) => {
+      const id = f.properties?.id
+      if (typeof id === 'string') onSelect(id, e.lngLat.lng, e.lngLat.lat)
+    })
     if (on) map.on('mousemove', move)
     return () => {
-      map.off('click', click)
+      unregister()
       map.off('mousemove', move)
       if (pointing) map.getCanvas().style.cursor = ''
     }

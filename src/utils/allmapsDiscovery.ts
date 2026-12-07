@@ -272,32 +272,6 @@ export function readGcps(annotation: unknown): Gcp[] {
   return out
 }
 
-/** The pixel mask's width ÷ height, from the SVG in `target.selector.value`. */
-export function maskAspect(annotation: unknown): number | undefined {
-  const root = isObj(annotation) && Array.isArray(annotation.items) && annotation.items.length ? annotation.items[0] : annotation
-  const target = isObj(root) && isObj(root.target) ? root.target : undefined
-  const selector = target && isObj(target.selector) ? target.selector : undefined
-  const svg = typeof selector?.value === 'string' ? selector.value : undefined
-  if (!svg) return undefined
-  // Every number pair in the points or path data.
-  const data = [...svg.matchAll(/\b(?:points|d)="([^"]+)"/g)].map((m) => m[1]).join(' ')
-  const nums = (data.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number)
-  if (nums.length < 6) return undefined
-  let minX = Infinity
-  let maxX = -Infinity
-  let minY = Infinity
-  let maxY = -Infinity
-  for (let i = 0; i + 1 < nums.length; i += 2) {
-    minX = Math.min(minX, nums[i])
-    maxX = Math.max(maxX, nums[i])
-    minY = Math.min(minY, nums[i + 1])
-    maxY = Math.max(maxY, nums[i + 1])
-  }
-  const w = maxX - minX
-  const h = maxY - minY
-  return w > 0 && h > 0 ? w / h : undefined
-}
-
 /**
  * Longitudes unwrapped at the seam that leaves the fewest left–right inversions:
  * a map centred on the Pacific runs 150°E … 180° … 150°W left to right, which is

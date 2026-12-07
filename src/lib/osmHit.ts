@@ -19,6 +19,9 @@ const LAYER_OF: Record<string, OsmLayer> = {
   [OSM_LANDMARK_BUNDLED]: 'landmark',
 }
 
+/** The OSM map layers a tap can open. */
+export const OSM_HIT_LAYERS = Object.keys(LAYER_OF)
+
 const loaders = new Map<OsmLayer, OverpassLoader>()
 export const registerOsmLoader = (layer: OsmLayer, l: OverpassLoader) => loaders.set(layer, l)
 

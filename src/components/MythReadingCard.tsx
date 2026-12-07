@@ -142,7 +142,7 @@ function MythicVoyagePanel({ id, onSelect }: { id: string; onSelect: Props['onSe
               type="button"
               aria-expanded={open}
               onClick={() => setOpenId(open ? null : v.id)}
-              className="kl-focus mt-2 flex min-h-[40px] items-center gap-1.5 rounded-lg font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink"
+              className="kl-focus mt-2 flex min-h-[44px] items-center gap-1.5 rounded-lg font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink"
             >
               {open ? 'Hide' : 'Show'} all {stops.length} stops
             </button>

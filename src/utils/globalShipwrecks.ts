@@ -9,8 +9,6 @@ import { haversineNm } from './crossovers'
  * of unnamed charted obstructions off the globe and off the wire.
  */
 
-export type WreckVariant = 'named' | 'all'
-
 const KEEP = /^(name(:en)?|seamark:(name|type|wreck:.*)|historic|wreck:.*|start_date|wikipedia|wikidata|wikimedia_commons|image|description|inscription)$/
 
 export function wreckName(tags: Record<string, string>): string | undefined {

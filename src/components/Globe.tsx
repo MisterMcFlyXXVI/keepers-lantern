@@ -1,6 +1,6 @@
 import { Map as MLMapCtor, Marker, setWorkerUrl, type GeoJSONSource, type Map as MLMap } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { currentAt } from '../lib/currents'
+import { NO_OP, pickAt, registerMapClick } from '../lib/mapClick'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
   BASE_MAPS,
@@ -15,11 +15,8 @@ import { ANTIQUE_LABEL_PREFIX, ANTIQUE_LAYERS, antiqueLabelImage } from '../lib/
 import { TWILIGHT_BANDS, terminatorBands } from '../lib/terminator'
 import { ensureVectorBase, showVectorBase, vectorBaseReady } from '../lib/vectorBase'
 import { loadWireframe } from '../lib/wireframe'
-import { osmAt } from '../lib/osmHit'
-import { wonderAt } from '../lib/wonders'
-import { tradeAt } from '../lib/tradeRoutes'
-import { aviationAt } from '../lib/aviation'
-import { shipAt } from '../lib/vessels'
+import { OSM_HIT_LAYERS } from '../lib/osmHit'
+import { SHIP_LAYER } from '../lib/vessels'
 import type { WeatherState } from '../state'
 import type { Theme } from '../App'
 
@@ -207,10 +204,13 @@ export function Globe(props: Props) {
     // Development only: lets the browser tests drive the globe. Stripped from production builds.
     if (import.meta.env.DEV) Reflect.set(window, '__klMap', map)
 
+    // One hit pass per click for every clickable layer (lib/mapClick). Ships and OSM features
+    // open through their own layers, so here they only keep the tap from reaching the sea.
+    const unregisterOwn = [registerMapClick([SHIP_LAYER], 0, NO_OP), registerMapClick(OSM_HIT_LAYERS, 1, NO_OP)]
     map.on('click', (e) => {
-      // Ships are drawn on the map canvas; their own click handler opens them.
-      if (shipAt(map, e.point) || osmAt(map, e.point) || currentAt(map, e.point) || wonderAt(map, e.point) || tradeAt(map, e.point) || aviationAt(map, e.point)) return
-      latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat })
+      const hit = pickAt(map, e.point)
+      if (hit) hit.target.handle(hit.feature, e)
+      else latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat })
     })
 
     // LiveSunlightLayer keeps the terminator bands current (live, or a scrubbed time).
@@ -218,6 +218,7 @@ export function Globe(props: Props) {
       readyRef.current = false
       latest.current.onReady?.(null)
       markerRef.current = null
+      for (const off of unregisterOwn) off()
       stopAttribution()
       map.remove()
       mapRef.current = null

@@ -26,7 +26,7 @@ export function VoyageDirectory({ onLaunchVoyage, onLaunchTour, initial = 'voyag
       role="tab"
       aria-selected={tab === id}
       onClick={() => setTab(id)}
-      className={`kl-focus min-h-[36px] flex-1 rounded-full px-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
+      className={`kl-focus min-h-[44px] flex-1 rounded-full px-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors ${
         tab === id ? 'bg-accent text-on-accent' : 'text-muted hover:bg-accent-soft hover:text-ink'
       }`}
     >
