@@ -132,17 +132,17 @@ export interface ExpeditionVideo {
 }
 
 /**
- * A curated 3D scan for a reading: a Smithsonian 3D (3d.si.edu) object or a
- * museum or archaeological Sketchfab model. Shown in the 3D Photogrammetry &
- * Site Scan card; the viewer loads only when the reader asks for it.
+ * A curated 3D scan for a reading: a museum or archaeological Sketchfab model.
+ * Shown in the 3D Photogrammetry & Artifact Scan card; the player
+ * (https://sketchfab.com/models/{modelId}/embed) loads only when the reader asks.
  */
 export interface Model3D {
   title: string
-  /** Who made or holds the scan, e.g. "NOAA Monitor National Marine Sanctuary · Sketchfab". */
+  /** The institution or creator credited for the scan. */
   source: string
-  /** The embeddable player, e.g. https://sketchfab.com/models/{id}/embed?autostart=1&ui_theme=dark */
-  embedUrl: string
-  /** The model's own page, for fullscreen viewing off the atlas. */
+  /** The Sketchfab model ID (32 hex characters). */
+  modelId: string
+  /** The model's own page on Sketchfab. */
   viewerUrl: string
 }
 

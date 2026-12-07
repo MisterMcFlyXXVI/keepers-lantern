@@ -130,8 +130,8 @@ export const SHIPWRECKS: Shipwreck[] = [
     id: 'vasa',
     model3d: {
       title: 'Vasa: the upper gun deck, photogrammetry from 11,500 photographs',
-      source: 'Swedish National Maritime and Transport Museums · Sketchfab',
-      embedUrl: 'https://sketchfab.com/models/98286416bd00406daf027167053362a9/embed?autostart=1&ui_theme=dark',
+      source: 'Swedish National Maritime and Transport Museums',
+      modelId: '98286416bd00406daf027167053362a9',
       viewerUrl: 'https://sketchfab.com/3d-models/vasa-the-upper-gun-deck-98286416bd00406daf027167053362a9',
     },
     name: 'Vasa',
@@ -308,8 +308,8 @@ export const SHIPWRECKS: Shipwreck[] = [
     id: 'mary-rose',
     model3d: {
       title: 'Mary Rose: the surviving hull, laser and photo scan',
-      source: 'Traditional Boats of Ireland · Sketchfab',
-      embedUrl: 'https://sketchfab.com/models/316db8d7099b42b28f889aedddc86e9d/embed?autostart=1&ui_theme=dark',
+      source: 'Traditional Boats of Ireland',
+      modelId: '316db8d7099b42b28f889aedddc86e9d',
       viewerUrl: 'https://sketchfab.com/3d-models/mary-rose-316db8d7099b42b28f889aedddc86e9d',
     },
     primaryQuote: { text: 'I have the sort of knaves I cannot rule.', attribution: 'Vice-Admiral Sir George Carew, hailing his uncle as the Mary Rose heeled, as reported by John Hooker', year: '1545' },
@@ -481,6 +481,12 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'batavia',
+    model3d: {
+      title: 'Batavia Wreck Artifact — Beardman Stoneware Jug (BAT2325)',
+      source: 'Western Australian Museum',
+      modelId: 'cee0318b09c94f3ba671b1a5c1338ab1',
+      viewerUrl: 'https://sketchfab.com/3d-models/bat2325-stoneware-batavia-cee0318b09c94f3ba671b1a5c1338ab1',
+    },
     name: 'Batavia',
     vessel: 'Dutch East India Company (VOC) retourschip',
     lat: -28.49,
@@ -565,9 +571,9 @@ export const SHIPWRECKS: Shipwreck[] = [
   {
     id: 'uss-monitor',
     model3d: {
-      title: 'USS Monitor: 2015 photogrammetry model of the wreck',
-      source: "NOAA's Monitor National Marine Sanctuary · Sketchfab",
-      embedUrl: 'https://sketchfab.com/models/31147e90a3c14d9cb1cb35c65ad16eae/embed?autostart=1&ui_theme=dark',
+      title: 'USS Monitor — NOAA Photogrammetry Scan',
+      source: 'NOAA Monitor National Marine Sanctuary',
+      modelId: '31147e90a3c14d9cb1cb35c65ad16eae',
       viewerUrl: 'https://sketchfab.com/3d-models/uss-monitor-2015-photogrammetry-model-31147e90a3c14d9cb1cb35c65ad16eae',
     },
     name: 'USS Monitor',
