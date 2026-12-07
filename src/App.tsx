@@ -645,7 +645,8 @@ export default function App() {
         center: [t.camera.lng, t.camera.lat],
         zoom: t.camera.zoom,
         bearing: t.camera.bearing ?? map.getBearing(),
-        pitch: t.camera.pitch ?? map.getPitch(),
+        // Always flat: a treasure saved in the old tilted lantern-room view opens overhead.
+        pitch: 0,
         duration: 2400,
         padding,
         essential: true,

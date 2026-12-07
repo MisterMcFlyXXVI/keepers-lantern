@@ -133,14 +133,6 @@ export const DividersIcon = () => (
   </svg>
 )
 
-/** Eye at a lantern-room window: the View from the Lantern Room. */
-export const LanternViewIcon = () => (
-  <svg {...base}>
-    <path d="M8 21h8M9.5 21l.8-10h3.4l.8 10M9 11h6l-1-3h-4z" />
-    <path d="M3 8.5 7 9.5M21 8.5 17 9.5M3 13.5l4-1M21 13.5l-4-1" opacity="0.6" />
-  </svg>
-)
-
 export const BellIcon = () => (
   <svg {...base}>
     <path d="M12 3v1.5M7 16.5c1-1.2 1-3 1-6a4 4 0 0 1 8 0c0 3 0 4.8 1 6zM5.5 16.5h13M10.5 19a1.5 1.5 0 0 0 3 0" />
