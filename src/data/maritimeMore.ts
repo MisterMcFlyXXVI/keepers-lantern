@@ -32,6 +32,7 @@ export const MARITIME_BATTLES_MORE: MaritimePoi[] = [
   },
   {
     id: 'gravelines',
+    primaryQuote: { text: 'He blew with His winds, and they were scattered.', attribution: 'Inscription (Flavit Jehovah et dissipati sunt) on a medal struck after the defeat of the Spanish Armada', year: '1588' },
     category: 'battle',
     name: 'Battle of Gravelines',
     place: 'Off Gravelines, Flanders, northern France',

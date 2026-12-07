@@ -28,8 +28,10 @@ export interface ChartCollection {
   id: ChartRegion
   title: string
   blurb: string
-  /** [lon, lat] points sent to Allmaps' intersects query. */
+  /** [lon, lat] points sent to Allmaps' intersects query: the region's centre first, then its old ports. */
   queries: [number, number][]
+  /** Then vs. Now: how this region's coasts have shifted since the old charts, for the Cartographer's Plaque. */
+  thenNow: string
 }
 
 export const CHART_COLLECTIONS: ChartCollection[] = [
@@ -37,7 +39,9 @@ export const CHART_COLLECTIONS: ChartCollection[] = [
     id: 'na-caribbean',
     title: 'North America & Caribbean',
     blurb: 'Harbours, capes and the Spanish Main',
+    thenNow: 'Then vs. now: about two-thirds of Port Royal, Jamaica, slid into the harbour in the earthquake of 1692, and its old streets lie under the water on these charts’ shoreline. The Outer Banks’ inlets have opened, moved and closed with the hurricanes.',
     queries: [
+      [-75.0, 16.0], // the Caribbean Sea
       [-71.06, 42.36], // Boston
       [-74.01, 40.7], // New York
       [-79.93, 32.78], // Charleston
@@ -49,7 +53,9 @@ export const CHART_COLLECTIONS: ChartCollection[] = [
     id: 'british-isles',
     title: 'British Isles & North Sea',
     blurb: 'Admiralty coasts, the Channel and the Low Countries',
+    thenNow: 'Then vs. now: the Dutch have won great polders from the sea and closed off the Zuiderzee (1932), while on England’s east coast the medieval port of Dunwich has been lost to the waves. The Goodwin Sands still shift on every survey.',
     queries: [
+      [3.0, 55.0], // the North Sea
       [-0.1, 51.5], // London
       [-3.19, 55.95], // Edinburgh
       [-6.26, 53.35], // Dublin
@@ -61,7 +67,9 @@ export const CHART_COLLECTIONS: ChartCollection[] = [
     id: 'mediterranean',
     title: 'Mediterranean & Red Sea',
     blurb: 'Portolan waters from Gibraltar to Suez',
+    thenNow: 'Then vs. now: before the Suez Canal opened in 1869, goods for India crossed the isthmus overland between the Mediterranean and the Red Sea, so older charts show no waterway there. Silting has left ancient harbours such as Ephesus kilometres inland.',
     queries: [
+      [14.5, 36.9], // the central Mediterranean
       [12.33, 45.44], // Venice
       [28.98, 41.01], // Istanbul
       [29.92, 31.2], // Alexandria
@@ -73,7 +81,9 @@ export const CHART_COLLECTIONS: ChartCollection[] = [
     id: 'indian-ocean',
     title: 'Indian Ocean & Spice Routes',
     blurb: 'The Cape, the Malabar coast and the Spice Islands',
+    thenNow: 'Then vs. now: Bombay was seven separate islands until land reclamation joined them in the 18th and 19th centuries, and Batavia’s old harbour has silted and sunk behind today’s Jakarta shoreline.',
     queries: [
+      [73.5, 12.0], // the Arabian Sea off Malabar
       [72.83, 18.95], // Bombay
       [79.86, 6.93], // Colombo
       [106.81, -6.13], // Batavia
@@ -85,7 +95,9 @@ export const CHART_COLLECTIONS: ChartCollection[] = [
     id: 'east-asia',
     title: 'East Asia & South China Sea',
     blurb: 'Canton, Macau, Nagasaki and the China coast',
+    thenNow: 'Then vs. now: the Pearl River delta has grown seaward with silt and reclamation, so Canton’s old anchorages and Macau’s Praia Grande waterfront now lie inland. Nagasaki’s fan-shaped Dejima island is surrounded by land today.',
     queries: [
+      [114.0, 15.0], // the South China Sea
       [113.26, 23.13], // Canton
       [113.54, 22.19], // Macau
       [129.87, 32.74], // Nagasaki
@@ -95,8 +107,9 @@ export const CHART_COLLECTIONS: ChartCollection[] = [
   },
   {
     id: 'pacific-polar',
-    title: 'Pacific & Polar',
+    title: 'Pacific & Polar Voyages',
     blurb: 'Cook’s Pacific, Australasia and the high latitudes',
+    thenNow: 'Then vs. now: Arctic and Antarctic charts drew ice fronts and glacier snouts that have since retreated a long way, and atoll channels and reef passes have changed with storms and dredging.',
     queries: [
       [151.21, -33.86], // Sydney
       [-157.86, 21.31], // Honolulu

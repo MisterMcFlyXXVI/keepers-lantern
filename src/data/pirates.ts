@@ -129,6 +129,7 @@ export const PIRATE_SITES: PirateSite[] = [
   },
   {
     id: 'charleston-blockade',
+    approximateLocation: true,
     kind: 'battle',
     era: 'May 1718',
     years: [1718, 1718],
@@ -299,6 +300,7 @@ export const PIRATE_SITES: PirateSite[] = [
   },
   {
     id: 'cape-lopez',
+    approximateLocation: true,
     kind: 'battle',
     era: '10 Feb 1722',
     years: [1722, 1722],
@@ -851,6 +853,7 @@ export const PIRATE_SITES: PirateSite[] = [
   },
   {
     id: 'chek-lap-kok-1809',
+    approximateLocation: true,
     name: 'Battle of Chek Lap Kok',
     kind: 'battle',
     era: 'Nov 1809',
@@ -932,6 +935,7 @@ export const PIRATE_SITES: PirateSite[] = [
   // ----------------------------------------------- the Barbary corsairs
   {
     id: 'preveza-1538',
+    approximateLocation: true,
     name: 'Battle of Preveza',
     kind: 'battle',
     era: '28 Sep 1538',
@@ -950,6 +954,7 @@ export const PIRATE_SITES: PirateSite[] = [
   },
   {
     id: 'djerba-1560',
+    approximateLocation: true,
     name: 'Battle of Djerba',
     kind: 'battle',
     era: 'May 1560',

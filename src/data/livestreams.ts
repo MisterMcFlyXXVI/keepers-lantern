@@ -57,6 +57,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'PTZtv (via Mangolink)',
     pageUrl: 'https://www.mangolinkworld.com/webcams/transport/ships-port-miami.html',
     view: 'Panorama over Biscayne Bay and the cruise berths of Dodge Island.',
+    lore: 'Ships reach the berths through Government Cut, the channel dug across the southern tip of Miami Beach in the early 1900s, and PortMiami now calls itself the cruise capital of the world. Out on the reef line, Fowey Rocks Light has warned ships off the Florida Reef since 1878, where Spanish treasure fleets and later wreckers worked the same shoals.',
     note: 'PTZtv’s pan-tilt-zoom camera tracks arriving and departing cruise ships. PTZtv forbids re-streaming, so watch it at the source.',
   },
   {
@@ -69,6 +70,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'Camsecure',
     pageUrl: 'https://camsecure.co.uk/solent_webcam_calshot.html',
     view: 'Looking across the mouth of Southampton Water to the Solent.',
+    lore: 'Calshot Castle, the low round fort at the tip of the spit, was built for Henry VIII in 1539–40. RAF flying boats flew from Calshot, and the Schneider Trophy seaplane races of 1929 and 1931 roared over these waters. The Titanic steamed down this channel on 10 April 1912, and the Mary Rose sank in the Solent beyond, off Southsea, in 1545.',
     note: 'The Solent Ships YouTube channel took down its Southampton camera; this long-running Calshot cam watches the same deep-water channel.',
   },
   {
@@ -81,6 +83,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'SkylineWebcams',
     pageUrl: 'https://www.skylinewebcams.com/webcam/united-states/michigan/sault-ste-marie/soo-locks.html',
     view: 'Thousand-foot lake freighters stepping between Lake Superior and Lake Huron.',
+    lore: 'The first lock here opened in 1855; the Poe Lock, 1,200 feet long, takes the thousand-footers. Every boat bound up or down Lake Superior passes this way, as the Edmund Fitzgerald was trying to on 10 November 1975 when she foundered short of Whitefish Bay, about 17 miles from shelter.',
     note: 'The locks close each winter, from mid-January to late March, for maintenance; the freighters return with the spring.',
   },
   {
@@ -93,6 +96,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'Florida Keys & Key West (official tourism)',
     pageUrl: 'https://visitfloridakeys.com/webcams/key-west/',
     view: 'The Mallory Square docks, cruise arrivals and the famous sunset crowd.',
+    lore: 'In the 1800s Key West grew rich on wrecking: licensed salvors raced to ships stranded on the Florida Reef and took a share of the cargo. Mel Fisher’s divers found the 1622 Spanish galleon Nuestra Señora de Atocha off the Keys in 1985, and her silver is shown at his museum a few streets from the docks.',
     note: 'The official visitor site lists several harbour cams, including the rotating tower camera above the Shipwreck Museum.',
   },
   {
@@ -105,6 +109,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'Mangolink',
     pageUrl: 'https://www.mangolinkworld.com/webcams/scenery/portland-head-lighthouse.html',
     view: 'Casco Bay from the rocks beside the light: ships bound for Portland pass close in.',
+    lore: 'Portland Head Light was first lit in January 1791, among the first lighthouses finished by the new United States government. The wreck of the bark Annie C. Maguire on the rocks below in 1886 is painted on a ledge beside the tower.',
     note: 'Some cameras here look out from the lighthouse grounds, so the tower itself may be out of frame.',
   },
   {
@@ -117,6 +122,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'Port of Rotterdam (official)',
     pageUrl: 'https://portofrotterdam.com/en/experience-online/webcams',
     view: 'Europe’s largest port: the main entrance channel and the Maasvlakte container terminals.',
+    lore: 'The Nieuwe Waterweg, dug in 1866–72, gave Rotterdam a straight deep channel to the North Sea; the Maasvlakte terminals stand on land won back from the sea. Rotterdam was the world’s busiest port from 1962 until Asian ports overtook it in the 2000s, and is still Europe’s largest.',
     note: 'The port authority’s page maps its public cameras; choose one to open its live picture.',
   },
   {
@@ -129,6 +135,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'National Park Service (official)',
     pageUrl: 'https://www.nps.gov/boha/learn/photosmultimedia/webcams.htm',
     view: 'America’s oldest light station and the approaches to Boston Harbor.',
+    lore: 'Boston Light was first lit in 1716, blown up by the British in 1776 and rebuilt in 1783. It was the last US light station to be automated, in 1998, and kept a resident keeper until 2023.',
     note: 'The Coast Guard installed public webcams on Little Brewster Island; the park service links them here.',
     links: [
       { label: 'The islands and Boston Light', host: 'Boston Harbor Islands (NPS)', url: 'https://www.nps.gov/boha' },
@@ -144,6 +151,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'Port of Kiel (official)',
     pageUrl: 'https://portofkiel.com/webcam-en.html',
     view: 'Schwedenkai: Baltic ferries to Gothenburg and Oslo, and summer cruise ships.',
+    lore: 'The Kiel Canal, opened in 1895 as the Kaiser Wilhelm Canal, cuts across Jutland to the North Sea and is the world’s busiest artificial waterway. Every June the fjord fills with sail for Kiel Week. In November 1918 a sailors’ revolt here set off the German revolution; at the fjord’s mouth the naval memorial at Laboe stands beside the submarine U-995.',
     note: 'A short sail from the Kiel Canal, the world’s busiest artificial waterway.',
   },
   {
@@ -156,6 +164,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'Dublin Port Company (official)',
     pageUrl: 'https://dublinport.ie/webcam',
     view: 'Irish Sea ferries and container ships turning in the Liffey basin.',
+    lore: 'The red Poolbeg lighthouse at the end of the Great South Wall was first lit in 1768. The Bull Wall opposite followed a survey of Dublin Bay made in 1800 by Captain William Bligh of the Bounty. In October 1918 the mail boat RMS Leinster was torpedoed off the Kish Bank outside the bay with the loss of more than 500 lives.',
     note: 'The port’s own camera, beside the Poolbeg chimneys.',
   },
 
@@ -170,15 +179,15 @@ export const LIVESTREAMS: Livestream[] = [
     roaming: true,
     provider: 'Ocean Exploration Trust · Nautilus Live',
     pageUrl: 'https://nautiluslive.org',
-    // EVNautilus on YouTube (@evnautilus). The ID was found through a public mirror of
-    // the channel and could not be opened from the build machine: confirm it at
-    // youtube.com/@evnautilus/about before relying on it. A wrong ID only shows
-    // YouTube's "unavailable" player; the direct link below it always works.
+    // EVNautilus on YouTube (@evnautilus): channel ID supplied by the owner as verified.
+    // The build machine cannot reach YouTube; a wrong ID would only show YouTube's
+    // "unavailable" player, and the direct link to nautiluslive.org always works.
     youtubeChannelId: 'UC1KOOWHthbQVXH2kZue3_xA',
-    // Highlights video supplied by the owner (not reachable from the build sandbox),
-    // offered for the weeks when the ship is between expeditions.
+    // Highlights video supplied by the owner as verified (E/V Nautilus deep-sea ROV
+    // expedition highlights), offered when the ship is between expeditions.
     highlightsYoutubeId: 'U7R1oabhpPM',
     view: 'ROV dives on the deep seafloor, narrated live by the science team aboard.',
+    lore: 'The Ocean Exploration Trust was founded by Robert Ballard, who found the Titanic in 1985. Its ROVs Hercules and Argus dive to about 4,000 m while scientists aboard and on shore talk viewers through each discovery: shipwrecks, hydrothermal vents and creatures new to science.',
     note: 'Streams run during expeditions, around the clock. Between seasons the ship is in port and the page shows highlights.',
     links: [
       { label: 'Expeditions and dive archive', host: 'Ocean Exploration Trust', url: 'https://oceanexplorationtrust.org' },
@@ -195,6 +204,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'NOAA Ocean Exploration (official)',
     pageUrl: 'https://oceanexplorer.noaa.gov/livestreams/',
     view: 'Deep-sea ROV video, seafloor mapping and deck cameras from America’s ship for ocean exploration.',
+    lore: 'Okeanos Explorer began life as the Navy surveillance ship USNS Capable and was recommissioned for NOAA in 2008 as “America’s Ship for Ocean Exploration”. Her dives are watched by scientists ashore through telepresence, and her multibeam sonar has mapped vast areas of seafloor never seen before.',
     note: 'The livestream page shows the ship’s status: at sea it carries several camera feeds; in port it shows a holding card.',
     links: [
       { label: 'Expeditions and dive archive', host: 'NOAA Ocean Exploration', url: 'https://oceanexplorer.noaa.gov' },
@@ -211,6 +221,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'NOAA Ocean Exploration (official)',
     pageUrl: 'https://oceanexplorer.noaa.gov/livestreams/camera2.html',
     view: 'The second ROV feed: usually the wide view from the camera sled during dives.',
+    lore: 'The second camera usually shows the wide view from Seirios, the camera sled that hangs above the ROV Deep Discoverer and lights its way.',
     note: 'Only live when the ship is on an expedition.',
     links: [
       { label: 'Expeditions and dive archive', host: 'NOAA Ocean Exploration', url: 'https://oceanexplorer.noaa.gov' },
@@ -227,6 +238,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'Hurtigruten (via Cruising Earth)',
     pageUrl: 'https://www.cruisingearth.com/ship-webcams/hurtigruten/ms-nordkapp',
     view: 'Looking ahead from the coastal ferry as she works the fjords and the open North Sea coast.',
+    lore: 'The Norwegian coastal express, the Hurtigruten, has carried mail, freight and passengers between Bergen and Kirkenes since Captain Richard With began the service in 1893.',
     note: 'No public bow camera on the Newcastle or Harwich ferries could be found, so this is the Norwegian coastal express. Its picture refreshes every few minutes.',
   },
   {
@@ -240,6 +252,7 @@ export const LIVESTREAMS: Livestream[] = [
     provider: 'Hurtigruten (via Cruising Earth)',
     pageUrl: 'https://www.cruisingearth.com/ship-webcams/hurtigruten/ms-polarlys/',
     view: 'Above the Arctic Circle: snowbound harbours, the polar night and the northern lights in season.',
+    lore: 'Above the Arctic Circle the coastal express calls at towns with no road to the south for much of the year; in midwinter the sun does not rise at Tromsø for about two months.',
     note: 'The pin marks Tromsø, a regular call; the ship sails the whole Bergen to Kirkenes coast.',
   },
 ]

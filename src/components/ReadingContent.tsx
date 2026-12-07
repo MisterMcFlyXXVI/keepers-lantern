@@ -5,7 +5,7 @@ import { LIGHTHOUSES } from '../data/lighthouses'
 import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
-import type { Lighthouse, PirateKind, Waypoint, WreckSpecs } from '../data/types'
+import type { Lighthouse, PirateKind, PrimaryQuote, Waypoint, WreckSpecs } from '../data/types'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint } from '../lib/curves'
 import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '../lib/format'
@@ -41,6 +41,7 @@ import {
   CROSSOVER_RADIUS_NM,
   findCrossovers,
   selectionPosition,
+  thematicCrossovers,
   type ChartFootprint,
   type CrossoverKind,
 } from '../utils/crossovers'
@@ -253,12 +254,27 @@ function EngineeringProfile({ l }: { l: Lighthouse }) {
   )
 }
 
+/** A period quotation at the head of a reading: italic, in a brass-bordered epigraph. */
+function Epigraph({ q }: { q?: PrimaryQuote }) {
+  if (!q) return null
+  return (
+    <figure className="-mt-2 border-l-2 border-[#B08A47] pl-3.5" data-epigraph>
+      <blockquote className="font-display text-[1.08rem] italic leading-snug text-ink">“{q.text}”</blockquote>
+      <figcaption className="mt-1 font-mono text-[0.62rem] leading-relaxed text-faint">
+        — {q.attribution}
+        {q.year ? `, ${q.year}` : ''}
+      </figcaption>
+    </figure>
+  )
+}
+
 function LighthouseReading({ id }: { id: string }) {
   const l = LIGHTHOUSES.find((x) => x.id === id)
   if (!l) return null
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`Lighthouse · ${l.place}`} title={l.name} emblem="lighthouse" />
+      <Epigraph q={l.primaryQuote} />
       {l.extinguished && (
         <p className="self-start rounded-full border border-accent px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-accent">
           Extinguished · historical monument
@@ -341,6 +357,7 @@ function WreckReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={w.isPirate ? 'Pirate wreck' : 'Shipwreck'} title={w.name} lede={w.vessel} emblem={w.isPirate ? 'pirate' : 'wreck'} />
+      <Epigraph q={w.primaryQuote} />
       <div className="grid grid-cols-2 gap-2">
         <Readout label="Lost" value={w.date} />
         <Readout label="Depth" value={w.depthM ? `${w.depthM.toLocaleString()} m` : '—'} sub={w.depthM ? `${Math.round(w.depthM * 3.281).toLocaleString()} ft` : undefined} />
@@ -452,6 +469,7 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
         emblem={m.category}
         at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' || isWonder(m) }}
       />
+      <Epigraph q={m.primaryQuote} />
       {isWonder(m) && <WonderCertaintyBadge wonder={m} />}
       {isWonder(m) && m.category === 'biblical-speculated' && <BiblicalSiteCallout wonder={m} />}
       <div className="rounded-lg border border-hairline px-3 py-2.5">
@@ -569,6 +587,7 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
       <p className="-mt-3 font-mono text-[0.72rem] text-faint">
         {v.ship} — {v.commander}
       </p>
+      <Epigraph q={v.primaryQuote} />
 
       <section className="rounded-xl border border-line px-4 py-4" style={{ borderColor: v.color }}>
         <div className="flex items-baseline justify-between gap-3">
@@ -763,6 +782,11 @@ function StreamReading({ id }: { id: string }) {
         <Readout label="Station" value={c.place} />
       </div>
       <Chapter numeral="I." title="On Watch">{c.note}</Chapter>
+      {c.lore && (
+        <Chapter numeral="II." title="What You’re Watching & Nearby Maritime Lore">
+          {c.lore}
+        </Chapter>
+      )}
       {c.links && <CuratedLinks links={c.links} title="The expedition behind the camera" />}
       <Position lat={c.lat} lon={c.lon} approx={c.roaming} />
       {c.roaming && (
@@ -872,9 +896,11 @@ function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: O
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lat, lon, selection, charts, shipsOn, version, lightsV, wrecksV, landmarksV],
   )
+  const thematic = useMemo(() => thematicCrossovers(selection, lat === undefined || lon === undefined ? null : { lat, lon }), [selection, lat, lon])
   if (!result) return null
   const { items, charts: chartHits } = result
   return (
+    <>
     <section className="flex flex-col gap-3 border-t border-hairline pt-5" aria-label="Crossovers">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">Crossovers</h3>
@@ -927,6 +953,41 @@ function Crossovers({ selection, onCrossover, charts, onFlyToChart, shipsOn }: O
         ))}
       </ul>
     </section>
+    {thematic.length > 0 && (
+      <section className="flex flex-col gap-3 border-t border-hairline pt-5" aria-label="Thematic and route crossovers">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">Thematic &amp; Route Crossovers</h3>
+          <span className="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-faint">linked by story</span>
+        </div>
+        <ul className="flex flex-col gap-2">
+          {thematic.map((c) => (
+            <li key={`theme:${c.key}`}>
+              <button
+                type="button"
+                onClick={() => onCrossover(c.selection)}
+                className="kl-crossover kl-focus flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left"
+              >
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-brass text-[1rem] text-brass" aria-hidden="true">
+                  {KIND_GLYPH[c.kind]}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="kl-eyebrow truncate">{c.theme}</span>
+                  <span className="truncate font-serif text-[1rem] text-ink">{c.title}</span>
+                  <span className="truncate font-mono text-[0.66rem] text-faint">{c.subtitle}</span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end">
+                  <span className="font-mono text-[0.82rem] tabular-nums text-ink">{Math.round(c.distanceNm).toLocaleString()} nm</span>
+                  <span className="font-mono text-[0.62rem] tabular-nums text-faint">
+                    {compassPoint(c.bearing)} · {String(Math.round(c.bearing) % 360).padStart(3, '0')}°
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    </>
   )
 }
 

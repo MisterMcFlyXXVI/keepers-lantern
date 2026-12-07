@@ -11,6 +11,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   // --- Barbary corsairs & the Mediterranean ----------------------------------------
   {
     id: 'zonchio-1499',
+    flagship: 'An Ottoman fleet of oared galleys and galliots with two great sailing round ships, one of them the Göke under Burak Reis; Kemal Reis’s own flagship is not reliably named.',
+    approximateLocation: true,
     name: 'Kemal Reis at Zonchio',
     kind: 'battle',
     era: 'Aug 1499',
@@ -24,6 +26,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'elba-1504',
+    flagship: 'A single galliot: a light, fast oared galley with a lateen sail and a few small guns. The size of its crew is not recorded.',
+    approximateLocation: true,
     name: 'Oruç Reis takes the papal galleys',
     kind: 'battle',
     era: '1504',
@@ -37,6 +41,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'penon-of-algiers-1529',
+    flagship: 'No single flagship: the fortress was battered from shore batteries and taken by storm from the land and small craft.',
     name: 'The Peñón of Algiers falls',
     kind: 'battle',
     era: 'May 1529',
@@ -50,6 +55,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'tetouan-sayyida',
+    flagship: 'She commanded no recorded ship herself; her corsairs sailed light oared galliots and brigantines out of Tétouan.',
     name: 'Sayyida al-Hurra of Tétouan',
     kind: 'haven',
     era: '1515–1542',
@@ -63,6 +69,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'tripoli-1551',
+    flagship: 'An Ottoman fleet of more than a hundred galleys and galliots under Sinan Pasha; Turgut’s own galley is not named in the sources.',
     name: 'Turgut Reis takes Tripoli',
     kind: 'battle',
     era: 'Aug 1551',
@@ -76,6 +83,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'malta-1565-turgut',
+    flagship: 'About thirteen galleys and some 1,500 men brought from Tripoli; Turgut fought ashore, commanding the siege batteries.',
     name: 'Turgut Reis falls at Malta',
     kind: 'battle',
     era: 'Jun 1565',
@@ -89,6 +97,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'lepanto-uluj-ali',
+    flagship: 'The galleys and galliots of the Ottoman left wing; he broke out with a few dozen ships and the captured banner of the Knights of Malta.',
+    approximateLocation: true,
     name: 'Uluç Ali at Lepanto',
     kind: 'battle',
     era: '7 Oct 1571',
@@ -102,6 +112,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'algiers-danziker',
+    flagship: 'Square-rigged sailing “round ships” carrying broadside guns, in place of oared galleys; his own ships’ names are not recorded.',
     name: 'Simon de Danser brings the round ship to Algiers',
     kind: 'haven',
     era: '1606–1609',
@@ -130,6 +141,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'mamora-mainwaring',
+    flagship: 'A squadron of sailing warships that grew to some thirty sail; his flagship’s name is not certain.',
     name: 'Henry Mainwaring at Mamora',
     kind: 'haven',
     era: '1613–1616',
@@ -144,6 +156,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'harbour-grace-easton',
+    flagship: 'A fleet of perhaps forty ships, led by the Happy Adventure, an armed sailing ship.',
     name: 'Peter Easton at Harbour Grace',
     kind: 'haven',
     era: '1611–1612',
@@ -217,6 +230,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'campeche-braziliano',
+    flagship: 'A small buccaneer ship whose name is not recorded; buccaneers of the 1660s sailed sloops and captured barques with a few guns.',
     name: 'Roche Braziliano at Campeche',
     kind: 'justice',
     era: '1660s',
@@ -230,6 +244,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'campeche-bartolomeu',
+    flagship: 'According to Exquemelin, a small ship of four guns and about thirty men.',
     name: 'Bartolomeu Português escapes at Campeche',
     kind: 'justice',
     era: '1660s',
@@ -243,6 +258,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'darien-lolonnais',
+    flagship: 'His largest ship, taken from the Spanish, ran aground on the Central American coast; its name is not recorded.',
+    approximateLocation: true,
     name: 'The end of François l’Olonnais',
     kind: 'justice',
     era: 'c. 1668–1669',
@@ -298,6 +315,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'nixs-mate-1726',
+    flagship: 'The slaver Elizabeth, a snow, renamed Fame’s Revenge by Fly and his mutineers.',
     name: 'William Fly hanged in Boston',
     kind: 'justice',
     era: 'Jul 1726',
@@ -311,6 +329,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'tenerife-amaro-pargo',
+    flagship: 'Licensed corsair ships of his own, recorded in the Canary Islands archives; no single flagship is famous.',
     name: 'Amaro Pargo, corsair of Tenerife',
     kind: 'haven',
     era: '1700s–1747',
@@ -372,6 +391,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'madagascar-north',
+    flagship: 'He sailed as quartermaster and captain in several pirate ships before settling ashore; none is famous by name.',
+    approximateLocation: true,
     name: 'Nathaniel North at Ambonavola',
     kind: 'haven',
     era: '1703–1712',
@@ -385,6 +406,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'libertatia',
+    flagship: 'In Johnson’s story, Misson’s French warship the Victoire; no record of her outside the book has been found.',
+    approximateLocation: true,
     name: 'Libertatia (legend)',
     kind: 'haven',
     era: '1690s, as told in 1728',
@@ -398,6 +421,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'johanna-1720',
+    approximateLocation: true,
     name: 'The battle at Johanna, 1720',
     kind: 'battle',
     era: 'Aug 1720',
@@ -412,6 +436,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'kolaba-angre',
+    flagship: 'No single flagship: a navy of grabs (two- and three-masted gun ships) and fast oared gallivats.',
     name: 'Kanhoji Angre at Kolaba',
     kind: 'haven',
     era: '1698–1729',
@@ -425,6 +450,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'kent-1800',
+    approximateLocation: true,
     name: 'Robert Surcouf takes the Kent',
     kind: 'battle',
     era: '7 Oct 1800',
@@ -440,6 +466,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'dammam-rahmah',
+    flagship: 'A large war dhow, which he blew up with himself aboard in 1826.',
+    approximateLocation: true,
     name: 'Rahmah ibn Jabir, the Gulf raider',
     kind: 'battle',
     era: '1780s–1826',
@@ -456,6 +484,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   // --- The Eastern Seas & the Wokou -------------------------------------------------
   {
     id: 'palembang-1407',
+    flagship: 'A fleet of armed junks, against Zheng He’s returning treasure fleet.',
     name: 'Palembang: Liang Daoming and Chen Zuyi',
     kind: 'battle',
     era: '1397–1407',
@@ -469,6 +498,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'hirado-wang-zhi',
+    flagship: 'Large ocean-going Chinese junks, the biggest smuggling fleet in East Asia in its day.',
     name: 'Wang Zhi, king of the Wokou',
     kind: 'haven',
     era: '1540s–1559',
@@ -482,6 +512,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'seto-murakami',
+    flagship: 'Fast oared kobaya scouts and larger sekibune and ataka-bune warships.',
+    approximateLocation: true,
     name: 'The Murakami sea lords',
     kind: 'haven',
     era: '14th–16th century',
@@ -495,6 +527,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'manila-1574',
+    flagship: 'A fleet of several dozen junks carrying thousands of fighting men and settlers.',
     name: 'Limahong attacks Manila',
     kind: 'battle',
     era: 'Nov 1574',
@@ -508,6 +541,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'zeelandia-1662',
+    flagship: 'Hundreds of war junks and some tens of thousands of soldiers, against a Dutch garrison of about 1,500.',
     name: 'Koxinga takes Fort Zeelandia',
     kind: 'battle',
     era: 'Feb 1662',
@@ -521,6 +555,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'balangingi-1848',
+    flagship: 'Fast outrigger raiding prahus (garay and lanong); against them, Spanish steam gunboats.',
     name: 'The fall of Balangingi',
     kind: 'battle',
     era: 'Feb 1848',
@@ -534,6 +569,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'beting-maru-1849',
+    flagship: 'Long war boats (bangkong) carrying up to about seventy men each; against them, the iron steamer Nemesis.',
     name: 'Battle of Beting Maru',
     kind: 'battle',
     era: 'Jul 1849',
@@ -547,6 +583,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'bias-bay-1849',
+    flagship: 'Chui A-poo’s war junks; against them, HMS Columbine and the steamer Fury.',
+    approximateLocation: true,
     name: 'Chui A-poo’s fleet destroyed',
     kind: 'battle',
     era: 'Sep–Oct 1849',
@@ -560,6 +598,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'tonkin-1849',
+    flagship: 'About sixty war junks; against them, HMS Columbine, Fury and the steamer Phlegethon.',
+    approximateLocation: true,
     name: 'Shap Ng-tsai’s last stand',
     kind: 'battle',
     era: 'Oct 1849',
@@ -631,6 +671,7 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'charles-gibbs-1831',
+    flagship: 'The brig Vineyard, seized by mutiny with a cargo of silver dollars.',
     name: 'Charles Gibbs, hanged on Ellis Island',
     kind: 'justice',
     era: '1831',
@@ -644,6 +685,8 @@ export const PIRATE_SITES_MORE: PirateSite[] = [
   },
   {
     id: 'gasparilla',
+    flagship: 'In the legend, the Floridablanca; no such ship is recorded.',
+    approximateLocation: true,
     name: 'José Gaspar, “Gasparilla” (legend)',
     kind: 'haven',
     era: 'Told from the 20th century',

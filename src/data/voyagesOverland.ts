@@ -13,6 +13,7 @@ import type { Voyage } from './types'
 export const OVERLAND_VOYAGES: Voyage[] = [
   {
     id: 'lewis-clark-1804',
+    primaryQuote: { text: 'Ocian in view! O! the joy.', attribution: 'William Clark, field notes, on reaching the Columbia estuary (as written; the Corps stood on the Pacific shore days later)', year: '1805' },
     routeType: 'overland',
     name: 'Lewis & Clark: the Corps of Discovery (1804–1806)',
     ship: 'A 55-foot keelboat, two pirogues and dugout canoes; on foot and horseback over the Rockies',
@@ -42,6 +43,7 @@ export const OVERLAND_VOYAGES: Voyage[] = [
   },
   {
     id: 'marco-polo-1271',
+    primaryQuote: { text: 'I have not told half of what I saw.', attribution: 'Marco Polo on his deathbed, as recorded by the friar Jacopo d’Acqui (attributed)', year: '1324' },
     routeType: 'overland',
     name: 'Marco Polo’s Overland Journey to Cathay (1271–1275)',
     ship: 'On horseback and with camel caravans; by galley from Venice to Acre',

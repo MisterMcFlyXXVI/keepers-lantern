@@ -57,6 +57,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
   },
   {
     id: 'eddystone',
+    primaryQuote: { text: 'I only wish to be there in the greatest storm that ever blew under the face of the heavens.', attribution: 'Henry Winstanley, builder of the first Eddystone Light, as his wish was reported after the Great Storm swept him and his tower away', year: '1703' },
     name: 'Eddystone Lighthouse',
     place: 'English Channel, off Plymouth, England',
     lat: 50.1803,
@@ -151,6 +152,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
   },
   {
     id: 'bell-rock',
+    primaryQuote: { text: 'Far in the bosom of the deep, / O’er these wild shelves my watch I keep; / A ruddy gem of changeful light, / Bound on the dusky brow of night.', attribution: 'Sir Walter Scott, “Pharos Loquitur”, written in the Bell Rock visitors’ album on a voyage with the engineer Robert Stevenson', year: '1814' },
     name: 'Bell Rock Lighthouse',
     place: 'Inchcape Reef, North Sea, Scotland',
     lat: 56.4339,

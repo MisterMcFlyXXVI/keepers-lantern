@@ -276,6 +276,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
   // --- The ancient world ------------------------------------------------------
   {
     id: 'pharos-alexandria',
+    primaryQuote: { text: 'Sostratus, son of Dexiphanes, of Cnidus, to the Saviour Gods, on behalf of those who sail the seas.', attribution: 'The architect’s dedication on the Pharos, as recorded by Lucian, How to Write History, 62' },
     name: 'Pharos of Alexandria (site)',
     place: 'Citadel of Qaitbay, Alexandria, Egypt',
     lat: 31.214,

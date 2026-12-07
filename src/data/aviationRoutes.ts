@@ -361,6 +361,7 @@ export const AVIATION_STOPS: AviationStop[] = [
   }),
   stop({
     id: 'lindbergh-dingle-bay',
+    primaryQuote: { text: 'Which way is Ireland?', attribution: 'Charles Lindbergh, shouting down to a fishing boat as he neared the coast, as he told it in We', year: '1927' },
     flightId: 'lindbergh-1927',
     name: 'Dingle Bay',
     place: 'County Kerry, Ireland',
@@ -817,6 +818,7 @@ export const AVIATION_STOPS: AviationStop[] = [
   }),
   stop({
     id: 'earhart-howland',
+    primaryQuote: { text: 'We are on the line 157 337 … We are running on line north and south.', attribution: 'Amelia Earhart, last clear message heard by the cutter Itasca, 2 July 1937', year: '1937' },
     flightId: 'earhart-1937',
     name: 'Howland Island & Nikumaroro search zone',
     place: 'Phoenix Islands, Central Pacific',
