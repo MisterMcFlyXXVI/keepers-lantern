@@ -11,6 +11,7 @@ import { OVERLAND_VOYAGES } from './voyagesOverland'
 export const VOYAGES: Voyage[] = [
   {
     id: 'beagle',
+    primaryQuote: { text: 'The voyage of the Beagle has been by far the most important event in my life, and has determined my whole career.', attribution: 'Charles Darwin, Autobiography', year: '1876' },
     name: 'The Voyage of the Beagle',
     ship: 'HMS Beagle',
     years: '1831–1836',
@@ -75,6 +76,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'endurance',
+    primaryQuote: { text: 'By endurance we conquer.', attribution: 'The Shackleton family motto (Fortitudine vincimus), which gave the ship her name' },
     name: 'Imperial Trans-Antarctic Expedition',
     ship: 'Endurance & the James Caird',
     years: '1914–1917',
@@ -139,6 +141,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'magellan',
+    primaryQuote: { text: 'We were three months and twenty days without getting any kind of fresh food.', attribution: 'Antonio Pigafetta, on the crossing of the Pacific, in his account of Magellan’s voyage', year: '1521' },
     name: 'The First Circumnavigation',
     ship: 'Trinidad, San Antonio, Concepción, Victoria & Santiago',
     years: '1519–1522',
@@ -192,6 +195,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'mayflower',
+    primaryQuote: { text: 'Being thus arrived in a good harbor, and brought safe to land, they fell upon their knees and blessed the God of Heaven.', attribution: 'William Bradford, Of Plymouth Plantation', year: '1620' },
     name: 'The Mayflower Crossing',
     ship: 'Mayflower',
     years: '1620',
@@ -215,6 +219,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'endeavour',
+    primaryQuote: { text: 'The great quantity of New Plants &ca Mr Banks and Dr Solander collected in this place occasioned my giving it the name of Botany Bay.', attribution: 'Lt. James Cook, journal of HMS Endeavour', year: '1770' },
     name: 'Cook’s First Voyage',
     ship: 'HMS Endeavour',
     years: '1768–1771',
@@ -455,6 +460,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'gjoa',
+    primaryQuote: { text: 'The North West Passage was done. My boyhood dream—at that moment it was accomplished.', attribution: 'Roald Amundsen, The North West Passage', year: '1905' },
     name: 'The Northwest Passage',
     ship: 'Gjøa',
     years: '1903–1906',
@@ -564,6 +570,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'james-caird-1916',
+    primaryQuote: { text: 'I called to the other men that the sky was clearing, and then a moment later I realized that what I had seen was not a rift in the clouds but the white crest of an enormous wave.', attribution: 'Sir Ernest Shackleton, South, on the James Caird’s crossing to South Georgia', year: '1916' },
     name: 'Shackleton’s James Caird Open-Boat Rescue (1916)',
     ship: 'James Caird, a 22.5-ft (6.9 m) ship’s lifeboat',
     years: '24 Apr – 20 May 1916',
@@ -581,6 +588,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'bounty-launch-1789',
+    primaryQuote: { text: 'Just before sun-rising, Mr. Christian … came into my cabin while I was asleep, and seizing me, tied my hands with a cord behind my back.', attribution: 'Lt. William Bligh, A Narrative of the Mutiny on Board His Majesty’s Ship Bounty', year: '1789' },
     name: 'Captain Bligh’s Bounty Launch Voyage (1789)',
     ship: 'The Bounty’s launch, a 23-ft (7 m) open boat',
     years: '28 Apr – 14 Jun 1789',
@@ -663,6 +671,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'franklin-1845',
+    primaryQuote: { text: 'Sir John Franklin died on the 11th June 1847.', attribution: 'The Victory Point record, written in the margin by Captains Crozier and Fitzjames on 25 April 1848', year: '1848' },
     name: 'Franklin’s Lost Expedition (1845)',
     ship: 'HMS Erebus and HMS Terror',
     years: '1845–1848',
@@ -697,6 +706,7 @@ export const VOYAGES: Voyage[] = [
   },
   {
     id: 'south-pole-race-1911',
+    primaryQuote: { text: 'For God’s sake look after our people.', attribution: 'Capt. Robert Falcon Scott, last entry in his journal, 29 March 1912', year: '1912' },
     name: 'The Race to the South Pole (1911–12)',
     ship: 'Terra Nova (Scott) · Fram (Amundsen); the Pole was reached on foot',
     years: '1911–1912',

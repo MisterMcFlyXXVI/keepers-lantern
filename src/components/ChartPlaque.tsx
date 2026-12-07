@@ -49,6 +49,7 @@ export function ChartPlaque({ chart, mode, compact, onClose, style }: Props) {
         </button>
       </div>
       {open && <p className="font-serif text-[0.86rem] italic leading-snug text-muted">{note}</p>}
+      {open && collection && <p className="font-serif text-[0.82rem] leading-snug text-ink/80" data-then-now>{collection.thenNow}</p>}
     </aside>
   )
 }

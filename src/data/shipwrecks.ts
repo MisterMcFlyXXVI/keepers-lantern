@@ -15,6 +15,7 @@ function yt(query: string): string {
 export const SHIPWRECKS: Shipwreck[] = [
   {
     id: 'edmund-fitzgerald',
+    primaryQuote: { text: 'We are holding our own.', attribution: 'Capt. Ernest McSorley, last radio message to the Arthur M. Anderson, 10 November 1975', year: '1975' },
     name: 'SS Edmund Fitzgerald',
     vessel: 'Great Lakes ore freighter',
     lat: 46.9997,
@@ -40,12 +41,14 @@ export const SHIPWRECKS: Shipwreck[] = [
       { label: 'Her bell and the Lake Superior wrecks', host: 'Great Lakes Shipwreck Museum', url: 'https://www.shipwreckmuseum.com' },
     ],
     vesselRigType: 'Steamship',
+    expeditionVideo: { title: 'Edmund Fitzgerald: the CURV-III survey and the 1995 bell recovery', source: 'US Navy CURV-III, 1976; Great Lakes Shipwreck Historical Society with the Canadian Navy, 1995', searchUrl: yt('Edmund Fitzgerald wreck 1995 bell recovery underwater footage') },
     notableArtifacts: [
       'The ship’s bronze bell, raised in 1995 and kept at the Great Lakes Shipwreck Museum, Whitefish Point',
     ],
   },
   {
     id: 'titanic',
+    primaryQuote: { text: 'Iceberg right ahead!', attribution: 'Lookout Frederick Fleet, from the crow’s nest, as he told the US and British inquiries', year: '1912' },
     name: 'RMS Titanic',
     vessel: 'White Star Line Olympic-class liner',
     lat: 41.7325,
@@ -292,6 +295,7 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'mary-rose',
+    primaryQuote: { text: 'I have the sort of knaves I cannot rule.', attribution: 'Vice-Admiral Sir George Carew, hailing his uncle as the Mary Rose heeled, as reported by John Hooker', year: '1545' },
     name: 'Mary Rose',
     vessel: 'Tudor warship of Henry VIII',
     lat: 50.7667,
@@ -321,6 +325,7 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'lusitania',
+    primaryQuote: { text: 'Travellers intending to embark on the Atlantic voyage are reminded that a state of war exists between Germany and her allies and Great Britain and her allies.', attribution: 'Notice placed by the Imperial German Embassy in American newspapers beside the Lusitania’s sailing advertisement', year: '1915' },
     name: 'RMS Lusitania',
     vessel: 'Cunard ocean liner',
     lat: 51.4167,
@@ -348,6 +353,7 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'bismarck',
+    primaryQuote: { text: 'Ship unmanoeuvrable. We will fight to the last shell.', attribution: 'Admiral Günther Lütjens, signal from the Bismarck, 26 May 1941', year: '1941' },
     name: 'Battleship Bismarck',
     vessel: 'German Kriegsmarine battleship',
     lat: 48.1667,
@@ -373,6 +379,7 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'uss-arizona',
+    primaryQuote: { text: 'AIR RAID PEARL HARBOR. THIS IS NOT DRILL.', attribution: 'Signal broadcast from Ford Island to the fleet, 7 December 1941', year: '1941' },
     name: 'USS Arizona',
     vessel: 'US Navy battleship',
     lat: 21.3649,
@@ -397,6 +404,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     links: [
       { label: 'The memorial and the wreck', host: 'Pearl Harbor National Memorial (NPS)', url: 'https://www.nps.gov/perl' },
     ],
+    expeditionVideo: { title: 'USS Arizona: underwater survey of the sunken battleship', source: 'National Park Service Submerged Resources Center, Pearl Harbor National Memorial', searchUrl: yt('USS Arizona wreck underwater survey National Park Service Submerged Resources Center') },
     vesselRigType: 'Warship',
   },
   {
@@ -483,6 +491,7 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'endurance-wreck',
+    primaryQuote: { text: 'Ship and stores have gone, so now we’ll go home.', attribution: 'Sir Ernest Shackleton to his men after the Endurance sank, as recalled in South', year: '1915' },
     name: 'Endurance',
     vessel: 'Shackleton’s barquentine',
     lat: -68.7392,

@@ -5,6 +5,9 @@ import { LIVESTREAMS } from '../data/livestreams'
 import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
+import { THEMES, type ThemeMember } from '../data/thematicLinks'
+import { AVIATION_STOPS, flightOf } from '../data/aviationRoutes'
+import { TRADE_STOPS, tradeRouteOf } from '../data/tradeRoutes'
 import { isWaypoint } from '../lib/curves'
 import type { OsmFeature } from '../lib/overpass'
 import type { Vessel } from '../lib/vessels'
@@ -274,4 +277,80 @@ export function findCrossovers(origin: GeoPoint, opts: Options = {}): CrossoverR
   charts.sort((a, b) => a.distanceNm - b.distanceNm)
 
   return { items, charts }
+}
+
+export interface ThematicCrossover extends Crossover {
+  /** The shared story: a theme title, or the flight or route both stops belong to. */
+  theme: string
+}
+
+/**
+ * Thematic & Route Crossovers: entries linked by story rather than distance.
+ * Hand-made themes (data/thematicLinks) plus the other stops of the same flight
+ * or trade route. Ids that do not resolve are skipped; each entry is listed once.
+ */
+export function thematicCrossovers(selection: Selection, origin: GeoPoint | null): ThematicCrossover[] {
+  const selfKey = selectionKey(selection) ?? ''
+  const out: ThematicCrossover[] = []
+  const seen = new Set<string>([selfKey])
+  const push = (theme: string, c: Omit<Crossover, 'distanceNm' | 'bearing'>) => {
+    const k = selectionKey(c.selection) ?? c.key
+    if (seen.has(k)) return
+    seen.add(k)
+    const p = { lat: c.lat, lon: c.lon }
+    out.push({ ...c, theme, distanceNm: origin ? haversineNm(origin, p) : 0, bearing: origin ? bearingDeg(origin, p) : 0 })
+  }
+  const isMember = (mem: ThemeMember) => {
+    switch (mem.kind) {
+      case 'voyage':
+        return selection.kind === 'waypoint' && selection.voyageId === mem.id
+      case 'maritime':
+      case 'lighthouse':
+      case 'wreck':
+        return selection.kind === mem.kind && selection.id === mem.id
+    }
+  }
+  const resolve = (theme: string, mem: ThemeMember) => {
+    switch (mem.kind) {
+      case 'voyage': {
+        const v = VOYAGES.find((x) => x.id === mem.id)
+        const wp = v?.route.filter(isWaypoint)[0]
+        if (!v || !wp) return
+        if (selection.kind === 'waypoint' && selection.voyageId === v.id) return
+        push(theme, { key: `waypoint:${v.id}:0`, kind: 'waypoint', selection: { kind: 'waypoint', voyageId: v.id, index: 0 }, title: v.name, subtitle: `Voyage · ${v.ship}`, lat: wp.lat, lon: wp.lon })
+        return
+      }
+      case 'maritime': {
+        const x = findMaritime(mem.id)
+        if (x) push(theme, { key: `maritime:${x.id}`, kind: 'maritime', selection: { kind: 'maritime', id: x.id }, title: x.name, subtitle: `${MARITIME_CATEGORY_LABEL[x.category]} · ${x.date}`, lat: x.lat, lon: x.lon })
+        return
+      }
+      case 'lighthouse': {
+        const l = LIGHTHOUSES.find((x) => x.id === mem.id)
+        if (l) push(theme, { key: `lighthouse:${l.id}`, kind: 'lighthouse', selection: { kind: 'lighthouse', id: l.id }, title: l.name, subtitle: `Lighthouse · ${l.place}`, lat: l.lat, lon: l.lon })
+        return
+      }
+      case 'wreck': {
+        const w = SHIPWRECKS.find((x) => x.id === mem.id)
+        if (w) push(theme, { key: `wreck:${w.id}`, kind: 'wreck', selection: { kind: 'wreck', id: w.id }, title: w.name, subtitle: `Shipwreck · ${w.date}`, lat: w.lat, lon: w.lon })
+        return
+      }
+    }
+  }
+  for (const t of THEMES) {
+    if (!t.members.some(isMember)) continue
+    for (const mem of t.members) resolve(t.title, mem)
+  }
+  // Same flight, same trade route: the other stops along it.
+  if (selection.kind === 'maritime') {
+    const flight = flightOf(selection.id)
+    if (flight)
+      for (const s of AVIATION_STOPS.filter((x) => x.flightId === flight.id))
+        push(flight.name, { key: `maritime:${s.id}`, kind: 'maritime', selection: { kind: 'maritime', id: s.id }, title: s.name, subtitle: `Same flight · ${s.date}`, lat: s.lat, lon: s.lon })
+    const route = tradeRouteOf(selection.id)
+    if (route)
+      for (const s of TRADE_STOPS.filter((x) => x.routeId === route.id))
+        push(route.name, { key: `maritime:${s.id}`, kind: 'maritime', selection: { kind: 'maritime', id: s.id }, title: s.name, subtitle: `Same route · ${s.date}`, lat: s.lat, lon: s.lon })
+  }
+  return out
 }

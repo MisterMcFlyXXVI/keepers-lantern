@@ -81,6 +81,7 @@ export const WONDERS: Wonder[] = [
   // --- The Seven Wonders of the Ancient World ------------------------------------
   {
     id: 'great-pyramid',
+    primaryQuote: { text: 'Twenty years were spent in erecting the pyramid itself.', attribution: 'Herodotus, Histories, 2.124 (trans. George Rawlinson)', year: 'c. 430 BC' },
     category: 'ancient-wonder',
     certainty: 'exact',
     built: -2560,
@@ -160,6 +161,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'colossus-rhodes',
+    primaryQuote: { text: 'Even as it lies, it excites our wonder and admiration. Few men can clasp the thumb in their arms.', attribution: 'Pliny the Elder, Natural History, 34.18, on the fallen Colossus (trans. Bostock and Riley)', year: 'AD 77' },
     category: 'ancient-wonder',
     certainty: 'destroyed-known',
     built: -280,
@@ -1235,6 +1237,7 @@ export const WONDERS: Wonder[] = [
   // --- Lost & Rediscovered Cities ------------------------------------------------------
   {
     id: 'pompeii-herculaneum',
+    primaryQuote: { text: 'You could hear the shrieks of women, the wailing of infants, and the shouting of men.', attribution: 'Pliny the Younger, Letters 6.20, to Tacitus (trans. Betty Radice)', year: '79' },
     category: 'lost-city',
     certainty: 'destroyed-known',
     built: 79,
@@ -1506,6 +1509,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'dunhuang-mogao',
+    primaryQuote: { text: 'Reverently made for universal free distribution by Wang Jie on behalf of his two parents on the 13th of the 4th moon of the 9th year of Xiantong.', attribution: 'Colophon of the Diamond Sutra from the Library Cave, the oldest dated printed book (11 May 868)', year: '868' },
     category: 'lost-city',
     certainty: 'exact',
     built: 366,
@@ -1552,6 +1556,7 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'timbuktu',
+    primaryQuote: { text: 'Here are great store of doctors, judges, priests, and other learned men, that are bountifully maintained at the king’s cost and charges.', attribution: 'Leo Africanus, Description of Africa (trans. John Pory, 1600)', year: '1526' },
     category: 'lost-city',
     certainty: 'exact',
     built: 1450,

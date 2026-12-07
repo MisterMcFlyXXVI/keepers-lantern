@@ -4,6 +4,7 @@ import { MARITIME_MYTHS } from './maritimeMyths'
 import { WONDERS, type WonderCategory } from './wonders'
 import { TRADE_STOPS } from './tradeRoutes'
 import { AVIATION_STOPS } from './aviationRoutes'
+import type { PrimaryQuote } from './types'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 
 /**
@@ -80,6 +81,8 @@ export interface MaritimePoi {
   routeNote?: string
   /** Myths & sea legends only. */
   myth?: MythLore
+  /** An authentic period quotation, shown as the reading's epigraph. */
+  primaryQuote?: PrimaryQuote
 }
 
 export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
@@ -105,6 +108,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   // --- Historic Naval Battles ------------------------------------------------
   {
     id: 'salamis',
+    primaryQuote: { text: 'O sons of the Greeks, go on! Free your fatherland, free your children, your wives.', attribution: 'Aeschylus, The Persians, the Greek battle cry as a Persian messenger recalls it (translations vary)', year: '472 BC' },
     category: 'battle',
     name: 'Battle of Salamis',
     place: 'Strait of Salamis, Saronic Gulf, Greece',
@@ -132,6 +136,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   },
   {
     id: 'lepanto',
+    primaryQuote: { text: 'The most noble occasion that past centuries have seen, or present or future ones can hope to see.', attribution: 'Miguel de Cervantes, who fought and lost the use of his left hand at Lepanto, prologue to Don Quixote, Part II', year: '1615' },
     category: 'battle',
     name: 'Battle of Lepanto',
     place: 'Gulf of Patras, off western Greece',
@@ -175,6 +180,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   },
   {
     id: 'nile',
+    primaryQuote: { text: 'Before this time tomorrow I shall have gained a peerage or Westminster Abbey.', attribution: 'Rear-Admiral Horatio Nelson to his officers before the battle, as reported', year: '1798' },
     category: 'battle',
     name: 'Battle of the Nile',
     place: 'Aboukir Bay, Egypt',
@@ -196,6 +202,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   },
   {
     id: 'trafalgar',
+    primaryQuote: { text: 'England expects that every man will do his duty.', attribution: 'Vice-Admiral Lord Nelson’s signal from HMS Victory, 21 October 1805', year: '1805' },
     category: 'battle',
     name: 'Battle of Trafalgar',
     place: 'Off Cape Trafalgar, Spain',
@@ -259,6 +266,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   },
   {
     id: 'jutland',
+    primaryQuote: { text: 'There seems to be something wrong with our bloody ships today.', attribution: 'Vice-Admiral Sir David Beatty, as two of his battlecruisers blew up, as his flag captain recalled it', year: '1916' },
     category: 'battle',
     name: 'Battle of Jutland',
     place: 'North Sea, off Jutland, Denmark',
@@ -551,6 +559,7 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   },
   {
     id: 'greenwich',
+    primaryQuote: { text: '…rectifying the tables of the motions of the heavens, and the places of the fixed stars, so as to find out the so-much-desired longitude of places, for the perfecting the art of navigation.', attribution: 'Royal warrant of Charles II appointing John Flamsteed the first Astronomer Royal', year: '1675' },
     category: 'observatory',
     name: 'Royal Observatory, Greenwich',
     place: 'Greenwich, London, England',

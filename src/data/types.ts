@@ -1,6 +1,17 @@
 /** Shared shapes for the curated atlas datasets. Coordinates are WGS84 degrees. */
 
+/** A verbatim line from a period source: a log, letter, signal or chronicle. */
+export interface PrimaryQuote {
+  text: string
+  /** Who said or wrote it, and where it is recorded. */
+  attribution: string
+  /** When, as written ("1805", "472 BC"). */
+  year?: string
+}
+
 export interface Lighthouse {
+  /** An authentic period quotation, shown as the reading's epigraph. */
+  primaryQuote?: PrimaryQuote
   id: string
   name: string
   place: string
@@ -58,6 +69,8 @@ export interface Waypoint {
 export type RoutePoint = Waypoint | [number, number]
 
 export interface Voyage {
+  /** An authentic period quotation, shown as the reading's epigraph. */
+  primaryQuote?: PrimaryQuote
   id: string
   /**
    * 'overland' for a deliberate journey across land (an expedition, a caravan
@@ -117,6 +130,8 @@ export interface ExpeditionVideo {
 }
 
 export interface Shipwreck {
+  /** An authentic period quotation, shown as the reading's epigraph. */
+  primaryQuote?: PrimaryQuote
   id: string
   name: string
   vessel: string
@@ -224,4 +239,6 @@ export interface Livestream {
   highlightsYoutubeId?: string
   view: string
   note: string
+  /** "What You're Watching & Nearby Maritime Lore": the history around the camera. */
+  lore?: string
 }
