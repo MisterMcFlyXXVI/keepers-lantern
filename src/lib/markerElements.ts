@@ -36,8 +36,10 @@ function baseButton(className: string, label: string, onActivate: () => void) {
   return el
 }
 
-export function lighthousePin(name: string, character: string | undefined, onActivate: () => void) {
-  const el = baseButton('kl-pin-light', `${name} lighthouse${character ? `, ${character}` : ''}`, onActivate)
+export function lighthousePin(name: string, character: string | undefined, onActivate: () => void, historical = false) {
+  if (historical) character = undefined
+  const el = baseButton('kl-pin-light', `${name} lighthouse${character ? `, ${character}` : historical ? ', historical light' : ''}`, onActivate)
+  if (historical) el.classList.add('is-historical')
   const beam = document.createElement('span')
   beam.className = 'kl-beam'
   // Where the characteristic is not given, the beam glows steadily rather than flash a guessed pattern.

@@ -106,11 +106,12 @@ export const OVERLAND_VOYAGES: Voyage[] = [
     routeType: 'overland',
     name: 'Trans-Siberian Railway Historic Corridor (1891–1916)',
     ship: 'Steam trains, with a train-ferry across Lake Baikal until the Circum-Baikal line opened',
-    years: '1891–1916',
+    // Starts at 1885 so the Ural line it joined at Yekaterinburg falls inside the corridor's years.
+    years: '1885–1916',
     commander: 'Built for the Russian Empire under Sergei Witte; begun by Tsarevich Nicholas at Vladivostok',
     color: '#9D8189',
     summary:
-      'The longest railway in the world, about 9,300 km from Moscow to the Pacific across seven time zones. It was built from both ends at once, through taiga, swamp and permafrost, with bridges over the great Siberian rivers. Through trains ran from 1904 by way of Manchuria; the all-Russian route was complete when the Amur bridge at Khabarovsk opened in 1916. Stop dates are when the line reached each city.',
+      'The longest railway in the world, about 9,300 km from Moscow to the Pacific across seven time zones. It was built from both ends at once, through taiga, swamp and permafrost, with bridges over the great Siberian rivers. Through trains ran from 1904 by way of Manchuria; the all-Russian route was complete when the Amur bridge at Khabarovsk opened in 1916. Stop dates are when the line reached each city; at Yekaterinburg it joined the Ural line, already open to Tyumen by 1885.',
     route: [
       { name: 'Moscow (Yaroslavsky station)', lat: 55.7766, lon: 37.6573, date: 'Oct 1916', log: 'With the Amur bridge finished, a passenger can ride from Moscow to Vladivostok entirely on Russian soil. Today trains for Vladivostok still leave from the Yaroslavsky station.', prevailingWindOrCurrent: 'Continental climate', navigationMethod: 'By rail' },
       [39.87, 57.63], [49.65, 58.6], [56.25, 58.01],

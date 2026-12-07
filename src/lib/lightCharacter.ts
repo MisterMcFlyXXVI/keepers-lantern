@@ -64,8 +64,8 @@ export function parseCharacter(character: string): LightPattern {
     lit(period - flash, 0.35)
     description = `Steady ${colourWords} light with a brighter flash every ${period} seconds`
   } else if (/^F\b/.test(ch)) {
-    lit(period / 2, 0.85)
-    lit(period / 2, 0.75)
+    // A fixed light burns at one constant intensity.
+    lit(period, 0.8)
     description = `Fixed ${colourWords} light, burning steadily`
   } else if (/^Alt\b/.test(ch)) {
     const seq = colourList.length > 1 ? colourList : colours
@@ -101,10 +101,35 @@ export function parseCharacter(character: string): LightPattern {
     lit(period / 2)
     dark(period / 2)
     description = `Isophase ${colourWords}: equal light and dark, ${period}-second period`
-  } else if (/^Q\b/.test(ch)) {
-    lit(0.35)
-    dark(0.65)
-    description = `Quick-flashing ${colourWords}, about 60 flashes a minute`
+  } else if (/^(?:Q|VQ|UQ|IQ)\b/.test(ch)) {
+    // Quick (60 a minute), very quick (120) and ultra quick (240); IQ is quick with regular eclipses.
+    const kind = ch.match(/^(Q|VQ|UQ|IQ)/)![1]
+    const cycle = kind === 'VQ' ? 0.5 : kind === 'UQ' ? 0.25 : 1
+    const perMin = Math.round(60 / cycle)
+    const name = kind === 'VQ' ? 'Very quick' : kind === 'UQ' ? 'Ultra quick' : kind === 'IQ' ? 'Interrupted quick' : 'Quick'
+    const longFlash = /\+\s*LFl/.test(ch)
+    if (periodMatch && (groupMatch || longFlash || kind === 'IQ')) {
+      // A declared period: a group of quick flashes (or IQ's run), then dark until the period is up.
+      const n = groupMatch ? groups[0] : Math.max(1, Math.floor((period * 0.6) / cycle))
+      for (let i = 0; i < n; i++) {
+        lit(cycle * 0.35)
+        dark(cycle * 0.65)
+      }
+      let used = n * cycle
+      if (longFlash) {
+        lit(2)
+        used += 2
+      }
+      dark(Math.max(0.4, period - used))
+      description = groupMatch
+        ? `${name}-flashing ${colourWords} in a group of ${groups[0]}${longFlash ? ' and a long flash' : ''} every ${period} seconds`
+        : `${name}-flashing ${colourWords}, about ${perMin} flashes a minute, eclipsed every ${period} seconds`
+    } else {
+      // Continuous: one quick flash per cycle.
+      lit(cycle * 0.35)
+      dark(cycle * 0.65)
+      description = `${name}-flashing ${colourWords}, about ${perMin} flashes a minute`
+    }
   } else {
     // Fl, Gp Fl, LFl
     const long = /^LFl/.test(ch)
@@ -185,7 +210,10 @@ export function lightLevelAt(p: LightPattern, seconds: number): { level: number;
 
 const KIND_NAME: [RegExp, string][] = [
   [/^Alt\b/i, 'Alternating'],
-  [/^(Q|VQ|IQ)\b/, 'Quick flashing'],
+  [/^VQ\b/, 'Very quick flashing'],
+  [/^UQ\b/, 'Ultra quick flashing'],
+  [/^IQ\b/, 'Interrupted quick flashing'],
+  [/^Q\b/, 'Quick flashing'],
   [/^LFl\b/, 'Long flashing'],
   [/^Fl\s*\(/, 'Group flashing'],
   [/^Fl\b/, 'Flashing'],

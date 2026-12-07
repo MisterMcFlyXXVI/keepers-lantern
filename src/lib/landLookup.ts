@@ -68,10 +68,13 @@ function inside(c: Country, lon: number, lat: number): boolean {
 
 const NM_PER_DEG = 60
 
+/** Longitude folded into −180…180, so points and 1° cells meet across the antimeridian. */
+const normLon = (lon: number) => ((((lon + 180) % 360) + 360) % 360) - 180
+
 /** Distance in nautical miles from a point to a segment, on a local flat projection around the point. */
 function segmentNm(lon: number, lat: number, ax: number, ay: number, bx: number, by: number): number {
   const k = Math.cos((lat * Math.PI) / 180)
-  const wrap = (d: number) => (d > 180 ? d - 360 : d < -180 ? d + 360 : d)
+  const wrap = (d: number) => normLon(d)
   const x1 = wrap(ax - lon) * k * NM_PER_DEG
   const y1 = (ay - lat) * NM_PER_DEG
   const x2 = wrap(bx - lon) * k * NM_PER_DEG
@@ -91,8 +94,9 @@ export interface LandFix {
 }
 
 /** Is the point on land, and how far is the nearest coast (searched out to `maxNm`)? */
-export async function landAt(lat: number, lon: number, maxNm = 210): Promise<LandFix> {
+export async function landAt(lat: number, rawLon: number, maxNm = 210): Promise<LandFix> {
   const countries = await build()
+  const lon = normLon(rawLon)
   for (const c of countries) if (inside(c, lon, lat)) return { onLand: c.name, nearest: { country: c.name, nm: 0 } }
   const dLat = maxNm / NM_PER_DEG
   const dLon = Math.min(180, dLat / Math.max(0.05, Math.cos((lat * Math.PI) / 180)))
@@ -128,6 +132,8 @@ export function prepareCoast(): Promise<void> {
       for (let i = 1; i < line.length; i++) {
         const [ax, ay] = line[i - 1]
         const [bx, by] = line[i]
+        // A segment jumping across the antimeridian is not a real coast: skip it.
+        if (Math.abs(bx - ax) > 180) continue
         // A segment is filed under every cell its bounding box touches.
         for (let y = Math.floor(Math.min(ay, by)); y <= Math.floor(Math.max(ay, by)); y++)
           for (let x = Math.floor(Math.min(ax, bx)); x <= Math.floor(Math.max(ax, bx)); x++) {
@@ -149,13 +155,15 @@ export const coastReady = () => coastCells !== null
  * about 30): Infinity when none is that close, or before `prepareCoast()` has
  * finished.
  */
-export function coastDistanceNm(lat: number, lon: number, maxNm = 5): number {
+export function coastDistanceNm(lat: number, rawLon: number, maxNm = 5): number {
   if (!coastCells) return Infinity
+  const lon = normLon(rawLon)
   const reach = Math.min(0.5, maxNm / NM_PER_DEG / Math.max(0.2, Math.cos((lat * Math.PI) / 180)))
   let best = Infinity
   for (let y = Math.floor(lat - reach); y <= Math.floor(lat + reach); y++)
     for (let x = Math.floor(lon - reach); x <= Math.floor(lon + reach); x++) {
-      const segs = coastCells.get(`${x}:${y}`)
+      // Cells past ±180° wrap round to the far side of the dateline.
+      const segs = coastCells.get(`${Math.floor(normLon(x + 0.5))}:${y}`)
       if (!segs) continue
       for (let i = 0; i < segs.length; i += 4) {
         const d = segmentNm(lon, lat, segs[i], segs[i + 1], segs[i + 2], segs[i + 3])

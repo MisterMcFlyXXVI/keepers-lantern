@@ -1,6 +1,6 @@
 import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
-import { LIGHTHOUSES } from '../data/lighthouses'
+import { LIGHTHOUSES, lightState } from '../data/lighthouses'
 import { LIVESTREAMS } from '../data/livestreams'
 import { isWonder } from '../data/wonders'
 import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory, type MythTradition } from '../data/maritimeLandmarks'
@@ -96,7 +96,9 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     }
 
     for (const l of LIGHTHOUSES) {
-      add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id })), group: 'lighthouse', year: firstYear(l.built) ?? undefined, name: l.name, sub: l.character ?? `First lit ${l.built}` }, [l.lon, l.lat], 'bottom')
+      const state = lightState(l)
+      const sub = state === 'lit' ? l.character : state === 'historical' ? `Historical light · first lit ${l.built}` : `First lit ${l.built}`
+      add(`lighthouse:${l.id}`, { el: lighthousePin(l.name, l.character, () => select({ kind: 'lighthouse', id: l.id }), state === 'historical'), group: 'lighthouse', year: firstYear(l.built) ?? undefined, name: l.name, sub }, [l.lon, l.lat], 'bottom')
     }
     for (const w of SHIPWRECKS) {
       const y = Number(String(w.date).match(/\d{4}/)?.[0])

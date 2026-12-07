@@ -6,6 +6,7 @@ import { useStore } from '../lib/persisted'
 import { TRADE_LAYER as LAYER, tradeAt } from '../lib/tradeRoutes'
 import type { Selection } from '../state'
 import { addAtlasLayer } from '../lib/basemaps'
+import { sharesPlace } from '../lib/sharedStops'
 
 /**
  * Historic Trade & Spice Routes on the globe: sea legs in dashed antique gold,
@@ -75,7 +76,7 @@ function stops(): GeoJSON.FeatureCollection {
     type: 'FeatureCollection',
     features: TRADE_STOPS.map((s) => ({
       type: 'Feature' as const,
-      properties: { id: s.id, route: s.routeId, name: nameId(s.id) },
+      properties: { id: s.id, route: s.routeId, name: nameId(s.id), shared: sharesPlace(s.id) },
       geometry: { type: 'Point' as const, coordinates: [s.lon, s.lat] },
     })),
   }
@@ -147,14 +148,15 @@ export function TradeRoutesLayer({ map, on, selection, onSelect }: Props) {
         id: LAYER.stop,
         type: 'symbol',
         source: SRC.stops,
-        layout: { 'icon-image': STOP_ICON, 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 5, 0.8, 10, 1], 'icon-allow-overlap': true },
+        // A stop on the same spot as another atlas pin hangs just beneath it, so the two don't stack.
+        layout: { 'icon-image': STOP_ICON, 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 5, 0.8, 10, 1], 'icon-allow-overlap': true, 'icon-anchor': ['case', ['get', 'shared'], 'top', 'center'] },
       })
       addAtlasLayer(map, {
         id: LAYER.name,
         type: 'symbol',
         source: SRC.stops,
         minzoom: 3.5,
-        layout: { 'icon-image': ['get', 'name'], 'icon-anchor': 'left', 'icon-offset': [13, 0], 'icon-allow-overlap': false, 'icon-padding': 2 },
+        layout: { 'icon-image': ['get', 'name'], 'icon-anchor': 'left', 'icon-offset': ['case', ['get', 'shared'], ['literal', [13, 12]], ['literal', [13, 0]]], 'icon-allow-overlap': false, 'icon-padding': 2 },
         paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 0, 4, 0.95] },
       })
       ready.current = true

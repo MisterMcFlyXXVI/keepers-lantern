@@ -8,6 +8,17 @@ import type { Lighthouse } from './types'
  * and the trailing figure is the period in seconds. Where a dimension could not be
  * confirmed it is left out rather than guessed.
  */
+/**
+ * How a light is drawn when its flash pattern is not shown:
+ * 'lit' has a charted characteristic; 'historical' is extinguished or retired
+ * without one (a dimmed, steady pin and a "historical light" note);
+ * 'unknown' is still in service but its pattern is not given here (a steady pin).
+ */
+export function lightState(l: Lighthouse): 'lit' | 'historical' | 'unknown' {
+  if (l.extinguished || (!l.character && l.status)) return 'historical'
+  return l.character ? 'lit' : 'unknown'
+}
+
 export const LIGHTHOUSES: Lighthouse[] = [
   {
     id: 'portland-head',
@@ -31,7 +42,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     place: 'Outer Banks, North Carolina, USA',
     lat: 35.2506,
     lon: -75.5289,
-    built: 1870,
+    built: '16 Dec 1870',
     heightM: 60,
     focalPlaneM: 59,
     character: 'Fl W 7.5s',
@@ -62,7 +73,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     place: 'English Channel, off Plymouth, England',
     lat: 50.1803,
     lon: -4.265,
-    built: 1882,
+    built: '18 May 1882',
     heightM: 49,
     focalPlaneM: 41,
     character: 'Fl (2) W 10s',
@@ -157,7 +168,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     place: 'Inchcape Reef, North Sea, Scotland',
     lat: 56.4339,
     lon: -2.3872,
-    built: 1810,
+    built: '1 Feb 1811',
     heightM: 35,
     focalPlaneM: 28,
     character: 'Fl W 5s',
@@ -710,7 +721,8 @@ export const LIGHTHOUSES: Lighthouse[] = [
     place: 'Chora, Andros, Greece',
     lat: 37.8403,
     lon: 24.9408,
-    built: 1994,
+    // The present tower is a 1994 replica; the original light was first lit in 1897.
+    built: '1994 (replica of the 1897 light)',
     character: 'Fl W 5s',
     story:
       'Tourlitis stands on a sea-carved rock pillar just off the harbour of Chora on Andros, joined to the shore by an arched footbridge. The first lighthouse here was lit in 1897. It was destroyed during the Second World War, and the present tower is a replica, built in 1994 as a gift from a shipowning family of the island.\n\nIt is often said to be the only lighthouse in Greece built on a rock in the sea, and it is one of the most photographed lights in the Aegean.',

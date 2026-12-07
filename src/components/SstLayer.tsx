@@ -24,13 +24,12 @@ const ATTRIBUTION = 'SST: GHRSST MUR L4 via <a href="https://earthdata.nasa.gov/
 
 export function SstLayer({ map }: { map: MLMap }) {
   const setting = useStore(sstOverlay)
-  const [back, setBack] = useState(1)
   const retry = useStore(sstRetry)
-
-  // Switching the layer off, or a manual retry, starts again from yesterday's analysis.
-  useEffect(() => {
-    setBack(1)
-  }, [setting.on, retry])
+  // How many days back to look. Switching the layer off and on, or a manual retry,
+  // starts again from yesterday's analysis: the count belongs to that run only.
+  const run = `${setting.on}:${retry}`
+  const [days, setDays] = useState({ run, back: 1 })
+  const back = days.run === run ? days.back : 1
 
   useEffect(() => {
     if (!setting.on) {
@@ -45,7 +44,7 @@ export function SstLayer({ map }: { map: MLMap }) {
     let cancelled = false
     let loads = 0
     let errors = 0
-    const older = () => !cancelled && setBack((b) => b + 1)
+    const older = () => !cancelled && setDays((d) => ({ run, back: (d.run === run ? d.back : 1) + 1 }))
     const onError = (e: ErrorEvent) => {
       if ((e as { sourceId?: string }).sourceId !== SOURCE) return
       if (loads === 0 && ++errors >= 3) older()
@@ -71,7 +70,7 @@ export function SstLayer({ map }: { map: MLMap }) {
       if (map.getLayer(LAYER)) map.removeLayer(LAYER)
       if (map.getSource(SOURCE)) map.removeSource(SOURCE)
     }
-  }, [map, setting.on, back, retry])
+  }, [map, setting.on, back, run])
 
   useEffect(() => {
     if (map.getLayer(LAYER)) map.setPaintProperty(LAYER, 'raster-opacity', setting.opacity)
