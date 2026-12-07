@@ -49,6 +49,7 @@ import { composeCharacter, worldLighthouses } from '../utils/globalLighthouses'
 import { isWonder } from '../data/wonders'
 import { BiblicalSiteCallout, WonderCertaintyBadge } from './WondersLayer'
 import { thenVsNowFor } from '../data/thenVsNow'
+import { coastalModel3d } from '../data/coastalLandmarks'
 import {
   CROSSOVER_RADIUS_NM,
   findCrossovers,
@@ -520,7 +521,7 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   hurricane: 'The Storm',
   'lost-city': 'The City',
 }
-/** Readings that get a 3D scan card: museum ships, wonders, lost cities and sky monuments. */
+/** Readings that get a 3D scan card: museum ships, wonders, lost cities and sky monuments (wrecks, lighthouses and coastal forts get one too). */
 const SCAN_CATEGORIES: ReadonlySet<MaritimeCategory> = new Set<MaritimeCategory>(['museum', 'ancient-wonder', 'modern-wonder', 'lost-city', 'sky-monument'])
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
 
@@ -1372,6 +1373,7 @@ function OsmLandmarkReading({ s }: { s: OsmSelection }) {
         </dl>
       )}
       <OsmSource id={s.id} />
+      <Model3DCard key={`3d-o-${s.id}`} model={coastalModel3d(s.id)} query={(kind === 'fort' || kind === 'lightship') && s.name ? s.name : null} />
       <WikiChapter selection={s} topic="landmark" numeral="I." />
       <Position lat={s.lat} lon={s.lng} />
     </article>

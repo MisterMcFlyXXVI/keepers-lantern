@@ -1,4 +1,5 @@
 import type { OsmFeature } from '../lib/overpass'
+import type { Model3D } from './types'
 
 /**
  * Bundled coastal forts, sea batteries, naval dockyards and canals: drawn on
@@ -135,3 +136,18 @@ export const COASTAL_LANDMARKS: OsmFeature[] = ROWS.map((r) => {
     tags: { name, start_date: built, wikipedia: `en:${wiki}`, description: line, 'kl:bundled': 'yes', ...TAGS[kind](r) },
   }
 })
+
+/** Verified 3D scans of bundled landmarks, keyed by the landmark's id (`kl/...`). */
+const COASTAL_MODELS: Record<string, Model3D> = {
+  'kl/castillo-san-marcos': {
+    title: 'Castillo de San Marcos — Historic Seawall Laser Scan',
+    source: 'University of South Florida Libraries / NPS',
+    modelId: 'e67449687ab64abe95649894d39d8bad',
+    viewerUrl: 'https://sketchfab.com/3d-models/castillo-de-san-marcos-historic-seawall-e67449687ab64abe95649894d39d8bad',
+  },
+}
+
+/** The curated 3D scan for a bundled coastal landmark, if it has one. */
+export function coastalModel3d(id: string): Model3D | undefined {
+  return COASTAL_MODELS[id]
+}
