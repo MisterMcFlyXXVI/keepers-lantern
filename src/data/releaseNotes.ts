@@ -11,15 +11,23 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The 3D Scan Update',
+  title: 'The Drowned Lands Update',
   highlights: [
     {
-      lead: '3D Photogrammetry & Artifact Scans',
-      text: 'Readings for shipwrecks, wonders, lost cities, museum ships and coastal forts can now hold a hand-picked 3D scan. Press “Launch Interactive 3D Scan” to turn it in your hands; nothing loads until you do. A reading without one simply shows no card.',
+      lead: 'Doggerland',
+      text: 'A new lost land under Wonders › Lost cities: the low country that joined Britain to Europe until the sea rose over it about 8,000 years ago, with a Then & Now panel.',
     },
     {
-      lead: 'Curated scans',
-      text: 'Twelve scans across fourteen readings: NOAA’s photogrammetry of the USS Monitor wreck, a stoneware jug raised from the Batavia, the Castillo de San Marcos seawall, the capstone of a Giza pyramid, the Mary Rose hull, Vasa’s upper gun deck, the Cutty Sark’s carved cat’s head, Stonehenge, Chichén Itzá’s Caracol, Petra’s Treasury, the Colosseum and Angkor Wat.',
+      lead: 'Thirty lighthouse anniversaries',
+      text: 'Evangelistas, Eckmühl and Cape Byron join the lights with an exact first-lit day, so thirty now appear in On This Day.',
+    },
+    {
+      lead: 'The San José’s first finds',
+      text: 'The galleon’s reading now lists the cannon, coins and porcelain cup raised by Colombia in 2025.',
+    },
+    {
+      lead: 'Honest pins',
+      text: 'Fifteen more pirate stories that happened across a bay, a strait or a stretch of coast now say their pin is approximate.',
     },
   ],
 }

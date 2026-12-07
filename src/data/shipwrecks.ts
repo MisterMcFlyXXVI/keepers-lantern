@@ -826,6 +826,9 @@ export const SHIPWRECKS: Shipwreck[] = [
       'Colombia announced in December 2015 that its navy had found the wreck with the help of an autonomous underwater vehicle from the Woods Hole Oceanographic Institution. Bronze cannons stamped with dolphins identified her. Her ownership is disputed between Colombia, Spain, a salvage company and Indigenous Bolivian groups, and her position is a state secret.',
     expeditionVideo: { title: 'The San José galleon on the seabed', source: 'Colombian Navy, 2015 and later surveys', searchUrl: yt('San José galleon wreck Colombian navy footage') },
     vesselRigType: 'Galleon',
+    notableArtifacts: [
+      'A bronze cannon, three coins and a porcelain cup, lifted from about 600 m by a Colombian scientific mission announced in November 2025, the first objects raised from the wreck',
+    ],
   },
   {
     id: 'sao-jose-paquete',

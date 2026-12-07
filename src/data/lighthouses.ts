@@ -246,7 +246,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     place: 'Byron Bay, New South Wales, Australia',
     lat: -28.6386,
     lon: 153.6364,
-    built: 1901,
+    built: '1 Dec 1901',
     heightM: 22,
     focalPlaneM: 118,
     character: 'Fl W 15s',
@@ -735,7 +735,7 @@ export const LIGHTHOUSES: Lighthouse[] = [
     place: 'Penmarc’h, Brittany, France',
     lat: 47.7986,
     lon: -4.3728,
-    built: 1897,
+    built: '17 Oct 1897',
     heightM: 65,
     character: 'Fl W 5s',
     story:

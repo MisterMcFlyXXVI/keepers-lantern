@@ -58,6 +58,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Sent by Virginia’s governor, Lt. Maynard caught Blackbeard at anchor in Ocracoke Inlet. After a broadside raked his sloop, Maynard hid his men below decks and drew the pirates aboard. In the hand-to-hand fight that followed, Blackbeard fell with five pistol wounds and some twenty sword cuts. Maynard sailed home with Blackbeard’s head hanging from his bowsprit.',
     wikiQuery: { title: 'Blackbeard', search: 'Blackbeard Ocracoke battle Maynard' },
+    approximateLocation: true,
   },
   {
     id: 'tortuga',
@@ -127,6 +128,7 @@ export const PIRATE_SITES: PirateSite[] = [
       'From Grand Terre in the Louisiana bayous, the Lafitte brothers ran a smuggling and privateering empire that sold captured goods in New Orleans. When the British offered Jean Lafitte a commission in 1814, he warned the Americans instead. His men and their guns fought for Andrew Jackson at the Battle of New Orleans.',
     flagship: 'Fast privateer schooners and brigs sailing under letters of marque from Cartagena de Indias',
     wikiQuery: { title: 'Jean Lafitte', search: 'Barataria Bay Lafitte privateers' },
+    approximateLocation: true,
   },
   {
     id: 'charleston-blockade',
@@ -357,6 +359,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Pirate hunter Jonathan Barnet surprised Rackham’s sloop off Negril Point while the crew were drinking. Accounts say only Bonny and Read stood and fought. Rackham was hanged at Port Royal. Both women avoided execution by declaring they were pregnant; Read died in prison.',
     wikiQuery: { title: 'Calico Jack', search: 'Rackham Anne Bonny Mary Read capture' },
+    approximateLocation: true,
   },
   {
     id: 'gardiners-island',
@@ -534,6 +537,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Morgan gathered his captains aboard his flagship, the frigate Oxford, to plan a raid on Cartagena. During the drinking that followed, sparks reached the powder magazine and the ship blew apart. More than 200 men died; Morgan, at the head of the table, was thrown clear and survived. He turned instead to Maracaibo.',
     wikiQuery: { title: 'Henry Morgan', search: 'Morgan Oxford Île-à-Vache 1669' },
+    approximateLocation: true,
   },
   {
     id: 'providencia',
@@ -564,6 +568,7 @@ export const PIRATE_SITES: PirateSite[] = [
       'Having crossed the Darién on foot, a few hundred buccaneers in canoes attacked the Spanish armadilla off Panama and took its ships after a hard fight. With them they raided the Pacific coast of South America for over a year. Sharp captured a book of secret Spanish sea charts, which he presented to King Charles II to escape a piracy charge.',
     flagship: 'Santísima Trinidad, the largest ship of the Spanish armadilla, taken in the battle and sailed as the buccaneers’ flagship',
     wikiQuery: { title: 'Bartholomew Sharp', search: 'buccaneers Pacific 1680 Perico' },
+    approximateLocation: true,
   },
   {
     id: 'veracruz-1683',
@@ -677,6 +682,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'Rhett’s two sloops from Charleston found Bonnet careening in the Cape Fear River. All three vessels ran aground on the bars, and the crews traded musket fire for some five hours until the tide lifted Rhett’s ships first. Bonnet surrendered. He was hanged at White Point in Charleston that December.',
     wikiQuery: { title: 'Battle of Cape Fear River', search: 'Stede Bonnet Cape Fear 1718' },
+    approximateLocation: true,
   },
   {
     id: 'principe-1719',
@@ -782,6 +788,7 @@ export const PIRATE_SITES: PirateSite[] = [
     narrative:
       'The Round ended at the narrow mouth of the Red Sea, where every Mughal pilgrim ship returning from Mocha had to pass. In August 1695 six pirate ships gathered at Perim island to wait for the convoy. Tew was killed attacking the Fath Mahmamadi; Every’s Fancy went on to catch the Ganj-i-Sawai.',
     wikiQuery: { title: 'Henry Every', search: 'Fancy Perim Bab-el-Mandeb 1695' },
+    approximateLocation: true,
   },
   {
     id: 'johanna',

@@ -29,7 +29,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     place: 'Islotes Evangelistas, Pacific entrance of the Strait of Magellan, Chile',
     lat: -52.4,
     lon: -75.1,
-    built: 1896,
+    built: '18 Sep 1896',
     character: 'Fl W 10s',
     story:
       'Four bare islets at the western mouth of the Strait of Magellan take the full swell of the Southern Ocean. The light on the highest of them was first lit in September 1896 and was designed by George Slight, the Scottish engineer who built Chile’s lighthouse service.\n\nFor a ship coming in from the Pacific, Evangelistas is the first light of the strait: the sign that the open ocean is behind and the sheltered channels ahead.',
