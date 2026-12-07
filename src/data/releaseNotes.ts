@@ -11,23 +11,23 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Calm Seas Update',
+  title: 'The Historical Atlas Update',
   highlights: [
     {
-      lead: 'A Calmer Globe',
-      text: 'The globe now opens with just the featured lighthouses, shipwrecks, historic voyages and live sunlight. Every other layer is one tap away in Explore & Layers.',
+      lead: 'Borders That Follow the Coast',
+      text: 'Historic Borders & Empires now hug real coastlines, bays and peninsulas instead of cutting straight across the sea. Frontiers before 1850 are softened into hand-drawn curves, and a faint parchment wash keeps unmapped lands from showing as holes.',
     },
     {
-      lead: 'Live Transoceanic Aircraft',
-      text: 'Beside the vessel radar, switch on the airliners cruising above 5,000 m. Tap one for its callsign, altitude, speed and heading, and for any historic flight whose course it is retracing.',
+      lead: 'Two Kinds of Frontier',
+      text: 'Treaty borders are drawn in crisp antique brass. Homelands and frontiers that were never surveyed are drawn as soft dotted lines.',
     },
     {
-      lead: 'Skywatching & Weather on the Day',
-      text: 'The 48-hour sky forecast adds a fog-risk row, moonrise and moonset, and a countdown to each twilight. For events since 1940, the Historical Sky also shows the actual weather on the day.',
+      lead: 'Play Through History',
+      text: 'Press ▶ Play History on the year bar to watch the map cross-fade through 19 eras, from 1500 to today, including 1763, 1860 and the Scramble for Africa.',
     },
     {
-      lead: 'Say It Right',
-      text: 'Tricky names like Skerryvore, Phare d’Ar-Men, Hōkūleʻa and L’Anse aux Meadows now carry a pronunciation guide and a speaker button.',
+      lead: 'How This Land Changed Hands',
+      text: 'Tap any land while the borders are on to see who held it in each era, from 1500 to today. Tap an era to show it on the globe. Empires in View lists the largest powers on screen; tap one to light up all its territories.',
     },
   ],
 }

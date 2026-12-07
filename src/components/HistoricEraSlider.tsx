@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { bordersOn, bordersStatus, currentSnapshot, scrubberHidden, scrubberPulse, SNAPSHOTS } from '../lib/historicBorders'
+import { bordersOn, bordersPlaying, bordersStatus, currentSnapshot, scrubberHidden, scrubberPulse, setBordersYear, STEPS, togglePlayHistory } from '../lib/historicBorders'
 import { ERA_ANCIENT_SHARE, ERA_MAX, ERA_POSITIONS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
 
@@ -16,24 +16,42 @@ import { useStore } from '../lib/persisted'
 
 const BRASS = '#C8A252'
 
-/** The 1-tap benchmark years: the key imperial maps. */
+/** The 1-tap benchmark years: the key imperial maps and turning points. */
 const BENCHMARKS: { label: string; year: number }[] = [
   { label: '1500', year: 1500 },
   { label: '1600', year: 1600 },
   { label: '1715', year: 1715 },
+  { label: '1763', year: 1763 },
   { label: '1783', year: 1783 },
   { label: '1815', year: 1815 },
+  { label: '1880', year: 1880 },
   { label: '1914', year: 1914 },
   { label: '1945', year: 1945 },
+  { label: '1960', year: 1960 },
   { label: 'Today', year: ERA_MAX },
 ]
 
-/** The border snapshots as era steps (the modern borders stand for today). */
-const STEPS = SNAPSHOTS.map((s) => (s.id === 'modern' ? ERA_MAX : s.year))
+const setYear = (y: number) => setBordersYear(y)
 
-function setYear(y: number) {
-  eraYear.set(Math.round(y))
-  eraOn.set(true)
+/** ▶ Play History / ❚❚ Pause: steps through every border map, one every 2.5 s. */
+function PlayButton({ compact }: { compact: boolean }) {
+  const playing = useStore(bordersPlaying)
+  return (
+    <button
+      type="button"
+      onClick={togglePlayHistory}
+      aria-pressed={playing}
+      aria-label={playing ? 'Pause the history timelapse' : 'Play through history: step through every border map'}
+      className={`kl-focus inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-full border px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] ${
+        playing ? 'border-accent bg-accent-soft text-ink' : 'text-ink hover:bg-accent-soft'
+      }`}
+      style={playing ? undefined : { borderColor: `${BRASS}99`, color: BRASS }}
+      data-play-history
+    >
+      {playing ? '❚❚' : '▶'}
+      <span className={compact ? 'hidden min-[420px]:inline' : ''}>{playing ? ' Pause' : ' Play History'}</span>
+    </button>
+  )
 }
 
 /** The shared controls: the drawn snapshot, ◀ / ▶ era steps, the slider and the benchmark chips. */
@@ -103,6 +121,7 @@ export function YearScrubber({ variant }: { variant: 'floating' | 'inline' }) {
         </div>
       </div>
       <div role="group" aria-label="Jump to a border map" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] min-[520px]:flex-wrap">
+        <PlayButton compact={floating} />
         {BENCHMARKS.map((b) => {
           const active = b.year === ERA_MAX ? snap.id === 'modern' : on && snap.id === b.year
           return (

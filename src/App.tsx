@@ -845,7 +845,7 @@ export default function App() {
         <SavedTreasures onOpen={openTreasure} onSail={sailTo} />
       ) : (
         <>
-          {readingAt && <HistoricTerritoryBanner lat={readingAt.lat} lon={readingAt.lon} />}
+          {readingAt && <HistoricTerritoryBanner lat={readingAt.lat} lon={readingAt.lon} expanded={selection?.kind === 'point'} />}
           {reading}
         </>
       )}

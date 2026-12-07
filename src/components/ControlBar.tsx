@@ -1148,7 +1148,7 @@ function HistoricBordersToggle() {
   const hint = !on
     ? status === 'offline'
       ? 'The last try could not load these borders (offline?) · switch on to try again'
-      : 'Empires, colonies and kingdoms of the slider’s year · tap a territory for its name'
+      : 'Empires, colonies and homelands from 1500 to today · play through history, or tap land to see how it changed hands'
     : status === 'offline'
       ? 'Could not load these borders (offline?) · try again when back online'
       : `Drawing ${snapshotLabel(snap)}${!era ? ' · turn on the Era Slider to go back in time' : year < 1500 ? ' · the earliest borders so far; older maps to come' : ''}`

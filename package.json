@@ -1,7 +1,7 @@
 {
   "name": "keepers-lantern",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,7 @@
     "@photostructure/tz-lookup": "^11.8.0",
     "astronomy-engine": "^2.1.19",
     "maplibre-gl": "^6.21.0",
+    "polygon-clipping": "^0.15.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "topojson-client": "^3.1.0",

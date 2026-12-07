@@ -34,6 +34,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), serviceWorker()],
   // The release notes read the version from package.json.
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // The Historic Borders worker loads the bundled Natural Earth land as its own chunk.
+  worker: { format: 'es' },
   build: {
     // MapLibre alone is ~1 MB, and astronomy-engine (sun, moon and tides) is the
     // next largest library: each gets its own chunk, cached apart from app code.
