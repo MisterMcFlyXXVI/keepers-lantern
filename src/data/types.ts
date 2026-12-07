@@ -87,6 +87,8 @@ export interface Voyage {
   color: string
   summary: string
   route: RoutePoint[]
+  /** Wrecks (data/shipwrecks ids) this voyage ended in, linked from every stop's reading. */
+  relatedIds?: string[]
 }
 
 /** The ship as built and on her last voyage. Only confirmed figures are given. */
