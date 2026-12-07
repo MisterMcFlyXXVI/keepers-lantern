@@ -72,6 +72,20 @@ export const THEMES: Theme[] = [
     members: [voyage('lewis-clark-1804'), light('cape-disappointment')],
   },
   {
+    id: 'reading-the-sky',
+    title: 'Reading the sky: from solstice tombs to the sextant',
+    why: 'Builders who aligned stone to the sun, astronomers who measured the heavens, and navigators who crossed oceans by the same stars.',
+    members: [
+      m('newgrange'),
+      m('stonehenge'),
+      m('jantar-mantar-jaipur'),
+      m('greenwich'),
+      voyage('polynesian-star-compass'),
+      voyage('hokulea-1976'),
+      voyage('endeavour'),
+    ],
+  },
+  {
     id: 'greenwich-longitude',
     title: 'Greenwich, time and longitude',
     why: 'The Royal Observatory was founded to find longitude at sea; Cook’s Endeavour carried a Greenwich astronomer for the transit of Venus, and the Beagle carried 22 chronometers to fix longitudes around the world.',

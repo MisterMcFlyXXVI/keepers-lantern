@@ -14,6 +14,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: -54.8714,
     lon: -68.0975,
     built: 1920,
+    character: 'Fl W 10s',
     heightM: 11,
     story:
       'A squat red-and-white tower on a rocky islet in the Beagle Channel, a few miles east of Ushuaia, Les Éclaireurs was first lit on 1 December 1920. Its rocks are crowded with cormorants and sea lions, and the tour boats from Ushuaia circle it all day in summer.\n\nIt is often called the “Lighthouse at the End of the World”, but that title belongs to the light of San Juan de Salvamento on Isla de los Estados, the one Jules Verne wrote about. Les Éclaireurs guards the inner channel that Darwin and FitzRoy surveyed in the Beagle in 1833.',
@@ -29,6 +30,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: -52.4,
     lon: -75.1,
     built: 1896,
+    character: 'Fl W 10s',
     story:
       'Four bare islets at the western mouth of the Strait of Magellan take the full swell of the Southern Ocean. The light on the highest of them was first lit in September 1896 and was designed by George Slight, the Scottish engineer who built Chile’s lighthouse service.\n\nFor a ship coming in from the Pacific, Evangelistas is the first light of the strait: the sign that the open ocean is behind and the sheltered channels ahead.',
     keepers:
@@ -43,6 +45,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: -34.4056,
     lon: -53.7756,
     built: 1881,
+    character: 'Fl W 12s',
     heightM: 26,
     story:
       'A white tower first lit in 1881 stands on a rocky point among high sand dunes. The village around it has no road and no mains electricity; visitors arrive by truck across the dunes. Below the light lives one of South America’s largest colonies of sea lions and fur seals.\n\nThe cape is said to take its name from a Spanish ship called the Polonio that was lost on the point in the eighteenth century.',
@@ -56,6 +59,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: -52.3336,
     lon: -68.3553,
     built: 1904,
+    character: 'Fl W 5s',
     story:
       'The cape at the Atlantic mouth of the strait was named by Ferdinand Magellan, who reached it on 21 October 1520, the feast of St Ursula and her eleven thousand virgins. The lighthouse on the cliff top was first lit in 1904 and marks the border between Argentina and Chile.\n\nA large colony of Magellanic penguins nests on the slopes below the tower.',
     wreckLore:
@@ -70,6 +74,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: -33.9008,
     lon: 18.4006,
     built: 1824,
+    character: 'Fl W 10s',
     heightM: 16,
     story:
       'First lit in 1824, Green Point is the oldest lighthouse still working in South Africa. It stands on the Atlantic shore of Cape Town at the entrance to Table Bay, painted in bold red-and-white diagonal stripes so it can be picked out against the city by day.\n\nIts fog signal, which moaned across the city on misty nights, earned the station the nickname “Moaning Minnie”.',
@@ -82,7 +87,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     place: 'False Bay, off Simon’s Town, South Africa',
     lat: -34.1811,
     lon: 18.4597,
-    built: 1861,
+    built: '16 Sep 1861',
     heightM: 14,
     story:
       'Roman Rock is a cast-iron tower bolted to a small rock in False Bay, at the entrance to the naval anchorage of Simon’s Town. First lit in 1861, it is the only lighthouse in South Africa built on a rock in the sea.\n\nIts iron sections were made in England and assembled on a rock that is awash at high tide, a task that took several years.',
@@ -98,6 +103,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: -22.6787,
     lon: 14.5249,
     built: 1902,
+    character: 'Fl (2) W 10s',
     heightM: 21,
     story:
       'Built in 1902, when Swakopmund was the port of German South West Africa, the tower was first 11 metres tall and was raised to 21 metres a few years later. With its red-and-white bands it stands over the beach at the edge of the Namib Desert.\n\nNorth of the town begins the Skeleton Coast, where the cold Benguela Current brings thick fog onto a shore of dunes that run straight into the sea.',
@@ -137,6 +143,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: 26.3125,
     lon: 34.8461,
     built: 1883,
+    character: 'Fl W 5s',
     story:
       'The Brothers are two tiny islands in the middle of the Red Sea, rising from water more than a kilometre deep. The British built a stone lighthouse on Big Brother in 1883, in the years after the Suez Canal opened, to mark the islands for ships on the route to India.\n\nToday they are among the most famous dive sites in the world, with walls of soft coral and visits from oceanic whitetip and thresher sharks.',
     keepers:
@@ -152,7 +159,8 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     place: 'Waglan Island, Hong Kong',
     lat: 22.1806,
     lon: 114.3033,
-    built: 1893,
+    built: '9 May 1893',
+    character: 'Fl (2) W 20s',
     story:
       'Waglan Island marks the eastern approach to Hong Kong harbour. Its iron lighthouse was first lit in 1893 by the Chinese Maritime Customs, at a time when the island was not yet British, and it passed to Hong Kong when the New Territories were leased in 1898.\n\nIt is one of five lighthouses in Hong Kong built before the Second World War. The island also has a weather station whose wind readings are used in Hong Kong’s typhoon warnings.',
     wreckLore:
@@ -178,7 +186,8 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     place: 'Cape D’Aguilar, Hong Kong Island',
     lat: 22.2083,
     lon: 114.2581,
-    built: 1875,
+    built: '6 Apr 1875',
+    character: 'Fl W 15s',
     story:
       'First lit in 1875, Cape D’Aguilar is the oldest surviving lighthouse in Hong Kong and a declared monument. It stands at the south-east corner of Hong Kong Island and was built by the colonial government after shipowners complained about the lack of lights on the approaches.\n\nIts light was later moved to a modern structure nearby, and the old granite tower stands within a marine reserve.',
     wreckLore:
@@ -191,6 +200,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: 22.6158,
     lon: 120.2653,
     built: 1918,
+    character: 'Fl (4) W 30s',
     story:
       'A white tower on a hill above the entrance to Kaohsiung harbour. The first lighthouse here was built in 1883 under the Qing dynasty; the present tower dates from 1918, during the Japanese period, when the port was being enlarged.\n\nKaohsiung grew into one of the largest container ports in Asia, and the lighthouse looks down on the narrow channel that every ship must use.',
     wreckLore:
@@ -203,6 +213,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: 1.3302,
     lon: 104.4057,
     built: 1851,
+    character: 'Fl W 10s',
     story:
       'Built on the rock of Pedra Branca between 1847 and 1851, the lighthouse is named after James Horsburgh, hydrographer to the East India Company, whose sailing directions guided a generation of ships to China. It was designed by John Turnbull Thomson, Government Surveyor of the Straits Settlements.\n\nIn 2008 the International Court of Justice ruled that the rock belongs to Singapore, partly because Britain and then Singapore had built and run the light for over 150 years.',
     wreckLore:
@@ -215,6 +226,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: 6.024,
     lon: 80.2194,
     built: 1939,
+    character: 'Fl (2) W 15s',
     heightM: 26,
     story:
       'Galle was the main port of Ceylon for centuries, fortified by the Portuguese and then the Dutch. The first lighthouse in the fort was built by the British in 1848; it burned in 1934, and the present white tower on the ramparts was built in 1939.\n\nThe fort is a World Heritage Site and still a living town of narrow streets, churches and mosques inside the Dutch walls.',
@@ -228,6 +240,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: 9.4936,
     lon: 76.3236,
     built: 1862,
+    character: 'Fl W 15s',
     story:
       'Built in 1862 in the kingdom of Travancore, the lighthouse served Alleppey, then a busy port for pepper, coir and other produce of the backwaters. Its first light burned coconut oil.\n\nThe red-and-white tower stands a little back from the beach in the town; there is a small museum of lighthouse equipment at its foot.',
     wreckLore:
@@ -255,6 +268,7 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     lat: -41.0544,
     lon: 146.7864,
     built: 1888,
+    character: 'Fl (3) W 30s',
     story:
       'A light station was established at Low Head in 1833 to guide ships into the Tamar River and up to Launceston. The present brick tower was built in 1888.\n\nIts fog signal, a diaphone installed in 1929, is still sounded on special occasions; Low Head also has the oldest pilot station in Australia.',
     wreckLore:
@@ -266,7 +280,8 @@ export const LIGHTHOUSES_SOUTH: Lighthouse[] = [
     place: 'The Catlins, Otago, New Zealand',
     lat: -46.4486,
     lon: 169.8158,
-    built: 1870,
+    built: '4 Jul 1870',
+    character: 'Fl (2) W 12s',
     story:
       'First lit in 1870, the lighthouse stands at the end of a narrow ridge, above a scatter of sea-stacks that early sailors thought looked like gold nuggets. It is one of the oldest lighthouses in New Zealand.\n\nFur seals, sea lions and yellow-eyed penguins live on the rocks below.',
     wreckLore:

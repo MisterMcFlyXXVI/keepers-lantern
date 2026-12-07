@@ -185,6 +185,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     notableArtifacts: [
       'Silver bars and Spanish silver coins (pieces of eight)',
       'Gold chains, emeralds and navigational instruments, shown at the Mel Fisher Maritime Museum, Key West',
+      'The “mother lode” found by Mel Fisher’s divers on 20 July 1985: stacks of silver bars and chests of coins',
     ],
   },
   {
@@ -239,6 +240,9 @@ export const SHIPWRECKS: Shipwreck[] = [
     vesselRigType: 'Galleon',
     notableArtifacts: [
       'Cannon and anchors raised by the State of North Carolina, shown at the North Carolina Maritime Museum, Beaufort',
+      'More than 30 cannon and some 400,000 objects in all, conserved at the QAR Lab of East Carolina University, Greenville',
+      'A bronze bell dated 1705, a pewter syringe that still held traces of mercury, and flakes of gold dust',
+      'Scraps of printed paper from Edward Cooke’s A Voyage to the South Sea (1712), found in a cannon’s chamber',
     ],
   },
   {
@@ -268,6 +272,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     notableArtifacts: [
       'The ship’s bell, inscribed “THE WHYDAH GALLY 1716”, which proved her identity in 1985',
       'Coins, cannon and weapons, at the Whydah Pirate Museum, Cape Cod',
+      'A small leg bone still in its silk stocking and shoe, thought to be that of John King, a boy of about ten who joined the pirates',
     ],
   },
   {
@@ -321,6 +326,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     notableArtifacts: [
       'The starboard half of the hull, raised in 1982, in the Mary Rose Museum, Portsmouth',
       'Longbows and arrows, surgeon’s instruments, and the skeleton of the ship’s dog, Hatch',
+      'Some 19,000 objects in all, from navigational instruments and a backgammon set to combs and shoes',
     ],
   },
   {
@@ -457,6 +463,8 @@ export const SHIPWRECKS: Shipwreck[] = [
     vesselRigType: 'Steamship',
     notableArtifacts: [
       'Gold bars, coins and dust raised in 1988–91 and again in 2014',
+      'The “Eureka” bar, about 80 lb (933 troy oz), the largest known gold-rush ingot',
+      'Passengers’ belongings raised in 2014: clothing, letters and a trunk of personal effects',
     ],
   },
   {
@@ -487,6 +495,8 @@ export const SHIPWRECKS: Shipwreck[] = [
     vesselRigType: 'Galleon',
     notableArtifacts: [
       'Part of the port-side hull and the stone portico she carried, at the Shipwreck Galleries, Fremantle',
+      'The skeletons of victims of the 1629 massacre, excavated on Beacon Island in the Houtman Abrolhos',
+      'Bronze cannon, an astrolabe, silver coins and jewellery from the VOC cargo, also at the Shipwreck Galleries',
     ],
   },
   {
@@ -666,6 +676,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     notableArtifacts: [
       'The Antikythera Mechanism, a geared astronomical calculator',
       'The bronze Antikythera Youth and the “Philosopher” head, at the National Archaeological Museum, Athens',
+      'Fragments of bronze and marble statues, glassware and pottery, raised by sponge divers in 1900–01 and by Jacques Cousteau’s team in 1976',
     ],
   },
   {
@@ -1258,6 +1269,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     notableArtifacts: [
       'Tens of thousands of Tang dynasty ceramics, most of them Changsha bowls',
       'Gold and silver vessels, at the Asian Civilisations Museum, Singapore',
+      'A Changsha bowl inscribed with a date equal to AD 826, which fixed the age of the cargo',
     ],
   },
   {
@@ -1281,6 +1293,7 @@ export const SHIPWRECKS: Shipwreck[] = [
     notableArtifacts: [
       'Ten tonnes of copper oxhide ingots and a tonne of tin',
       'Glass ingots, ivory, and a gold scarab of Nefertiti, at the Bodrum Museum of Underwater Archaeology',
+      'A hinged wooden writing-board, the oldest known diptych, found in a storage jar',
     ],
   },
   {
