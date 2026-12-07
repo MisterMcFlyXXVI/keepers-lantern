@@ -11,15 +11,23 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Storm & Survey Update',
+  title: 'The Calm Seas Update',
   highlights: [
     {
-      lead: 'Historic Hurricanes & Tempests',
-      text: 'Ten landmark storms, from the 1609 tempest that wrecked the Sea Venture to the 1991 Perfect Storm, drawn as tracks coloured by strength with their dated positions. They follow the Historic Era Slider, and a wreck or light near a storm’s path now shows it among its crossovers.',
+      lead: 'A Calmer Globe',
+      text: 'The globe now opens with just the featured lighthouses, shipwrecks, historic voyages and live sunlight. Every other layer is one tap away in Explore & Layers.',
     },
     {
-      lead: 'Official NOAA Charted Wrecks',
-      text: 'Switch on NOAA’s own wrecks and obstructions for U.S. coasts and the Great Lakes, and zoom in: each one opens with the year it sank, its charted depth and NOAA’s survey notes.',
+      lead: 'Live Transoceanic Aircraft',
+      text: 'Beside the vessel radar, switch on the airliners cruising above 5,000 m. Tap one for its callsign, altitude, speed and heading, and for any historic flight whose course it is retracing.',
+    },
+    {
+      lead: 'Skywatching & Weather on the Day',
+      text: 'The 48-hour sky forecast adds a fog-risk row, moonrise and moonset, and a countdown to each twilight. For events since 1940, the Historical Sky also shows the actual weather on the day.',
+    },
+    {
+      lead: 'Say It Right',
+      text: 'Tricky names like Skerryvore, Phare d’Ar-Men, Hōkūleʻa and L’Anse aux Meadows now carry a pronunciation guide and a speaker button.',
     },
   ],
 }

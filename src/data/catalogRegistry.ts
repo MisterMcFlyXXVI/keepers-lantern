@@ -110,19 +110,25 @@ const lostCities = WONDERS.filter((w) => w.category === 'lost-city').length
 const biblical = WONDERS.filter((w) => w.category === 'biblical-speculated').length
 const skyMonuments = WONDERS.filter((w) => w.category === 'sky-monument').length
 
+/**
+ * Calm opening: on first load only Featured Lighthouses, Featured Shipwrecks and
+ * Historic Voyages are on (with Live Sunlight, set in App). Everything else,
+ * curated pins, OpenStreetMap layers and live feeds, waits for a tap, so the
+ * globe opens fast and uncluttered.
+ */
 export const CATALOG: CatalogEntry[] = [
   // --- 1. Maritime & Beacons --------------------------------------------------------
   { id: 'lighthouses', tab: 'atlas', group: 'maritime', label: 'Featured Lighthouses', hint: 'Brass lights flashing at their true cadence', icon: 'lighthouse', count: LIGHTHOUSES.length, defaultVisible: true, control: 'toggle', layerKey: 'lighthouses', pin: true },
   { id: 'shipwrecks', tab: 'atlas', group: 'maritime', label: 'Featured Shipwrecks', hint: 'Iconic wrecks, with vessel tables', icon: 'wreck', count: SHIPWRECKS.length, defaultVisible: true, control: 'toggle', layerKey: 'shipwrecks', pin: true },
-  { id: 'straits', tab: 'atlas', group: 'maritime', label: 'Historic Straits & Canals', hint: 'Gibraltar, Bosporus, Suez, Cape Horn…', icon: 'strait', count: MARITIME_COUNTS.strait, defaultVisible: true, control: 'toggle', layerKey: 'straits', pin: true },
-  { id: 'landmarks', tab: 'atlas', group: 'maritime', label: 'Coastal Forts & Harbours', hint: 'forts, harbours, locks & reefs', icon: 'landmark', count: COASTAL_LANDMARKS.length, defaultVisible: true, control: 'osm', layerKey: 'landmarks', osm: 'landmarks', bundled: COASTAL_LANDMARKS.length, pin: true },
+  { id: 'straits', tab: 'atlas', group: 'maritime', label: 'Historic Straits & Canals', hint: 'Gibraltar, Bosporus, Suez, Cape Horn…', icon: 'strait', count: MARITIME_COUNTS.strait, defaultVisible: false, control: 'toggle', layerKey: 'straits', pin: true },
+  { id: 'landmarks', tab: 'atlas', group: 'maritime', label: 'Coastal Forts & Harbours', hint: 'forts, harbours, locks & reefs', icon: 'landmark', count: COASTAL_LANDMARKS.length, defaultVisible: false, control: 'osm', layerKey: 'landmarks', osm: 'landmarks', bundled: COASTAL_LANDMARKS.length, pin: true },
   { id: 'osmLighthouses', tab: 'atlas', group: 'maritime', label: 'World Lighthouses (OSM)', hint: 'lights', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmLighthouses', osm: 'lighthouses' },
   { id: 'osmWrecks', tab: 'atlas', group: 'maritime', label: 'Charted Wrecks (OSM)', hint: 'wrecks', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmWrecks', osm: 'wrecks' },
   { id: 'osmWrecksNamedOnly', tab: 'atlas', group: 'maritime', label: 'Named Only', hint: 'Hides unnamed charted obstructions', icon: 'osm', defaultVisible: true, control: 'toggle', layerKey: 'osmWrecksNamedOnly', subOf: 'osmWrecks' },
-  { id: 'battles', tab: 'atlas', group: 'maritime', label: 'Naval Battles', hint: 'Salamis and Actium to the Philippine Sea · sky on the day', icon: 'battle', count: MARITIME_COUNTS.battle, defaultVisible: true, control: 'toggle', layerKey: 'battles', pin: true },
-  { id: 'cables', tab: 'atlas', group: 'maritime', label: 'Telegraph Cables & Wireless', hint: 'Valentia, Heart’s Content, Signal Hill · cable routes', icon: 'cable', count: MARITIME_COUNTS.cable, defaultVisible: true, control: 'toggle', layerKey: 'cables', pin: true },
-  { id: 'museums', tab: 'atlas', group: 'maritime', label: 'Maritime Museums & Tall Ships', hint: 'Victory, Vasa, Cutty Sark, Constitution…', icon: 'museum', count: MARITIME_COUNTS.museum, defaultVisible: true, control: 'toggle', layerKey: 'museums', pin: true },
-  { id: 'mysteries', tab: 'atlas', group: 'maritime', label: 'Sea Mysteries & Ghost Ships', hint: 'Mary Celeste, Waratah, Joyita · drift lines', icon: 'mystery', count: MARITIME_COUNTS.mystery, defaultVisible: true, control: 'toggle', layerKey: 'mysteries', pin: true },
+  { id: 'battles', tab: 'atlas', group: 'maritime', label: 'Naval Battles', hint: 'Salamis and Actium to the Philippine Sea · sky on the day', icon: 'battle', count: MARITIME_COUNTS.battle, defaultVisible: false, control: 'toggle', layerKey: 'battles', pin: true },
+  { id: 'cables', tab: 'atlas', group: 'maritime', label: 'Telegraph Cables & Wireless', hint: 'Valentia, Heart’s Content, Signal Hill · cable routes', icon: 'cable', count: MARITIME_COUNTS.cable, defaultVisible: false, control: 'toggle', layerKey: 'cables', pin: true },
+  { id: 'museums', tab: 'atlas', group: 'maritime', label: 'Maritime Museums & Tall Ships', hint: 'Victory, Vasa, Cutty Sark, Constitution…', icon: 'museum', count: MARITIME_COUNTS.museum, defaultVisible: false, control: 'toggle', layerKey: 'museums', pin: true },
+  { id: 'mysteries', tab: 'atlas', group: 'maritime', label: 'Sea Mysteries & Ghost Ships', hint: 'Mary Celeste, Waratah, Joyita · drift lines', icon: 'mystery', count: MARITIME_COUNTS.mystery, defaultVisible: false, control: 'toggle', layerKey: 'mysteries', pin: true },
   { id: 'noaaWrecks', tab: 'atlas', group: 'maritime', label: 'Official NOAA Charted Wrecks (US Coasts & Great Lakes)', hint: 'NOAA Office of Coast Survey wrecks & obstructions · names, depths, years sunk · zoom 7+', icon: 'wreck', defaultVisible: false, control: 'toggle', layerKey: 'noaaWrecks' },
   { id: 'hurricanes', tab: 'atlas', group: 'maritime', label: 'Historic Hurricanes & Tempests', hint: `Sea Venture 1609 to the Perfect Storm 1991 · ${HISTORIC_STORMS.length} storm tracks by category, era-synced`, icon: 'mystery', count: STORM_ENTRIES.length, defaultVisible: false, control: 'toggle', layerKey: 'hurricanes', pin: true },
   { id: 'wreckHeatmap', tab: 'atlas', group: 'maritime', label: 'Seafloor Graveyard Heatmap', hint: 'Outer Banks, Goodwin Sands, Cape Horn…', icon: 'heat', defaultVisible: false, control: 'toggle', layerKey: 'wreckHeatmap' },
@@ -130,22 +136,22 @@ export const CATALOG: CatalogEntry[] = [
   // --- 2. Voyages & Pirates ---------------------------------------------------------
   { id: 'voyages', tab: 'atlas', group: 'voyages', label: 'Historic Voyages', hint: 'Numbered, dated stops', icon: 'voyage', count: VOYAGES.length, defaultVisible: true, control: 'voyages', pin: true },
   { id: 'pirates', tab: 'atlas', group: 'voyages', label: 'Pirate Lore & Treasure Routes', hint: 'Havens, battles, treasure lanes · pirate wrecks', icon: 'pirate', count: PIRATE_SITES.length, defaultVisible: false, control: 'pirate' },
-  { id: 'myths', tab: 'atlas', group: 'voyages', label: 'Myths & Sea Legends', hint: 'Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman', icon: 'myth', count: MARITIME_COUNTS.myth, defaultVisible: true, control: 'toggle', layerKey: 'myths', pin: true },
+  { id: 'myths', tab: 'atlas', group: 'voyages', label: 'Myths & Sea Legends', hint: 'Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman', icon: 'myth', count: MARITIME_COUNTS.myth, defaultVisible: false, control: 'toggle', layerKey: 'myths', pin: true },
   { id: 'tradeRoutes', tab: 'atlas', group: 'voyages', label: 'Historic Trade & Spice Routes', hint: `Silk & spice, Phoenician tin, Viking Atlantic, incense · ${TRADE_ROUTES.length} routes, era-synced`, icon: 'voyage', count: TRADE_STOPS.length, defaultVisible: false, control: 'toggle', layerKey: 'tradeRoutes', pin: true },
   { id: 'aviation', tab: 'atlas', group: 'voyages', label: 'Historic Aviation Crossings', hint: `Alcock & Brown, Lindbergh, the Norge, Graf Zeppelin, China Clipper, Earhart · ${AVIATION_FLIGHTS.length} flights, great-circle arcs`, icon: 'voyage', count: AVIATION_STOPS.length, defaultVisible: false, control: 'toggle', layerKey: 'aviation', pin: true },
   { id: 'mythVoyages', tab: 'atlas', group: 'voyages', label: 'Mythic Voyages', hint: 'Odysseus’ homecoming · the Argo to Colchis · dashed', icon: 'voyage', count: MYTHIC_VOYAGES.length, defaultVisible: false, control: 'toggle', layerKey: 'mythVoyages', subOf: 'myths' },
 
   // --- 3. Wonders & Sacred Sites ----------------------------------------------------
-  { id: 'wonders', tab: 'atlas', group: 'wonders', label: 'Seven Wonders & Modern Landmarks', hint: 'Giza, Petra, Machu Picchu… lost sites in dotted, hatched zones', icon: 'wonder', count: wonders, defaultVisible: true, control: 'toggle', layerKey: 'wonders', pin: true },
-  { id: 'biblical', tab: 'atlas', group: 'wonders', label: 'Speculated Biblical & Ancient Sites', hint: 'Sinai, Solomon’s Temple, Ararat, Babel… candidate zones', icon: 'sacred', count: biblical, defaultVisible: true, control: 'toggle', layerKey: 'biblical', pin: true },
-  { id: 'skyMonuments', tab: 'atlas', group: 'wonders', label: 'Archaeoastronomy & Sky Monuments', hint: 'Newgrange, Carnac, Karnak, Chaco… sky on the alignment day', icon: 'observatory', count: skyMonuments, defaultVisible: true, control: 'toggle', layerKey: 'skyMonuments', pin: true },
-  { id: 'lostCities', tab: 'atlas', group: 'wonders', label: 'Lost Cities & Silk Road Oases', hint: 'Pompeii, Troy, Persepolis, Tikal, Samarkand, Timbuktu… sky on the day', icon: 'wonder', count: lostCities, defaultVisible: true, control: 'toggle', layerKey: 'lostCities', pin: true },
-  { id: 'islands', tab: 'atlas', group: 'wonders', label: 'Remote Islands & Capes', hint: 'Tristan da Cunha, Pitcairn, South Georgia…', icon: 'island', count: MARITIME_COUNTS.island, defaultVisible: true, control: 'toggle', layerKey: 'islands', pin: true },
+  { id: 'wonders', tab: 'atlas', group: 'wonders', label: 'Seven Wonders & Modern Landmarks', hint: 'Giza, Petra, Machu Picchu… lost sites in dotted, hatched zones', icon: 'wonder', count: wonders, defaultVisible: false, control: 'toggle', layerKey: 'wonders', pin: true },
+  { id: 'biblical', tab: 'atlas', group: 'wonders', label: 'Speculated Biblical & Ancient Sites', hint: 'Sinai, Solomon’s Temple, Ararat, Babel… candidate zones', icon: 'sacred', count: biblical, defaultVisible: false, control: 'toggle', layerKey: 'biblical', pin: true },
+  { id: 'skyMonuments', tab: 'atlas', group: 'wonders', label: 'Archaeoastronomy & Sky Monuments', hint: 'Newgrange, Carnac, Karnak, Chaco… sky on the alignment day', icon: 'observatory', count: skyMonuments, defaultVisible: false, control: 'toggle', layerKey: 'skyMonuments', pin: true },
+  { id: 'lostCities', tab: 'atlas', group: 'wonders', label: 'Lost Cities & Silk Road Oases', hint: 'Pompeii, Troy, Persepolis, Tikal, Samarkand, Timbuktu… sky on the day', icon: 'wonder', count: lostCities, defaultVisible: false, control: 'toggle', layerKey: 'lostCities', pin: true },
+  { id: 'islands', tab: 'atlas', group: 'wonders', label: 'Remote Islands & Capes', hint: 'Tristan da Cunha, Pitcairn, South Georgia…', icon: 'island', count: MARITIME_COUNTS.island, defaultVisible: false, control: 'toggle', layerKey: 'islands', pin: true },
   { id: 'osmIslands', tab: 'atlas', group: 'wonders', label: 'Islands & Capes (OSM)', hint: 'islands & capes', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmIslands', osm: 'islands' },
 
   // --- 4. Astronomy & Cams ----------------------------------------------------------
-  { id: 'observatories', tab: 'atlas', group: 'astro', label: 'Maritime Observatories & Meridians', hint: 'Greenwich, Paris, San Fernando, Sydney…', icon: 'observatory', count: MARITIME_COUNTS.observatory, defaultVisible: true, control: 'toggle', layerKey: 'observatories', pin: true },
-  { id: 'livestreams', tab: 'atlas', group: 'astro', label: 'Harbour & Expedition Livestreams', hint: 'Harbour, lighthouse & shipboard cameras', icon: 'stream', count: LIVESTREAMS.length, defaultVisible: true, control: 'toggle', layerKey: 'livestreams', pin: true },
+  { id: 'observatories', tab: 'atlas', group: 'astro', label: 'Maritime Observatories & Meridians', hint: 'Greenwich, Paris, San Fernando, Sydney…', icon: 'observatory', count: MARITIME_COUNTS.observatory, defaultVisible: false, control: 'toggle', layerKey: 'observatories', pin: true },
+  { id: 'livestreams', tab: 'atlas', group: 'astro', label: 'Harbour & Expedition Livestreams', hint: 'Harbour, lighthouse & shipboard cameras', icon: 'stream', count: LIVESTREAMS.length, defaultVisible: false, control: 'toggle', layerKey: 'livestreams', pin: true },
 ]
 
 /** The entries of one Atlas card, sub-options left out. */

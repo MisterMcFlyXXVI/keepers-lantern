@@ -9,6 +9,11 @@ import { SHIPWRECKS } from '../data/shipwrecks'
 import type { Lighthouse, PirateKind, PrimaryQuote, Waypoint, WreckSpecs } from '../data/types'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint } from '../lib/curves'
+import { AVIATION_FLIGHTS, AVIATION_STOPS } from '../data/aviationRoutes'
+import { aircraftById } from '../lib/aircraft'
+import { flightLines } from '../lib/aviation'
+import { nearestOnPath } from '../utils/crossovers'
+import { canSpeak, pronunciationFor, speakName, worthHearing } from '../utils/pronunciation'
 import { compassPoint, formatAzimuth, formatDM, formatDMS, formatSigned } from '../lib/format'
 import { emblemSvg } from '../lib/markerElements'
 import { oceanAt, seaAt } from '../data/seaRegions'
@@ -103,6 +108,7 @@ function Header({ eyebrow, title, lede, emblem, at }: { eyebrow: string; title: 
         <div className="flex min-w-0 flex-col gap-2">
           <span className="kl-eyebrow">{eyebrow}</span>
           <h2 className="font-display text-[2.1rem] font-bold leading-[1.05] text-ink">{title}</h2>
+          <SayIt name={title} />
         </div>
       </div>
       {(at || zone) && (
@@ -119,6 +125,35 @@ function Header({ eyebrow, title, lede, emblem, at }: { eyebrow: string; title: 
       )}
       {lede && <p className="font-serif text-[1.05rem] leading-relaxed text-muted">{lede}</p>}
     </header>
+  )
+}
+
+/** The pronunciation helper under a reading's title: a curated respelling and a speaker button. */
+function SayIt({ name }: { name: string }) {
+  const p = pronunciationFor(name)
+  if (!p && !worthHearing(name)) return null
+  const speak = canSpeak()
+  if (!p && !speak) return null
+  return (
+    <div className="flex flex-wrap items-center gap-2 font-mono text-[0.7rem] text-faint" data-pronounce>
+      {speak && (
+        <button
+          type="button"
+          onClick={() => speakName(name)}
+          aria-label={`Hear how to say ${name}`}
+          title="Hear it spoken"
+          className="kl-focus inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-hairline text-[0.9rem] hover:bg-accent-soft"
+        >
+          <span aria-hidden="true">🔊</span>
+        </button>
+      )}
+      {p && (
+        <span>
+          <span className="text-ink">{p.phonetic}</span> · {p.lang}
+          {p.note ? ` · ${p.note}` : ''}
+        </span>
+      )}
+    </div>
   )
 }
 
@@ -1350,7 +1385,72 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
       return <CurrentReading id={selection.id} lat={selection.lat} lng={selection.lng} />
     case 'osm':
       return <OsmReading s={selection} />
+    case 'aircraft':
+      return <AircraftReading s={selection} onSelect={onSelect} />
   }
+}
+
+/** Historic flights whose course passes within this distance of a live aircraft. */
+const FLIGHT_NEAR_NM = 200
+
+/** A live aircraft from OpenSky: its flight data, and the historic flights it is retracing. */
+function AircraftReading({ s, onSelect }: { s: Extract<Selection, { kind: 'aircraft' }>; onSelect: Props['onSelect'] }) {
+  const a = aircraftById.get(s.id)
+  const lat = a?.lat ?? s.lat
+  const lon = a?.lon ?? s.lng
+  const altM = a?.altM ?? s.altM
+  const speed = a?.speedKn ?? s.speedKn
+  const track = a?.trackDeg ?? s.trackDeg
+  const near = useMemo(
+    () =>
+      AVIATION_FLIGHTS.map((f) => {
+        const { flown, lost } = flightLines(f)
+        const path = [...flown, ...lost]
+        return path.length ? { f, nm: nearestOnPath({ lat, lon }, path).nm } : null
+      })
+        .filter((x): x is { f: (typeof AVIATION_FLIGHTS)[number]; nm: number } => !!x && x.nm <= FLIGHT_NEAR_NM)
+        .sort((x, y) => x.nm - y.nm),
+    [lat, lon],
+  )
+  const callsign = (a?.callsign ?? s.callsign) || s.id.toUpperCase()
+  return (
+    <article className="flex flex-col gap-6 pb-6">
+      <Header eyebrow={`Live aircraft · ${a?.country ?? s.country}`} title={callsign} lede={`ICAO ${s.id.toUpperCase()} · OpenSky Network`} />
+      <div className="grid grid-cols-2 gap-2">
+        <Readout label="Altitude" value={`${Math.round(altM * 3.28084).toLocaleString()} ft`} sub={`${Math.round(altM).toLocaleString()} m`} />
+        <Readout label="Groundspeed" value={speed === null ? '—' : `${speed} kn`} />
+        <Readout label="Heading" value={track === null ? '—' : `${formatAzimuth(track)}`} sub={track === null ? undefined : compassPoint(track)} />
+        <Readout label="Origin country" value={a?.country ?? s.country ?? '—'} />
+      </div>
+      {near.length > 0 && (
+        <section className="flex flex-col gap-2" data-flight-crossovers>
+          <span className="kl-eyebrow">Retracing history · within {FLIGHT_NEAR_NM} nm of a historic flight</span>
+          <ul className="flex flex-col gap-1.5">
+            {near.map(({ f, nm }) => {
+              const first = AVIATION_STOPS.find((x) => x.flightId === f.id)
+              return (
+                <li key={f.id}>
+                  <button
+                    type="button"
+                    disabled={!first}
+                    onClick={() => first && onSelect({ kind: 'maritime', id: first.id })}
+                    className="kl-focus flex min-h-[44px] w-full flex-col items-start rounded-lg border border-hairline px-3 py-2 text-left hover:bg-accent-soft"
+                  >
+                    <span className="font-serif text-[0.98rem] text-ink">{f.name}</span>
+                    <span className="font-mono text-[0.66rem] text-faint">
+                      {f.span} · {f.aircraft} · course {Math.round(nm)} nm away
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+      <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">Position as last reported · not for navigation</p>
+      <Position lat={lat} lon={lon} />
+    </article>
+  )
 }
 
 /** Which readings show the astronomical tide: coastal places always; a tapped point only near a coast. */

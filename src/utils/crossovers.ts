@@ -118,12 +118,13 @@ export function selectionPosition(s: Selection, vessels?: (id: string) => Vessel
       return v ? { lat: v.lat, lon: v.lon } : { lat: s.lat, lon: s.lng }
     }
     case 'osm':
+    case 'aircraft':
       return { lat: s.lat, lon: s.lng }
   }
 }
 
 /** Nearest point of a route, sampling each leg about every 10 nm. */
-function nearestOnPath(origin: GeoPoint, path: [number, number][]): { point: GeoPoint; nm: number } {
+export function nearestOnPath(origin: GeoPoint, path: [number, number][]): { point: GeoPoint; nm: number } {
   let best = { point: { lon: path[0][0], lat: path[0][1] }, nm: Infinity }
   for (let i = 0; i < path.length; i++) {
     const a = path[i]
