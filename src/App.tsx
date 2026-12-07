@@ -914,7 +914,7 @@ export default function App() {
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
-          <WondersLayer map={map} on={layers.wonders} biblicalOn={layers.biblical} skyOn={layers.skyMonuments} lostCitiesOn={layers.lostCities} selection={selection} onSelect={select} />
+          <WondersLayer map={map} on={layers.wonders} biblicalOn={layers.biblical} skyOn={layers.skyMonuments} lostCitiesOn={layers.lostCities} norseOn={layers.norseSites} selection={selection} onSelect={select} />
           <TradeRoutesLayer map={map} on={layers.tradeRoutes} selection={selection} onSelect={select} />
           <HurricanesLayer map={map} on={layers.hurricanes} selection={selection} onSelect={select} />
           <WartimeLayer map={map} selection={selection} onSelect={select} padding={wartimePadding} />

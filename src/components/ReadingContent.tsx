@@ -529,6 +529,7 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   aviation: 'The Flight',
   hurricane: 'The Storm',
   'lost-city': 'The City',
+  'norse-site': 'The Site & the Saga',
 }
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
 
@@ -718,8 +719,14 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
             <figcaption className="mt-1.5 font-serif text-[0.8rem] text-[#5a4122]">— {wp.primaryQuote.source}</figcaption>
           </figure>
         )}
-        {(wp.prevailingWindOrCurrent || wp.navigationMethod || wp.legDistanceNm) && (
+        {(wp.prevailingWindOrCurrent || wp.navigationMethod || wp.legDistanceNm || wp.routeType === 'overland') && (
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-hairline pt-2.5" aria-label="Seamanship on this leg">
+            {wp.routeType === 'overland' && index > 0 && (
+              <div className="contents">
+                <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">Route</dt>
+                <dd className="font-serif text-[0.96rem] text-ink">River, lake &amp; portage leg: the line crosses land on purpose</dd>
+              </div>
+            )}
             {wp.legDistanceNm !== undefined && index > 0 && (
               <div className="contents">
                 <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-faint">Leg</dt>

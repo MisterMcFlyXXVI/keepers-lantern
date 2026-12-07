@@ -57,6 +57,7 @@ const MARITIME_TAG: Record<MaritimeCategory, string> = {
   aviation: 'Historic flight',
   hurricane: 'Historic storm',
   'lost-city': 'Lost city & oasis',
+  'norse-site': 'Norse & Viking site',
 }
 const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   battle: 'battle',
@@ -75,6 +76,7 @@ const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   'trade-route': 'trade route caravan spice silk incense tin waystation port',
   aviation: 'aviation flight aircraft airship zeppelin flying boat clipper airfield transatlantic transpacific polar pilot',
   'lost-city': 'lost city ancient capital ruins archaeology silk road caravan oasis sahara',
+  'norse-site': 'norse viking vikings saga rune runestone thing althing fortress emporium jomsvikings scandinavia',
   hurricane: 'hurricane storm tempest typhoon gale noreaster nor’easter cyclone weather',
 }
 

@@ -54,6 +54,36 @@ export const THEN_VS_NOW: Record<string, ThenVsNow> = {
 // The Pharos has both a wonder and a lighthouse reading.
 THEN_VS_NOW['maritime:pharos-alexandria'] = THEN_VS_NOW['lighthouse:pharos-alexandria']
 
+THEN_VS_NOW['maritime:thingvellir'] = {
+  thenLabel: '930',
+  then: 'Each midsummer the chieftains of Iceland and their followers rode in and pitched turf-walled booths by the river Öxará. From the Law Rock the Lawspeaker recited the law, and the courts sat in the open air. There was no town, no king and no building of state.',
+  now: 'A national park and World Heritage Site, an hour’s drive from Reykjavík. The booth ruins are grass-grown mounds; a flagpole marks the probable Law Rock. Iceland’s republic was proclaimed here on 17 June 1944, and the rift has widened by roughly 20 m since the first Alþingi.',
+}
+
+THEN_VS_NOW['maritime:hedeby-danevirke'] = {
+  thenLabel: 'c. 950',
+  then: 'A walled town of perhaps 1,500 people, the biggest in Scandinavia: wooden houses on plank streets, a stream running through it, jetties reaching out to a harbour palisade, and the Danevirke rampart running west across Jutland.',
+  now: 'Fields and a lake shore inside the old rampart, with seven reconstructed houses and the Viking Museum Haithabu beside it. The Danevirke can still be walked for kilometres; a Danish army held it against Prussia and Austria as late as 1864.',
+}
+
+THEN_VS_NOW['maritime:birka-hovgarden'] = {
+  thenLabel: 'c. 900',
+  then: 'A busy island market on an arm of the sea, with jetties, a hillfort, a town rampart and thousands of graves, under the protection of the king’s estate on Adelsö.',
+  now: 'Björkö is a quiet farming island reached by summer boats from Stockholm. Land uplift has raised the old shoreline about 5 m. Grave mounds, the hillfort and a small museum remain.',
+}
+
+THEN_VS_NOW['maritime:trelleborg-slagelse'] = {
+  thenLabel: '980',
+  then: 'A new royal garrison: a perfect ring of earth faced with timber, four gates, plank-paved streets and sixteen great halls, raised in a season or two by Harald Bluetooth’s order.',
+  now: 'The grassed rampart still makes a perfect circle in the meadows near Slagelse, with concrete blocks marking the post-holes of the halls, a rebuilt longhouse and a museum. It became part of a World Heritage Site in 2023.',
+}
+
+THEN_VS_NOW['maritime:jomsborg'] = {
+  thenLabel: 'c. 980',
+  then: 'Wolin was one of the largest towns on the Baltic, a Slav and Scandinavian market at the mouth of the Oder. The sagas set the Jomsvikings’ sea-fortress here, with a walled harbour for hundreds of ships.',
+  now: 'Wolin is a small Polish town. Excavations have uncovered its Viking-age port and workshops, but no fortress. Every summer it hosts one of Europe’s largest Viking festivals, at a reconstructed village on the lagoon shore.',
+}
+
 export function thenVsNowFor(kind: string, id: string): ThenVsNow | undefined {
   return THEN_VS_NOW[`${kind}:${id}`]
 }

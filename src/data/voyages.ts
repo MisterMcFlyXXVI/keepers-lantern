@@ -1,6 +1,7 @@
 import type { Voyage } from './types'
 import { VOYAGES_MORE } from './voyagesMore'
 import { OVERLAND_VOYAGES } from './voyagesOverland'
+import { NORSE_VOYAGES } from './voyagesNorse'
 
 /**
  * Twenty expeditions (six more live in voyagesMore.ts, and four overland expeditions, tagged routeType 'overland', in voyagesOverland.ts). Numbered stops carry a date and a short paraphrased log précis
@@ -777,5 +778,6 @@ export const VOYAGES: Voyage[] = [
     ],
   },
   ...VOYAGES_MORE,
+  ...NORSE_VOYAGES,
   ...OVERLAND_VOYAGES,
 ]

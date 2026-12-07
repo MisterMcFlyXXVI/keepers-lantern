@@ -65,6 +65,12 @@ export interface Waypoint {
   primaryQuote?: { text: string; source: string }
   /** A wreck (data/shipwrecks) made at this stop, for a link to it. */
   wreckId?: string
+  /**
+   * 'overland' when the leg that ends at this stop runs up a river, across a lake
+   * or over a portage (the Varangian roads). Its land crossing is meant, so the
+   * sea-route rule that keeps every course off land does not apply to that leg.
+   */
+  routeType?: 'sea' | 'overland'
 }
 
 /** A bare [lon, lat] steers the drawn line around land without becoming a numbered stop. */

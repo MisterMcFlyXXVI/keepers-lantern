@@ -112,7 +112,8 @@ export interface CatalogEntry {
   pin?: boolean
 }
 
-const wonders = WONDERS.filter((w) => w.category !== 'biblical-speculated' && w.category !== 'sky-monument' && w.category !== 'lost-city').length
+const wonders = WONDERS.filter((w) => w.category !== 'biblical-speculated' && w.category !== 'sky-monument' && w.category !== 'lost-city' && w.category !== 'norse-site').length
+const norseSites = WONDERS.filter((w) => w.category === 'norse-site').length
 const lostCities = WONDERS.filter((w) => w.category === 'lost-city').length
 const biblical = WONDERS.filter((w) => w.category === 'biblical-speculated').length
 const skyMonuments = WONDERS.filter((w) => w.category === 'sky-monument').length
@@ -153,6 +154,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: 'biblical', tab: 'atlas', group: 'wonders', label: 'Speculated Biblical & Ancient Sites', hint: 'Sinai, Solomon’s Temple, Ararat, Babel… candidate zones', icon: 'sacred', count: biblical, defaultVisible: false, control: 'toggle', layerKey: 'biblical', pin: true },
   { id: 'skyMonuments', tab: 'atlas', group: 'wonders', label: 'Archaeoastronomy & Sky Monuments', hint: 'Newgrange, Carnac, Karnak, Chaco… sky on the alignment day', icon: 'observatory', count: skyMonuments, defaultVisible: false, control: 'toggle', layerKey: 'skyMonuments', pin: true },
   { id: 'lostCities', tab: 'atlas', group: 'wonders', label: 'Lost Cities & Silk Road Oases', hint: 'Pompeii, Troy, Persepolis, Tikal, Samarkand, Timbuktu… sky on the day', icon: 'wonder', count: lostCities, defaultVisible: false, control: 'toggle', layerKey: 'lostCities', pin: true },
+  { id: 'norseSites', tab: 'atlas', group: 'wonders', label: 'Norse & Viking Sites', hint: 'Þingvellir, Birka, Hedeby, Jelling, Trelleborg, Rök… and the search for Jomsborg', icon: 'wonder', count: norseSites, defaultVisible: false, control: 'toggle', layerKey: 'norseSites', pin: true },
   { id: 'islands', tab: 'atlas', group: 'wonders', label: 'Remote Islands & Capes', hint: 'Tristan da Cunha, Pitcairn, South Georgia…', icon: 'island', count: MARITIME_COUNTS.island, defaultVisible: false, control: 'toggle', layerKey: 'islands', pin: true },
   { id: 'osmIslands', tab: 'atlas', group: 'wonders', label: 'Islands & Capes (OSM)', hint: 'islands & capes', icon: 'osm', defaultVisible: false, control: 'osm', layerKey: 'osmIslands', osm: 'islands' },
 

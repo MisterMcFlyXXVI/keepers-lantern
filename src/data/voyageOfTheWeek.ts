@@ -781,6 +781,56 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    id: 'saga-longships',
+    title: 'Saga of the Longships: From Scandinavia to Vinland',
+    subtitle: 'From Norway’s southern cape to the first Europeans in America',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'The turning point of Norway',
+        narration:
+          'Lindesnes, the southernmost point of mainland Norway, was the great sea-mark of the Viking coast: ships bound west for Shetland, Orkney and Ireland, or south for Denmark, rounded it and set their course. Norway’s first lighthouse was lit here in 1655, but for the Norse the cape itself was the light.',
+        selection: { kind: 'lighthouse', id: 'lindesnes' },
+        zoom: 8,
+      },
+      {
+        chapter: 'II',
+        title: 'Five ships in the fjord',
+        narration:
+          'Around 1070 the people of Roskilde sank five old ships to block their fjord. Raised in 1962, they show the whole Viking fleet: the deep-sea knarr that carried settlers to Iceland and Greenland, a Baltic trader, a ferry, and two longships, one of them built in Dublin.',
+        selection: { kind: 'wreck', id: 'skuldelev-ships' },
+        zoom: 10,
+      },
+      {
+        chapter: 'III',
+        title: 'Law in the rift valley',
+        narration:
+          'The settlers of Iceland met each midsummer at Þingvellir to make law, without a king, from 930. Open the sky on the event date: at midsummer on 64° N the Sun barely sets, and the assembly ran in near-endless daylight.',
+        selection: { kind: 'maritime', id: 'thingvellir' },
+        zoom: 10,
+        historicalSky: true,
+      },
+      {
+        chapter: 'IV',
+        title: 'Erik the Red’s green land',
+        narration:
+          'Outlawed from Iceland, Erik the Red sailed west, rounded Cape Farewell and chose the head of a sheltered fjord for his farm at Brattahlíð. In 985 or 986 he led the settlers out; of 25 ships, 14 arrived. His track is now on the globe.',
+        selection: waypoint('erik-red-greenland-982', 'Eystribyggð: Brattahlíð (Eastern Settlement)'),
+        zoom: 7,
+        voyageId: 'erik-red-greenland-982',
+      },
+      {
+        chapter: 'V',
+        title: 'Vinland',
+        narration:
+          'Around 1000 his son Leif sailed past Helluland and Markland to a land of grapes and salmon, where he built houses and wintered. The Norse turf halls at L’Anse aux Meadows, found in 1960, are the proof: wood cut here with iron tools in 1021, nearly five centuries before Columbus.',
+        selection: waypoint('leif-erikson-vinland-1000', 'Vinland: L’Anse aux Meadows (Newfoundland)'),
+        zoom: 7,
+        voyageId: 'leif-erikson-vinland-1000',
+      },
+    ],
+  },
   ...TOURS_MORE,
   ...TOURS_WARTIME,
 ]
