@@ -57,8 +57,8 @@ export const TRADE_ROUTES: TradeRoute[] = [
           [113.26, 23.13], [113.59, 22.88], [113.6, 21.8], [110.5, 17.5], [109.38, 11.58], [108.5, 11], [105.5, 4.5], [104.43, 1.42], [104.2, 1.3], [103.85, 1.15], [103.28, 1.27], [102.25, 2.19],
           [101.8, 2.2],
           [100.2, 4.2], [98.5, 5.5], [97.5, 5.9], [92, 6], [85, 5.6], [80.5, 5.6], [77.3, 7.6], [75.81, 9.88], [75.78, 11.25],
-          [72.5, 15], [67, 22], [61, 24.6], [57.29, 25.68], [56.46, 27.06],
-          [57.6, 25.4], [60, 22.6], [59, 20], [55, 15.6], [50, 13], [45, 12.3], [43.4, 12.6], [42.28, 14.13], [42, 15], [39.6, 19], [37, 22.3], [35.47, 23.91],
+          [72.5, 15], [67, 22], [61, 24.6], [57.29, 25.68], [56.25, 26.55], [56.46, 27.06],
+          [56.75, 26.5], [57.6, 25.4], [60, 22.6], [59, 20], [55, 15.6], [50, 13], [45, 12.3], [43.4, 12.55], [42.28, 14.13], [42, 15], [39.6, 19], [37, 22.3], [35.47, 23.91],
         ],
       },
       { mode: 'land', path: [[35.47, 23.91], [34.2, 25.1], [32.82, 26.0]] },
@@ -79,7 +79,7 @@ export const TRADE_ROUTES: TradeRoute[] = [
         mode: 'sea',
         path: [
           [35.2, 33.27], [33, 34.2], [28, 33.9], [22.5, 34.5], [16, 35.5], [12.2, 37.1], [10.6, 37.1], [10.32, 36.85],
-          [11, 37.3], [9, 37.6], [5, 37.4], [0, 36.4], [-3, 36.1], [-5.6, 35.97], [-6.1, 36.15], [-6.29, 36.53],
+          [11, 37.3], [9, 37.6], [5, 37.4], [0, 36.4], [-3, 36.1], [-5.5, 35.98], [-5.6, 35.97], [-6.1, 36.15], [-6.29, 36.53],
           [-6.7, 36.5], [-9.2, 37], [-9.8, 39], [-9.6, 42], [-9.4, 43.4], [-7, 45.5], [-5.6, 48.3], [-5.48, 49.9], [-5.477, 50.116],
         ],
       },
@@ -98,7 +98,8 @@ export const TRADE_ROUTES: TradeRoute[] = [
       {
         mode: 'sea',
         path: [
-          [5.32, 60.39], [4.4, 60.6], [0, 61.3], [-6.77, 62.01],
+          [5.32, 60.39], [4.4, 60.6], [0.5, 60.75], [-0.6, 60.76], [-0.848, 60.756],
+          [-0.65, 60.92], [-1.2, 61.0], [-4, 61.7], [-6.77, 62.01],
           [-7.42, 61.93],
           [-12, 63], [-18, 63.2], [-22.9, 63.75], [-22.72, 64.13], [-22.6, 64.05], [-21.94, 64.15],
           [-23.2, 64.4], [-24.6, 64.7], [-32, 63.6], [-40, 61.6], [-43.6, 59.5], [-46, 60.2], [-46.22, 60.68], [-46.02, 61.03], [-45.52, 61.15],
@@ -107,7 +108,7 @@ export const TRADE_ROUTES: TradeRoute[] = [
         ],
       },
     ],
-    stops: ['viking-bergen', 'viking-faroes', 'viking-reykjavik', 'viking-brattahlid', 'viking-lanse'],
+    stops: ['viking-bergen', 'viking-shetland', 'viking-faroes', 'viking-reykjavik', 'viking-brattahlid', 'viking-lanse'],
   },
   {
     id: 'frankincense',
@@ -373,6 +374,25 @@ export const TRADE_STOPS: TradeStop[] = [
     story:
       'Land was short in the fjords of western Norway, and from the late 9th century families sailed west, many said to be escaping the rule of Harald Fairhair. Bergen, founded as a town around 1070, later became the hub of the Norwegian fish trade.\n\nThe settlers navigated by sun, stars, birds, whales and the colour of the sea, in open ships that carried livestock as well as people.',
     wiki: 'Bergen',
+  }),
+  stop({
+    id: 'viking-shetland',
+    routeId: 'viking-atlantic',
+    name: 'Shetland (Unst)',
+    place: 'Baltasound, Unst, Shetland',
+    lat: 60.756,
+    lon: -0.848,
+    date: 'c. 850',
+    dateWhat: 'Norse farms spread across Shetland',
+    lede: 'Britain’s northernmost island, thought to be the Vikings’ first landfall in the North Atlantic.',
+    facts: [
+      { label: 'On the route', value: 'A day or two’s sail west of Bergen, the first stop on the way to the Faroes' },
+      { label: 'Longhouses', value: 'At least 60 on Unst, the highest density of rural Viking sites anywhere, Scandinavia included' },
+      { label: 'Excavated', value: 'Longhouses at Hamar, Underhoull and Belmont' },
+    ],
+    story:
+      'Sailing west from the fjords of Norway, the first land a Norse ship met was Shetland, and its northernmost island, Unst, is thought to have been the first footfall. Norse settlers took over the islands in the 9th century, and Shetland stayed Norwegian until it was pledged to the Scottish crown in 1469; its place names are still almost all Norse.\n\nFrom here the stepping stones ran on to the Faroes and Iceland.',
+    wiki: 'Unst',
   }),
   stop({
     id: 'viking-faroes',

@@ -460,7 +460,9 @@ function WreckReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'
       {w.voyageId && <CrossLink eyebrow="The Voyage" label={VOYAGES.find((v) => v.id === w.voyageId)?.name ?? 'Follow the voyage'} onClick={() => {
         const v = VOYAGES.find((x) => x.id === w.voyageId)
         const i = v ? (v.route.filter(isWaypoint) as Waypoint[]).findIndex((s) => s.wreckId === w.id) : -1
-        onSelect({ kind: 'waypoint', voyageId: w.voyageId!, index: Math.max(0, i) })
+        // A wreck linked by the voyage's relatedIds (not by a stop) opens at the voyage's last stop.
+        const last = v && v.relatedIds?.includes(w.id) ? v.route.filter(isWaypoint).length - 1 : 0
+        onSelect({ kind: 'waypoint', voyageId: w.voyageId!, index: i >= 0 ? i : last })
       }} />}
       {w.expeditionVideo && <WreckVideoCard key={w.id} video={w.expeditionVideo} name={w.name} />}
       {w.links && <CuratedLinks links={w.links} />}
@@ -768,6 +770,15 @@ function VoyageReading({ voyageId, index, onSelect }: { voyageId: string; index:
           </button>
         </div>
       </section>
+
+      {v.relatedIds && v.relatedIds.length > 0 && (
+        <div className="flex flex-col gap-2">
+          {v.relatedIds.map((id) => {
+            const w = SHIPWRECKS.find((x) => x.id === id)
+            return w ? <CrossLink key={id} eyebrow="The Wreck" label={w.name} onClick={() => onSelect({ kind: 'wreck', id })} /> : null
+          })}
+        </div>
+      )}
 
       <MediaGallery query={galleryFor({ kind: 'waypoint', voyageId, index })} />
 

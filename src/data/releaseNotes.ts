@@ -11,23 +11,23 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Drowned Lands Update',
+  title: 'The Stepping Stones Update',
   highlights: [
     {
-      lead: 'Doggerland',
-      text: 'A new lost land under Wonders › Lost cities: the low country that joined Britain to Europe until the sea rose over it about 8,000 years ago, with a Then & Now panel.',
+      lead: 'Shetland on the Viking route',
+      text: 'The North Atlantic stepping-stone route now calls at Unst in Shetland, thought to be the Vikings’ first landfall, between Bergen and the Faroes.',
     },
     {
-      lead: 'Thirty lighthouse anniversaries',
-      text: 'Evangelistas, Eckmühl and Cape Byron join the lights with an exact first-lit day, so thirty now appear in On This Day.',
+      lead: 'Franklin’s last harbours',
+      text: 'Franklin’s 1845 voyage gains three stops: Stromness in Orkney, the last sighting by whalers in Baffin Bay, and Peel Sound. Every stop now links to the wrecks of HMS Erebus and HMS Terror.',
     },
     {
-      lead: 'The San José’s first finds',
-      text: 'The galleon’s reading now lists the cannon, coins and porcelain cup raised by Colombia in 2025.',
+      lead: 'Truer straits',
+      text: 'The Maritime Silk Route now threads the Strait of Hormuz and Bab-el-Mandeb at their charted mid-channel points, and the Phoenician route passes the Pillars of Hercules mid-strait.',
     },
     {
-      lead: 'Honest pins',
-      text: 'Fifteen more pirate stories that happened across a bay, a strait or a stretch of coast now say their pin is approximate.',
+      lead: 'The Pole on foot',
+      text: 'The Race to the South Pole is now marked as an overland expedition, since its whole course runs across ice shelf and polar plateau.',
     },
   ],
 }
