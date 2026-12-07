@@ -198,9 +198,9 @@ export function nightWindow(lat: number, lon: number, at: Date): NightWindow {
   }
 }
 
-const BODY_BY_NAME: Record<string, Body> = { Mercury: Body.Mercury, Venus: Body.Venus, Mars: Body.Mars, Jupiter: Body.Jupiter, Saturn: Body.Saturn, Moon: Body.Moon }
+const BODY_BY_NAME: Record<string, Body> = { Mercury: Body.Mercury, Venus: Body.Venus, Mars: Body.Mars, Jupiter: Body.Jupiter, Saturn: Body.Saturn, Moon: Body.Moon, Sun: Body.Sun }
 
-/** Geocentric distance of a planet or the Moon, in astronomical units. */
+/** Geocentric distance of a planet, the Moon or the Sun, in astronomical units. */
 export function bodyDistanceAu(name: string, date: Date): number | null {
   const b = BODY_BY_NAME[name]
   return b ? GeoVector(b, date, true).Length() : null

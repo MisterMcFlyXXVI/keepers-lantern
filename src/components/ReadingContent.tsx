@@ -199,7 +199,7 @@ function PointReading({ lat, lng }: { lat: number; lng: number }) {
         title={title ?? 'An Unwritten Reach'}
         lede={title ? undefined : 'A position marked by the keeper’s lantern. The chart is fixed; its stories have yet to be set in type.'}
       />
-      <PlaceCard ctx={ctx} onRetry={ctx.retry} />
+      <PlaceCard ctx={ctx} onRetry={ctx.retry} lat={lat} lon={lng} />
       <Position lat={lat} lon={lng} />
       <p className="font-mono text-[0.72rem] tabular-nums text-faint">
         {lat.toFixed(5)}, {(((((lng + 180) % 360) + 360) % 360) - 180).toFixed(5)}
@@ -1365,7 +1365,7 @@ function ReadingLocation({ lat, lon }: { lat: number; lon: number }) {
   const ctx = usePlace(lat, lon)
   return (
     <div className="mb-6">
-      <PlaceCard ctx={ctx} onRetry={ctx.retry} />
+      <PlaceCard ctx={ctx} onRetry={ctx.retry} lat={lat} lon={lon} />
     </div>
   )
 }

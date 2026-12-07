@@ -1,6 +1,7 @@
 import type { PlaceContext } from '../hooks/usePlace'
 import { compassPoint } from '../lib/format'
 import { NEARBY_RADIUS_NM, type PlaceFacts } from '../utils/placeContext'
+import { SovereigntyStrip } from './SovereigntyStrip'
 
 const WATER_LABEL: Record<string, string> = {
   ocean: 'Ocean',
@@ -53,7 +54,7 @@ function Facts({ p }: { p: PlaceFacts }) {
 }
 
 /** "Place, Physiography & Historic Sovereignty": the top of every tap-anywhere reading. */
-export function PlaceCard({ ctx, onRetry }: { ctx: PlaceContext; onRetry?: () => void }) {
+export function PlaceCard({ ctx, onRetry, lat, lon }: { ctx: PlaceContext; onRetry?: () => void; lat?: number; lon?: number }) {
   const { place, nearby, history, sovereignty } = ctx
   return (
     <section aria-label="Place, physiography and historic sovereignty" className="flex flex-col gap-4 rounded-2xl border border-line px-4 py-4">
@@ -63,6 +64,28 @@ export function PlaceCard({ ctx, onRetry }: { ctx: PlaceContext; onRetry?: () =>
       {place.state === 'failed' && <Waiting>The gazetteer could not be reached just now. The position and sky below are still exact.</Waiting>}
       {place.state === 'ready' && <Facts p={place.value} />}
       {place.state === 'ready' && place.value.partial && <Waiting>Town and region names could not be read just now; the country and waters are worked out here.</Waiting>}
+
+      {place.state === 'ready' && (place.value.physiography ?? []).length > 0 && (
+        <div className="flex flex-col gap-1.5" data-physiography>
+          <span className="kl-eyebrow">Physiography</span>
+          <ul className="flex flex-col gap-2">
+            {place.value.physiography.map((h) => (
+              <li key={h.feature.id} className="flex flex-col gap-0.5">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="font-serif text-[1rem] text-ink">{h.feature.name}</span>{' '}
+                    <span className="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-faint">{h.feature.kind}</span>
+                  </span>
+                  <span className="shrink-0 font-mono text-[0.68rem] tabular-nums text-muted">
+                    {h.bearing === undefined ? (h.feature.ring ? 'within' : 'on its spine') : `${Math.round(h.distanceNm)} nm ${compassPoint(h.bearing)}`}
+                  </span>
+                </span>
+                <span className="font-serif text-[0.88rem] italic leading-snug text-muted">{h.feature.context}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <span className="kl-eyebrow">Within {NEARBY_RADIUS_NM} nautical miles</span>
@@ -88,6 +111,8 @@ export function PlaceCard({ ctx, onRetry }: { ctx: PlaceContext; onRetry?: () =>
           <p className="font-mono text-[0.6rem] text-faint">Distances run to the centre of each range; some part of it lies within reach.</p>
         )}
       </div>
+
+      {lat !== undefined && lon !== undefined && <SovereigntyStrip lat={lat} lon={lon} />}
 
       {(sovereignty.state === 'ready' && sovereignty.value.length > 0) && (
         <div className="flex flex-col gap-1.5">
@@ -141,7 +166,7 @@ export function PlaceCard({ ctx, onRetry }: { ctx: PlaceContext; onRetry?: () =>
       )}
 
       <p className="font-mono text-[0.6rem] leading-relaxed text-faint">
-        Place names: Nominatim · © OpenStreetMap contributors (ODbL) · Seas, coasts and maritime zones are approximate, worked out here from Natural Earth
+        Place names: Nominatim · © OpenStreetMap contributors (ODbL) · Seas, coasts and maritime zones are approximate, worked out here from Natural Earth · Great ranges, ridges, trenches and seas from a curated outline, approximate
       </p>
     </section>
   )

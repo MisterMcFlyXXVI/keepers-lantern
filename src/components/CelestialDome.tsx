@@ -3,12 +3,12 @@ import type { NavStar } from '../data/navStars'
 import { CONSTELLATIONS, DEEP_SKY, FIGURE_OF, STAR_NOTES, asNavStar, catalogStar, eclipticPoints, galacticPoints } from '../data/starCatalog'
 import { compassPoint } from '../lib/format'
 import { mapHandle, revealGlobe } from '../lib/mapHandle'
-import { EYE_HEIGHT_M, formatArc, formatDec, reduceStarSight, sumnerGeometry, sumnerSight, type StarSight } from '../lib/sightReduction'
+import { EYE_HEIGHT_M, formatArc, formatDec, reduceBodySight, reduceStarSight, starBodySight, sumnerGeometry, sumnerSight, type BodySight, type StarSight } from '../lib/sightReduction'
 import { bodyDistanceAu, skyPlacer, type SkyPlace, type SkyReading } from '../lib/sky'
 
 /**
  * The Polar Star Dome: the sky held overhead, with the 57 navigational stars of
- * the Nautical Almanac, Polaris, the planets and the Moon, nine constellation
+ * the Nautical Almanac, Polaris, the Sun, the planets and the Moon, nine constellation
  * figures, the Milky Way, the ecliptic and four deep-sky showpieces. Tapping
  * anything opens its card (magnitude, distance, lore, live Ho and Zn); for a
  * star, the card's switch works the sight reduction (Ho, Zn, GHA, Dec) for the
@@ -161,7 +161,7 @@ function SightReduction({ sight, onClear }: { sight: StarSight; onClear: () => v
   )
 }
 
-type Kind = 'star' | 'planet' | 'moon' | 'constellation' | 'dso'
+type Kind = 'star' | 'planet' | 'moon' | 'sun' | 'constellation' | 'dso'
 type Active = { kind: Kind; name: string } | null
 
 const fmtLy = (ly: number, approx?: boolean) => {
@@ -198,8 +198,28 @@ interface CardInfo {
   extra?: string
 }
 
+/** The Celestial Sight Reduction readout under a tapped star, Sun, Moon or planet: the Almanac's figures for the dome's moment and place. */
+function CelestialReduction({ r, ho }: { r: BodySight; ho: number }) {
+  return (
+    <div className="flex flex-col gap-1.5 rounded-lg border border-[#B08A47]/70 bg-[#B08A47]/[0.06] px-2.5 py-2" data-celestial-reduction data-gha={r.gha.toFixed(3)} data-dec={r.dec.toFixed(3)} data-zd={r.zdNm.toFixed(1)}>
+      <span className="kl-eyebrow text-[#D9B062]">Celestial Sight Reduction</span>
+      <div className="grid grid-cols-2 gap-1.5">
+        <Figure label="GHA" value={formatArc(r.gha)} sub={`LHA ${formatArc(r.lha)}`} data={{ 'data-fig': 'gha' }} />
+        <Figure label="Declination" value={formatDec(r.dec)} data={{ 'data-fig': 'dec' }} />
+        <Figure
+          label="Zenith distance"
+          value={`${Math.round(r.zdNm).toLocaleString('en-GB')} nm`}
+          sub={`90° − Hc ${formatArc(r.hc)} = ${formatArc(90 - r.hc)}: the miles to the point beneath it`}
+          data={{ 'data-fig': 'zd' }}
+        />
+        <Figure label="Observed alt. Ho" value={formatArc(ho)} sub={`Zn ${r.zn.toFixed(1).padStart(5, '0')}° T`} data={{ 'data-fig': 'ho-r' }} />
+      </div>
+    </div>
+  )
+}
+
 /** The tap card: magnitude, distance, wayfinding lore, live Ho and Zn, and the LOP toggle. */
-function SkyCard({ info, plotted, onPlot, ho, zn }: { info: CardInfo; plotted: boolean; onPlot: (on: boolean) => void; ho: number; zn: number }) {
+function SkyCard({ info, plotted, onPlot, ho, zn, reduction }: { info: CardInfo; plotted: boolean; onPlot: (on: boolean) => void; ho: number; zn: number; reduction: BodySight | null }) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-hairline px-3 py-2.5" data-sky-card data-kind={info.kind} data-name={info.title}>
       <div className="flex items-baseline justify-between gap-2">
@@ -213,6 +233,7 @@ function SkyCard({ info, plotted, onPlot, ho, zn }: { info: CardInfo; plotted: b
         <Figure label="Altitude Ho" value={formatArc(ho)} sub={ho < 0 ? 'below the horizon' : info.sightable ? 'observed: sextant less dip & refraction' : 'apparent, with refraction'} data={{ 'data-fig': 'ho' }} />
         <Figure label="Azimuth Zn" value={`${zn.toFixed(1).padStart(5, '0')}° T`} sub={compassPoint(zn)} data={{ 'data-fig': 'zn' }} />
       </div>
+      {reduction && <CelestialReduction r={reduction} ho={ho} />}
       {info.extra && <p className="font-mono text-[0.64rem] leading-relaxed text-faint">{info.extra}</p>}
       {info.lore && (
         <p className="font-serif text-[0.95rem] leading-relaxed text-ink/90" data-sky-lore>
@@ -301,6 +322,17 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
         lore: 'Before chronometers were cheap, the Moon was the sea’s clock: its distance from the Sun or a bright star, measured with a sextant and worked against the Almanac’s lunar tables, gave Greenwich time and so longitude.',
       }
     }
+    if (active.kind === 'sun') {
+      const au = bodyDistanceAu('Sun', sky.date)
+      return {
+        kind: 'sun',
+        title: 'The Sun',
+        sub: sky.sun.alt > 0 ? 'Above the horizon · never look at it, or sight it, without the shade glasses' : 'Below the horizon',
+        place: sky.sun,
+        distance: au ? `${au.toFixed(3)} AU` : undefined,
+        lore: 'The noon sight of the Sun was the navigator’s daily fix of latitude: at local noon its altitude, with the Almanac’s declination, gives latitude by a single subtraction.',
+      }
+    }
     if (active.kind === 'planet') {
       const p = sky.planets.find((x) => x.name === active.name)
       if (!p) return null
@@ -361,9 +393,10 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
     if (!card) return null
     if (card.sightable) {
       const s = reduceStarSight(card.sightable, lat, lon, sky.date)
-      return { ho: s.ho, zn: s.zn }
+      return { ho: s.ho, zn: s.zn, reduction: starBodySight(card.sightable, lat, lon, sky.date) }
     }
-    return { ho: card.place.alt, zn: card.place.az }
+    const body = card.kind === 'sun' ? 'Sun' : card.kind === 'moon' ? 'Moon' : card.kind === 'planet' ? card.title : null
+    return { ho: card.place.alt, zn: card.place.az, reduction: body ? reduceBodySight(body, lat, lon, sky.date) : null }
   })()
 
   const pick = (a: Active) => (e: React.SyntheticEvent) => {
@@ -563,6 +596,21 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
           )
         })}
 
+        {sky.sun.alt > -0.8 &&
+          (() => {
+            const p = project({ alt: Math.max(0, sky.sun.alt), az: sky.sun.az })
+            return (
+              <g data-sun {...focusProps({ kind: 'sun', name: 'Sun' }, `The Sun, altitude ${sky.sun.alt.toFixed(0)}°, bearing ${sky.sun.az.toFixed(0)}°`)}>
+                <circle cx={p.x} cy={p.y} r={13} fill="transparent" />
+                <circle cx={p.x} cy={p.y} r={9} fill="#FFD166" fillOpacity="0.18" />
+                <circle cx={p.x} cy={p.y} r={5.5} fill="#FFD166" stroke={isOn('sun', 'Sun') ? '#FFF4D6' : '#B08A47'} strokeWidth="1" />
+                <text x={p.x + 9} y={p.y - 7} fill="#FFD166" fontFamily="Newsreader, Georgia, serif" fontStyle="italic" fontSize="10" paintOrder="stroke" stroke="#05080E" strokeWidth="2.5">
+                  Sun
+                </text>
+              </g>
+            )
+          })()}
+
         {moonUp &&
           (() => {
             const p = project(sky.moon)
@@ -582,13 +630,14 @@ export function CelestialDome({ sky, lat, lon }: { sky: SkyReading; lat: number;
             info={card}
             ho={live.ho}
             zn={live.zn}
+            reduction={live.reduction}
             plotted={!!card.sightable && sightStar === card.sightable.name}
             onPlot={(on) => setSightStar(on ? card.sightable!.name : null)}
           />
         ) : (
           <p className="rounded-lg border border-hairline px-3 py-2 font-serif text-[0.9rem] italic text-muted">
-            {almanacUp} of the 57 navigational stars are above the horizon{visibleStars.some((s) => s.n === 0) ? ', with Polaris' : ''}. Tap a star, planet, constellation or
-            deep-sky object for its card: magnitude, distance, lore and live altitude and azimuth, with a switch to plot a star’s line of position on the globe.
+            {almanacUp} of the 57 navigational stars are above the horizon{visibleStars.some((s) => s.n === 0) ? ', with Polaris' : ''}. Tap a star, the Sun, Moon, a planet, a constellation or
+            deep-sky object for its card: magnitude, distance, lore and live altitude and azimuth. Stars, Sun, Moon and planets add the Celestial Sight Reduction (GHA, declination and zenith distance), and a star’s card can plot its line of position on the globe.
           </p>
         )}
       </div>

@@ -228,6 +228,12 @@ export interface CloudInputs {
   weatherCode?: number
   /** Precipitation in the last hour, mm. */
   precipMm?: number
+  /** Wind speed at 10 m, knots. */
+  windKn?: number
+  /** Horizontal visibility, metres. */
+  visibilityM?: number | null
+  /** Change in sea-level pressure over three hours, hPa (the barometric tendency). */
+  tendency3h?: number
 }
 
 export interface CloudVerdict {
@@ -356,6 +362,40 @@ export function classifyClouds(x: CloudInputs): CloudVerdict {
   if (highP) {
     score.Cu += 4
     score.Sc += 4
+  }
+
+  // Wind, visibility and the glass's tendency: what the deck watch reads besides the sky.
+  const wind = ok(x.windKn) ? x.windKn : null
+  const vis = typeof x.visibilityM === 'number' && Number.isFinite(x.visibilityM) ? x.visibilityM : null
+  const tend = ok(x.tendency3h) ? x.tendency3h : null
+  if (vis !== null && vis < 1000 && low >= 40) {
+    score.St += 30
+    reasons.push(`visibility under 1 km: cloud down on the water`)
+  } else if (vis !== null && vis < 5000 && (drizzle || (rh !== null && rh >= 92)) && low >= 30) {
+    score.St += 12
+    reasons.push(`visibility ${(vis / 1000).toFixed(1)} km in moist air`)
+  }
+  if (wind !== null && low >= 30) {
+    if (wind >= 17 && !(rh !== null && rh >= 95)) {
+      score.Sc += 10
+      score.St *= 0.8
+      reasons.push(`a ${Math.round(wind)}-knot wind stirring the low layer into rolls`)
+    } else if (wind < 5 && rh !== null && rh >= 90) {
+      score.St += 10
+      reasons.push(`light airs (${Math.round(wind)} kn) under a flat, still layer`)
+    }
+  }
+  if (tend !== null) {
+    if (tend <= -3) {
+      score.As += 8
+      score.Ns += 8
+      score.Cs += 5
+      reasons.push(`the glass falling ${Math.abs(tend).toFixed(1)} hPa in three hours`)
+    } else if (tend >= 2) {
+      score.Cu += 5
+      score.Sc += 3
+      reasons.push(`the glass rising ${tend.toFixed(1)} hPa in three hours`)
+    }
   }
   if (glass) reasons.push(`the glass at ${glass.hpa.toFixed(0)} hPa, ${glass.word}`)
   if (rh !== null) reasons.push(`humidity ${Math.round(rh)}%`)
