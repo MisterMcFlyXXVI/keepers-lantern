@@ -964,7 +964,7 @@ function ScientificPanel(p: AtlasControls) {
 }
 
 /**
- * Live Wind Map and Barometric Pressure Contours (OpenWeatherMap, through the
+ * Live Wind Map and Barometric Pressure Isobars (OpenWeatherMap, through the
  * server relay). Offered only when the server holds OWM_KEY.
  */
 function OwmMapRows({ wind, pressure }: { wind: OverlaySetting; pressure: OverlaySetting }) {
@@ -993,7 +993,7 @@ function OwmMapRows({ wind, pressure }: { wind: OverlaySetting; pressure: Overla
           <FeedLine s={windState} />
         </div>
       </OverlayRow>
-      <OverlayRow icon={G.gauge} label="Barometric Pressure Contours" hint="Sea-level pressure · OpenWeatherMap" setting={pressure} onChange={pressureOverlay.set}>
+      <OverlayRow icon={G.gauge} label="Barometric Pressure Isobars" hint="Sea-level pressure, highs & lows · OpenWeatherMap" setting={pressure} onChange={pressureOverlay.set}>
         <div className="pl-9">
           <GradientKey
             stops="linear-gradient(90deg, #0073FF 0%, #00AAFF 14%, #4BD0D6 28%, #8DE7C7 43%, #B0F720 50%, #F0B800 57%, #FB5515 71%, #F3363B 86%, #C60000 100%)"

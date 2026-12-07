@@ -50,11 +50,27 @@ export function SeaStateCard({ lat, lon }: { lat: number; lon: number }) {
           sub={s.currentSetDeg === null ? undefined : `setting ${compassPoint(s.currentSetDeg)} · ${formatAzimuth(s.currentSetDeg)}`}
         />
         <Cell
-          label="Swell"
+          label="Primary swell"
           value={s.swellHeightM === null ? '—' : `${s.swellHeightM.toFixed(1)} m`}
-          sub={s.waveHeightM === null ? undefined : `sea ${s.waveHeightM.toFixed(1)} m${s.wavePeriodS === null ? '' : ` · ${s.wavePeriodS.toFixed(0)} s`}`}
+          sub={
+            [
+              s.swellHeightM === null ? null : `${(s.swellHeightM * 3.28084).toFixed(1)} ft`,
+              s.swellPeriodS === null ? null : `${s.swellPeriodS.toFixed(0)} s`,
+              s.swellFromDeg === null ? null : `from ${compassPoint(s.swellFromDeg)}`,
+            ]
+              .filter(Boolean)
+              .join(' · ') || undefined
+          }
         />
       </div>
+      {(s.waveHeightM !== null || s.peakPeriodS !== null) && (
+        <p className="font-mono text-[0.68rem] tabular-nums text-faint" data-sea-spectrum>
+          Total sea {s.waveHeightM === null ? '—' : `${s.waveHeightM.toFixed(1)} m`}
+          {s.wavePeriodS === null ? '' : ` · mean period ${s.wavePeriodS.toFixed(0)} s`}
+          {s.peakPeriodS === null ? '' : ` · peak period ${s.peakPeriodS.toFixed(0)} s`}
+          {s.swellFromDeg === null ? '' : ` · swell from ${formatAzimuth(s.swellFromDeg)}`}
+        </p>
+      )}
       <p className="font-mono text-[0.62rem] text-faint">Open-Meteo Marine · this hour · model values, not a buoy</p>
     </div>
   )

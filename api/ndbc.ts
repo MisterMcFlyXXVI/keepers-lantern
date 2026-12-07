@@ -4,7 +4,7 @@
  * network, refreshed about every half hour; we cache it at the edge for 15 min.
  *
  *   GET /api/ndbc → { updated, buoys: [{ id, lat, lon, time, waveM, waveFt, periodS,
- *                     waterC, waterF, windKn, pressureHpa }] }
+ *                     waterC, waterF, windKn, gustKn, pressureHpa }] }
  *
  * A value NDBC does not report comes back as null. No key is needed.
  */
@@ -35,6 +35,7 @@ export interface Buoy {
   waterC: number | null
   waterF: number | null
   windKn: number | null
+  gustKn: number | null
   pressureHpa: number | null
 }
 
@@ -57,6 +58,7 @@ export function parseLatestObs(text: string): Buoy[] {
     hh: at('hh'),
     mn: at('mm'),
     wspd: at('WSPD'),
+    gst: at('GST'),
     wvht: at('WVHT'),
     dpd: at('DPD'),
     pres: at('PRES'),
@@ -80,6 +82,7 @@ export function parseLatestObs(text: string): Buoy[] {
     const waveM = num(idx.wvht)
     const waterC = num(idx.wtmp)
     const wind = num(idx.wspd)
+    const gust = num(idx.gst)
     out.push({
       id: f[idx.stn],
       lat,
@@ -91,6 +94,7 @@ export function parseLatestObs(text: string): Buoy[] {
       waterC: round(waterC),
       waterF: round(waterC === null ? null : (waterC * 9) / 5 + 32),
       windKn: round(wind === null ? null : wind * MS_TO_KN, 0),
+      gustKn: round(gust === null ? null : gust * MS_TO_KN, 0),
       pressureHpa: round(num(idx.pres)),
     })
   }
