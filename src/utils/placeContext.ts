@@ -1,5 +1,5 @@
 import { continentOf } from '../data/continents'
-import { physiographyAt, type PhysioHit } from '../data/physiography'
+import { physiographyAt, physiographyNear, type PhysioHit } from '../data/physiography'
 import { oceanAt, seaAt } from '../data/seaRegions'
 import { landAt, type LandFix } from '../lib/landLookup'
 import { fetchWithTimeout } from '../lib/net'
@@ -7,7 +7,7 @@ import { elementPosition } from '../lib/overpass'
 import { nominatimReverse, type NominatimResult } from './nominatimQueue'
 import { overpassQuery } from './overpassQueue'
 import { fetchWikiSummary, type WikiSummary } from '../lib/wikipedia'
-import { bearingDeg, haversineNm } from './crossovers'
+import { bearingDeg, findCrossovers, haversineNm } from './crossovers'
 
 /**
  * Tap-anywhere context: where on Earth a point is, what rises or lies near it,
@@ -21,8 +21,9 @@ import { bearingDeg, haversineNm } from './crossovers'
  *  - OpenStreetMap's Nominatim reverse geocoder, through a 1.1 s queue
  *    (nominatimQueue.ts), for the country, region, town and island on land and
  *    close inshore. Not asked about open sea, where it has nothing to say.
- *  - OpenStreetMap (Overpass): mountain ranges, ridges, named seas and charted
- *    undersea areas within 75 nautical miles.
+ *  - Within 75 nautical miles: the curated physiography and the atlas's own
+ *    entries, on the device; only when both are empty, a light 20 nm
+ *    OpenStreetMap (Overpass) query for named peaks, ridges, bays and straits.
  *  - Wikipedia's REST summary for the most specific place matched, and Wikidata
  *    for the sovereigns that have held it.
  */
@@ -63,10 +64,14 @@ export interface PlaceFacts {
 export interface NearbyFeature {
   id: string
   name: string
-  kind: 'Mountain range' | 'Ridge' | 'Sea' | 'Undersea feature' | 'Strait' | 'Bay'
+  /** What it is: "Ocean trench", "Lighthouse", "Peak · 1,345 m"… */
+  kind: string
+  /** To the nearest edge for curated physiography; to the point otherwise. */
   distanceNm: number
   bearing: number
   tags: Record<string, string>
+  /** Curated physiography, the atlas's own entries, or the OpenStreetMap fallback. */
+  source: 'physiography' | 'atlas' | 'osm'
 }
 
 export interface SovereignEntry {
@@ -163,55 +168,95 @@ export async function fetchPlace(lat: number, lon: number, signal?: AbortSignal)
 
 /* ------------------------------------------------------------ physiography */
 
-const FEATURE_KIND = (t: Record<string, string>): NearbyFeature['kind'] | null => {
-  if (t.natural === 'mountain_range') return 'Mountain range'
-  if (t.natural === 'ridge') return 'Ridge'
-  if (t.natural === 'strait') return 'Strait'
-  if (t.natural === 'bay') return 'Bay'
-  if (t.place === 'sea' || t.place === 'ocean') return 'Sea'
-  if (t['seamark:type'] === 'sea_area') return 'Undersea feature'
-  return null
-}
+/** The OpenStreetMap fallback: only small features, close in, and quickly. */
+const OSM_FALLBACK_NM = 20
+const OSM_FALLBACK_TIMEOUT_MS = 5000
+const CATALOG_KINDS = new Set(['lighthouse', 'wreck', 'maritime', 'pirate'])
 
+const OSM_KIND: Record<string, string> = { peak: 'Peak', ridge: 'Ridge', bay: 'Bay', strait: 'Strait' }
+
+/**
+ * What lies within 75 nm of a tap, instantly and on the device:
+ *  1. the curated physiography (data/physiography.ts): ranges, plateaus, arcs,
+ *     trenches, ridges, shelves and rifts, measured to their nearest edge;
+ *  2. the atlas's own curated entries (lights, wrecks, wonders, battles,
+ *     straits, observatories, islands…).
+ * Only when both come back empty, and the browser is online, a light
+ * OpenStreetMap query asks for named peaks, ridges, bays and straits within
+ * 20 nm, giving up after 5 s. It never throws: an empty list hides the card.
+ */
 export async function fetchNearbyFeatures(lat: number, lon: number, signal?: AbortSignal): Promise<NearbyFeature[]> {
   const lng = ((((lon + 180) % 360) + 360) % 360) - 180
-  const r = Math.round(NEARBY_RADIUS_NM * 1852)
-  const at = `around:${r},${lat.toFixed(4)},${lng.toFixed(4)}`
-  const linked = '[~"^(wikipedia|wikidata)$"~"."]'
-  const query = `[out:json][timeout:10];
-(
-  nwr["natural"="mountain_range"]["name"](${at});
-  nwr["natural"="ridge"]["name"]${linked}(${at});
-  nwr["place"~"^(sea|ocean)$"]["name"](${at});
-  nwr["natural"~"^(strait|bay)$"]["name"]${linked}(${at});
-  nwr["seamark:type"="sea_area"]["seamark:name"](${at});
-);
-out center tags 60;`
-  // A reader's own tap goes ahead of background map loading.
-  const json = await overpassQuery(query, { signal, priority: 10 })
   const origin = { lat, lon: lng }
-  const out: NearbyFeature[] = []
-  const seen = new Set<string>()
-  for (const el of json.elements ?? []) {
-    const tags = el.tags ?? {}
-    const kind = FEATURE_KIND(tags)
-    const name = tags['name:en'] ?? tags.name ?? tags['seamark:name']
-    const pos = elementPosition(el)
-    if (!kind || !name || !pos || seen.has(`${kind}:${name}`)) continue
-    seen.add(`${kind}:${name}`)
-    const category = tags['seamark:sea_area:category']
-    out.push({
-      id: `${el.type}/${el.id}`,
-      name,
-      kind,
-      // A range's centre can be far off; what matters is that some of it lies within reach.
-      distanceNm: haversineNm(origin, pos),
-      bearing: bearingDeg(origin, pos),
-      tags: { ...tags, ...(category ? { category } : {}) },
-    })
+  let atSea: boolean | undefined
+  try {
+    atSea = !(await landAt(lat, lng)).onLand
+  } catch {
+    atSea = undefined
   }
-  const rank = (k: NearbyFeature['kind']) => ['Mountain range', 'Ridge', 'Undersea feature', 'Strait', 'Bay', 'Sea'].indexOf(k)
-  return out.filter((f) => f.distanceNm <= NEARBY_RADIUS_NM * 3).sort((a, b) => rank(a.kind) - rank(b.kind) || a.distanceNm - b.distanceNm).slice(0, 8)
+  const local: NearbyFeature[] = physiographyNear(lat, lng, NEARBY_RADIUS_NM, atSea)
+    .slice(0, 8)
+    .map(({ feature, edgeNm, bearing }) => ({
+      id: `physio:${feature.id}`,
+      name: feature.name,
+      kind: feature.kind,
+      distanceNm: edgeNm,
+      bearing: bearing ?? 0,
+      tags: {},
+      source: 'physiography' as const,
+    }))
+  const catalog: NearbyFeature[] = findCrossovers(origin, { radiusNm: NEARBY_RADIUS_NM })
+    .items.filter((c) => CATALOG_KINDS.has(c.kind))
+    .slice(0, 6)
+    .map((c) => ({
+      id: `atlas:${c.key}`,
+      name: c.title,
+      kind: c.subtitle.split(' · ')[0],
+      distanceNm: c.distanceNm,
+      bearing: c.bearing,
+      tags: {},
+      source: 'atlas' as const,
+    }))
+  if (local.length + catalog.length > 0) return [...local, ...catalog]
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return []
+  try {
+    return await fetchOsmFallback(lat, lng, signal)
+  } catch {
+    return []
+  }
+}
+
+async function fetchOsmFallback(lat: number, lng: number, outer?: AbortSignal): Promise<NearbyFeature[]> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(new DOMException('Timed out', 'TimeoutError')), OSM_FALLBACK_TIMEOUT_MS)
+  const onAbort = () => ctrl.abort(outer?.reason)
+  outer?.addEventListener('abort', onAbort, { once: true })
+  try {
+    const at = `around:${Math.round(OSM_FALLBACK_NM * 1852)},${lat.toFixed(4)},${lng.toFixed(4)}`
+    const query = `[out:json][timeout:5];
+nwr["natural"~"^(peak|ridge|bay|strait)$"]["name"](${at});
+out center tags 40;`
+    // A reader's own tap goes ahead of background map loading.
+    const json = await overpassQuery(query, { signal: ctrl.signal, priority: 10 })
+    const origin = { lat, lon: lng }
+    const out: NearbyFeature[] = []
+    const seen = new Set<string>()
+    for (const el of json.elements ?? []) {
+      const tags = el.tags ?? {}
+      const kind = OSM_KIND[tags.natural ?? '']
+      const name = tags['name:en'] ?? tags.name
+      const pos = elementPosition(el)
+      if (!kind || !name || !pos || seen.has(`${kind}:${name}`)) continue
+      seen.add(`${kind}:${name}`)
+      const ele = tags.ele && /^\d+(\.\d+)?$/.test(tags.ele) ? `${Math.round(Number(tags.ele)).toLocaleString()} m` : undefined
+      out.push({ id: `${el.type}/${el.id}`, name, kind: ele ? `${kind} · ${ele}` : kind, distanceNm: haversineNm(origin, pos), bearing: bearingDeg(origin, pos), tags, source: 'osm' })
+    }
+    // Nearest first.
+    return out.sort((a, b) => a.distanceNm - b.distanceNm).slice(0, 8)
+  } finally {
+    clearTimeout(timer)
+    outer?.removeEventListener('abort', onAbort)
+  }
 }
 
 /* ------------------------------------------------------------ history */

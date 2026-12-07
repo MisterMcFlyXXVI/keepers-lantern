@@ -56,6 +56,9 @@ function Facts({ p }: { p: PlaceFacts }) {
 /** "Place, Physiography & Historic Sovereignty": the top of every tap-anywhere reading. */
 export function PlaceCard({ ctx, onRetry, lat, lon }: { ctx: PlaceContext; onRetry?: () => void; lat?: number; lon?: number }) {
   const { place, nearby, history, sovereignty } = ctx
+  // Features already named under Physiography (the point is in them) are not repeated.
+  const inside = new Set(place.state === 'ready' ? place.value.physiography.map((h) => `physio:${h.feature.id}`) : [])
+  const nearbyList = nearby.state === 'ready' ? nearby.value.filter((f) => !inside.has(f.id)) : []
   return (
     <section aria-label="Place, physiography and historic sovereignty" className="flex flex-col gap-4 rounded-2xl border border-line px-4 py-4">
       <span className="kl-eyebrow">Place, Physiography &amp; Historic Sovereignty</span>
@@ -87,18 +90,15 @@ export function PlaceCard({ ctx, onRetry, lat, lon }: { ctx: PlaceContext; onRet
         </div>
       )}
 
-      <div className="flex flex-col gap-1.5">
-        <span className="kl-eyebrow">Within {NEARBY_RADIUS_NM} nautical miles</span>
-        {nearby.state === 'loading' && <Waiting>Searching the charts for ranges, ridges and seas…</Waiting>}
-        {nearby.state === 'failed' && <Waiting>OpenStreetMap is busy; nearby features could not be read.</Waiting>}
-        {nearby.state === 'ready' && nearby.value.length === 0 && <Waiting>No named mountain range, ridge or sea feature is charted nearby.</Waiting>}
-        {nearby.state === 'ready' && nearby.value.length > 0 && (
+      {nearbyList.length > 0 && (
+        <div className="flex flex-col gap-1.5" data-nearby>
+          <span className="kl-eyebrow">Within {NEARBY_RADIUS_NM} nautical miles</span>
           <ul className="flex flex-col gap-1">
-            {nearby.value.map((f) => (
+            {nearbyList.map((f) => (
               <li key={f.id} className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0">
                   <span className="font-serif text-[1rem] text-ink">{f.name}</span>{' '}
-                  <span className="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-faint">{f.tags.category ?? f.kind}</span>
+                  <span className="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-faint">{f.kind}</span>
                 </span>
                 <span className="shrink-0 font-mono text-[0.68rem] tabular-nums text-muted">
                   {f.distanceNm < 1 ? 'here' : `${Math.round(f.distanceNm)} nm ${compassPoint(f.bearing)}`}
@@ -106,11 +106,12 @@ export function PlaceCard({ ctx, onRetry, lat, lon }: { ctx: PlaceContext; onRet
               </li>
             ))}
           </ul>
-        )}
-        {nearby.state === 'ready' && nearby.value.some((f) => f.kind === 'Mountain range') && (
-          <p className="font-mono text-[0.6rem] text-faint">Distances run to the centre of each range; some part of it lies within reach.</p>
-        )}
-      </div>
+          {nearbyList.some((f) => f.source === 'physiography') && (
+            <p className="font-mono text-[0.6rem] text-faint">Ranges, trenches, ridges and banks are measured to their nearest edge, from generalised outlines.</p>
+          )}
+          {nearbyList.some((f) => f.source === 'osm') && <p className="font-mono text-[0.6rem] text-faint">Within 20 nm, from OpenStreetMap</p>}
+        </div>
+      )}
 
       {lat !== undefined && lon !== undefined && <SovereigntyStrip lat={lat} lon={lon} />}
 
@@ -155,7 +156,7 @@ export function PlaceCard({ ctx, onRetry, lat, lon }: { ctx: PlaceContext; onRet
       )}
       {history.state === 'loading' && place.state !== 'failed' && <Waiting>Opening the history books…</Waiting>}
       {history.state === 'failed' && place.state === 'ready' && <Waiting>Wikipedia could not be reached for this place’s history just now.</Waiting>}
-      {onRetry && ([place, nearby, history, sovereignty].some((p) => p.state === 'failed') || (place.state === 'ready' && place.value.partial)) && (
+      {onRetry && ([place, history, sovereignty].some((p) => p.state === 'failed') || (place.state === 'ready' && place.value.partial)) && (
         <button
           type="button"
           onClick={onRetry}

@@ -84,7 +84,7 @@ export function usePlace(lat: number, lon: number): PlaceContext & { retry: () =
     if (value.nearby.state !== 'ready')
       fetchNearbyFeatures(lat, lon, ctrl.signal)
         .then((n) => set({ nearby: { state: 'ready', value: n } }))
-        .catch(() => set({ nearby: { state: 'failed' } }))
+        .catch(() => set({ nearby: { state: 'ready', value: [] } }))
     return () => ctrl.abort()
   }, [key, lat, lon, attempt])
 
