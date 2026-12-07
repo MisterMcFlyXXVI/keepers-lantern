@@ -355,10 +355,10 @@ export const WONDERS: Wonder[] = [
   {
     id: 'colosseum',
     model3d: {
-      title: 'Ancient Roman Colosseum — 3D Architectural Model',
-      source: 'Cultural Heritage 3D',
-      modelId: '6459307c93e54394bed44b2583701dc6',
-      viewerUrl: 'https://sketchfab.com/3d-models/ancient-roman-colosseum-6459307c93e54394bed44b2583701dc6',
+      title: 'The Colosseum: aerial photogrammetry model',
+      source: 'Néstor F. Marqués',
+      modelId: '544c64b6445e4899a17350c949b7766a',
+      viewerUrl: 'https://sketchfab.com/3d-models/coliseo-de-roma-roman-colosseum-544c64b6445e4899a17350c949b7766a',
     },
     category: 'modern-wonder',
     certainty: 'exact',
