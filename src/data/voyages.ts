@@ -2,7 +2,7 @@ import type { Voyage } from './types'
 import { VOYAGES_MORE } from './voyagesMore'
 
 /**
- * Sixteen expeditions (the later six live in voyagesMore.ts). Numbered stops carry a date and a short paraphrased log précis
+ * Twenty expeditions (the later six live in voyagesMore.ts). Numbered stops carry a date and a short paraphrased log précis
  * (summaries of what the journals record — not verbatim quotations). Bare
  * [lon, lat] pairs are unnumbered course points that keep the drawn line at sea.
  * Positions of open-ocean events are approximate.
@@ -494,6 +494,95 @@ export const VOYAGES: Voyage[] = [
       { name: 'Apra Harbor, Guam', lat: 13.44, lon: 144.65, date: 'Jan 1960', log: 'Trieste is towed out of Guam by the tug USS Wandank on a rough four-day passage to the Challenger Deep. The bathyscaphe’s float is filled with gasoline, which is lighter than water and does not compress, to give lift.', prevailingWindOrCurrent: 'North-east trade winds and the North Equatorial Current', navigationMethod: 'Towed to the site; the deep was found by echo-sounding and timed TNT soundings from USS Lewis; the descent was straight down, steered by ballast' },
       { name: 'Challenger Deep: the dive', lat: 11.308, lon: 142.258, date: '23 Jan 1960, 08:23', log: 'Piccard and Walsh squeeze into a steel sphere about 2 m across. At about 9,000 m a loud crack shakes the craft: an outer window of the entrance tunnel has cracked. They decide to go on down.', prevailingWindOrCurrent: 'Swells of the western Pacific; the trench walls fall away beneath', legDistanceNm: 190, navigationMethod: 'Towed to the site; the deep was found by echo-sounding and timed TNT soundings from USS Lewis; the descent was straight down, steered by ballast' },
       { name: 'Seafloor of the Challenger Deep', lat: 11.308, lon: 142.258, date: '23 Jan 1960, 13:06', log: 'After 4 hours 47 minutes, Trieste settles onto the floor at 10,916 m, as the depth was then reckoned. Through the window Piccard reports a flatfish-like creature, a sighting still debated. Their landing has stirred up silt, so they can take no photographs. After 20 minutes they drop ballast and rise.', prevailingWindOrCurrent: 'Near-freezing, motionless water under about 1,100 atmospheres of pressure', navigationMethod: 'Towed to the site; the deep was found by echo-sounding and timed TNT soundings from USS Lewis; the descent was straight down, steered by ballast' },
+    ],
+  },
+  {
+    id: 'franklin-1845',
+    name: 'Franklin’s Lost Expedition (1845)',
+    ship: 'HMS Erebus and HMS Terror',
+    years: '1845–1848',
+    commander: 'Sir John Franklin · Capt. Francis Crozier · Cdr James Fitzjames',
+    color: '#A8DADC',
+    summary:
+      'The Admiralty sent two ships and 129 men, with steam engines and three years of tinned food, to find the last unknown link of the North-West Passage. They were last seen by whalers in Baffin Bay in July 1845. Searchers later found three graves on Beechey Island and a note at Victory Point, and in 2014 and 2016 the wrecks of Erebus and Terror themselves. No one survived.',
+    route: [
+      { name: 'Greenhithe, Thames', lat: 51.45, lon: 0.28, date: '19 May 1845', log: 'Erebus and Terror sail from the Thames to cheering crowds. Each ship carries a railway engine converted to drive a screw propeller, and enough food for three years.', prevailingWindOrCurrent: 'Prevailing westerlies and the tides of the Thames estuary', navigationMethod: 'Chronometers, sextant sights and magnetic observations; the ships were also on a magnetic survey' },
+      [1.5, 51.6],
+      [2.4, 53.5],
+      [0, 57.5],
+      [-3, 59],
+      [-10, 59.5],
+      [-30, 58.5],
+      [-44, 59.2],
+      [-50, 62],
+      [-54, 66],
+      [-53.6, 68.6],
+      { name: 'Whalefish Islands, Disko Bay', lat: 68.98, lon: -53.25, date: '4 Jul 1845', log: 'In Disko Bay, West Greenland, the expedition takes on stores from a transport ship, slaughters oxen for fresh meat, and sends home its last letters. Five men are invalided home.', prevailingWindOrCurrent: 'The West Greenland Current running north; icebergs from the Greenland glaciers', legDistanceNm: 2508, navigationMethod: 'Chronometers, sextant sights and magnetic observations; the ships were also on a magnetic survey' },
+      [-58, 72],
+      [-66, 74.7],
+      [-75, 74.2],
+      [-82, 74.3],
+      { name: 'Beechey Island', lat: 74.72, lon: -91.85, date: 'Winter 1845–46', log: 'After sailing up Wellington Channel and round Cornwallis Island, the ships winter in the shelter of Beechey Island. Three men die and are buried here: John Torrington, John Hartnell and William Braine. Their graves, found in 1850, were the first trace of the expedition.', prevailingWindOrCurrent: 'Fast ice in Lancaster Sound and Barrow Strait; winter darkness from November to February', legDistanceNm: 839, navigationMethod: 'Winter quarters; the ships were frozen in until the ice broke up in summer 1846' },
+      [-94.5, 73.8],
+      [-96.5, 72.5],
+      [-97.5, 71.2],
+      { name: 'Beset off King William Island', lat: 70.08, lon: -98.4, date: '12 Sep 1846', log: 'Sailing south down Peel Sound and Franklin Strait, the ships are caught in the ice north-west of King William Island and never break free. Franklin dies on 11 June 1847. On 22 April 1848 the 105 survivors abandon the ships under Crozier and march south; a note left at Victory Point records it. All die on the way.', prevailingWindOrCurrent: 'Heavy multi-year pack ice driven down McClintock Channel, which rarely clears in summer', legDistanceNm: 305, navigationMethod: 'Beset; the ships drifted with the pack ice for 19 months' },
+    ],
+  },
+  {
+    id: 'south-pole-race-1911',
+    name: 'The Race to the South Pole (1911–12)',
+    ship: 'Terra Nova (Scott) · Fram (Amundsen); the Pole was reached on foot',
+    years: '1911–1912',
+    commander: 'Capt. Robert Falcon Scott, British Antarctic Expedition · Roald Amundsen, Norwegian expedition',
+    color: '#E5E5E5',
+    summary:
+      'Two expeditions set out across the Ross Ice Shelf for the South Pole. Amundsen, with dogs and skis, climbed the Axel Heiberg Glacier and reached the Pole on 14 December 1911. Scott’s party, man-hauling up the Beardmore Glacier, arrived on 17 January 1912 to find the Norwegian tent. All five of Scott’s polar party died on the return. The line runs out with Scott and back with Amundsen; the Bay of Whales and Cape Evans are about 650 km apart.',
+    route: [
+      { name: 'Cape Evans, Ross Island (Scott)', lat: -77.64, lon: 166.42, date: '1 Nov 1911', log: 'Scott’s main party leaves the hut at Cape Evans for the Pole with ponies, dogs and motor sledges. The motor sledges soon break down; the ponies will be shot for food at the foot of the Beardmore.', prevailingWindOrCurrent: 'Katabatic winds off the plateau and blizzards from the south', navigationMethod: 'Sledging by compass, sledge-meter and theodolite sights' },
+      { name: 'One Ton Depot, Ross Ice Shelf', lat: -79.48, lon: 169.0, date: '15 Nov 1911', log: 'Scott’s party reaches the depot laid in the autumn. On the way home in March 1912, Scott, Wilson and Bowers will die in their tent only 11 miles short of it.', prevailingWindOrCurrent: 'Blizzards and extreme cold on the flat ice shelf', legDistanceNm: 115, navigationMethod: 'Sledging by compass, sledge-meter and theodolite sights' },
+      { name: 'Beardmore Glacier', lat: -83.6, lon: 171.0, date: '10 Dec 1911', log: 'After a four-day blizzard, the British party starts up the Beardmore Glacier, one of the largest valley glaciers in the world, hauling their own sledges. Shackleton had found this route in 1908.', prevailingWindOrCurrent: 'Soft snow, crevasses and katabatic winds down the glacier', legDistanceNm: 248, navigationMethod: 'Man-hauling, with compass, sledge-meter and theodolite sights' },
+      { name: 'South Pole, 90°S', lat: -90, lon: 0, date: '14 Dec 1911', log: 'Amundsen, Bjaaland, Hanssen, Hassel and Wisting reach the Pole on 14 December 1911 and leave a tent, Polheim, with a letter for King Haakon. Scott, Wilson, Bowers, Oates and Evans arrive on 17 January 1912. Scott writes: “Great God! this is an awful place.”', prevailingWindOrCurrent: 'The polar plateau, about 2,800 m high: thin air, sastrugi and temperatures near −30 °C in summer', legDistanceNm: 384, navigationMethod: 'Sextant and artificial-horizon sights, checked by boxing the Pole in a square of ski-runs' },
+      { name: 'Axel Heiberg Glacier (Amundsen)', lat: -85.4, lon: -163.0, date: '17 Nov 1911', log: 'Amundsen’s route: he climbed this unknown glacier from the ice shelf in four days, 17–21 November 1911, then killed 24 of his dogs at the top, a place he named the Butcher’s Shop. He came back down it in early January 1912.', prevailingWindOrCurrent: 'Icefalls and crevasse fields on a steep, unmapped glacier', legDistanceNm: 276, navigationMethod: 'Dog sledges and skis; compass, sledge-meter and sextant sights' },
+      { name: 'Framheim, Bay of Whales (Amundsen)', lat: -78.5, lon: -164.0, date: '25 Jan 1912', log: 'Amundsen’s base hut on the ice shelf. He set out from here on 20 October 1911 and returns with all his men and 11 dogs on 25 January 1912, 99 days later.', prevailingWindOrCurrent: 'Katabatic winds; the base sat on floating ice shelf', legDistanceNm: 414, navigationMethod: 'Dog sledges and skis; compass, sledge-meter and sextant sights' },
+    ],
+  },
+  {
+    id: 'mawson-aae-1911',
+    name: 'Mawson’s Australasian Antarctic Expedition (1911–14)',
+    ship: 'SY Aurora',
+    years: '1911–1914',
+    commander: 'Douglas Mawson · Capt. John King Davis',
+    color: '#90E0EF',
+    summary:
+      'Mawson led a scientific expedition to the unknown coast of Antarctica south of Australia. His main base at Cape Denison proved the windiest place at sea level on earth. On a sledging journey in 1912–13 both of his companions died, and Mawson struggled back alone, only to see the Aurora sail away hours before he arrived.',
+    route: [
+      { name: 'Hobart, Tasmania', lat: -42.88, lon: 147.33, date: '2 Dec 1911', log: 'The Aurora leaves Hobart deep-laden with huts, dogs, stores and a wingless aeroplane meant for use as an air-tractor sledge.', prevailingWindOrCurrent: 'The Roaring Forties: strong westerlies', navigationMethod: 'Chronometers and sextant sights; soundings along the way' },
+      [148.5, -44.5],
+      [152, -49],
+      { name: 'Macquarie Island', lat: -54.5, lon: 158.94, date: '11 Dec 1911', log: 'A party is landed to set up a base and the first wireless relay station in the sub-Antarctic, linking the Antarctic bases with Australia.', prevailingWindOrCurrent: 'The Furious Fifties: gales from the west and heavy swell', legDistanceNm: 834, navigationMethod: 'Chronometers and sextant sights; soundings along the way' },
+      [155, -60],
+      [148, -65],
+      { name: 'Cape Denison, Commonwealth Bay', lat: -67.01, lon: 142.66, date: '8 Jan 1912', log: 'Mawson lands his main party and builds the hut that still stands today. Katabatic winds average about 80 km/h for a year. In December 1912 Belgrave Ninnis falls into a crevasse with the best dogs and most of the food; Xavier Mertz dies in January 1913. Mawson reaches the hut alone on 8 February 1913 and must winter again.', prevailingWindOrCurrent: 'Katabatic winds pouring down off the ice sheet, among the strongest recorded at sea level', legDistanceNm: 889, navigationMethod: 'Chronometers and sextant sights; soundings along the way' },
+    ],
+  },
+  {
+    id: 'polynesian-star-compass',
+    name: 'Polynesian Star-Compass Wayfinding Corridor',
+    ship: 'Double-hulled voyaging canoes (waʻa kaulua)',
+    years: 'Traditional route, c. AD 1000–1300',
+    commander: 'Polynesian master navigators (the route revived by the Polynesian Voyaging Society from 1976)',
+    color: '#FFB703',
+    summary:
+      'The ancient sea road between Hawaiʻi and Tahiti, sailed without instruments. Navigators held a star compass in their heads: the horizon divided into houses where stars rise and set. They read the swells under the hull and watched for birds and clouds, and judged their latitude by the zenith star, the star that passes straight overhead: Hōkūleʻa (Arcturus) for Hawaiʻi and ʻAʻā (Sirius) for Tahiti. Dates are traditional, not of one voyage.',
+    route: [
+      { name: 'Honolulu, Oʻahu', lat: 21.31, lon: -157.86, date: 'c. AD 1000–1300', log: 'Canoes bound south leave the islands with the north-east trades on the beam. The navigator sets the canoe’s course to the house of a rising star and keeps it all night as the stars wheel overhead.', prevailingWindOrCurrent: 'North-east trade winds and a steady north-east trade-wind swell', navigationMethod: 'Star compass: the horizon divided into 32 houses where stars rise and set' },
+      { name: 'Kealaikahiki Channel', lat: 20.6, lon: -156.85, date: 'c. AD 1000–1300', log: 'Kealaikahiki, the point of Kahoʻolawe that names this channel, means “the way to Tahiti”. Tradition holds that voyages to the south set out from here, lining up the land behind them before committing to the open sea.', prevailingWindOrCurrent: 'Trade winds funnelled between Kahoʻolawe and Lānaʻi', legDistanceNm: 71, navigationMethod: 'A departure bearing taken from land, then the star compass' },
+      [-155.5, 15],
+      { name: 'The Doldrums', lat: 5.0, lon: -151.5, date: 'c. AD 1000–1300', log: 'Near the Equator the trades fail. In calms and squalls the navigator tracks drift by the long swells that still run beneath the chop. Hōkūleʻa (Arcturus), the zenith star of Hawaiʻi, no longer passes overhead; the Pole Star sinks to the horizon and new stars rise in the south.', prevailingWindOrCurrent: 'The Intertropical Convergence Zone: calms, squalls and the Equatorial Counter-Current', legDistanceNm: 990, navigationMethod: 'Reading swells: the angle and rhythm of each swell train felt through the hull' },
+      [-150, -6],
+      { name: 'Mataiva, Tuamotus', lat: -14.88, lon: -148.67, date: 'c. AD 1000–1300', log: 'The navigator aims to strike the long, low screen of the Tuamotu atolls rather than a single island. Terns and noddies fishing out at dawn and home at dusk, and green light reflected under clouds from lagoons, show land below the horizon.', prevailingWindOrCurrent: 'South-east trade winds, the South Equatorial Current and a south-east swell', legDistanceNm: 1205, navigationMethod: 'Expanding the target: birds, cloud colour and swell patterns bent by islands' },
+      { name: 'Papeete, Tahiti', lat: -17.53, lon: -149.57, date: 'c. AD 1000–1300', log: 'When ʻAʻā (Sirius) passes directly overhead, the canoe is on the latitude of Tahiti; the navigator turns to run along it to the high island.', prevailingWindOrCurrent: 'South-east trade winds', legDistanceNm: 167, navigationMethod: 'Zenith star: Sirius overhead marks the latitude of Tahiti' },
     ],
   },
   ...VOYAGES_MORE,

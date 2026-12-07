@@ -504,6 +504,141 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    id: 'silk-spice-routes',
+    title: 'Ancient Silk & Spice Routes',
+    subtitle: 'Riding the monsoon from Canton to Alexandria, and the incense road to Gaza',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'Silk from Canton',
+        narration:
+          'Begin at Guangzhou, the great port of southern China, where Arab, Persian and Indian merchants lived in their own quarter under the Tang. Silk and porcelain went out; pepper, pearls and incense came in. Switch on Historic Trade & Spice Routes in Time & Maps and move the Era Slider to watch the routes come and go.',
+        selection: { kind: 'maritime', id: 'silk-guangzhou' },
+        zoom: 7,
+      },
+      {
+        chapter: 'II',
+        title: 'The throat of the trade',
+        narration:
+          'Every ship between China and India passed the Strait of Malacca, and waited here for the monsoon to turn. Srivijaya and then the Sultanate of Malacca grew rich by taxing it.',
+        selection: { kind: 'maritime', id: 'silk-malacca' },
+        zoom: 7,
+      },
+      {
+        chapter: 'III',
+        title: 'The pepper coast',
+        narration:
+          'On the Malabar coast, Calicut sold the black pepper that the whole world wanted. Zheng He’s fleets called here, and in 1498 so did Vasco da Gama, opening the sea road around Africa that would end this route’s long reign.',
+        selection: { kind: 'maritime', id: 'silk-calicut' },
+        zoom: 8,
+      },
+      {
+        chapter: 'IV',
+        title: 'The gate of the Gulf',
+        narration:
+          'Hormuz guarded the narrow entrance to the Persian Gulf, a market island where goods from India met caravans bound for Persia and Baghdad.',
+        selection: { kind: 'maritime', id: 'silk-hormuz' },
+        zoom: 8,
+      },
+      {
+        chapter: 'V',
+        title: 'Across the desert to the Nile',
+        narration:
+          'Roman ships from India landed at Berenike on the Red Sea coast of Egypt. From here camel trains carried the cargo across the desert to the Nile, and boats took it down to Alexandria and the Mediterranean.',
+        selection: { kind: 'maritime', id: 'silk-berenike' },
+        zoom: 8,
+      },
+      {
+        chapter: 'VI',
+        title: 'The incense road',
+        narration:
+          'Inland, another road ran north from Arabia: the caravans of frankincense and myrrh. Petra, the rose-red city of the Nabataeans, grew rich on their tolls. The sky in the reading is shown for the era of the trade.',
+        selection: { kind: 'maritime', id: 'incense-petra' },
+        zoom: 12,
+        historicalSky: true,
+      },
+      {
+        chapter: 'VII',
+        title: 'Journey’s end at Alexandria',
+        narration:
+          'End at Alexandria, where the goods of India and China were sold on to the whole Mediterranean, under the light of the Pharos.',
+        selection: { kind: 'maritime', id: 'silk-alexandria' },
+        zoom: 10,
+      },
+    ],
+  },
+  {
+    id: 'race-bottom-world',
+    title: 'Race to the Bottom of the World: 1911–1915',
+    subtitle: 'Amundsen, Scott, Mawson and Shackleton in the heroic age of Antarctic exploration',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'Two bases on the ice',
+        narration:
+          'In the southern summer of 1911, two expeditions wait on opposite sides of the Ross Ice Shelf. Scott’s hut stands at Cape Evans on Ross Island; Amundsen has built Framheim on the floating ice of the Bay of Whales, a degree closer to the Pole.',
+        selection: waypoint('south-pole-race-1911', 'Cape Evans, Ross Island (Scott)'),
+        voyageId: 'south-pole-race-1911',
+        zoom: 5,
+      },
+      {
+        chapter: 'II',
+        title: 'Up the Beardmore',
+        narration:
+          'Scott’s party hauls their own sledges up the Beardmore Glacier, the route Shackleton found in 1908. Far to the east, Amundsen’s dogs have already climbed an unknown glacier, the Axel Heiberg.',
+        selection: waypoint('south-pole-race-1911', 'Beardmore Glacier'),
+        voyageId: 'south-pole-race-1911',
+        zoom: 5,
+      },
+      {
+        chapter: 'III',
+        title: '90° South',
+        narration:
+          'Amundsen reaches the Pole on 14 December 1911. Scott arrives 34 days later to find the Norwegian tent. Open the sky to see the midnight sun circling the horizon on the day the Norwegians arrived.',
+        selection: waypoint('south-pole-race-1911', 'South Pole, 90°S'),
+        voyageId: 'south-pole-race-1911',
+        zoom: 3,
+        historicalSky: true,
+      },
+      {
+        chapter: 'IV',
+        title: 'Eleven miles short',
+        narration:
+          'On the way back, Evans dies at the foot of the Beardmore and Oates walks out into a blizzard. Scott, Wilson and Bowers die in their tent in late March 1912, 11 miles from the food at One Ton Depot.',
+        selection: waypoint('south-pole-race-1911', 'One Ton Depot, Ross Ice Shelf'),
+        voyageId: 'south-pole-race-1911',
+        zoom: 5,
+      },
+      {
+        chapter: 'V',
+        title: 'The home of the blizzard',
+        narration:
+          'Meanwhile Mawson has landed at Cape Denison, the windiest place at sea level on earth. On his Far Eastern sledging journey both his companions die, and he walks back alone, arriving hours after the Aurora has sailed.',
+        selection: waypoint('mawson-aae-1911', 'Cape Denison, Commonwealth Bay'),
+        voyageId: 'mawson-aae-1911',
+        zoom: 6,
+      },
+      {
+        chapter: 'VI',
+        title: 'Beset in the Weddell Sea',
+        narration:
+          'In January 1915 Shackleton’s Endurance, bound to cross the continent, is frozen into the Weddell Sea pack. She drifts for ten months before the ice crushes her.',
+        selection: waypoint('endurance', 'Beset in the Weddell Sea'),
+        voyageId: 'endurance',
+        zoom: 4,
+      },
+      {
+        chapter: 'VII',
+        title: 'Everyone home',
+        narration:
+          'From Elephant Island, Shackleton and five men sail the James Caird 800 miles to South Georgia and cross its mountains to Stromness. Every man of the Endurance is rescued. End here, where the heroic age’s greatest escape was completed.',
+        selection: waypoint('james-caird-1916', 'Stromness whaling station'),
+        voyageId: 'james-caird-1916',
+        zoom: 7,
+      },
+    ],
+  },
   ...TOURS_MORE,
 ]
 

@@ -2,7 +2,7 @@ import { InstallAppButton } from './InstallAppGuide'
 import { AtlasKey, MarkerGlyph } from './AtlasMarkers'
 import { ToursDirectory } from './ToursDirectory'
 import { InlineYearScrubber } from './HistoricEraSlider'
-import { ATLAS_GROUPS, CATALOG, EXPLORE_TABS, groupCount, groupEntries, PIN_LAYER_KEYS, subEntries, type CatalogEntry, type CatalogIcon, type ExploreTab } from '../data/catalogRegistry'
+import { ATLAS_GROUPS, CATALOG, catalogEntry, EXPLORE_TABS, groupCount, groupEntries, PIN_LAYER_KEYS, subEntries, type CatalogEntry, type CatalogIcon, type ExploreTab } from '../data/catalogRegistry'
 import type { GlyphKind } from '../lib/markerGlyphs'
 import { moonArcOn, nightSkyOn } from '../lib/skyOverlays'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
@@ -1236,6 +1236,7 @@ function TimeTab(p: AtlasControls) {
       <HistoricEraSlider />
       <HistoricBordersToggle />
       <InlineYearScrubber />
+      <CatalogRow p={p} e={catalogEntry('tradeRoutes')!} />
       <h4 className="kl-eyebrow px-1 pb-1 pt-3">Time-Travel Antique Charts · {p.charts.length} {p.charts.length === 1 ? 'chart' : 'charts'}</h4>
       <ChartsPanel {...p} />
     </div>

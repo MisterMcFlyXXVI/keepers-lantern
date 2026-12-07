@@ -433,6 +433,8 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   'modern-wonder': 'The Wonder',
   'lost-legend': 'The Legend',
   'biblical-speculated': 'The Site & the Story',
+  'sky-monument': 'The Monument & the Sky',
+  'trade-route': 'The Waystation',
 }
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
 

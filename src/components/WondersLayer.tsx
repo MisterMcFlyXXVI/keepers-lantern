@@ -42,9 +42,10 @@ const HATCH = 'wonders-hatch'
 
 /* ------------------------------------------------------------ artwork */
 
-type Shape = 'pyramid' | 'arch' | 'tablets'
-const SHAPES: Shape[] = ['pyramid', 'arch', 'tablets']
-const shapeOf = (w: Wonder): Shape => (w.category === 'ancient-wonder' ? 'pyramid' : w.category === 'biblical-speculated' ? 'tablets' : 'arch')
+type Shape = 'pyramid' | 'arch' | 'tablets' | 'sun'
+const SHAPES: Shape[] = ['pyramid', 'arch', 'tablets', 'sun']
+const shapeOf = (w: Wonder): Shape =>
+  w.category === 'ancient-wonder' ? 'pyramid' : w.category === 'biblical-speculated' ? 'tablets' : w.category === 'sky-monument' ? 'sun' : 'arch'
 const iconId = (c: WonderCertainty, s: Shape) => `wonders-${c}-${s}`
 
 /** The emblem on a 32-unit grid: filled for a standing site, outline for a lost one. */
@@ -54,6 +55,11 @@ function emblem(shape: Shape, solid: boolean) {
   if (shape === 'tablets')
     return `<path d="M8.4 23.2V12.4a3.6 3.6 0 0 1 7.2 0v10.8zM16.4 23.2V12.4a3.6 3.6 0 0 1 7.2 0v10.8z" fill="${fill}" stroke="${BRASS}" stroke-width="1.4" stroke-linejoin="round"/>
       <path d="M10.2 14.6h3.6M10.2 17.4h3.6M10.2 20.2h3.6M18.2 14.6h3.6M18.2 17.4h3.6M18.2 20.2h3.6" stroke="${ink}" stroke-width=".9" opacity=".8"/>
+      <path d="M6.4 24h19.2" stroke="${BRASS}" stroke-width="1.4" stroke-linecap="round"/>`
+  if (shape === 'sun')
+    return `<path d="M7.4 22.4a8.6 8.6 0 0 1 17.2 0z" fill="${fill}" stroke="${BRASS}" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M16 8.6v3M9.2 11.4l2.1 2.1M22.8 11.4l-2.1 2.1M5.8 17.6h2.6M23.6 17.6h2.6" stroke="${BRASS}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M16 22.4 12.6 16.2M16 22.4l3.4-6.2" stroke="${ink}" stroke-width=".9" opacity=".8"/>
       <path d="M6.4 24h19.2" stroke="${BRASS}" stroke-width="1.4" stroke-linecap="round"/>`
   if (shape === 'pyramid')
     return `<path d="M16 8.2 24.6 22.6H7.4z" fill="${fill}" stroke="${BRASS}" stroke-width="1.5" stroke-linejoin="round"/>
@@ -224,11 +230,13 @@ interface Props {
   on: boolean
   /** Speculated Biblical & Ancient Sites. */
   biblicalOn: boolean
+  /** Archaeoastronomy & Sky Monuments. */
+  skyOn: boolean
   selection: Selection | null
   onSelect: (s: Selection) => void
 }
 
-export function WondersLayer({ map, on, biblicalOn, selection, onSelect }: Props) {
+export function WondersLayer({ map, on, biblicalOn, skyOn, selection, onSelect }: Props) {
   const filter = useStore(wonderFilter)
   const era = useStore(eraOn)
   const year = useStore(eraYear)
@@ -345,7 +353,8 @@ export function WondersLayer({ map, on, biblicalOn, selection, onSelect }: Props
   // ---- what shows: the switch, the sub-pill, the Era Slider, and what is open -----
   useEffect(() => {
     apply.current = () => {
-      const shown = (w: Wonder) => (w.category === 'biblical-speculated' ? biblicalOn : on && inWonderFilter(w, filter)) && inEra(w.built, era, year)
+      const shown = (w: Wonder) =>
+        (w.category === 'biblical-speculated' ? biblicalOn : w.category === 'sky-monument' ? skyOn : on && inWonderFilter(w, filter)) && inEra(w.built, era, year)
       const ids = WONDERS.filter((w) => w.id === selectedId || shown(w)).map((w) => w.id)
       const show: FilterSpecification = ['in', ['get', 'id'], ['literal', ids]]
       for (const id of ALL_LAYERS) {
@@ -356,7 +365,7 @@ export function WondersLayer({ map, on, biblicalOn, selection, onSelect }: Props
       }
     }
     apply.current()
-  }, [map, on, biblicalOn, filter, era, year, selectedId])
+  }, [map, on, biblicalOn, skyOn, filter, era, year, selectedId])
 
   // ---- a tap on a marker or inside a zone opens the reading ------------------------
   useEffect(() => {

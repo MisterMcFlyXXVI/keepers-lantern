@@ -17,6 +17,7 @@ import { VesselRadarDrawer } from './components/VesselRadarDrawer'
 import { FollowPill } from './components/FollowPill'
 import { NauticalLandmarksLayer } from './components/NauticalLandmarksLayer'
 import { WondersLayer } from './components/WondersLayer'
+import { TradeRoutesLayer } from './components/TradeRoutesLayer'
 import { defaultLayerSwitches } from './data/catalogRegistry'
 import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { LiveSunlightLayer } from './components/LiveSunlightLayer'
@@ -865,7 +866,8 @@ export default function App() {
           <AtlasLayers map={map} layers={layers} pirateMode={pirateMode} pirateEra={pirateEra} selection={selection} onSelect={select} />
           <OsmLayers map={map} layers={layers} selection={selection} onSelect={select} />
           <NauticalLandmarksLayer map={map} on={layers.landmarks} selection={selection} />
-          <WondersLayer map={map} on={layers.wonders} biblicalOn={layers.biblical} selection={selection} onSelect={select} />
+          <WondersLayer map={map} on={layers.wonders} biblicalOn={layers.biblical} skyOn={layers.skyMonuments} selection={selection} onSelect={select} />
+          <TradeRoutesLayer map={map} on={layers.tradeRoutes} selection={selection} onSelect={select} />
           <OceanCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <LiveCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} />
           <SstLayer map={map} />

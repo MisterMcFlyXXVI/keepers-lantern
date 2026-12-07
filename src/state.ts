@@ -99,6 +99,10 @@ export interface AtlasLayerState {
   wonders: boolean
   /** Speculated biblical & Near Eastern sites (data/wonders, category biblical-speculated). */
   biblical: boolean
+  /** Archaeoastronomy & megalithic sky monuments (data/wonders, category sky-monument). */
+  skyMonuments: boolean
+  /** Historic trade & spice routes (data/tradeRoutes), filtered by the Era Slider. */
+  tradeRoutes: boolean
   /** Odysseus' and the Argonauts' voyages, dashed. */
   mythVoyages: boolean
   /** Voyage id → shown on the globe. */
@@ -106,7 +110,7 @@ export interface AtlasLayerState {
 }
 
 /** The Explore & Layers switch for each curated maritime category. */
-export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical'> = {
+export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes'> = {
   battle: 'battles',
   strait: 'straits',
   island: 'islands',
@@ -119,6 +123,8 @@ export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'i
   'modern-wonder': 'wonders',
   'lost-legend': 'wonders',
   'biblical-speculated': 'biblical',
+  'sky-monument': 'skyMonuments',
+  'trade-route': 'tradeRoutes',
 }
 
 export function selectionKey(s: Selection | null): string | null {

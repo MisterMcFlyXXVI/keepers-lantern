@@ -51,6 +51,8 @@ const MARITIME_TAG: Record<MaritimeCategory, string> = {
   'modern-wonder': 'World wonder',
   'lost-legend': 'Lost & legendary',
   'biblical-speculated': 'Biblical site',
+  'sky-monument': 'Sky monument',
+  'trade-route': 'Trade route stop',
 }
 const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   battle: 'battle',
@@ -65,6 +67,8 @@ const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   'modern-wonder': 'wonder wonders of the world new seven monument landmark',
   'lost-legend': 'wonder lost legend legendary disputed monument',
   'biblical-speculated': 'biblical bible sacred holy land speculated old testament exodus',
+  'sky-monument': 'archaeoastronomy astronomy solstice equinox alignment megalith observatory sky',
+  'trade-route': 'trade route caravan spice silk incense tin waystation port',
 }
 
 /** Everything the bar can find, built once (plus the reader's treasures and loaded islands). */
