@@ -4,6 +4,7 @@ import { memoryStore, persistedStore } from './persisted'
 import { loadWireframe } from './wireframe'
 import { fetchWithTimeout } from './net'
 import type { ProcessRequest, WorkerAsk, WorkerRequest, WorkerResult } from './bordersWorker'
+import { colonialEraFor, colonialFeatures, SOVEREIGN_MATCH, SOVEREIGN_NAME, type ColonialEra, type ColonialSovereign } from '../data/colonialNorthAmerica'
 
 /**
  * Historic Borders & Empires: world political maps from the open-source
@@ -24,6 +25,11 @@ export interface Snapshot {
   year: number
   /** A short name for the period, shown in the badge. */
   era: string
+  /**
+   * The historical-basemaps year actually fetched, when the project has no map for
+   * this year (it has none for 1763 or 1860): the nearest one it does have.
+   */
+  file?: number
 }
 
 export const SNAPSHOTS: Snapshot[] = [
@@ -33,10 +39,12 @@ export const SNAPSHOTS: Snapshot[] = [
   { id: 1650, year: 1650, era: 'Peace of Westphalia' },
   { id: 1700, year: 1700, era: 'Eve of the Spanish Succession' },
   { id: 1715, year: 1715, era: 'Treaty of Utrecht' },
-  { id: 1763, year: 1763, era: 'Treaty of Paris' },
+  // historical-basemaps has no 1763 map: the 1783 world, with colonial North America as of 1763 laid over it.
+  { id: 1763, year: 1763, era: 'Treaty of Paris', file: 1783 },
   { id: 1783, year: 1783, era: 'American Independence' },
   { id: 1815, year: 1815, era: 'Congress of Vienna' },
-  { id: 1860, year: 1860, era: 'Age of Steam & Empire' },
+  // Nor one for 1860: the nearest, 1880, stands in.
+  { id: 1860, year: 1860, era: 'Age of Steam & Empire', file: 1880 },
   { id: 1880, year: 1880, era: 'Scramble for Africa' },
   { id: 1900, year: 1900, era: 'Turn of the Century' },
   { id: 1914, year: 1914, era: 'Eve of the Great War' },
@@ -67,6 +75,16 @@ export function snapshotLabel(s: Snapshot): string {
   return s.id === 'modern' ? 'Modern (Natural Earth)' : `c. ${s.id} (${s.era})`
 }
 
+/** What a snapshot is drawn from, when that needs saying: a stand-in year, or the colonial overlay. */
+export function snapshotNote(s: Snapshot): string | null {
+  if (s.id === 'modern') return null
+  const colonial = colonialEraFor(s.year)
+  const parts: string[] = []
+  if (s.file) parts.push(`world map of ${s.file}`)
+  if (colonial) parts.push(`colonial North America of ${colonial}`)
+  return parts.length ? parts.join(', ') : null
+}
+
 export const bordersOn = persistedStore<boolean>('kl.borders.on', false, (v): v is boolean => typeof v === 'boolean')
 
 /** The floating Historic Year Scrubber is minimised. Remembered; switching the borders on shows it again. */
@@ -74,7 +92,27 @@ export const scrubberHidden = persistedStore<boolean>('kl.borders.scrubberHidden
 /** Bumped to draw the eye to the floating scrubber (the borders badge does this). */
 export const scrubberPulse = memoryStore<number>(0)
 
-export type BordersStatus = 'idle' | 'loading' | 'ok' | 'offline'
+/**
+ * 'offline': the browser is offline or the network failed. 'unavailable': the
+ * server answered but had no map (a missing file is not the reader's connection).
+ */
+export type BordersStatus = 'idle' | 'loading' | 'ok' | 'offline' | 'unavailable'
+
+/** A failed load: offline (no connection, or the request never got an answer) or unavailable (the server refused). */
+export class BordersLoadError extends Error {
+  readonly offline: boolean
+  constructor(message: string, offline: boolean) {
+    super(message)
+    this.offline = offline
+  }
+}
+
+/** Whether a failed load means the reader is offline, rather than a map missing upstream. */
+export function isOfflineFailure(e: unknown): boolean {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true
+  if (e instanceof BordersLoadError) return e.offline
+  return e instanceof TypeError || (e instanceof DOMException && (e.name === 'AbortError' || e.name === 'TimeoutError'))
+}
 export const bordersStatus = memoryStore<BordersStatus>('idle')
 
 export interface PolityProps {
@@ -88,6 +126,8 @@ export interface PolityProps {
   tint: string
   /** Rough area, for ranking the empires in view (set once the snapshot is shaped). */
   area?: number
+  /** A colonial territory from data/colonialNorthAmerica: its colony id. */
+  colony?: string
 }
 
 export type BordersData = FeatureCollection<Polygon | MultiPolygon, PolityProps>
@@ -153,23 +193,104 @@ function normalise(features: Feature[], nameKey: string, subjectKey: string | nu
 }
 
 const cache = new Map<SnapshotId, Promise<BordersData>>()
+const files = new Map<number, Promise<BordersData>>()
+
+/** One historical-basemaps file, fetched once a session (shared by the snapshots that use it). */
+function loadFile(year: number): Promise<BordersData> {
+  const hit = files.get(year)
+  if (hit) return hit
+  const p = fetchWithTimeout(URL_FOR(year), { timeout: 30_000 })
+    .catch((e: unknown) => {
+      throw new BordersLoadError(e instanceof Error ? e.message : 'network error', true)
+    })
+    .then((r) => {
+      // The server answered: whatever is wrong, the reader is not offline.
+      if (!r.ok) throw new BordersLoadError(`HTTP ${r.status}`, false)
+      return r.json() as Promise<FeatureCollection>
+    })
+    .then((fc) => normalise(fc.features, 'NAME', 'SUBJECTO', 'BORDERPRECISION'))
+  p.catch(() => files.delete(year))
+  files.set(year, p)
+  return p
+}
 
 /** Fetch (once per session) the borders for a snapshot. A failed fetch is not cached. */
 export function loadBorders(s: Snapshot): Promise<BordersData> {
   const hit = cache.get(s.id)
   if (hit) return hit
+  const colonial = s.id === 'modern' ? null : colonialEraFor(s.year)
   const p: Promise<BordersData> =
     s.id === 'modern'
       ? loadWireframe().then((w) => normalise(w.land.features as Feature[], 'name', null))
-      : fetchWithTimeout(URL_FOR(s.id), { timeout: 30_000 })
-          .then((r) => {
-            if (!r.ok) throw new Error(`HTTP ${r.status}`)
-            return r.json() as Promise<FeatureCollection>
-          })
-          .then((fc) => normalise(fc.features, 'NAME', 'SUBJECTO', 'BORDERPRECISION'))
+      : loadFile(s.file ?? s.id).then((base) => (colonial ? withColonialNorthAmerica(base, colonial) : base))
   p.catch(() => cache.delete(s.id))
   cache.set(s.id, p)
   return p
+}
+
+type Ring2 = [number, number][]
+
+function bboxOf(polys: Position[][][]): [number, number, number, number] {
+  let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity
+  for (const poly of polys)
+    for (const pt of poly[0] ?? []) {
+      if (pt[0] < w) w = pt[0]
+      if (pt[0] > e) e = pt[0]
+      if (pt[1] < s) s = pt[1]
+      if (pt[1] > n) n = pt[1]
+    }
+  return [w, s, e, n]
+}
+
+/**
+ * Lays colonial North America (data/colonialNorthAmerica) over a world snapshot:
+ * the base map's territories are cut away wherever a colony lies, and the colonies
+ * added in their place, named for the base map's own empires where it has them, so
+ * the Empires in View legend and the highlight group them with the rest.
+ */
+async function withColonialNorthAmerica(base: BordersData, era: ColonialEra): Promise<BordersData> {
+  const overlay = colonialFeatures(era)
+  const { default: pc } = await import('polygon-clipping')
+  const polysOf = (g: Polygon | MultiPolygon): Position[][][] => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
+  const cover = overlay.flatMap((f) => f.geometry.coordinates) as unknown as Ring2[][]
+  const [cw, cs, ce, cn] = bboxOf(cover as unknown as Position[][][])
+
+  // The base map's own name for each sovereign, from the territories the colonies replace.
+  const owners = new Map<ColonialSovereign, string>()
+  const kept: BordersData['features'] = []
+  for (const f of base.features) {
+    const polys = polysOf(f.geometry)
+    const [w, s, e, n] = bboxOf(polys)
+    if (e < cw || w > ce || n < cs || s > cn) {
+      kept.push(f)
+      continue
+    }
+    for (const k of Object.keys(SOVEREIGN_MATCH) as ColonialSovereign[]) if (!owners.has(k) && SOVEREIGN_MATCH[k].test(f.properties.owner)) owners.set(k, f.properties.owner)
+    try {
+      const rest = pc.difference(polys as never, ...(cover as never[]))
+      if (rest.length) kept.push({ ...f, geometry: { type: 'MultiPolygon', coordinates: rest as unknown as Position[][][] } })
+    } catch {
+      kept.push(f)
+    }
+  }
+  const added: BordersData['features'] = overlay.map((f) => {
+    const sov = f.properties.sovereign
+    const owner = owners.get(sov) ?? SOVEREIGN_NAME[sov]
+    const independent = sov === 'vermont'
+    return {
+      type: 'Feature',
+      geometry: f.geometry,
+      properties: {
+        name: f.properties.name,
+        subjecto: independent ? null : owner,
+        owner: independent ? f.properties.name : owner,
+        fluid: f.properties.fluid,
+        tint: tintFor(independent ? f.properties.name : owner),
+        colony: f.properties.colony,
+      },
+    }
+  })
+  return { type: 'FeatureCollection', features: [...kept, ...added] }
 }
 
 /** The borders already loaded for a snapshot, if any (no fetch). */

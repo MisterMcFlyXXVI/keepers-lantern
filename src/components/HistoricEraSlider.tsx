@@ -85,7 +85,7 @@ export function YearScrubber({ variant }: { variant: 'floating' | 'inline' }) {
             {snapYear} · {snap.era}
           </span>
           <span className="max-w-full truncate font-mono text-[0.58rem] uppercase tracking-[0.1em] text-faint">
-            {status === 'loading' ? 'Loading borders…' : status === 'offline' ? 'Borders offline' : `Year ${formatEraYear(year)}`}
+            {status === 'loading' ? 'Loading borders…' : status === 'offline' ? 'Borders offline' : status === 'unavailable' ? 'Map unavailable' : `Year ${formatEraYear(year)}`}
             {on && year < 1500 ? ' · earliest borders: 1500' : ''}
           </span>
         </div>
