@@ -1724,8 +1724,9 @@ export const SHIPWRECKS: Shipwreck[] = [
     primaryQuote: { text: 'Roskilde, the royal seat of the Danes.', attribution: 'Adam of Bremen, Deeds of the Bishops of Hamburg, Book IV (translations vary)', year: 'c. 1075' },
     name: 'Skuldelev Ships',
     vessel: 'Five Viking ships: an ocean knarr, a Baltic trader, a war longship, a small longship and a fishing boat',
-    lat: 55.695,
-    lon: 12.065,
+    // Peberrenden channel off Skuldelev, about 20 km north of Roskilde (Wikipedia, Skuldelev ships).
+    lat: 55.801,
+    lon: 12.0584,
     approx: true,
     date: 'c. 1070',
     depthM: 3,
