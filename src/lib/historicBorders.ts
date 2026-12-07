@@ -1,8 +1,9 @@
-import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson'
-import { eraOn, eraYear } from './historicEra'
+import type { Feature, FeatureCollection, LineString, MultiPolygon, Polygon, Position } from 'geojson'
+import { ERA_MAX, eraOn, eraYear } from './historicEra'
 import { memoryStore, persistedStore } from './persisted'
 import { loadWireframe } from './wireframe'
 import { fetchWithTimeout } from './net'
+import type { ProcessRequest, WorkerAsk, WorkerRequest, WorkerResult } from './bordersWorker'
 
 /**
  * Historic Borders & Empires: world political maps from the open-source
@@ -10,6 +11,9 @@ import { fetchWithTimeout } from './net'
  * fetched one snapshot at a time on demand, so nothing is added to the bundle.
  * The year follows the Historic Era Slider; with the slider off, modern borders
  * (Natural Earth, already bundled for the wireframe skin) are drawn instead.
+ *
+ * Each snapshot is then shaped in a worker (lib/bordersWorker): fills clipped to
+ * the coast, older frontiers softened, and frontier lines traced once per edge.
  */
 
 export type SnapshotId = number | 'modern'
@@ -28,15 +32,17 @@ export const SNAPSHOTS: Snapshot[] = [
   { id: 1600, year: 1600, era: 'Iberian Union' },
   { id: 1650, year: 1650, era: 'Peace of Westphalia' },
   { id: 1700, year: 1700, era: 'Eve of the Spanish Succession' },
-  { id: 1715, year: 1715, era: 'Age of Sail & Treaty of Utrecht' },
-  { id: 1783, year: 1783, era: 'Treaty of Paris' },
+  { id: 1715, year: 1715, era: 'Treaty of Utrecht' },
+  { id: 1763, year: 1763, era: 'Treaty of Paris' },
+  { id: 1783, year: 1783, era: 'American Independence' },
   { id: 1815, year: 1815, era: 'Congress of Vienna' },
-  { id: 1880, year: 1880, era: 'High Imperialism' },
+  { id: 1860, year: 1860, era: 'Age of Steam & Empire' },
+  { id: 1880, year: 1880, era: 'Scramble for Africa' },
   { id: 1900, year: 1900, era: 'Turn of the Century' },
   { id: 1914, year: 1914, era: 'Eve of the Great War' },
-  { id: 1920, year: 1920, era: 'After Versailles' },
+  { id: 1920, year: 1920, era: 'Interwar' },
   { id: 1938, year: 1938, era: 'Eve of the Second World War' },
-  { id: 1945, year: 1945, era: 'End of the Second World War' },
+  { id: 1945, year: 1945, era: 'After the Second World War' },
   { id: 1960, year: 1960, era: 'Decolonisation' },
   { id: 1994, year: 1994, era: 'After the Cold War' },
   // Natural Earth's borders are of today; 2010 puts the switch from 1994 near the turn of the century.
@@ -75,10 +81,23 @@ export interface PolityProps {
   name: string
   /** The sovereign power, when the territory belongs to one (a colony or viceroyalty). */
   subjecto: string | null
+  /** The power the territory answers to: its sovereign, or itself. Drives the colour and the highlight. */
+  owner: string
+  /** Approximate borders (a homeland or sphere, not a surveyed line): drawn as a soft dotted frontier. */
+  fluid: boolean
   tint: string
+  /** Rough area, for ranking the empires in view (set once the snapshot is shaped). */
+  area?: number
 }
 
 export type BordersData = FeatureCollection<Polygon | MultiPolygon, PolityProps>
+export type FrontierData = FeatureCollection<LineString, { kind: 'fixed' | 'fluid' }>
+
+/** A snapshot as drawn: fills clipped to the coast, and its frontier lines. */
+export interface AtlasData {
+  fills: BordersData
+  lines: FrontierData
+}
 
 const URL_FOR = (year: number) => `https://cdn.jsdelivr.net/gh/aourednik/historical-basemaps@master/geojson/world_${year}.geojson`
 
@@ -112,7 +131,10 @@ function str(v: unknown): string | null {
   return typeof v === 'string' && v.trim() ? v.trim() : null
 }
 
-function normalise(features: Feature[], nameKey: string, subjectKey: string | null): BordersData {
+// Names of homelands and peoples whose borders the source can only sketch.
+const FLUID_NAME = /tribe|tribal|peoples?\b|confedera|hunter|gatherer|nomad|indians?\b|aborigin|clans?\b|chiefdom|khoisan|\bsan\b/i
+
+function normalise(features: Feature[], nameKey: string, subjectKey: string | null, precisionKey: string | null = null): BordersData {
   const out: Feature<Polygon | MultiPolygon, PolityProps>[] = []
   for (const f of features) {
     const g = f.geometry
@@ -122,7 +144,10 @@ function normalise(features: Feature[], nameKey: string, subjectKey: string | nu
     if (!name) continue
     const subjecto = subjectKey ? str(p[subjectKey]) : null
     const owner = subjecto && subjecto !== name ? subjecto : null
-    out.push({ type: 'Feature', geometry: g, properties: { name, subjecto: owner, tint: tintFor(owner ?? name) } })
+    // historical-basemaps rates each border 1 (approximate), 2 (moderately precise) or 3 (set by treaty or law).
+    const precision = precisionKey ? Number(p[precisionKey]) : NaN
+    const fluid = !owner && (precision === 1 || FLUID_NAME.test(name))
+    out.push({ type: 'Feature', geometry: g, properties: { name, subjecto: owner, owner: owner ?? name, fluid, tint: tintFor(owner ?? name) } })
   }
   return { type: 'FeatureCollection', features: out }
 }
@@ -141,7 +166,7 @@ export function loadBorders(s: Snapshot): Promise<BordersData> {
             if (!r.ok) throw new Error(`HTTP ${r.status}`)
             return r.json() as Promise<FeatureCollection>
           })
-          .then((fc) => normalise(fc.features, 'NAME', 'SUBJECTO'))
+          .then((fc) => normalise(fc.features, 'NAME', 'SUBJECTO', 'BORDERPRECISION'))
   p.catch(() => cache.delete(s.id))
   cache.set(s.id, p)
   return p
@@ -177,4 +202,116 @@ export function polityAt(data: BordersData, lon: number, lat: number): PolityPro
     if (polys.some((rings) => inPolygon(lon, lat, rings))) return f.properties
   }
   return null
+}
+
+// --- Shaped snapshots (worker) ------------------------------------------------------------
+
+
+let worker: Worker | null = null
+let nextId = 1
+const pending = new Map<number, (r: WorkerResult) => void>()
+
+function ask(req: WorkerAsk): Promise<WorkerResult> {
+  if (!worker) {
+    worker = new Worker(new URL('./bordersWorker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = (e: MessageEvent<WorkerResult>) => {
+      const done = pending.get(e.data.id)
+      pending.delete(e.data.id)
+      done?.(e.data)
+    }
+    const w = worker
+    void loadWireframe().then((d) => w.postMessage({ type: 'land', id: 0, features: d.land.features } as WorkerRequest))
+    worker.onerror = () => {
+      for (const done of pending.values()) done({ type: 'error', id: 0, message: 'worker failed' })
+      pending.clear()
+      worker?.terminate()
+      worker = null
+    }
+  }
+  const id = nextId++
+  return new Promise((resolve) => {
+    // A worker that never answers (its land did not load) is given up on, and the raw map drawn.
+    const timer = window.setTimeout(() => {
+      pending.delete(id)
+      resolve({ type: 'error', id, message: 'timed out' })
+    }, 90_000)
+    pending.set(id, (r) => {
+      window.clearTimeout(timer)
+      resolve(r)
+    })
+    worker!.postMessage({ ...req, id } as WorkerRequest)
+  })
+}
+
+/** Snapshots before 1850 had their frontiers sketched; they are softened. Surveyed modern borders stay exact. */
+export const isSmoothed = (s: Snapshot) => s.id !== 'modern' && s.year < 1850
+
+const shaped = new Map<SnapshotId, Promise<AtlasData>>()
+
+/**
+ * A snapshot ready to draw. If the worker cannot shape it, the raw borders are
+ * drawn instead (with every frontier traced from the fills, as before).
+ */
+export function loadAtlas(s: Snapshot): Promise<AtlasData> {
+  const hit = shaped.get(s.id)
+  if (hit) return hit
+  const p = loadBorders(s).then(async (raw): Promise<AtlasData> => {
+    const r = await ask({ type: 'process', features: raw.features as unknown as ProcessRequest['features'], smooth: isSmoothed(s), clip: s.id !== 'modern' }).catch(() => null)
+    if (r?.type === 'process') return { fills: { type: 'FeatureCollection', features: r.fills } as unknown as BordersData, lines: r.lines }
+    return { fills: raw, lines: { type: 'FeatureCollection', features: [] } }
+  })
+  p.catch(() => shaped.delete(s.id))
+  shaped.set(s.id, p)
+  return p
+}
+
+/** Whether a point is on land (Natural Earth 1:50m). Unknown (null) if the worker cannot answer. */
+export async function onLand(lon: number, lat: number): Promise<boolean | null> {
+  const r = await ask({ type: 'onLand', lon, lat }).catch(() => null)
+  return r?.type === 'onLand' ? r.onLand : null
+}
+
+// --- Year control, Play History and the empire highlight --------------------------------
+
+/** The border snapshots as era steps (the modern borders stand for today). */
+export const STEPS = SNAPSHOTS.map((s) => (s.id === 'modern' ? ERA_MAX : s.year))
+
+/** The year a snapshot is reached at on the Era Slider. */
+export const stepYear = (s: Snapshot) => (s.id === 'modern' ? ERA_MAX : s.year)
+
+/** Play History is running. */
+export const bordersPlaying = memoryStore<boolean>(false)
+
+/** Sets the borders' year (and turns the Era Slider on). A hand on the controls stops Play History. */
+export function setBordersYear(y: number, fromPlay = false) {
+  if (!fromPlay) bordersPlaying.set(false)
+  eraYear.set(Math.round(y))
+  eraOn.set(true)
+}
+
+/** Starts or pauses Play History. Starting at today's borders starts over from 1500. */
+export function togglePlayHistory() {
+  if (bordersPlaying.get()) return bordersPlaying.set(false)
+  const snap = currentSnapshot()
+  if (snap.id === 'modern') setBordersYear(STEPS[0], true)
+  else eraOn.set(true)
+  bordersPlaying.set(true)
+}
+
+/** The snapshot drawn on the globe right now (after its fade-in), or null. */
+export const bordersShown = memoryStore<SnapshotId | null>(null)
+
+/** The power picked in Empires in View: its territories glow, others dim. */
+export const bordersHighlight = memoryStore<string | null>(null)
+
+/** The Empires in View legend is open. */
+export const empiresOpen = persistedStore<boolean>('kl.borders.empiresOpen', false, (v): v is boolean => typeof v === 'boolean')
+
+/** The eras the "How This Land Changed Hands" dossier traces. */
+export const CHAIN_IDS: SnapshotId[] = [1500, 1600, 1715, 1763, 1783, 1815, 1914, 1945, 'modern']
+
+/** A polity's standing, in a few words. */
+export function sovereignty(p: PolityProps): string {
+  if (p.subjecto) return `Held by ${p.subjecto}`
+  return p.fluid ? 'Homeland · approximate frontier' : 'Sovereign power'
 }
