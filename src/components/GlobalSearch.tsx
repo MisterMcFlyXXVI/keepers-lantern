@@ -8,6 +8,7 @@ import { LIVESTREAMS } from '../data/livestreams'
 import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
+import { INDIGENOUS_NATIONS, NATION_SCOPE_LABEL } from '../data/indigenousNations'
 import { parseCoordinates } from '../lib/coords'
 import { isWaypoint } from '../lib/curves'
 import { formatDM } from '../lib/format'
@@ -127,6 +128,15 @@ function staticIndex(): Result[] {
       pick: { kind: 'selection', selection: { kind: 'current', id: f.id, lng: at.lon, lat: at.lat }, zoom: 3 },
     })
   }
+  for (const n of INDIGENOUS_NATIONS)
+    out.push({
+      key: `n:${n.id}`,
+      label: n.name,
+      sub: `${NATION_SCOPE_LABEL[n.scope]} · ${n.languageFamily}`,
+      tag: 'Indigenous nation',
+      haystack: `${n.name} ${(n.altNames ?? []).join(' ')} ${n.homeland} ${n.languageFamily} ${n.language ?? ''} ${n.treaties.map((t) => t.name).join(' ')} indigenous native nation tribe first nations homeland territory`,
+      pick: { kind: 'selection', selection: { kind: 'nation', id: n.id, lng: n.center[0], lat: n.center[1] }, zoom: n.zoom },
+    })
   for (const c of LIVESTREAMS)
     out.push({ key: `s:${c.id}`, label: c.name, sub: `Livestream · ${c.place}`, tag: 'Livestream', haystack: `${c.name} ${c.place} ${c.provider} camera webcam`, pick: { kind: 'selection', selection: { kind: 'stream', id: c.id }, zoom: 7 } })
   return out

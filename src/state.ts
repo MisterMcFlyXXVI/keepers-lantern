@@ -21,6 +21,8 @@ export type Selection =
    * opened from a key battle or a zone of control; lng/lat is the place tapped.
    */
   | CampaignSelection
+  /** An Indigenous nation's profile (data/indigenousNations); lng/lat is its homeland's centre. */
+  | { kind: 'nation'; id: string; lng: number; lat: number }
   /**
    * A feature streamed from OpenStreetMap. It carries its own name and tags so a
    * Saved Treasure can be reopened on a later visit without fetching it again.

@@ -7,6 +7,7 @@ import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { campaignSubject } from '../data/wartimeCampaigns'
+import { findNation, NATION_SCOPE_LABEL } from '../data/indigenousNations'
 import { isWaypoint } from '../lib/curves'
 import { formatDM } from '../lib/format'
 import { vesselStore } from '../lib/vessels'
@@ -55,6 +56,10 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
     case 'campaign': {
       const { title, subtitle } = campaignSubject(s)
       return { title, subtitle: `Dispatch · ${subtitle}` }
+    }
+    case 'nation': {
+      const n = findNation(s.id)
+      return { title: n?.name ?? 'Indigenous nation', subtitle: n ? `Indigenous nation · ${NATION_SCOPE_LABEL[n.scope]}` : 'Indigenous nation' }
     }
     case 'aircraft':
       return { title: s.callsign || s.id.toUpperCase(), subtitle: `Live aircraft · ${s.country}` }
