@@ -8,7 +8,7 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.07.4',
+  version: '2026.12.07.5',
   date: 'December 2026',
   title: 'The Inland & Aviation Update',
   highlights: [
@@ -25,8 +25,12 @@ export const CURRENT_RELEASE: ReleaseNotes = {
       text: 'Lewis & Clark, Marco Polo, Humboldt in the Americas and the Trans-Siberian Railway, marked as overland journeys, with the tours “Overland Across Continents” and “Pioneers of the Sky”.',
     },
     {
-      lead: 'Courses Kept at Sea',
-      text: 'Recently: every voyage, pirate and sea trade course now stays in open water, and every place opens in the standard overhead globe view.',
+      lead: 'Almanac Tools in the Reading',
+      text: 'Tap any of the 57 navigational stars, the Sun, the Moon or a planet in the Polar Star Dome for a Celestial Sight Reduction: observed altitude, true azimuth, GHA, declination and the zenith distance in nautical miles, tonight or on the event date. The cloud card is now a Cloud & Barometer Field Card that also reads wind, visibility and the glass’s three-hour tendency.',
+    },
+    {
+      lead: 'Ranges, Ridges & Sovereignty',
+      text: 'Tap anywhere to see the great ranges, rifts, ocean ridges, trenches and seas nearby with their height or depth, and a “Historical Sovereignty Across Eras” strip from 1500 to today, read from the Historic Borders maps. Tap a year to move the scrubber there.',
     },
   ],
 }

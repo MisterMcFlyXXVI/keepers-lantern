@@ -1,4 +1,5 @@
 import { continentOf } from '../data/continents'
+import { physiographyAt, type PhysioHit } from '../data/physiography'
 import { oceanAt, seaAt } from '../data/seaRegions'
 import { landAt, type LandFix } from '../lib/landLookup'
 import { fetchWithTimeout } from '../lib/net'
@@ -13,8 +14,10 @@ import { bearingDeg, haversineNm } from './crossovers'
  * and who has held it. Three free, key-less sources:
  *
  *  - On the device: land or sea, the nearest coast and whose it is (Natural Earth
- *    outlines, lib/landLookup.ts), and the named sea and ocean at sea
- *    (data/seaRegions.ts). Approximate, but never unavailable.
+ *    outlines, lib/landLookup.ts), the named sea and ocean at sea
+ *    (data/seaRegions.ts), and the great ranges, rifts, ridges, trenches and
+ *    seas of a curated physiographic lookup (data/physiography.ts).
+ *    Approximate, but never unavailable.
  *  - OpenStreetMap's Nominatim reverse geocoder, through a 1.1 s queue
  *    (nominatimQueue.ts), for the country, region, town and island on land and
  *    close inshore. Not asked about open sea, where it has nothing to say.
@@ -53,6 +56,8 @@ export interface PlaceFacts {
   place?: NamedArea
   /** Nominatim could not be reached: names below the country are missing and worth asking for again. */
   partial?: boolean
+  /** Great ranges, rifts, ridges, trenches and seas at or near the point (curated, on the device). */
+  physiography: PhysioHit[]
 }
 
 export interface NearbyFeature {
@@ -134,6 +139,7 @@ export function composePlace(lat: number, lon: number, fix: LandFix, nom: Nomina
     island,
     place: nom?.name && !isIsland ? { name: nom.name, wikidataId: nom.extratags?.wikidata } : undefined,
     partial: nominatimFailed || undefined,
+    physiography: physiographyAt(lat, lon, atSea),
   }
 }
 

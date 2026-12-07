@@ -1,4 +1,4 @@
-import { EquatorFromVector, Refraction, RotateVector, Rotation_EQJ_EQD, SiderealTime, Spherical, VectorFromSphere } from 'astronomy-engine'
+import { Body, EquatorFromVector, GeoVector, Refraction, RotateVector, Rotation_EQJ_EQD, SiderealTime, Spherical, VectorFromSphere } from 'astronomy-engine'
 import type { NavStar } from '../data/navStars'
 import { memoryStore } from './persisted'
 
@@ -113,6 +113,48 @@ export function reduceStarSight(star: NavStar, lat: number, lon: number, date: D
     interceptNm: 0,
     gp: { lat: dec, lon: gpLon === -180 ? 180 : gpLon },
   }
+}
+
+/** The Almanac's figures for any body: GHA, Dec, the computed altitude and the zenith distance. */
+export interface BodySight {
+  gha: number
+  dec: number
+  lha: number
+  /** Computed (geocentric) altitude, degrees. */
+  hc: number
+  zn: number
+  /** Zenith distance, 90° − Hc, as nautical miles to the body's geographical position (1′ = 1 nm). */
+  zdNm: number
+}
+
+const SIGHT_BODIES: Record<string, Body> = {
+  Sun: Body.Sun,
+  Moon: Body.Moon,
+  Mercury: Body.Mercury,
+  Venus: Body.Venus,
+  Mars: Body.Mars,
+  Jupiter: Body.Jupiter,
+  Saturn: Body.Saturn,
+}
+
+/**
+ * GHA and declination of the Sun, Moon or a planet as the Nautical Almanac
+ * tabulates them (geocentric, of date, with light-time and aberration), and the
+ * altitude, azimuth and zenith distance they give from (lat, lon).
+ */
+export function reduceBodySight(name: string, lat: number, lon: number, date: Date): BodySight | null {
+  const body = SIGHT_BODIES[name]
+  if (body === undefined) return null
+  const eq = EquatorFromVector(RotateVector(Rotation_EQJ_EQD(date), GeoVector(body, date, true)))
+  const gha = norm360(SiderealTime(date) * 15 - eq.ra * 15)
+  const { hc, zn, lha } = altAz(lat, lon, gha, eq.dec)
+  return { gha, dec: eq.dec, lha, hc, zn, zdNm: (90 - hc) * 60 }
+}
+
+/** The same figures for a catalogue star. */
+export function starBodySight(star: NavStar, lat: number, lon: number, date: Date): BodySight {
+  const s = reduceStarSight(star, lat, lon, date)
+  return { gha: s.gha, dec: s.dec, lha: s.lha, hc: s.hc, zn: s.zn, zdNm: (90 - s.hc) * 60 }
 }
 
 /* ------------------------------------------------------------ geometry */

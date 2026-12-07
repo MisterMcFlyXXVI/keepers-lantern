@@ -175,6 +175,27 @@ function CloudProfile({ g }: { g: CloudGenus }) {
   )
 }
 
+/** The deck instruments beside the sky: the glass and its tendency, the wind and the visibility. */
+function Barometer({ c, glass }: { c: Conditions; glass: { hpa: number; word: string } | null }) {
+  const t = c.pressureTendency3h
+  const trend = !Number.isFinite(t) ? 'tendency unknown' : t <= -3 ? `falling fast, ${t.toFixed(1)} hPa / 3 h` : t <= -0.5 ? `falling, ${t.toFixed(1)} hPa / 3 h` : t >= 2 ? `rising fast, +${t.toFixed(1)} hPa / 3 h` : t >= 0.5 ? `rising, +${t.toFixed(1)} hPa / 3 h` : 'steady'
+  const vis = c.visibilityM == null || !Number.isFinite(c.visibilityM) ? '—' : c.visibilityM >= 10_000 ? `${Math.round(c.visibilityM / 1000)} km` : `${(c.visibilityM / 1000).toFixed(1)} km`
+  const cell = (label: string, value: string, sub?: string) => (
+    <div className="rounded-lg border border-hairline px-2.5 py-1.5">
+      <dt className="kl-eyebrow">{label}</dt>
+      <dd className="font-mono text-[0.78rem] tabular-nums text-ink">{value}</dd>
+      {sub && <dd className="font-mono text-[0.58rem] text-faint">{sub}</dd>}
+    </div>
+  )
+  return (
+    <dl className="grid grid-cols-3 gap-1.5" data-barometer>
+      {cell('The glass', glass ? `${glass.hpa.toFixed(0)} hPa` : '—', glass ? `${glass.word} · ${trend}` : trend)}
+      {cell('Wind', Number.isFinite(c.windKn) ? `${Math.round(c.windKn)} kn` : '—')}
+      {cell('Visibility', vis)}
+    </dl>
+  )
+}
+
 export function CloudGeneraCard({ c }: { c: Conditions }) {
   const verdict = useMemo(
     () =>
@@ -188,6 +209,9 @@ export function CloudGeneraCard({ c }: { c: Conditions }) {
         humidity: c.humidity,
         weatherCode: c.weatherCode,
         precipMm: c.precipMm,
+        windKn: c.windKn,
+        visibilityM: c.visibilityM,
+        tendency3h: c.pressureTendency3h,
       }),
     [c],
   )
@@ -203,9 +227,9 @@ export function CloudGeneraCard({ c }: { c: Conditions }) {
       : 'Sky clear: nothing of note overhead'
 
   return (
-    <section className="kl-crossover flex flex-col gap-3 rounded-xl px-4 py-3" aria-label="Cloud Genera Field Card" data-cloud-card data-genus={verdict.genus?.id ?? 'clear'} data-shown={g.id}>
+    <section className="kl-crossover flex flex-col gap-3 rounded-xl px-4 py-3" aria-label="Cloud & Barometer Field Card" data-cloud-card data-genus={verdict.genus?.id ?? 'clear'} data-shown={g.id}>
       <div className="flex flex-col gap-0.5">
-        <span className="kl-eyebrow">Cloud Genera Field Card</span>
+        <span className="kl-eyebrow">Cloud &amp; Barometer Field Card</span>
         <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-accent" aria-live="polite">
           {status}
         </p>
@@ -218,6 +242,7 @@ export function CloudGeneraCard({ c }: { c: Conditions }) {
         </p>
       </div>
       <CloudProfile g={g} />
+      <Barometer c={c} glass={verdict.glass} />
       <dl className="grid grid-cols-2 gap-1.5" data-altitude-band>
         <div className="rounded-lg border border-hairline px-2.5 py-1.5">
           <dt className="kl-eyebrow">Height (feet)</dt>
