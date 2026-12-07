@@ -5,7 +5,7 @@ import { WONDERS, type WonderCategory } from './wonders'
 import { TRADE_STOPS } from './tradeRoutes'
 import { STORM_ENTRIES } from './historicHurricanes'
 import { AVIATION_STOPS } from './aviationRoutes'
-import type { PrimaryQuote } from './types'
+import type { Model3D, PrimaryQuote } from './types'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 
 /**
@@ -84,6 +84,8 @@ export interface MaritimePoi {
   myth?: MythLore
   /** An authentic period quotation, shown as the reading's epigraph. */
   primaryQuote?: PrimaryQuote
+  /** A verified 3D scan of the site, ship or object (Smithsonian 3D or a museum Sketchfab model). */
+  model3d?: Model3D
 }
 
 export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {

@@ -44,6 +44,8 @@ export interface Lighthouse {
   notableKeeper?: string
   /** The loss that led to the light being built. */
   triggeringWreck?: string
+  /** A verified 3D scan of the tower or station. */
+  model3d?: Model3D
 }
 
 export interface Waypoint {
@@ -129,6 +131,21 @@ export interface ExpeditionVideo {
   searchUrl: string
 }
 
+/**
+ * A curated 3D scan for a reading: a Smithsonian 3D (3d.si.edu) object or a
+ * museum or archaeological Sketchfab model. Shown in the 3D Photogrammetry &
+ * Site Scan card; the viewer loads only when the reader asks for it.
+ */
+export interface Model3D {
+  title: string
+  /** Who made or holds the scan, e.g. "NOAA Monitor National Marine Sanctuary · Sketchfab". */
+  source: string
+  /** The embeddable player, e.g. https://sketchfab.com/models/{id}/embed?autostart=1&ui_theme=dark */
+  embedUrl: string
+  /** The model's own page, for fullscreen viewing off the atlas. */
+  viewerUrl: string
+}
+
 export interface Shipwreck {
   /** An authentic period quotation, shown as the reading's epigraph. */
   primaryQuote?: PrimaryQuote
@@ -155,6 +172,8 @@ export interface Shipwreck {
   vesselRigType?: VesselRigType
   /** The voyage (data/voyages) this ship was making, for a link to it. */
   voyageId?: string
+  /** A verified 3D scan of the wreck or the raised ship. */
+  model3d?: Model3D
 }
 
 /** The encyclopedia's chapters of pirate and privateer history. */

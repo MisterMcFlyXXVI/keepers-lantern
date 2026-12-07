@@ -27,6 +27,7 @@ import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
 import { visitKey, visited } from '../lib/visited'
 import { MediaGallery } from './MediaGallery'
+import { Model3DCard } from './Model3DCard'
 import { CuratedLinks, WreckVideoCard } from './WreckVideoCard'
 import { VesselSilhouette } from './VesselSilhouette'
 import { galleryFor, osmGallery } from '../utils/galleryQueries'
@@ -358,6 +359,7 @@ function LighthouseReading({ id }: { id: string }) {
       </div>
       <EngineeringProfile l={l} />
       <MediaGallery query={galleryFor({ kind: 'lighthouse', id: l.id })} />
+      <Model3DCard key={`3d-l-${l.id}`} model={l.model3d} query={/lighthouse|light\b/i.test(l.name) ? l.name : `${l.name} lighthouse`} />
       <Chapter numeral="I." title="The Light">{l.story}</Chapter>
       <ThenVsNowPanel kind="lighthouse" id={l.id} />
       {l.keepers && <Chapter numeral="II." title="Keepers & Rescues">{l.keepers}</Chapter>}
@@ -431,6 +433,7 @@ function WreckReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'
       {w.vesselRigType && <VesselSilhouette rig={w.vesselRigType} />}
       {w.specs && <WreckSpecsTable specs={w.specs} />}
       <MediaGallery query={galleryFor({ kind: 'wreck', id: w.id })} />
+      <Model3DCard key={`3d-w-${w.id}`} model={w.model3d} query={w.name} />
       <Chapter numeral="I." title="The Loss">{w.narrative}</Chapter>
       {w.discovery && <Chapter numeral="II." title="The Discovery">{w.discovery}</Chapter>}
       {w.notableArtifacts && w.notableArtifacts.length > 0 && (
@@ -517,6 +520,8 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   hurricane: 'The Storm',
   'lost-city': 'The City',
 }
+/** Readings that get a 3D scan card: museum ships, wonders, lost cities and sky monuments. */
+const SCAN_CATEGORIES: ReadonlySet<MaritimeCategory> = new Set<MaritimeCategory>(['museum', 'ancient-wonder', 'modern-wonder', 'lost-city', 'sky-monument'])
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
 
 /** A curated maritime place: battle, strait, island, observatory, cable, museum or sea mystery (data/maritimeLandmarks). */
@@ -549,6 +554,7 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
         ))}
       </dl>
       <MediaGallery query={galleryFor({ kind: 'maritime', id: m.id })} />
+      {SCAN_CATEGORIES.has(m.category) && <Model3DCard key={`3d-m-${m.id}`} model={m.model3d} query={m.name} />}
       <Chapter numeral="I." title={MARITIME_CHAPTER[m.category]}>
         {m.story}
       </Chapter>

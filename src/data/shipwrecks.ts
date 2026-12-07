@@ -128,6 +128,12 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'vasa',
+    model3d: {
+      title: 'Vasa: the upper gun deck, photogrammetry from 11,500 photographs',
+      source: 'Swedish National Maritime and Transport Museums · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/98286416bd00406daf027167053362a9/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/vasa-the-upper-gun-deck-98286416bd00406daf027167053362a9',
+    },
     name: 'Vasa',
     vessel: 'Swedish royal warship',
     lat: 59.3229,
@@ -300,6 +306,12 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'mary-rose',
+    model3d: {
+      title: 'Mary Rose: the surviving hull, laser and photo scan',
+      source: 'Traditional Boats of Ireland · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/316db8d7099b42b28f889aedddc86e9d/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/mary-rose-316db8d7099b42b28f889aedddc86e9d',
+    },
     primaryQuote: { text: 'I have the sort of knaves I cannot rule.', attribution: 'Vice-Admiral Sir George Carew, hailing his uncle as the Mary Rose heeled, as reported by John Hooker', year: '1545' },
     name: 'Mary Rose',
     vessel: 'Tudor warship of Henry VIII',
@@ -552,6 +564,12 @@ export const SHIPWRECKS: Shipwreck[] = [
   },
   {
     id: 'uss-monitor',
+    model3d: {
+      title: 'USS Monitor: 2015 photogrammetry model of the wreck',
+      source: "NOAA's Monitor National Marine Sanctuary · Sketchfab",
+      embedUrl: 'https://sketchfab.com/models/31147e90a3c14d9cb1cb35c65ad16eae/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/uss-monitor-2015-photogrammetry-model-31147e90a3c14d9cb1cb35c65ad16eae',
+    },
     name: 'USS Monitor',
     vessel: 'Union turreted ironclad',
     lat: 35.0019,

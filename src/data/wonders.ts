@@ -266,6 +266,12 @@ export const WONDERS: Wonder[] = [
   // --- The New Seven Wonders & iconic inland landmarks ----------------------------
   {
     id: 'petra',
+    model3d: {
+      title: 'Petra: Al-Khazneh, the Treasury',
+      source: 'Global Digital Heritage · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/966b88f5768d43ed9ebf4cc726c42f3d/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/al-khazneh-petra-jordan-966b88f5768d43ed9ebf4cc726c42f3d',
+    },
     category: 'modern-wonder',
     certainty: 'exact',
     built: 1,
@@ -290,6 +296,12 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'chichen-itza',
+    model3d: {
+      title: 'Chichén Itzá: El Caracol, the observatory',
+      source: 'CyArk · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/a55462a123db498d8351ca45054cab85/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/chichen-itza-caracol-a55462a123db498d8351ca45054cab85',
+    },
     category: 'modern-wonder',
     certainty: 'exact',
     built: 1000,
@@ -336,6 +348,12 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'colosseum',
+    model3d: {
+      title: 'The Colosseum: aerial photogrammetry model',
+      source: 'Néstor F. Marqués · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/544c64b6445e4899a17350c949b7766a/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/coliseo-de-roma-roman-colosseum-544c64b6445e4899a17350c949b7766a',
+    },
     category: 'modern-wonder',
     certainty: 'exact',
     built: 80,
@@ -431,6 +449,12 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'angkor-wat',
+    model3d: {
+      title: 'Angkor Wat: photogrammetry scan of the temple',
+      source: 'Graphic Solutions · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/86a97678ae6d4f41a14c13d77990f223/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/angkor-wat-temple-cambodia-86a97678ae6d4f41a14c13d77990f223',
+    },
     category: 'modern-wonder',
     certainty: 'exact',
     built: 1113,
@@ -454,6 +478,12 @@ export const WONDERS: Wonder[] = [
   },
   {
     id: 'stonehenge',
+    model3d: {
+      title: 'Stonehenge: photogrammetry scan of the stone circle',
+      source: 'Graphic Solutions · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/7e7febabef2045a68755cc39c8c7c91f/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/stonehenge-england-vr-7e7febabef2045a68755cc39c8c7c91f',
+    },
     category: 'modern-wonder',
     certainty: 'exact',
     built: -2500,

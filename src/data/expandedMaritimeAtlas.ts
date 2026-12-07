@@ -401,6 +401,12 @@ export const MUSEUMS_AND_TALL_SHIPS: MaritimePoi[] = [
   },
   {
     id: 'museum-mary-rose',
+    model3d: {
+      title: 'Mary Rose: the surviving hull, laser and photo scan',
+      source: 'Traditional Boats of Ireland · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/316db8d7099b42b28f889aedddc86e9d/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/mary-rose-316db8d7099b42b28f889aedddc86e9d',
+    },
     category: 'museum',
     name: 'Mary Rose Museum',
     place: 'Portsmouth Historic Dockyard, England',
@@ -420,6 +426,12 @@ export const MUSEUMS_AND_TALL_SHIPS: MaritimePoi[] = [
   },
   {
     id: 'museum-cutty-sark',
+    model3d: {
+      title: "Cutty Sark: the carved cat's head from her bow",
+      source: 'Scottish Maritime Museum · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/3bb6e09e48384b849a04b60a1fc504ae/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/cats-head-from-the-cutty-sark-3bb6e09e48384b849a04b60a1fc504ae',
+    },
     category: 'museum',
     name: 'Cutty Sark',
     place: 'Greenwich, London, England',
@@ -439,6 +451,12 @@ export const MUSEUMS_AND_TALL_SHIPS: MaritimePoi[] = [
   },
   {
     id: 'museum-vasa',
+    model3d: {
+      title: 'Vasa: the upper gun deck, photogrammetry from 11,500 photographs',
+      source: 'Swedish National Maritime and Transport Museums · Sketchfab',
+      embedUrl: 'https://sketchfab.com/models/98286416bd00406daf027167053362a9/embed?autostart=1&ui_theme=dark',
+      viewerUrl: 'https://sketchfab.com/3d-models/vasa-the-upper-gun-deck-98286416bd00406daf027167053362a9',
+    },
     category: 'museum',
     name: 'Vasa Museum',
     place: 'Djurgården, Stockholm, Sweden',
