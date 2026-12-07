@@ -8,10 +8,14 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.07.2',
+  version: '2026.12.07.3',
   date: 'December 2026',
   title: 'The Clear Charts Update',
   highlights: [
+    {
+      lead: 'Courses Kept at Sea',
+      text: 'Every voyage, pirate and treasure-fleet course and sea trade route now stays in open water: round the Horn of Africa by Cape Guardafui and the Gulf of Aden, south of the Cape of Good Hope and Cape Agulhas, through the Strait of Magellan and the Malacca Strait, and clear of the headlands of Europe and the Americas.',
+    },
     {
       lead: 'Back to the Chart',
       text: 'The tilted “View from the Lantern Room” camera is gone. Every place now opens in the standard overhead globe view, and saved treasures open flat too.',
