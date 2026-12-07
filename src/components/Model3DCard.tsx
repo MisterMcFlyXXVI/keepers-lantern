@@ -7,7 +7,8 @@ function sketchfabEmbedUrl(modelId: string): string | null {
 }
 
 /**
- * 3D Photogrammetry & Artifact Scan: a brass-framed card in a reading.
+ * A brass-framed 3D card in a reading: "3D Photogrammetry & Artifact Scan"
+ * for a real scan, "Interactive 3D Reconstruction" for a vetted model.
  *
  * Drawn only for an entry with a curated, verified `model3d` in the atlas
  * data. There is no live search: an entry without one shows no card.
@@ -20,13 +21,16 @@ export function Model3DCard({ model }: { model?: Model3D }) {
   const m = model
   const embed = m ? sketchfabEmbedUrl(m.modelId) : null
   if (!m || !embed) return null
+  const reconstruction = m.kind === 'reconstruction'
+  const heading = reconstruction ? 'Interactive 3D Reconstruction' : '3D Photogrammetry & Artifact Scan'
+  const launch = reconstruction ? 'Launch Interactive 3D Reconstruction' : 'Launch Interactive 3D Scan'
   const viewer = m.viewerUrl.startsWith('https://sketchfab.com/') ? m.viewerUrl : `https://sketchfab.com/3d-models/${m.modelId}`
 
   return (
-    <section aria-label="3D photogrammetry and artifact scan" className="kl-plate-frame flex flex-col gap-2 p-2">
+    <section aria-label={heading} className="kl-plate-frame flex flex-col gap-2 p-2">
       <div className="flex items-baseline justify-between gap-3 px-1 pt-0.5">
-        <span className="kl-eyebrow">3D Photogrammetry &amp; Artifact Scan</span>
-        <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">Curated</span>
+        <span className="kl-eyebrow">{heading}</span>
+        <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-faint">{reconstruction ? 'Curated reconstruction' : 'Curated scan'}</span>
       </div>
       {launched ? (
         <div className="relative aspect-[16/10] overflow-hidden rounded border border-[#8A6A35]/60 bg-black">
@@ -43,7 +47,7 @@ export function Model3DCard({ model }: { model?: Model3D }) {
         <button
           type="button"
           onClick={() => setLaunched(true)}
-          aria-label={`Launch Interactive 3D Scan: ${m.title}`}
+          aria-label={`${launch}: ${m.title}`}
           className="kl-focus group relative flex min-h-[132px] flex-col items-start justify-end gap-2 overflow-hidden rounded border border-[#8A6A35]/60 bg-[radial-gradient(ellipse_at_30%_20%,#1A2C3F_0%,#03060B_80%)] px-3 pb-3 pt-4 text-left"
         >
           <span aria-hidden="true" className="absolute right-3 top-3 text-[#D9B062] opacity-80 transition-transform group-hover:rotate-12">
@@ -55,7 +59,7 @@ export function Model3DCard({ model }: { model?: Model3D }) {
           <span className="pr-12 font-serif text-[1rem] italic leading-snug text-[#F4EBD0]">{m.title}</span>
           <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-[#CBB88F]">{m.source}</span>
           <span className="mt-1 inline-flex min-h-[44px] items-center rounded-full border border-[#D9B062] px-4 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-[#F4EBD0] group-hover:bg-[#D9B062]/15">
-            Launch Interactive 3D Scan
+            {launch}
           </span>
         </button>
       )}

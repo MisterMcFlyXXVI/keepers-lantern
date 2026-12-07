@@ -144,6 +144,7 @@ const COASTAL_MODELS: Record<string, Model3D> = {
     source: 'University of South Florida Libraries / NPS',
     modelId: 'e67449687ab64abe95649894d39d8bad',
     viewerUrl: 'https://sketchfab.com/3d-models/castillo-de-san-marcos-historic-seawall-e67449687ab64abe95649894d39d8bad',
+    kind: 'scan',
   },
 }
 
