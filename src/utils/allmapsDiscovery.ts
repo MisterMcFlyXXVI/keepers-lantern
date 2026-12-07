@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from '../lib/net'
-import { memoryStore } from '../lib/persisted'
+import { memoryStore, safeSetItem } from '../lib/persisted'
 import { oceanAt, seaAt } from '../data/seaRegions'
 import { landAt } from '../lib/landLookup'
 
@@ -548,10 +548,11 @@ function writeStored(id: string, d: Stored) {
   try {
     const all = readStored()
     all[id] = d
-    localStorage.setItem(META_KEY, JSON.stringify(all))
+    // Private mode or full: read again next visit (and the reader is told once).
+    if (!safeSetItem(META_KEY, JSON.stringify(all))) return
     for (const k of OLD_KEYS) localStorage.removeItem(k)
   } catch {
-    // Private mode or full: read again next visit.
+    // Storage blocked entirely: read again next visit.
   }
 }
 

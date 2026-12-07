@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../lib/persisted'
-import { linkCode, normaliseCode, syncCode, syncConfigured, syncNow, syncStatus, type SyncStatus } from '../utils/vaultSync'
+import { linkCode, normaliseCode, syncCode, syncConfigured, syncedKeyRemoved, syncNow, syncStatus, type SyncStatus } from '../utils/vaultSync'
 
 const small = 'kl-touch kl-focus min-h-[40px] rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em]'
 
@@ -27,6 +27,7 @@ function statusText(s: SyncStatus): { label: string; tone: string; title: string
 export function DeviceSync() {
   const code = useStore(syncCode)
   const status = useStore(syncStatus)
+  const keyRemoved = useStore(syncedKeyRemoved)
   const [copied, setCopied] = useState(false)
   const [linking, setLinking] = useState(false)
   const [input, setInput] = useState('')
@@ -67,7 +68,7 @@ export function DeviceSync() {
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-lg border border-hairline px-3 py-2 font-mono text-[1.05rem] font-semibold tracking-[0.14em] text-ink" aria-label="This device's Sync Code">
+        <code className="min-w-0 flex-1 truncate rounded-lg border border-hairline px-3 py-2 font-mono text-[0.95rem] font-semibold tracking-[0.06em] text-ink" aria-label="This device's Sync Code">
           {code}
         </code>
         <button type="button" onClick={() => void copy()} className={`${small} border border-[#B08A47] text-ink hover:bg-accent-soft`}>
@@ -76,7 +77,7 @@ export function DeviceSync() {
       </div>
       <p className="font-serif text-[0.88rem] leading-snug text-muted">
         {syncConfigured
-          ? 'Enter this code on your other devices to keep Saved Treasures, notes, Explored stamps and settings in step. Everything still works offline. Anyone with the code can see this vault, so share it only with your own devices.'
+          ? 'Enter this code on your other devices to keep Saved Treasures, notes, Explored stamps and settings in step. Everything still works offline. Anyone with the code can see this vault, so share it only with your own devices. Personal AIS keys from the Radar Console never sync; they stay in this browser.'
           : 'Sync isn’t set up on this site yet, so everything stays in this browser. Export Treasures still moves them by file.'}
       </p>
       {linking ? (
@@ -90,7 +91,7 @@ export function DeviceSync() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="LANTERN-XXXX"
+            placeholder="LANTERN-XXXX-XXXX-XXXX"
             aria-label="Sync Code from another device"
             autoCapitalize="characters"
             autoComplete="off"
@@ -115,6 +116,12 @@ export function DeviceSync() {
             </button>
           )}
         </div>
+      )}
+      {keyRemoved && (
+        <p role="alert" className="rounded-lg border border-[#A3262A]/60 px-3 py-2 font-serif text-[0.86rem] leading-snug text-ink">
+          An earlier version of the app copied your personal AIS key into this sync vault. It has now been removed from the vault and stays only in this
+          browser. To be safe, you may want to replace that key with a new one from your AIS provider.
+        </p>
       )}
       {note && <p className="font-serif text-[0.86rem] italic leading-snug text-muted">{note}</p>}
     </section>

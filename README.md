@@ -214,7 +214,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
   switched on.
 - Weather & Sky Overlays (in A. Base Globe & Atmosphere): Live Sunlight, Time Zones,
   the two sky overlays above, Trade Winds & Currents, and with opacity: Live Cloud Cover (Open-Meteo, falling back to
-  OpenWeatherMap if `VITE_OWM_KEY` is set, then NASA VIIRS), RainViewer radar,
+  OpenWeatherMap if `OWM_KEY` is set on the server, then NASA VIIRS), RainViewer radar,
   OpenSeaMap seamarks.
 - Night Watch (default) and Vellum Chart themes.
 
@@ -346,7 +346,7 @@ C. Deep-Zoom Live Feeds).
     from zoom 4: the view's box (same clamp as the stream), fetched after the map comes to rest and each minute.
   - **OpenWaters** (`wss://ais.openwaters.io/v1/stream`), the primary worldwide feed,
     opens from zoom 3.5. It subscribes to the view's bounding box, clamped to
-    18° × 18° with a token (`VITE_OPENWATERS_TOKEN` or one saved in the console) or
+    18° × 18° with a token (`OPENWATERS_TOKEN` on the server or one saved in the console) or
     4° × 4° anonymously, and re-subscribes 450 ms after the map comes to rest, so
     panning along the US East Coast, the Caribbean, the Channel, the Mediterranean,
     Panama, Suez or East Asia streams the ships there. With an AISStream.io key saved,
@@ -754,18 +754,26 @@ and has not been checked line by line against sources; corrections are welcome.
 
 ## Optional keys (environment variables)
 
-Nothing is required. Two optional keys widen what the atlas can show; they are read
-at build time. (Separately, a reader can paste their own AIS key into the Radar
-Console; that stays in their browser.)
+Nothing is required. Two optional server keys widen what the atlas can show. They
+are read only by the key relay (`api/relay.ts`), never compiled into the app, so they
+carry no `VITE_` prefix. (Separately, a reader can paste their own AIS key into the
+Radar Console; that stays in their browser and never travels with Device Sync.)
 
 | Variable | What it does |
 | --- | --- |
-| `VITE_OPENWATERS_TOKEN` | Widens the live OpenWaters window from 4° × 4° to 18° × 18° (the view, clamped). |
-| `VITE_OWM_KEY` | OpenWeatherMap key, used only if Open-Meteo's clouds cannot load. |
+| `OPENWATERS_TOKEN` | Widens the live OpenWaters window from 4° × 4° to 18° × 18° (the view, clamped). |
+| `OWM_KEY` | OpenWeatherMap key, used only if Open-Meteo's clouds cannot load. |
 
-Locally, put them in `.env.local` at the project root (git-ignored). On Vercel:
-Project → Settings → Environment Variables, then redeploy. Anything prefixed `VITE_`
-is compiled into the JavaScript the browser downloads, so anyone can read it.
+On Vercel: Project → Settings → Environment Variables, then redeploy. Without them
+(or when running `npm run dev`, which has no relay) the app uses its open feeds.
+
+The OpenWaters stream is a browser WebSocket, which a serverless function cannot relay,
+so the relay hands the token to same-site pages when the radar is switched on. It is no
+longer inside every copy of the app, and it can be rotated without a rebuild, but a
+determined visitor to the site can still read it.
+
+Device Sync needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the public anon
+key, safe in the browser) and the table in `supabase/atlas_vaults.sql`.
 
 ## Credits
 

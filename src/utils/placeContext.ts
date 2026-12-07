@@ -296,9 +296,17 @@ export async function fetchSovereignty(qid: string, signal?: AbortSignal): Promi
 } LIMIT 30`
   const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`
   // Wikidata's query service can be slow; the card never waits on it for more than 6 s.
-  const res = await fetchWithTimeout(url, { timeout: 6_000, signal, headers: { Accept: 'application/sparql-results+json' } })
-  if (!res.ok) return []
-  const j = (await res.json()) as { results?: { bindings?: Record<string, { value: string }>[] } }
+  // Our own timeout or a garbled reply means "no rulers to show", never an error.
+  let j: { results?: { bindings?: Record<string, { value: string }>[] } }
+  try {
+    const res = await fetchWithTimeout(url, { timeout: 6_000, signal, headers: { Accept: 'application/sparql-results+json' } })
+    if (!res.ok) return []
+    j = (await res.json()) as typeof j
+  } catch (e) {
+    // Called off by the caller (the reader moved on): let them see it was cancelled.
+    if (signal?.aborted) throw e
+    return []
+  }
   const year = (v?: { value: string }) => {
     const m = v?.value.match(/^(-?\d{1,4})-/)
     return m ? Number(m[1]) : undefined

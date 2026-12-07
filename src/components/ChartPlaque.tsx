@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
+import { persistedStore, useStore } from '../lib/persisted'
 import { ALLMAPS_COAST_NOTE, CHART_COLLECTIONS, USGS_COAST_NOTE, type ChartEntry } from '../data/historicCharts'
 
 export type ChartMode = 'fade' | 'spyglass' | 'split'
@@ -16,10 +17,16 @@ interface Props {
 /**
  * The Cartographer's Plaque: a small brass-framed card naming the chart on the
  * globe: its title, date, archive, and a note on how its coastline differs from
- * today's. On phones it folds to one line; tap it for the note.
+ * today's. On phones it starts folded to one line; tap it for the note. The fold
+ * choice is kept when the chart changes.
  */
+/** The reader's fold choice, kept across charts and visits; null until they first fold or unfold it. */
+const foldStore = persistedStore<boolean | null>('kl.plaque.open', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
+
 export function ChartPlaque({ chart, mode, compact, onClose, style }: Props) {
-  const [open, setOpen] = useState(!compact)
+  const saved = useStore(foldStore)
+  const open = saved ?? !compact
+  const setOpen = (fn: (o: boolean) => boolean) => foldStore.set(fn(open))
   const collection = CHART_COLLECTIONS.find((c) => c.id === chart.region)
   const note = chart.coastNote ?? (chart.source === 'usgs' ? USGS_COAST_NOTE : ALLMAPS_COAST_NOTE)
   const meta = [chart.year, chart.archive].filter(Boolean).join(' · ')

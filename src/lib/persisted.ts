@@ -9,6 +9,51 @@ export interface RegisteredStore {
 }
 export const persistedRegistry = new Map<string, RegisteredStore>()
 
+// --- A save that did not stick -------------------------------------------------------
+// When the browser refuses a write (storage full, or blocked in a private window) the app
+// keeps working from memory, but the reader is told once, so nothing is lost by surprise.
+let storageFailed = false
+let storageNoticeDismissed = false
+const failureListeners = new Set<() => void>()
+const emitFailure = () => {
+  for (const l of failureListeners) l()
+}
+
+/** Call when a localStorage write throws. Shows the one-off notice. */
+export function reportStorageFailure() {
+  if (storageFailed) return
+  storageFailed = true
+  emitFailure()
+}
+
+/** Hides the notice for the rest of the visit. */
+export function dismissStorageNotice() {
+  storageNoticeDismissed = true
+  emitFailure()
+}
+
+/** True while the "could not save locally" notice should show. */
+export function useStorageNotice(): boolean {
+  return useSyncExternalStore(
+    (fn) => {
+      failureListeners.add(fn)
+      return () => void failureListeners.delete(fn)
+    },
+    () => storageFailed && !storageNoticeDismissed,
+  )
+}
+
+/** localStorage.setItem that reports a refused write instead of throwing. True when it was saved. */
+export function safeSetItem(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value)
+    return true
+  } catch {
+    reportStorageFailure()
+    return false
+  }
+}
+
 /** A tiny localStorage-backed store that React components can subscribe to. */
 export function persistedStore<T>(key: string, fallback: T, valid: (v: unknown) => v is T) {
   let value: T = fallback
@@ -26,11 +71,8 @@ export function persistedStore<T>(key: string, fallback: T, valid: (v: unknown) 
     get: () => value,
     set(next: T | ((v: T) => T)) {
       value = typeof next === 'function' ? (next as (v: T) => T)(value) : next
-      try {
-        localStorage.setItem(key, JSON.stringify(value))
-      } catch {
-        // Storage full or blocked: keep the in-memory value.
-      }
+      // Storage full or blocked: keep the in-memory value, and tell the reader once.
+      safeSetItem(key, JSON.stringify(value))
       for (const l of listeners) l()
     },
     subscribe(fn: () => void) {

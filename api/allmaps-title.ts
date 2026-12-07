@@ -16,7 +16,9 @@
  */
 
 interface Req {
+  method?: string
   query: Record<string, string | string[] | undefined>
+  headers?: Record<string, string | string[] | undefined>
 }
 interface Res {
   status: (code: number) => Res
@@ -71,10 +73,51 @@ function archiveOf(url: unknown): string | undefined {
 /** The plain JSON request that resolved titles before the broader search was added. */
 const PLAIN_HEADERS = { accept: 'application/json, application/ld+json' }
 
+/**
+ * The only hosts this function will fetch from: Allmaps and the map archives whose
+ * IIIF manifests it reads. Any other URL found in an annotation is skipped, so the
+ * function cannot be pointed at private or internal addresses.
+ */
+const ALLOWED_HOSTS: RegExp[] = [
+  /(^|\.)allmaps\.org$/,
+  /(^|\.)allmaps\.xyz$/,
+  ...ARCHIVES.map(([re]) => re),
+  /(^|\.)harvard\.edu$/,
+  /(^|\.)digitalcommonwealth\.org$/,
+  /(^|\.)princeton\.edu$/,
+  /(^|\.)yale\.edu$/,
+  /(^|\.)bnf\.fr$/,
+  /(^|\.)rijksmuseum\.nl$/,
+]
+/** Redirects followed by hand, each checked against the allowlist. */
+const MAX_REDIRECTS = 3
+
+/** The URL, as https, if it is on an allowed host (and the default port), else undefined. */
+function allowedUrl(raw: string, base?: string): URL | undefined {
+  try {
+    const u = new URL(raw, base)
+    // Archives often still write http:// ids for https servers: ask over https instead.
+    if (u.protocol === 'http:') u.protocol = 'https:'
+    if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443')) return undefined
+    return ALLOWED_HOSTS.some((re) => re.test(u.hostname)) ? u : undefined
+  } catch {
+    return undefined
+  }
+}
+
 async function getJson(url: string, headers: Record<string, string> = PLAIN_HEADERS): Promise<unknown> {
-  const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers, redirect: 'follow' })
-  if (!r.ok) throw new Error(`${url} answered ${r.status}`)
-  return r.json()
+  let at = allowedUrl(url)
+  for (let hop = 0; at && hop <= MAX_REDIRECTS; hop++) {
+    const r = await fetch(at, { signal: AbortSignal.timeout(TIMEOUT_MS), headers, redirect: 'manual' })
+    if (r.status >= 300 && r.status < 400) {
+      const next = r.headers.get('location')
+      at = next ? allowedUrl(next, at.href) : undefined
+      continue
+    }
+    if (!r.ok) throw new Error(`${at.href} answered ${r.status}`)
+    return r.json()
+  }
+  throw new Error(`${url} is not an allowed https address`)
 }
 
 /** A IIIF label as text: v2 string, `@value` object or array; v3 language map (English first). */
@@ -293,10 +336,27 @@ async function resolve(id: string): Promise<TitleResult> {
 
 const clean = (out: TitleResult) => Object.fromEntries(Object.entries(out).filter(([, v]) => v)) as TitleResult
 
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
+
 export default async function handler(req: Req, res: Res) {
+  const method = (req.method ?? 'GET').toUpperCase()
+  if (method !== 'GET' && method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD')
+    res.setHeader('Cache-Control', 'no-store')
+    res.status(405).json({ error: 'Only GET and HEAD are allowed.' })
+    return
+  }
+  // The atlas calls this from its own pages; other sites get no CORS permission.
+  const origin = one(req.headers?.origin)
+  const host = one(req.headers?.['x-forwarded-host']) || one(req.headers?.host)
+  try {
+    if (origin && host && new URL(origin).host === host) res.setHeader('Access-Control-Allow-Origin', origin)
+  } catch {
+    /* a malformed Origin gets no CORS header */
+  }
+  res.setHeader('Vary', 'Origin')
   const raw = [req.query.ids, req.query.id].flat().filter((v): v is string => typeof v === 'string').join(',')
   const ids = [...new Set(raw.split(',').map((s) => s.trim().toLowerCase()))].filter((s) => ID.test(s)).slice(0, MAX_IDS)
-  res.setHeader('Access-Control-Allow-Origin', '*')
   if (!ids.length) {
     res.setHeader('Cache-Control', 'no-store')
     res.status(400).json({ error: 'Pass ?id=<16 hex digits> or ?ids=<id>,<id>,… (up to 12).' })

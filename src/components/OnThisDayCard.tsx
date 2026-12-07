@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { formatDM } from '../lib/format'
 import { MONTH_NAMES, dispatchFor } from '../lib/onThisDay'
 import { persistedStore, useStore } from '../lib/persisted'
@@ -27,9 +27,36 @@ interface Props {
   style?: CSSProperties
 }
 
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+
+/** Today's date, kept current past midnight and across a sleeping tab. */
+function useToday(): Date {
+  const [today, setToday] = useState(() => new Date())
+  useEffect(() => {
+    let timer = 0
+    const refresh = () => {
+      const now = new Date()
+      setToday((prev) => (dayKey(prev) === dayKey(now) ? prev : now))
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(refresh, midnight.getTime() - now.getTime())
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    refresh()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+  return today
+}
+
 export function OnThisDayCard({ onSail, variant = 'floating', autoFold = false, style }: Props) {
-  // The visitor's own calendar day; read once per opening.
-  const [today] = useState(() => new Date())
+  // The visitor's own calendar day, moved on at midnight and when the tab comes back into view.
+  const today = useToday()
   const d = useMemo(() => dispatchFor(today, variant === 'floating' ? 4 : 6), [today, variant])
   const collapsed = useStore(collapsedStore)
   // While folded for a reading, a tap opens it for this time only and leaves the saved choice alone.
