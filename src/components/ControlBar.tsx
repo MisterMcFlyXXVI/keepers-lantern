@@ -34,7 +34,7 @@ import { SunScrubber } from './SunScrubber'
 import { persistedStore, useStore } from '../lib/persisted'
 import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { currentsOn } from '../lib/currents'
-import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsRetry, liveCurrentsStatus, pressureOverlay, pressureStatus, seamarkStatus, sstOverlay, sstRetry, sstStatus, sstUnit, windOverlay, windStatus, type FeedStatus } from '../lib/scienceOverlays'
+import { chlorophyllOverlay, chlorophyllRetry, chlorophyllStatus, cToF, currentsOpacity, liveCurrentsOn, liveCurrentsRetry, liveCurrentsStatus, pressureOverlay, pressureStatus, seamarkStatus, sstOverlay, sstRetry, sstStatus, sstUnit, windOverlay, windStatus, type FeedStatus } from '../lib/scienceOverlays'
 import { relayStatus } from '../lib/relay'
 import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
 import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel } from '../lib/historicBorders'
@@ -569,6 +569,7 @@ const G = {
   osm: glyph(<path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c2 2 3 4.5 3 7s-1 5-3 7c-2-2-3-4.5-3-7s1-5 3-7z" />),
   radar: glyph(<path d="M10 17a7 7 0 1 1 7-7M10 13a3 3 0 1 1 3-3M10 10l5-5" />),
   cloud: glyph(<path d="M6 15.5h8.5a3 3 0 0 0 .3-6 4.5 4.5 0 0 0-8.7-1A3.5 3.5 0 0 0 6 15.5z" />),
+  leaf: glyph(<path d="M4 16c0-7 5-11 12-12-1 7-5 12-12 12zM4 16l7-7" />),
   wind: glyph(<path d="M3 7.5h9a2.5 2.5 0 1 0-2.5-2.5M3 11h12.5a2.5 2.5 0 1 1-2.5 2.5M3 14.5h6" />),
   gauge: glyph(<path d="M3.5 13.5a6.5 6.5 0 1 1 13 0M10 13.5l3-4.5M6 13.5h0M14 13.5h0" />),
   rain: glyph(<path d="M6 11.5h8a2.6 2.6 0 0 0 .2-5.2 4 4 0 0 0-7.7-.8A3 3 0 0 0 6 11.5zM7 14l-1 2.5M10.5 14l-1 2.5M14 14l-1 2.5" />),
@@ -589,6 +590,7 @@ function scienceCount(p: AtlasControls): number {
     p.weather.radar.on,
     currentsOn.get(),
     sstOverlay.get().on,
+    chlorophyllOverlay.get().on,
     p.terminator,
     timeZonesOn.get(),
     p.weather.seamarks.on,
@@ -630,6 +632,7 @@ function clearScience(p: AtlasControls) {
   p.setRadarPlaying(false)
   currentsOn.set(false)
   sstOverlay.set((v) => ({ ...v, on: false }))
+  chlorophyllOverlay.set((v) => ({ ...v, on: false }))
   windOverlay.set((v) => ({ ...v, on: false }))
   pressureOverlay.set((v) => ({ ...v, on: false }))
   p.setTerminator(false)
@@ -840,6 +843,27 @@ function SstLegend() {
   )
 }
 
+/** The chlorophyll colour key, on NASA's log scale. The palette is drawn approximately; GIBS's own legend is the reference. */
+function ChlorophyllLegend() {
+  return (
+    <div className="flex flex-col gap-0.5 pl-2 pr-1 pb-1" data-chl-legend>
+      <div
+        className="h-2.5 rounded-full"
+        aria-hidden="true"
+        style={{ background: 'linear-gradient(90deg, #3d0f74 0%, #1f3fb0 20%, #1c9ad6 38%, #2fc46b 55%, #d8e33a 72%, #f2962c 86%, #b31d1d 100%)' }}
+      />
+      <div className="flex justify-between font-mono text-[0.6rem] tabular-nums text-faint">
+        <span>0.01</span>
+        <span>0.1</span>
+        <span>1</span>
+        <span>10</span>
+        <span>20+ mg/m³</span>
+      </div>
+      <span className="font-mono text-[0.6rem] text-faint">Blue: clear open ocean · green to red: rich in plankton · grey gaps: cloud</span>
+    </div>
+  )
+}
+
 /** Live Sea & Sky: clouds, radar, currents and sea temperature, each with its own opacity. */
 function ScientificPanel(p: AtlasControls) {
   const set = (key: keyof WeatherState) => (v: OverlaySetting) => p.setWeather((w) => ({ ...w, [key]: v }))
@@ -854,7 +878,9 @@ function ScientificPanel(p: AtlasControls) {
   const night = useStore(nightSkyOn)
   const wind = useStore(windOverlay)
   const pressure = useStore(pressureOverlay)
-  const active = [p.weather.clouds.on, p.weather.radar.on, currents.on, sst.on, p.terminator, zones, p.weather.seamarks.on, wind.on, pressure.on, moon, night].filter(Boolean).length
+  const chl = useStore(chlorophyllOverlay)
+  const chlState = useStore(chlorophyllStatus)
+  const active = [p.weather.clouds.on, p.weather.radar.on, currents.on, sst.on, chl.on, p.terminator, zones, p.weather.seamarks.on, wind.on, pressure.on, moon, night].filter(Boolean).length
   const clear = () => clearScience(p)
   return (
       <div className="flex flex-col" data-science-overlays data-active={active}>
@@ -912,10 +938,16 @@ function ScientificPanel(p: AtlasControls) {
             )}
           </div>
         </OverlayRow>
-        <OverlayRow icon={G.thermo} label="Sea Surface Temperature (SST)" hint="Thermal ocean layer · NASA GIBS GHRSST MUR L4 daily analysis" setting={sst} onChange={sstOverlay.set}>
+        <OverlayRow icon={G.thermo} label="Sea Surface Temperature (SST)" hint="GHRSST MUR L4 foundation SST · 1 km daily analysis · NASA GIBS" setting={sst} onChange={sstOverlay.set}>
           <div className="pl-9">
             <SstLegend />
             <FeedLine s={sstState} onRetry={() => sstRetry.set(sstRetry.get() + 1)} />
+          </div>
+        </OverlayRow>
+        <OverlayRow icon={G.leaf} label="Ocean Color & Chlorophyll-a" hint="Plankton blooms, river plumes & current edges · NASA VIIRS / MODIS daily" setting={chl} onChange={chlorophyllOverlay.set}>
+          <div className="pl-9">
+            <ChlorophyllLegend />
+            <FeedLine s={chlState} onRetry={() => chlorophyllRetry.set(chlorophyllRetry.get() + 1)} />
           </div>
         </OverlayRow>
         <OverlayRow icon={G.buoy} label="OpenSeaMap Nautical Seamarks" hint="Buoys, shipping lanes & light sectors · zoom 5+" setting={p.weather.seamarks} onChange={set('seamarks')}>

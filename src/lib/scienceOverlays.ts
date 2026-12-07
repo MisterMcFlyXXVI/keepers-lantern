@@ -35,3 +35,8 @@ export const windOverlay = persistedStore<OverlaySetting>('kl.owm.wind', { on: f
 export const pressureOverlay = persistedStore<OverlaySetting>('kl.owm.pressure', { on: false, opacity: 0.6 }, isSetting)
 export const windStatus = memoryStore<FeedStatus>({ state: 'off' })
 export const pressureStatus = memoryStore<FeedStatus>({ state: 'off' })
+
+/** Ocean Color & Chlorophyll-a from NASA GIBS. */
+export const chlorophyllOverlay = persistedStore<OverlaySetting>('kl.chlorophyll', { on: false, opacity: 0.75 }, isSetting)
+export const chlorophyllStatus = memoryStore<FeedStatus>({ state: 'off' })
+export const chlorophyllRetry = memoryStore<number>(0)

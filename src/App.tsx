@@ -11,6 +11,7 @@ import { OsmLayers } from './components/OsmLayers'
 import { OceanCurrentsLayer } from './components/OceanCurrentsLayer'
 import { LiveCurrentsLayer } from './components/LiveCurrentsLayer'
 import { SstLayer } from './components/SstLayer'
+import { ChlorophyllLayer } from './components/ChlorophyllLayer'
 import { OwmMapLayer } from './components/OwmMapLayer'
 import { currentsOpacity } from './lib/scienceOverlays'
 import { currentsOn } from './lib/currents'
@@ -895,6 +896,7 @@ export default function App() {
           <OceanCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <LiveCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} />
           <SstLayer map={map} />
+          <ChlorophyllLayer map={map} />
           <OwmMapLayer map={map} layer="wind" />
           <OwmMapLayer map={map} layer="pressure" />
           <SeamarkWatch map={map} on={weather.seamarks.on} />

@@ -12,9 +12,11 @@ export const RELAY = '/api/relay'
 export interface RelayStatus {
   owm: boolean
   openwaters: boolean
+  /** NASA_EARTHDATA_TOKEN is set: GIBS ocean tiles go through /api/nasa-tile. */
+  nasa: boolean
 }
 
-const NONE: RelayStatus = { owm: false, openwaters: false }
+const NONE: RelayStatus = { owm: false, openwaters: false, nasa: false }
 let statusPromise: Promise<RelayStatus> | null = null
 
 /** Which server keys are set. Asked once per visit. */
@@ -23,7 +25,7 @@ export function relayStatus(): Promise<RelayStatus> {
     .then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : NONE))
     .then((j: unknown) => {
       const o = (j && typeof j === 'object' ? j : {}) as Partial<RelayStatus>
-      return { owm: o.owm === true, openwaters: o.openwaters === true }
+      return { owm: o.owm === true, openwaters: o.openwaters === true, nasa: o.nasa === true }
     })
     .catch(() => NONE)
   return statusPromise
