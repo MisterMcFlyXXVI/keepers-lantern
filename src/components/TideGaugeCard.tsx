@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { clockFor, clockMode } from '../lib/clock'
 import { coastDistanceNm, prepareCoast } from '../lib/landLookup'
 import { useStore } from '../lib/persisted'
+import { fetchNoaaTides, inUsWaters, type NoaaTides } from '../lib/noaaTides'
 import { readTide, type TideReading, type TideTurn } from '../lib/tides'
 
 /**
@@ -129,6 +130,48 @@ function TurnRow({ label, t, now, hhmm, day }: { label: string; t: TideTurn | nu
   )
 }
 
+/** NOAA's own high and low waters for the nearest U.S. tide station. */
+function NoaaTable({ tides, now, hhmm, day, zone }: { tides: NoaaTides; now: number; hhmm: (ms: number) => string; day: (ms: number) => string; zone: string }) {
+  const past = tides.turns.filter((t) => t.t <= now).slice(-1)
+  const next = tides.turns.filter((t) => t.t > now).slice(0, 4)
+  const rows = [...past, ...next]
+  const s = tides.station
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-hairline px-3 py-3" data-noaa-tides={s.id}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="kl-eyebrow">NOAA tide predictions</span>
+        <span className="font-mono text-[0.62rem] text-faint">
+          {s.name}
+          {s.state ? `, ${s.state}` : ''} · {tides.distanceNm < 1 ? 'here' : `${Math.round(tides.distanceNm)} nm away`}
+        </span>
+      </div>
+      <div className="grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-1 font-mono text-[0.85rem] tabular-nums">
+        {rows.map((t) => {
+          const gone = t.t <= now
+          return (
+            <div key={t.t} className={`contents ${gone ? 'text-faint' : 'text-ink'}`}>
+              <span className={t.type === 'H' ? 'text-[#F4D58D]' : 'text-[#9CC6E4]'}>{t.type === 'H' ? 'High' : 'Low'}</span>
+              <span>
+                {day(t.t)} {hhmm(t.t)}
+                <span className="pl-2 text-[0.62rem] text-faint">{gone ? 'past' : inHours(t.t - now)}</span>
+              </span>
+              <span className="text-right">
+                {t.ft.toFixed(1)} ft <span className="text-[0.62rem] text-faint">{t.m.toFixed(2)} m</span>
+              </span>
+            </div>
+          )
+        })}
+      </div>
+      <p className="font-mono text-[0.6rem] leading-relaxed text-faint">
+        <a href={`https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${encodeURIComponent(s.id)}`} target="_blank" rel="noopener" className="underline decoration-dotted hover:text-ink">
+          NOAA CO-OPS station {s.id}
+        </a>{' '}
+        · harmonic predictions above MLLW · times in {zone}
+      </p>
+    </div>
+  )
+}
+
 export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; lon: number; coastalOnly?: boolean }) {
   const mode = useStore(clockMode)
   const clock = useMemo(() => clockFor(mode, lat, lon), [mode, lat, lon])
@@ -150,6 +193,19 @@ export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; 
       live = false
     }
   }, [coastalOnly, lat, lon])
+  // Real station tides in U.S. waters; the astronomical curve stays as the backdrop.
+  const [noaa, setNoaa] = useState<{ key: string; tides: NoaaTides | null } | null>(null)
+  const noaaKey = `${lat.toFixed(2)},${lon.toFixed(2)}`
+  const usable = !!coastal && inUsWaters(lat, lon)
+  useEffect(() => {
+    if (!usable) return
+    let live = true
+    void fetchNoaaTides(lat, lon).then((tides) => live && setNoaa({ key: noaaKey, tides }))
+    return () => {
+      live = false
+    }
+  }, [usable, lat, lon, noaaKey])
+  const station = usable && noaa?.key === noaaKey ? noaa.tides : null
   if (!coastal) return null
 
   const spring = r.phase === 'spring'
@@ -179,11 +235,14 @@ export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; 
             ? 'The Moon is at a quarter today: neaps.'
             : `${r.daysFromQuarter > 0 ? 'Neaps come in' : 'Neaps were'} ${daysText(r.daysFromQuarter)}${r.daysFromQuarter > 0 ? '' : ' ago'}, at the quarter Moon.`}
       </p>
+      {station && <NoaaTable tides={station} now={now} hhmm={clock.hhmm} day={clock.day} zone={clock.long} />}
       <TideWave r={r} hhmm={clock.hhmm} />
-      <div className="grid grid-cols-2 gap-1.5">
-        <TurnRow label="Next high water" t={r.nextHigh} now={r.now} hhmm={clock.hhmm} day={clock.day} />
-        <TurnRow label="Next low water" t={r.nextLow} now={r.now} hhmm={clock.hhmm} day={clock.day} />
-      </div>
+      {!station && (
+        <div className="grid grid-cols-2 gap-1.5">
+          <TurnRow label="Next high water" t={r.nextHigh} now={r.now} hhmm={clock.hhmm} day={clock.day} />
+          <TurnRow label="Next low water" t={r.nextLow} now={r.now} hhmm={clock.hhmm} day={clock.day} />
+        </div>
+      )}
       <MoonPull r={r} />
       <div className="flex flex-col gap-2 font-serif text-[0.95rem] leading-relaxed text-ink/90">
         <p>
@@ -208,7 +267,7 @@ export function TideGaugeCard({ lat, lon, coastalOnly = false }: { lat: number; 
         </p>
       </div>
       <p className="font-mono text-[0.62rem] leading-relaxed text-faint">
-        Astronomical estimate from the Moon’s and Sun’s hour angles at this meridian, computed in your browser; times in {clock.long}. High water is
+        {station ? 'The curve: a global astronomical estimate for comparison; the table above is NOAA’s. ' : ''}Astronomical estimate from the Moon’s and Sun’s hour angles at this meridian, computed in your browser; times in {clock.long}. High water is
         drawn as the Moon crosses the meridian; each real port lags that by its own interval (HWF&amp;C on old charts), and basins, wind and
         pressure change heights and times. Not for navigation: use official tide tables.
       </p>

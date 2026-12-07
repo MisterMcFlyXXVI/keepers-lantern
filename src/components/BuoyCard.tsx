@@ -39,7 +39,8 @@ export function BuoyCard({ lat, lon }: { lat: number; lon: number }) {
   const b = near.buoy
   const temp = b.waterC === null || b.waterF === null ? '—' : unit === 'C' ? `${b.waterC.toFixed(1)} °C` : `${b.waterF.toFixed(1)} °F`
   const tempSub = b.waterC === null || b.waterF === null ? undefined : unit === 'C' ? `${b.waterF.toFixed(1)} °F` : `${b.waterC.toFixed(1)} °C`
-  const extras = [b.windKn === null ? null : `wind ${b.windKn} kn`, b.pressureHpa === null ? null : `${b.pressureHpa.toFixed(1)} hPa`].filter(Boolean).join(' · ')
+  const wind = b.windKn === null ? null : `wind ${b.windKn} kn${b.gustKn != null ? `, gusts ${b.gustKn} kn` : ''}`
+  const extras = [wind, b.pressureHpa === null ? null : `${b.pressureHpa.toFixed(1)} hPa`].filter(Boolean).join(' · ')
   return (
     <div className="flex flex-col gap-2" data-ndbc-buoy={b.id}>
       <span className="kl-eyebrow">Nearest Live Ocean Buoy</span>

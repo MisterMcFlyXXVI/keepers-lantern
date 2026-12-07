@@ -18,6 +18,8 @@ export interface Buoy {
   waterC: number | null
   waterF: number | null
   windKn: number | null
+  /** Absent from answers cached before gusts were added. */
+  gustKn?: number | null
   pressureHpa: number | null
 }
 

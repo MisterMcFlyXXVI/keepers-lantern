@@ -11,15 +11,19 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Ocean Color Update',
+  title: 'The Tide Table Update',
   highlights: [
     {
-      lead: 'Ocean Color & Chlorophyll',
-      text: 'A new Ocean Color & Chlorophyll-a layer in Live Sea & Sky shows where the sea is rich in plankton, from NASA’s VIIRS and MODIS satellites: spring blooms, river plumes spilling into the sea, and the sharp edges of the Gulf Stream.',
+      lead: 'Real Tide Tables on U.S. Coasts',
+      text: 'Near a U.S. coast, the tide card now lists NOAA’s own predicted high and low waters, with times and heights, from the nearest tide station. Elsewhere it keeps the global astronomical tide.',
     },
     {
-      lead: 'A Sharper Sea Temperature',
-      text: 'Sea Surface Temperature reads NASA’s 1 km GHRSST MUR foundation analysis, with a °C/°F key, and tells you which day it shows. If NASA’s newest day is late, it quietly shows the one before.',
+      lead: 'Swell You Can Read',
+      text: 'Every point at sea now shows the primary swell’s height, period and the direction it comes from, with the peak period of the whole sea. Live buoys also report gusts.',
+    },
+    {
+      lead: 'Barometric Pressure Isobars',
+      text: 'The pressure map in Live Sea & Sky now goes by its proper name, beside the Live Wind Map.',
     },
   ],
 }

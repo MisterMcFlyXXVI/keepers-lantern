@@ -9,6 +9,11 @@ export interface SeaState {
   waveHeightM: number | null
   wavePeriodS: number | null
   swellHeightM: number | null
+  swellPeriodS: number | null
+  /** The direction the primary swell comes from, degrees true. */
+  swellFromDeg: number | null
+  /** Peak period of the whole wave spectrum, seconds. */
+  peakPeriodS: number | null
   /** Surface current speed in knots. */
   currentKn: number | null
   /** The set: the direction the current is flowing towards, degrees true. */
@@ -27,7 +32,7 @@ export async function fetchSeaState(lat: number, lon: number, signal?: AbortSign
   if (hit && Date.now() - hit.at < TTL) return hit.value
   const url =
     `https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}` +
-    `&current=wave_height,wave_period,swell_wave_height,ocean_current_velocity,ocean_current_direction,sea_surface_temperature`
+    `&current=wave_height,wave_period,wave_peak_period,swell_wave_height,swell_wave_direction,swell_wave_period,ocean_current_velocity,ocean_current_direction,sea_surface_temperature`
   const res = await fetchWithTimeout(url, { signal, timeout: 12_000 })
   if (!res.ok) throw new Error(`Open-Meteo Marine ${res.status}`)
   const json = (await res.json()) as { current?: Record<string, number | string | null> }
@@ -38,6 +43,10 @@ export async function fetchSeaState(lat: number, lon: number, signal?: AbortSign
     waveHeightM: n('wave_height'),
     wavePeriodS: n('wave_period'),
     swellHeightM: n('swell_wave_height'),
+    swellPeriodS: n('swell_wave_period'),
+    // Open-Meteo gives wave directions as where they come from, as mariners name a swell.
+    swellFromDeg: n('swell_wave_direction'),
+    peakPeriodS: n('wave_peak_period'),
     currentKn: kmh === null ? null : kmh / 1.852,
     // Open-Meteo gives the direction the current is going towards (0° = flowing north),
     // which is the mariner's "set", so it is used as is.
