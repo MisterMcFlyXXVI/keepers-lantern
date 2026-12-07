@@ -1,4 +1,4 @@
-import { coastDistanceNm, coastReady } from '../lib/landLookup'
+import { coastDistanceNm, coastReady, prepareCoast } from '../lib/landLookup'
 import { COASTAL_LANDMARKS } from '../data/coastalLandmarks'
 import { createOverpassLoader, elementPosition, pickTags, type Bbox, type OsmElement, type OsmFeature } from '../lib/overpass'
 
@@ -88,8 +88,10 @@ function parse(el: OsmElement): OsmFeature | null {
   const name = landmarkName(tags)
   const kind = landmarkKind(tags)
   if (!name || !kind) return null
-  // Only the forts and towers that look out to sea.
-  if (kind === 'fort' && coastReady()) {
+  // Only the forts and towers that look out to sea. The loader awaits the coastline index
+  // (prepare, below) before parsing; if it could not be built, a fort is left out rather than let through unchecked.
+  if (kind === 'fort') {
+    if (!coastReady()) return null
     const limit = tags.man_made === 'watchtower' ? TOWER_COAST_NM : FORT_COAST_NM
     if (coastDistanceNm(at.lat, at.lon, limit) === Infinity) return null
   }
@@ -180,4 +182,5 @@ export const worldLandmarks = createOverpassLoader({
       `nw["natural"~"^(reef|shoal|strait)$"]["name"](${b});`,
     ].join('\n'),
   parse,
+  prepare: prepareCoast,
 })

@@ -1,8 +1,8 @@
 import type { ErrorEvent, Map as MLMap, MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect, useState } from 'react'
-import { CLOUD_ANCHOR } from '../lib/basemaps'
+import { CHART_ANCHOR } from '../lib/basemaps'
 import { useStore } from '../lib/persisted'
-import { sstOverlay, sstStatus } from '../lib/scienceOverlays'
+import { sstOverlay, sstRetry, sstStatus } from '../lib/scienceOverlays'
 import { gibsDate } from '../lib/weather'
 
 /**
@@ -25,6 +25,12 @@ const ATTRIBUTION = 'SST: GHRSST MUR L4 via <a href="https://earthdata.nasa.gov/
 export function SstLayer({ map }: { map: MLMap }) {
   const setting = useStore(sstOverlay)
   const [back, setBack] = useState(1)
+  const retry = useStore(sstRetry)
+
+  // Switching the layer off, or a manual retry, starts again from yesterday's analysis.
+  useEffect(() => {
+    setBack(1)
+  }, [setting.on, retry])
 
   useEffect(() => {
     if (!setting.on) {
@@ -55,7 +61,7 @@ export function SstLayer({ map }: { map: MLMap }) {
     map.addSource(SOURCE, { type: 'raster', tiles: [sstTiles(date)], tileSize: 256, maxzoom: 7, attribution: ATTRIBUTION })
     map.addLayer(
       { id: LAYER, type: 'raster', source: SOURCE, paint: { 'raster-opacity': sstOverlay.get().opacity, 'raster-fade-duration': 300 } },
-      map.getLayer(CLOUD_ANCHOR) ? CLOUD_ANCHOR : undefined,
+      map.getLayer(CHART_ANCHOR) ? CHART_ANCHOR : undefined,
     )
     return () => {
       cancelled = true
@@ -65,7 +71,7 @@ export function SstLayer({ map }: { map: MLMap }) {
       if (map.getLayer(LAYER)) map.removeLayer(LAYER)
       if (map.getSource(SOURCE)) map.removeSource(SOURCE)
     }
-  }, [map, setting.on, back])
+  }, [map, setting.on, back, retry])
 
   useEffect(() => {
     if (map.getLayer(LAYER)) map.setPaintProperty(LAYER, 'raster-opacity', setting.opacity)

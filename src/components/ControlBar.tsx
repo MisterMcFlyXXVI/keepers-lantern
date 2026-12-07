@@ -2,7 +2,7 @@ import { InstallAppButton } from './InstallAppGuide'
 import { AtlasKey, MarkerGlyph } from './AtlasMarkers'
 import { ToursDirectory } from './ToursDirectory'
 import { InlineYearScrubber } from './HistoricEraSlider'
-import { ATLAS_GROUPS, CATALOG, catalogEntry, EXPLORE_TABS, groupCount, groupEntries, PIN_LAYER_KEYS, subEntries, type CatalogEntry, type CatalogIcon, type ExploreTab } from '../data/catalogRegistry'
+import { ATLAS_GROUPS, CATALOG, EXPLORE_TABS, groupCount, groupEntries, PIN_LAYER_KEYS, subEntries, type CatalogEntry, type CatalogIcon, type ExploreTab } from '../data/catalogRegistry'
 import type { GlyphKind } from '../lib/markerGlyphs'
 import { moonArcOn, nightSkyOn } from '../lib/skyOverlays'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
@@ -34,7 +34,7 @@ import { SunScrubber } from './SunScrubber'
 import { persistedStore, useStore } from '../lib/persisted'
 import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { currentsOn } from '../lib/currents'
-import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsStatus, sstOverlay, sstStatus, sstUnit, type FeedStatus } from '../lib/scienceOverlays'
+import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsRetry, liveCurrentsStatus, seamarkStatus, sstOverlay, sstRetry, sstStatus, sstUnit, type FeedStatus } from '../lib/scienceOverlays'
 import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
 import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel } from '../lib/historicBorders'
 import { dividers, toggleDividers } from '../lib/dividers'
@@ -599,7 +599,7 @@ type PresetId = 'atlas' | 'sail' | 'ancient' | 'live' | 'clean'
 
 /** Quick Presets: five moods for the globe, one tap each. */
 const PRESETS: { id: PresetId; label: string; hint: string }[] = [
-  { id: 'atlas', label: 'Full Atlas', hint: 'Every curated historical layer · All Eras' },
+  { id: 'atlas', label: 'Full Atlas', hint: 'Every curated layer, pirate lore & mythic voyages · All Eras' },
   { id: 'sail', label: 'Age of Sail', hint: '1500–1750 · voyages, pirate lore, treasure fleets, period wrecks' },
   { id: 'ancient', label: 'Ancient & Biblical', hint: 'Before 1500 · wonders, biblical sites, battles & myths' },
   { id: 'live', label: 'Live Weather & Ocean', hint: 'Clouds, radar, ocean currents, seamarks' },
@@ -628,15 +628,29 @@ function clearScience(p: AtlasControls) {
   nightSkyOn.set(false)
 }
 
+/** Every switch the Full Atlas shows: the registry's pin layers, every voyage, mythic voyages and the wreck heatmap. */
+function fullAtlasLayers(): Partial<AtlasLayerState> {
+  return { ...allPins(true), mythVoyages: true, wreckHeatmap: true }
+}
+
+/** Puts the wonder and myth sub-filters back to everything, so a preset never inherits a narrowed view. */
+function resetSubFilters() {
+  wonderFilter.set('all')
+  mythFilter.set('all')
+}
+
 function applyPreset(p: AtlasControls, id: PresetId) {
   switch (id) {
     case 'atlas':
-      p.setPirateMode(false)
+      resetSubFilters()
       eraOn.set(false)
-      p.setLayers((l) => ({ ...l, ...allPins(true) }))
+      p.setPirateMode(true)
+      p.setPirateEra('all')
+      p.setLayers((l) => ({ ...l, ...fullAtlasLayers() }))
       break
     case 'sail':
       // The slider hides everything after 1750; pirate lore shows its routes and the silver treasure lanes.
+      resetSubFilters()
       eraYear.set(1750)
       eraOn.set(true)
       p.setPirateMode(true)
@@ -649,6 +663,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
       eraOn.set(true)
       p.setPirateMode(false)
       wonderFilter.set('ancient-lost')
+      mythFilter.set('all')
       p.setLayers((l) => ({ ...l, ...allPins(false), wonders: true, biblical: true, battles: true, straits: true, myths: true, islands: true }))
       break
     case 'live':
@@ -657,6 +672,8 @@ function applyPreset(p: AtlasControls, id: PresetId) {
       liveCurrentsOn.set(true)
       break
     case 'clean':
+      resetSubFilters()
+      eraOn.set(false)
       p.setPirateMode(false)
       bordersOn.set(false)
       clearScience(p)
@@ -675,9 +692,46 @@ function applyPreset(p: AtlasControls, id: PresetId) {
   }
 }
 
+/** Whether the globe is still in a preset's state (so its button reads as pressed until something changes). */
+function presetMatches(p: AtlasControls, id: PresetId, era: { on: boolean; year: number }, wonder: string, myth: string): boolean {
+  const l = p.layers
+  const voyagesAll = (on: boolean) => VOYAGES.every((v) => !!l.voyages[v.id] === on)
+  const pinsAll = (on: boolean) => PIN_LAYER_KEYS.every((k) => !!l[k] === on) && voyagesAll(on)
+  switch (id) {
+    case 'atlas':
+      return pinsAll(true) && l.mythVoyages && l.wreckHeatmap && p.pirateMode && !era.on && wonder === 'all' && myth === 'all'
+    case 'sail':
+      return era.on && era.year === 1750 && p.pirateMode && l.shipwrecks && l.lighthouses && l.battles && voyagesAll(true)
+    case 'ancient':
+      return (
+        era.on &&
+        era.year === 1499 &&
+        !p.pirateMode &&
+        wonder === 'ancient-lost' &&
+        PIN_LAYER_KEYS.every((k) => !!l[k] === ['wonders', 'biblical', 'battles', 'straits', 'myths', 'islands'].includes(k)) &&
+        voyagesAll(false)
+      )
+    case 'live':
+      return p.weather.clouds.on && p.weather.radar.on && p.weather.seamarks.on && currentsOn.get() && liveCurrentsOn.get()
+    case 'clean':
+      return pinsAll(false) && !l.mythVoyages && !l.wreckHeatmap && !l.osmLighthouses && !l.osmWrecks && !l.osmIslands && !p.pirateMode && !p.shipsOn && !p.chartId && scienceCount(p) === 0 && !era.on
+  }
+}
+
 /** Atlas Scene Presets: a compact horizontal strip, one tap sets the globe's mood. */
 function Presets({ p }: { p: AtlasControls }) {
   const [last, setLast] = useState<PresetId | null>(null)
+  const era = { on: useStore(eraOn), year: useStore(eraYear) }
+  const wonder = useStore(wonderFilter)
+  const myth = useStore(mythFilter)
+  // Re-render when the overlays a preset sets change, so "pressed" follows the globe.
+  useStore(currentsOn)
+  useStore(liveCurrentsOn)
+  useStore(sstOverlay)
+  useStore(timeZonesOn)
+  useStore(moonArcOn)
+  useStore(nightSkyOn)
+  const pressed = (id: PresetId) => presetMatches(p, id, era, wonder, myth)
   return (
     <div className="flex flex-col">
       <div role="group" aria-label="Atlas Scene Presets" className="-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" data-scene-presets>
@@ -686,17 +740,17 @@ function Presets({ p }: { p: AtlasControls }) {
             key={x.id}
             type="button"
             title={x.hint}
-            aria-pressed={last === x.id}
+            aria-pressed={pressed(x.id)}
             onClick={() => {
               applyPreset(p, x.id)
               setLast(x.id)
             }}
             aria-describedby={`kl-preset-${x.id}`}
             className={`kl-focus flex min-h-[44px] w-[7.6rem] shrink-0 snap-start flex-col justify-center rounded-xl border px-2.5 py-1 text-left transition-colors ${
-              last === x.id ? 'border-accent bg-accent-soft' : 'border-hairline hover:border-line hover:bg-accent-soft'
+              pressed(x.id) ? 'border-accent bg-accent-soft' : 'border-hairline hover:border-line hover:bg-accent-soft'
             }`}
           >
-            <span className={`font-serif text-[0.9rem] leading-tight ${last === x.id ? 'text-accent' : 'text-ink'}`}>{x.label}</span>
+            <span className={`font-serif text-[0.9rem] leading-tight ${pressed(x.id) ? 'text-accent' : 'text-ink'}`}>{x.label}</span>
             <span id={`kl-preset-${x.id}`} className="line-clamp-1 font-mono text-[0.52rem] uppercase tracking-[0.06em] text-faint">
               {x.hint}
             </span>
@@ -712,10 +766,25 @@ function Presets({ p }: { p: AtlasControls }) {
 
 /* ------------------------------------------------------------ sections A–D */
 
-/** A small status line under a live overlay. */
-function FeedLine({ s, off }: { s: FeedStatus; off?: string }) {
+/** A small status line under a live overlay, with "Try again" when the feed has failed. */
+function FeedLine({ s, off, onRetry }: { s: FeedStatus; off?: string; onRetry?: () => void }) {
   const text = s.state === 'loading' ? 'Loading…' : s.state === 'ready' || s.state === 'unavailable' ? s.detail : (off ?? '')
   if (!text) return null
+  if (s.state === 'unavailable' && onRetry)
+    return (
+      <span className="flex flex-wrap items-center gap-2 pl-2">
+        <span className="font-mono text-[0.68rem] text-faint" aria-live="polite">
+          {text}
+        </span>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="kl-focus min-h-[32px] rounded-full border border-line px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+        >
+          Try again
+        </button>
+      </span>
+    )
   return (
     <span className="pl-2 font-mono text-[0.68rem] text-faint" aria-live="polite">
       {text}
@@ -768,6 +837,7 @@ function ScientificPanel(p: AtlasControls) {
   const liveStatus = useStore(liveCurrentsStatus)
   const sst = useStore(sstOverlay)
   const sstState = useStore(sstStatus)
+  const seamarks = useStore(seamarkStatus)
   const zones = useStore(timeZonesOn)
   const moon = useStore(moonArcOn)
   const night = useStore(nightSkyOn)
@@ -820,15 +890,25 @@ function ScientificPanel(p: AtlasControls) {
             <Toggle label="Live velocity & direction" hint="Sample this hour’s surface currents over the view · Open-Meteo Marine" checked={live} onChange={liveCurrentsOn.set} />
           </div>
           {live && <CurrentSpeedKey />}
-          <div className="pl-9">{live ? <FeedLine s={liveStatus} /> : <FeedLine s={{ state: 'off' }} off="Bundled gyres & Gulf Stream only" />}</div>
+          <div className="pl-9">
+            {live ? (
+              <FeedLine s={liveStatus} onRetry={() => liveCurrentsRetry.set(liveCurrentsRetry.get() + 1)} />
+            ) : (
+              <FeedLine s={{ state: 'off' }} off="Bundled gyres & Gulf Stream only" />
+            )}
+          </div>
         </OverlayRow>
         <OverlayRow icon={G.thermo} label="Sea Surface Temperature (SST)" hint="Thermal ocean layer · NASA GIBS GHRSST MUR L4 daily analysis" setting={sst} onChange={sstOverlay.set}>
           <div className="pl-9">
             <SstLegend />
-            <FeedLine s={sstState} />
+            <FeedLine s={sstState} onRetry={() => sstRetry.set(sstRetry.get() + 1)} />
           </div>
         </OverlayRow>
-        <OverlayRow icon={G.buoy} label="OpenSeaMap Nautical Seamarks" hint="Buoys, shipping lanes & light sectors · zoom 5+" setting={p.weather.seamarks} onChange={set('seamarks')} />
+        <OverlayRow icon={G.buoy} label="OpenSeaMap Nautical Seamarks" hint="Buoys, shipping lanes & light sectors · zoom 5+" setting={p.weather.seamarks} onChange={set('seamarks')}>
+          <div className="pl-9">
+            <FeedLine s={seamarks} />
+          </div>
+        </OverlayRow>
         <h4 className="kl-eyebrow px-1 pb-1 pt-2">Time, Sun &amp; Sky</h4>
         <LiveSunlightControls {...p} />
         <TimeZonesToggle />
@@ -942,7 +1022,9 @@ function HistoricBordersToggle() {
   const status = useStore(bordersStatus)
   const snap = currentSnapshot(era, year)
   const hint = !on
-    ? 'Empires, colonies and kingdoms of the slider’s year · tap a territory for its name'
+    ? status === 'offline'
+      ? 'The last try could not load these borders (offline?) · switch on to try again'
+      : 'Empires, colonies and kingdoms of the slider’s year · tap a territory for its name'
     : status === 'offline'
       ? 'Could not load these borders (offline?) · try again when back online'
       : `Drawing ${snapshotLabel(snap)}${!era ? ' · turn on the Era Slider to go back in time' : year < 1500 ? ' · the earliest borders so far; older maps to come' : ''}`
@@ -1117,14 +1199,14 @@ function CatalogRow({ p, e }: { p: AtlasControls; e: CatalogEntry }) {
 function AtlasCard({ p, group, defaultOpen }: { p: AtlasControls; group: (typeof ATLAS_GROUPS)[number]; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(!!defaultOpen)
   const entries = groupEntries(group.id)
-  const active = entries.filter((e) => entryOn(p, e)).length
-  const allOn = active > 0
+  // The master switch speaks for the curated layers; streamed OpenStreetMap layers stay a choice of their own.
+  const curated = entries.filter((e) => e.control !== 'osm' || e.pin)
+  const active = curated.filter((e) => entryOn(p, e)).length
+  const allOn = curated.length > 0 && active === curated.length
+  const someOn = active > 0 && !allOn
   const count = groupCount(group.id)
   const setAll = (v: boolean) => {
-    for (const e of entries) {
-      if (e.control === 'osm' && v) continue // streamed layers stay a choice of their own
-      setEntry(p, e, v)
-    }
+    for (const e of curated) setEntry(p, e, v)
   }
   return (
     <section className="rounded-xl border border-hairline" data-atlas-card={group.id}>
@@ -1141,7 +1223,7 @@ function AtlasCard({ p, group, defaultOpen }: { p: AtlasControls; group: (typeof
           <span className="flex min-w-0 flex-col">
             <span className="font-display text-[1.05rem] font-semibold leading-tight text-ink">{group.label}</span>
             <span className="truncate font-mono text-[0.6rem] uppercase tracking-[0.1em] text-faint">
-              {count} items · {active}/{entries.length} on
+              {count} curated · {active}/{curated.length} on
             </span>
           </span>
           <span className={`ml-auto text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
@@ -1150,15 +1232,22 @@ function AtlasCard({ p, group, defaultOpen }: { p: AtlasControls; group: (typeof
         </button>
         <button
           type="button"
-          role="switch"
-          aria-checked={allOn}
+          role="checkbox"
+          aria-checked={allOn ? true : someOn ? 'mixed' : false}
           aria-label={`${allOn ? 'Hide' : 'Show'} all ${group.label}`}
-          title={`${allOn ? 'Hide' : 'Show'} all ${group.label}`}
+          title={`${allOn ? 'Hide' : 'Show'} all ${group.label}${someOn ? ` (${active} of ${curated.length} on)` : ''}`}
           onClick={() => setAll(!allOn)}
           className="kl-touch kl-focus inline-flex min-h-[48px] items-center justify-center px-1"
         >
-          <span aria-hidden="true" className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${allOn ? 'border-accent bg-accent' : 'border-line'}`}>
-            <span className={`absolute h-4 w-4 rounded-full transition-transform ${allOn ? 'translate-x-[22px] bg-on-accent' : 'translate-x-[3px] bg-muted'}`} />
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${allOn ? 'border-accent bg-accent' : someOn ? 'border-accent bg-accent-soft' : 'border-line'}`}
+          >
+            <span
+              className={`absolute h-4 w-4 rounded-full transition-transform ${
+                allOn ? 'translate-x-[22px] bg-on-accent' : someOn ? 'translate-x-[12.5px] bg-accent' : 'translate-x-[3px] bg-muted'
+              }`}
+            />
           </span>
         </button>
       </div>
@@ -1236,7 +1325,6 @@ function TimeTab(p: AtlasControls) {
       <HistoricEraSlider />
       <HistoricBordersToggle />
       <InlineYearScrubber />
-      <CatalogRow p={p} e={catalogEntry('tradeRoutes')!} />
       <h4 className="kl-eyebrow px-1 pb-1 pt-3">Time-Travel Antique Charts · {p.charts.length} {p.charts.length === 1 ? 'chart' : 'charts'}</h4>
       <ChartsPanel {...p} />
     </div>
@@ -1265,6 +1353,8 @@ function ExploreTabBar({ p, sticky }: { p: AtlasControls; sticky?: boolean }) {
   useStore(timeZonesOn)
   useStore(currentsOn)
   useStore(sstOverlay)
+  useStore(moonArcOn)
+  useStore(nightSkyOn)
   const move = (e: React.KeyboardEvent, i: number) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!d) return
@@ -1565,6 +1655,9 @@ function ExploreButton({ p, open, onToggle, compact }: { p: AtlasControls; open:
   useStore(currentsOn) // and Trade Winds & Currents
   useStore(sstOverlay) // sea temperature
   useStore(eraOn) // and the Historic Era Slider
+  useStore(bordersOn) // historic borders
+  useStore(moonArcOn) // the Moon's arc
+  useStore(nightSkyOn) // and the night sky
   const count = activeLayerCount(p)
   return (
     <button

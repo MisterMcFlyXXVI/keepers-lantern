@@ -136,6 +136,11 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
   }, [])
   const provider = providersFor(owm)[attempt] as CloudProvider | undefined
 
+  // Switching the layer on again, or the half-hourly refresh, starts from the first provider.
+  useEffect(() => {
+    setAttempt(0)
+  }, [setting.on, epoch])
+
   // Re-read the current model hour every half hour.
   useEffect(() => {
     if (!setting.on) return

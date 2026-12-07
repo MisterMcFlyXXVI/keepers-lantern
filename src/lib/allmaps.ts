@@ -75,7 +75,11 @@ export function fetchAllmapsMeta(id: string): Promise<AllmapsMeta> {
       const px = (v: unknown) => (typeof v === 'number' && v > 0 ? v : undefined)
       return { title: findLabel(source), bounds, archive: hostOf(source?.id ?? target?.service), width: px(source?.width), height: px(source?.height) }
     })
-    .catch(() => ({}))
+    .catch((): AllmapsMeta => {
+      // A failed lookup is not remembered: the next request for this map tries again.
+      cache.delete(id)
+      return {}
+    })
   cache.set(id, promise)
   return promise
 }

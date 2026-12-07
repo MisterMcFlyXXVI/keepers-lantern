@@ -1,6 +1,7 @@
 import { addProtocol, type GeoJSONSource, type Map as MLMap, type RasterTileSource } from 'maplibre-gl'
 import { useEffect } from 'react'
 import { TERMINATOR_ANCHOR } from '../lib/basemaps'
+import { fetchWithTimeout } from '../lib/net'
 import { useStore } from '../lib/persisted'
 import { cityLights, cityLightsOpacity, lightsStatus, sunInstant, sunTime } from '../lib/sunlight'
 import { subsolarPoint, terminatorBands } from '../lib/terminator'
@@ -43,7 +44,7 @@ function rawTile(z: number, x: number, y: number, signal: AbortSignal): Promise<
   if (!p) {
     p = (async () => {
       try {
-        const res = await fetch(GIBS(z, x, y), { mode: 'cors', signal })
+        const res = await fetchWithTimeout(GIBS(z, x, y), { mode: 'cors', signal, timeout: 15_000 })
         if (!res.ok) throw new Error(String(res.status))
         const bmp = await createImageBitmap(await res.blob())
         const c = new OffscreenCanvas(TILE, TILE)

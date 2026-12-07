@@ -48,6 +48,7 @@ import { discoverAllmaps, fetchAllmapsMeta, type AllmapsMeta } from './lib/allma
 import { checkChart, type ChartHealth } from './lib/chartHealth'
 import { safeSetItem, useStore } from './lib/persisted'
 import { StorageNotice } from './components/StorageNotice'
+import { SeamarkWatch } from './components/SeamarkWatch'
 import { dismissWelcome, welcomed } from './lib/welcome'
 import { BASE_MAPS, WAYBACK_RELEASE, type BaseMapId } from './lib/basemaps'
 import { fetchWaybackReleaseDate } from './lib/weather'
@@ -893,6 +894,7 @@ export default function App() {
           <OceanCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} selectedId={selection?.kind === 'current' ? selection.id : null} onSelect={selectCurrent} />
           <LiveCurrentsLayer map={map} on={currentsShown} opacity={currentsAlpha} />
           <SstLayer map={map} />
+          <SeamarkWatch map={map} on={weather.seamarks.on} />
           <SightlineLayer map={map} />
           <SumnerLineLayer map={map} />
           <SkyOverlayGate map={map} />

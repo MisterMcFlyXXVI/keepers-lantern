@@ -5,6 +5,7 @@ import { AVIATION_LAYER as LAYER, aviationAt, flightLines } from '../lib/aviatio
 import { eraOn, eraYear } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
 import type { Selection } from '../state'
+import { addAtlasLayer } from '../lib/basemaps'
 
 /**
  * Historic Aviation Crossings on the globe: each flight as dashed silver-gold
@@ -153,8 +154,8 @@ export function AviationLayer({ map, on, selection, onSelect }: Props) {
     map.addSource(SRC.zones, { type: 'geojson', data: zones() })
     map.addSource(SRC.lines, { type: 'geojson', data: lines() })
     map.addSource(SRC.stops, { type: 'geojson', data: stops() })
-    map.addLayer({ id: LAYER.zoneFill, type: 'fill', source: SRC.zones, paint: { 'fill-pattern': HATCH, 'fill-opacity': 1, 'fill-antialias': false } })
-    map.addLayer({
+    addAtlasLayer(map, { id: LAYER.zoneFill, type: 'fill', source: SRC.zones, paint: { 'fill-pattern': HATCH, 'fill-opacity': 1, 'fill-antialias': false } })
+    addAtlasLayer(map, {
       id: LAYER.zoneLine,
       type: 'line',
       source: SRC.zones,
@@ -162,7 +163,7 @@ export function AviationLayer({ map, on, selection, onSelect }: Props) {
       paint: { 'line-color': SILVER, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1.2, 10, 2], 'line-dasharray': [1.2, 2.4] },
     })
     // The arc's shadow on the chart below, offset down and to the right: the flight reads as above the map.
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.shadow,
       type: 'line',
       source: SRC.lines,
@@ -174,7 +175,7 @@ export function AviationLayer({ map, on, selection, onSelect }: Props) {
         'line-translate': [3, 5],
       },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.casing,
       type: 'line',
       source: SRC.lines,
@@ -182,7 +183,7 @@ export function AviationLayer({ map, on, selection, onSelect }: Props) {
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: { 'line-color': 'rgba(8, 14, 24, 0.5)', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 3, 8, 5] },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.flown,
       type: 'line',
       source: SRC.lines,
@@ -194,7 +195,7 @@ export function AviationLayer({ map, on, selection, onSelect }: Props) {
         'line-dasharray': [4, 2.2],
       },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.lost,
       type: 'line',
       source: SRC.lines,
@@ -203,8 +204,8 @@ export function AviationLayer({ map, on, selection, onSelect }: Props) {
       paint: { 'line-color': SILVER, 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.2, 8, 2], 'line-dasharray': [0.6, 2.2] },
     })
     // A wide, invisible line so a finger can tap a flight.
-    map.addLayer({ id: LAYER.hit, type: 'line', source: SRC.lines, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } })
-    map.addLayer({
+    addAtlasLayer(map, { id: LAYER.hit, type: 'line', source: SRC.lines, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } })
+    addAtlasLayer(map, {
       id: LAYER.selected,
       type: 'circle',
       source: SRC.stops,
@@ -217,13 +218,13 @@ export function AviationLayer({ map, on, selection, onSelect }: Props) {
     void img.decode().then(() => {
       if (disposed || map.getLayer(LAYER.stop)) return
       if (!map.hasImage(STOP_ICON)) map.addImage(STOP_ICON, img, { pixelRatio: 2 })
-      map.addLayer({
+      addAtlasLayer(map, {
         id: LAYER.stop,
         type: 'symbol',
         source: SRC.stops,
         layout: { 'icon-image': STOP_ICON, 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 5, 0.8, 10, 1], 'icon-allow-overlap': true },
       })
-      map.addLayer({
+      addAtlasLayer(map, {
         id: LAYER.name,
         type: 'symbol',
         source: SRC.stops,

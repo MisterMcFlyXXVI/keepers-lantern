@@ -186,6 +186,8 @@ const clean = (v: unknown, max: number): number | undefined =>
 // ---- Digitraffic -------------------------------------------------------------------
 
 const DIGITRAFFIC = 'https://meri.digitraffic.fi/api/ais/v1'
+/** Digitraffic asks every client to name itself in this header (it is allowed by their CORS rules). */
+const DIGITRAFFIC_HEADERS = { 'Digitraffic-User': 'KeepersLantern/1.0' }
 let digitrafficMeta: Promise<Map<number, { name?: string; destination?: string; shipType?: number }>> | null = null
 
 interface DigitrafficFeature {
@@ -195,7 +197,7 @@ interface DigitrafficFeature {
 }
 
 function loadDigitrafficMeta() {
-  digitrafficMeta ??= fetchWithTimeout(`${DIGITRAFFIC}/vessels`, { timeout: 20_000 })
+  digitrafficMeta ??= fetchWithTimeout(`${DIGITRAFFIC}/vessels`, { timeout: 20_000, headers: DIGITRAFFIC_HEADERS })
     .then((r) => (r.ok ? r.json() : []))
     .then((list: { mmsi: number; name?: string; destination?: string; shipType?: number }[]) => {
       const m = new Map<number, { name?: string; destination?: string; shipType?: number }>()
@@ -212,7 +214,7 @@ function loadDigitrafficMeta() {
 /** Vessels heard in the last 30 minutes around Finland and the northern Baltic. */
 export async function fetchDigitraffic(signal?: AbortSignal): Promise<Vessel[]> {
   const from = Date.now() - 30 * 60 * 1000
-  const [res, meta] = await Promise.all([fetchWithTimeout(`${DIGITRAFFIC}/locations?from=${from}`, { signal, timeout: 15_000 }), loadDigitrafficMeta()])
+  const [res, meta] = await Promise.all([fetchWithTimeout(`${DIGITRAFFIC}/locations?from=${from}`, { signal, timeout: 15_000, headers: DIGITRAFFIC_HEADERS }), loadDigitrafficMeta()])
   if (!res.ok) throw new Error(`Digitraffic ${res.status}`)
   const json = (await res.json()) as { features?: DigitrafficFeature[] }
   const out: Vessel[] = []

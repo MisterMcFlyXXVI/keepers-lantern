@@ -5,6 +5,7 @@ import { eraOn, eraYear } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
 import { TRADE_LAYER as LAYER, tradeAt } from '../lib/tradeRoutes'
 import type { Selection } from '../state'
+import { addAtlasLayer } from '../lib/basemaps'
 
 /**
  * Historic Trade & Spice Routes on the globe: sea legs in dashed antique gold,
@@ -104,14 +105,14 @@ export function TradeRoutesLayer({ map, on, selection, onSelect }: Props) {
     }
     map.addSource(SRC.lines, { type: 'geojson', data: lines() })
     map.addSource(SRC.stops, { type: 'geojson', data: stops() })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.casing,
       type: 'line',
       source: SRC.lines,
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: { 'line-color': 'rgba(8, 14, 24, 0.5)', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 3, 8, 5.5] },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.sea,
       type: 'line',
       source: SRC.lines,
@@ -119,7 +120,7 @@ export function TradeRoutesLayer({ map, on, selection, onSelect }: Props) {
       layout: { 'line-join': 'round' },
       paint: { 'line-color': GOLD, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.4, 8, 2.6], 'line-dasharray': [3, 2] },
     })
-    map.addLayer({
+    addAtlasLayer(map, {
       id: LAYER.land,
       type: 'line',
       source: SRC.lines,
@@ -128,8 +129,8 @@ export function TradeRoutesLayer({ map, on, selection, onSelect }: Props) {
       paint: { 'line-color': TERRACOTTA, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.6, 8, 2.8], 'line-dasharray': [1.2, 1.6] },
     })
     // A wide, invisible line so a finger can tap a route.
-    map.addLayer({ id: LAYER.hit, type: 'line', source: SRC.lines, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } })
-    map.addLayer({
+    addAtlasLayer(map, { id: LAYER.hit, type: 'line', source: SRC.lines, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } })
+    addAtlasLayer(map, {
       id: LAYER.selected,
       type: 'circle',
       source: SRC.stops,
@@ -142,13 +143,13 @@ export function TradeRoutesLayer({ map, on, selection, onSelect }: Props) {
     void img.decode().then(() => {
       if (disposed || map.getLayer(LAYER.stop)) return
       if (!map.hasImage(STOP_ICON)) map.addImage(STOP_ICON, img, { pixelRatio: 2 })
-      map.addLayer({
+      addAtlasLayer(map, {
         id: LAYER.stop,
         type: 'symbol',
         source: SRC.stops,
         layout: { 'icon-image': STOP_ICON, 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 5, 0.8, 10, 1], 'icon-allow-overlap': true },
       })
-      map.addLayer({
+      addAtlasLayer(map, {
         id: LAYER.name,
         type: 'symbol',
         source: SRC.stops,

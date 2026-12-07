@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { DASHES } from '../lib/currents'
 import { fetchWithTimeout } from '../lib/net'
 import { useStore } from '../lib/persisted'
-import { liveCurrentsOn, liveCurrentsStatus } from '../lib/scienceOverlays'
+import { liveCurrentsOn, liveCurrentsRetry, liveCurrentsStatus } from '../lib/scienceOverlays'
 
 /**
  * Live ocean currents: Open-Meteo Marine's surface current (speed and set) is
@@ -116,6 +116,8 @@ function streamlines(box: ReturnType<typeof viewBox>, s: Awaited<ReturnType<type
 export function LiveCurrentsLayer({ map, on, opacity }: { map: MLMap; on: boolean; opacity: number }) {
   const live = useStore(liveCurrentsOn)
   const active = on && live
+  // "Try again" in the panel bumps this, which rebuilds the layer and fetches afresh.
+  const retry = useStore(liveCurrentsRetry)
 
   useEffect(() => {
     if (!active) {
@@ -185,7 +187,7 @@ export function LiveCurrentsLayer({ map, on, opacity }: { map: MLMap; on: boolea
     }
     // Opacity is applied below without refetching.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, active])
+  }, [map, active, retry])
 
   useEffect(() => {
     if (map.getLayer(LINE)) map.setPaintProperty(LINE, 'line-opacity', 0.9 * opacity)

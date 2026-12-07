@@ -21,5 +21,11 @@ export const liveCurrentsOn = persistedStore<boolean>('kl.currents.live', true, 
 export type FeedStatus = { state: 'off' } | { state: 'loading' } | { state: 'ready'; detail: string } | { state: 'unavailable'; detail: string }
 export const sstStatus = memoryStore<FeedStatus>({ state: 'off' })
 export const liveCurrentsStatus = memoryStore<FeedStatus>({ state: 'off' })
+/** OpenSeaMap seamarks: loading, ready, failing, or waiting for zoom 5. */
+export const seamarkStatus = memoryStore<FeedStatus>({ state: 'off' })
+
+/** Bumped by a "Try again" button: the layer that reads it starts its fetch afresh. */
+export const sstRetry = memoryStore<number>(0)
+export const liveCurrentsRetry = memoryStore<number>(0)
 
 export const cToF = (c: number) => (c * 9) / 5 + 32

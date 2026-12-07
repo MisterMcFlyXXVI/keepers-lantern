@@ -78,7 +78,8 @@ export function HistoricBordersLayer({ map }: { map: MLMap }) {
   useEffect(() => {
     if (!on) {
       for (const id of Object.values(LAYER)) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none')
-      bordersStatus.set('idle')
+      // A failure stays on record after switching off, so the panel can still say what went wrong.
+      if (bordersStatus.get() !== 'offline') bordersStatus.set('idle')
       return
     }
     let disposed = false

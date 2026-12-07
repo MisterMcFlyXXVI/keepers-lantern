@@ -2,6 +2,7 @@ import type { ExpressionSpecification, GeoJSONSource, Map as MLMap, MapMouseEven
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { aisSettings, OPENWATERS_MIN_ZOOM, streamPlan } from '../lib/aisSettings'
 import { loadSiteOpenWatersToken, RELAY, siteOpenWatersToken } from '../lib/relay'
+import { fetchWithTimeout } from '../lib/net'
 import { useStore } from '../lib/persisted'
 import { fetchDigitraffic, parseAisMessage, SHIP_LAYER, shipAt, STREAM_CACHE_MS, vesselStore, type Vessel } from '../lib/vessels'
 import type { Selection } from '../state'
@@ -354,7 +355,7 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
       onSelectRef.current({ kind: 'ship', id: ship.id, lng: ship.lon, lat: ship.lat })
       details?.abort()
       details = new AbortController()
-      fetch(`${OPENWATERS_VESSELS_URL}?mmsi=${tiled.mmsi}`, { signal: details.signal })
+      fetchWithTimeout(`${OPENWATERS_VESSELS_URL}?mmsi=${tiled.mmsi}`, { signal: details.signal, timeout: 12_000 })
         .then((r) => (r.ok ? r.json() : null))
         .then((json) => {
           const full = parseAisMessage(json, 'openwaters').filter((x) => x.mmsi === tiled.mmsi)
@@ -447,7 +448,7 @@ export function LiveShipsLayer({ map, on, selectedId, followId, onFollowEnd, onS
         keySource === 'site'
           ? `${RELAY}?op=openwaters-vessels&bbox=${w},${s},${e},${n}`
           : `${OPENWATERS_VESSELS_URL}?bbox=${w},${s},${e},${n}${key ? `&key=${encodeURIComponent(key)}` : ''}`
-      fetch(url, { signal: ctrl.signal })
+      fetchWithTimeout(url, { signal: ctrl.signal, timeout: 15_000 })
         .then((r) => (r.ok ? r.json() : null))
         .then((json) => {
           const list = parseAisMessage(json, 'openwaters')
