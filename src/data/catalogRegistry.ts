@@ -12,6 +12,7 @@ import { TRADE_ROUTES, TRADE_STOPS } from './tradeRoutes'
 import { AVIATION_FLIGHTS, AVIATION_STOPS } from './aviationRoutes'
 import { HISTORIC_STORMS, STORM_ENTRIES } from './historicHurricanes'
 import { WARTIME_CAMPAIGNS } from './wartimeCampaigns'
+import { INDIGENOUS_NATIONS } from './indigenousNations'
 
 /**
  * The catalog registry: one entry per layer the Explore & Layers drawer offers,
@@ -81,6 +82,8 @@ export type CatalogControl =
   | 'pirate'
   /** Wartime Frontlines & Campaigns: the campaign pills (Time & Maps), driving the Campaign Phase Scrubber. */
   | 'campaign'
+  /** Indigenous Nations & Ancestral Territories (Time & Maps), beneath Historic Borders; its switch is utils/indigenousNations indigenousOn. */
+  | 'indigenous'
 
 /** The AtlasLayerState switches that are plain booleans. */
 export type BooleanLayerKey = { [K in keyof AtlasLayerState]: AtlasLayerState[K] extends boolean ? K : never }[keyof AtlasLayerState]
@@ -158,6 +161,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: 'livestreams', tab: 'atlas', group: 'astro', label: 'Harbour & Expedition Livestreams', hint: 'Harbour, lighthouse & shipboard cameras', icon: 'stream', count: LIVESTREAMS.length, defaultVisible: false, control: 'toggle', layerKey: 'livestreams', pin: true },
 
   // --- Time & Maps ----------------------------------------------------------------------
+  { id: 'indigenous', tab: 'time', label: 'Indigenous Nations & Ancestral Territories', hint: 'Homelands, treaties & languages · Chickahominy, Powhatan, Haudenosaunee, Māori… with Native Land Digital', icon: 'landmark', count: INDIGENOUS_NATIONS.length, defaultVisible: false, control: 'indigenous' },
   { id: 'wartime', tab: 'time', label: 'Wartime Frontlines & Campaigns', hint: 'Zones of control, frontlines and offensives, phase by phase · Rome to 1945', icon: 'battle', count: WARTIME_CAMPAIGNS.length, defaultVisible: false, control: 'campaign' },
 ]
 

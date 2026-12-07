@@ -7,6 +7,7 @@ import { PIRATE_SITES } from '../data/pirates'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { campaignSubject, factionLabel } from '../data/wartimeCampaigns'
+import { findNation } from '../data/indigenousNations'
 import { clockFor, clockMode } from '../lib/clock'
 import { isWaypoint } from '../lib/curves'
 import { eventDateFor } from '../lib/eventDate'
@@ -247,6 +248,24 @@ export function dossierFor(s: Selection): DossierEntry {
     }
     case 'point': {
       Object.assign(base, { lat: s.lat, lon: s.lng })
+      break
+    }
+    case 'nation': {
+      Object.assign(base, { lat: s.lat, lon: s.lng })
+      const n = findNation(s.id)
+      if (!n) break
+      base.specs = spec([
+        ['Homeland', n.homeland],
+        ['Language family', n.languageFamily],
+        ['Language', n.language],
+      ])
+      base.sections = [
+        { heading: 'The nation', paras: paras(n.lede) },
+        { heading: 'Governance', paras: paras(n.governance) },
+        { heading: 'Lifeways', paras: paras(n.lifeways) },
+        { heading: 'Treaties & turning points', paras: n.treaties.map((t) => `${t.year} · ${t.name}: ${t.note}`) },
+        { heading: 'Recognition today', paras: n.recognition.map((r) => `${r.year}: ${r.status}`) },
+      ]
       break
     }
   }

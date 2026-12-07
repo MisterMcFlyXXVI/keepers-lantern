@@ -2,6 +2,8 @@ import type { PlaceContext } from '../hooks/usePlace'
 import { compassPoint } from '../lib/format'
 import { NEARBY_RADIUS_NM, type PlaceFacts } from '../utils/placeContext'
 import { SovereigntyStrip } from './SovereigntyStrip'
+import { IndigenousHomelandsCard } from './IndigenousNationsLayer'
+import type { Selection } from '../state'
 
 const WATER_LABEL: Record<string, string> = {
   ocean: 'Ocean',
@@ -54,7 +56,7 @@ function Facts({ p }: { p: PlaceFacts }) {
 }
 
 /** "Place, Physiography & Historic Sovereignty": the top of every tap-anywhere reading. */
-export function PlaceCard({ ctx, onRetry, lat, lon }: { ctx: PlaceContext; onRetry?: () => void; lat?: number; lon?: number }) {
+export function PlaceCard({ ctx, onRetry, lat, lon, onSelect }: { ctx: PlaceContext; onRetry?: () => void; lat?: number; lon?: number; onSelect?: (s: Selection) => void }) {
   const { place, nearby, history, sovereignty } = ctx
   // Features already named under Physiography (the point is in them) are not repeated.
   const inside = new Set(place.state === 'ready' ? place.value.physiography.map((h) => `physio:${h.feature.id}`) : [])
@@ -114,6 +116,8 @@ export function PlaceCard({ ctx, onRetry, lat, lon }: { ctx: PlaceContext; onRet
       )}
 
       {lat !== undefined && lon !== undefined && <SovereigntyStrip lat={lat} lon={lon} />}
+
+      {lat !== undefined && lon !== undefined && onSelect && <IndigenousHomelandsCard lat={lat} lon={lon} onSelect={onSelect} />}
 
       {(sovereignty.state === 'ready' && sovereignty.value.length > 0) && (
         <div className="flex flex-col gap-1.5">

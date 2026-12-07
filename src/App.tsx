@@ -32,6 +32,8 @@ import { CloudLayer, type CloudStatus } from './components/CloudLayer'
 import { LiveSunlightLayer } from './components/LiveSunlightLayer'
 import { TimeZonesLayer } from './components/TimeZonesLayer'
 import { HistoricBordersLayer, HistoricTerritoryBanner } from './components/HistoricBordersLayer'
+import { IndigenousHomelandsCard, IndigenousNationsLayer } from './components/IndigenousNationsLayer'
+import { indigenousOn } from './utils/indigenousNations'
 import { HistoricYearScrubberBar } from './components/HistoricEraSlider'
 import { ChartSuggestion } from './components/ChartSuggestion'
 import { WelcomeCard } from './components/WelcomeCard'
@@ -705,6 +707,7 @@ export default function App() {
         setLayers((l) => ({ ...l, voyages: { ...l.voyages, [id]: true } }))
       }
       if (p.selection.kind === 'stream') setLayers((l) => ({ ...l, livestreams: true }))
+      if (p.selection.kind === 'nation') indigenousOn.set(true)
       const padding = select(p.selection)
       const at = selectionPosition(p.selection, vesselStore.get)
       if (map && at) map.flyTo({ center: [at.lon, at.lat], zoom: p.zoom, duration: 2400, padding, essential: true })
@@ -856,6 +859,12 @@ export default function App() {
       ) : (
         <>
           {readingAt && <HistoricTerritoryBanner lat={readingAt.lat} lon={readingAt.lon} expanded={selection?.kind === 'point'} />}
+          {/* A point reading has the homelands inside its place card; a nation's profile has its own. */}
+          {readingAt && selection && selection.kind !== 'point' && selection.kind !== 'nation' && (
+            <div className="mb-6">
+              <IndigenousHomelandsCard lat={readingAt.lat} lon={readingAt.lon} onSelect={(s) => select(s, true)} />
+            </div>
+          )}
           {reading}
         </>
       )}
@@ -889,6 +898,7 @@ export default function App() {
           <LiveSunlightLayer map={map} on={terminator} />
           <TimeZonesLayer map={map} />
           <HistoricBordersLayer map={map} />
+          <IndigenousNationsLayer map={map} selection={selection} />
           <CloudLayer map={map} setting={weather.clouds} onStatus={setCloudStatus} />
           <RadarLayer map={map} setting={weather.radar} playing={radarPlaying} onStatus={setRadarStatus} />
           <LiveShipsLayer

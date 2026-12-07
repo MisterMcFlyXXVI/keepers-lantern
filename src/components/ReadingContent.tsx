@@ -32,6 +32,7 @@ import { VesselSilhouette } from './VesselSilhouette'
 import { galleryFor, osmGallery } from '../utils/galleryQueries'
 import { HorizonSightline } from './HorizonSightline'
 import { PlaceCard } from './PlaceCard'
+import { NationReading } from './IndigenousNationsLayer'
 import { placeTitle, usePlace } from '../hooks/usePlace'
 import { useModule } from '../hooks/useModule'
 import { selectionKey, type CampaignSelection, type OsmSelection, type Selection } from '../state'
@@ -228,7 +229,7 @@ function LiveLamp({ character }: { character: string }) {
 
 /* ------------------------------------------------------------ variants */
 
-function PointReading({ lat, lng }: { lat: number; lng: number }) {
+function PointReading({ lat, lng, onSelect }: { lat: number; lng: number; onSelect: Props['onSelect'] }) {
   const now = useNow()
   const ctx = usePlace(lat, lng)
   const title = placeTitle(ctx.place.state === 'ready' ? ctx.place.value : undefined)
@@ -239,7 +240,7 @@ function PointReading({ lat, lng }: { lat: number; lng: number }) {
         title={title ?? 'An Unwritten Reach'}
         lede={title ? undefined : 'A position marked by the keeper’s lantern. The chart is fixed; its stories have yet to be set in type.'}
       />
-      <PlaceCard ctx={ctx} onRetry={ctx.retry} lat={lat} lon={lng} />
+      <PlaceCard ctx={ctx} onRetry={ctx.retry} lat={lat} lon={lng} onSelect={onSelect} />
       <Position lat={lat} lon={lng} />
       <p className="font-mono text-[0.72rem] tabular-nums text-faint">
         {lat.toFixed(5)}, {(((((lng + 180) % 360) + 360) % 360) - 180).toFixed(5)}
@@ -1369,7 +1370,7 @@ function OsmReading({ s }: { s: OsmSelection }) {
 function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSelect: Props['onSelect']; shipsOn: boolean }) {
   switch (selection.kind) {
     case 'point':
-      return <PointReading lat={selection.lat} lng={selection.lng} />
+      return <PointReading lat={selection.lat} lng={selection.lng} onSelect={onSelect} />
     case 'lighthouse':
       return <LighthouseReading id={selection.id} />
     case 'wreck':
@@ -1392,6 +1393,8 @@ function Reading({ selection, onSelect, shipsOn }: { selection: Selection; onSel
       return <AircraftReading s={selection} onSelect={onSelect} />
     case 'campaign':
       return <CampaignReading s={selection} onSelect={onSelect} />
+    case 'nation':
+      return <NationReading id={selection.id} onSelect={onSelect} />
   }
 }
 

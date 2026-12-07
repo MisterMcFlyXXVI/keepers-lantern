@@ -48,6 +48,7 @@ import { VINTAGE_SKINS } from '../data/vintageGlobeSkins'
 import { TreasuresButton } from './ReaderTools'
 import { GlobalSearch, type SearchPick } from './GlobalSearch'
 import { useModal } from '../lib/useModal'
+import { indigenousOn, indigenousStatus } from '../utils/indigenousNations'
 
 export interface AtlasControls extends WorkbenchProps {
   theme: Theme
@@ -694,6 +695,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
       eraOn.set(false)
       p.setPirateMode(false)
       bordersOn.set(false)
+      indigenousOn.set(false)
       clearScience(p)
       p.setShipsOn(false)
       aircraftOn.set(false)
@@ -1067,6 +1069,7 @@ function HistoricEraSlider() {
   const on = useStore(eraOn)
   const year = useStore(eraYear)
   const borders = useStore(bordersOn)
+  const indigenous = useStore(indigenousOn)
   const pct = eraFraction(year) * 100
   const shown = formatEraYear(year)
   const pill = (active: boolean) =>
@@ -1126,6 +1129,7 @@ function HistoricEraSlider() {
             >
               ⚑ Borders {borders ? 'on' : 'off'}
             </button>
+            {borders && <IndigenousChip className={pill(indigenous)} on={indigenous} />}
             {ERA_TICKS.map((t) => (
               <button key={t.label} type="button" className={pill(year === t.year)} onClick={() => jump(t.year)}>
                 {t.label}
@@ -1155,6 +1159,30 @@ function HistoricBordersToggle() {
       ? 'Could not load these borders (offline?) · try again when back online'
       : `Drawing ${snapshotLabel(snap)}${!era ? ' · turn on the Era Slider to go back in time' : year < 1500 ? ' · the earliest borders so far; older maps to come' : ''}`
   return <Toggle icon={<span aria-hidden="true">⚑</span>} label="Historic Borders & Empires" hint={hint} checked={on} onChange={bordersOn.set} />
+}
+
+/** The quick switch for Indigenous homelands, shown beside the borders chip while Historic Borders is on. */
+function IndigenousChip({ className, on }: { className: string; on: boolean }) {
+  return (
+    <button type="button" className={className} aria-pressed={on} onClick={() => indigenousOn.set(!on)} title="Lay Indigenous homelands over these borders" data-indigenous-chip>
+      ◌ Homelands {on ? 'on' : 'off'}
+    </button>
+  )
+}
+
+/** Indigenous Nations & Ancestral Territories, directly beneath Historic Borders. */
+function IndigenousNationsToggle({ entry }: { entry: CatalogEntry }) {
+  const on = useStore(indigenousOn)
+  const status = useStore(indigenousStatus)
+  const borders = useStore(bordersOn)
+  const hint = !on
+    ? entry.hint
+    : status === 'live'
+      ? `${entry.count} curated nations · Native Land Digital’s territories for this view${borders ? ' · laid over the borders' : ''}`
+      : status === 'loading'
+        ? `${entry.count} curated nations · asking Native Land Digital…`
+        : `${entry.count} curated nations · zoom in for Native Land Digital’s territories (or offline: curated only)`
+  return <Toggle icon={<span aria-hidden="true">◌</span>} label={entry.label} hint={hint} checked={on} onChange={indigenousOn.set} />
 }
 
 function VoyageList({ p }: { p: AtlasControls }) {
@@ -1451,6 +1479,9 @@ function TimeTab(p: AtlasControls) {
       <h4 className="kl-eyebrow px-1 pb-1 pt-3">Time Travel</h4>
       <HistoricEraSlider />
       <HistoricBordersToggle />
+      {CATALOG.filter((e) => e.tab === 'time' && e.control === 'indigenous').map((e) => (
+        <IndigenousNationsToggle key={e.id} entry={e} />
+      ))}
       <InlineYearScrubber />
       {CATALOG.filter((e) => e.tab === 'time' && e.control === 'campaign').map((e) => (
         <div key={e.id} className="mt-2 border-t border-hairline pt-3">
@@ -1471,7 +1502,7 @@ function tabCount(p: AtlasControls, tab: ExploreTab): number {
     case 'live':
       return scienceCount(p) + (p.shipsOn ? 1 : 0) + (aircraftOn.get() ? 1 : 0)
     case 'time':
-      return [eraOn.get(), bordersOn.get(), !!p.chartId, !!activeCampaign.get()].filter(Boolean).length
+      return [eraOn.get(), bordersOn.get(), indigenousOn.get(), !!p.chartId, !!activeCampaign.get()].filter(Boolean).length
     case 'tours':
       return (p.activeTourId ? 1 : 0) + (p.voyageActive ? 1 : 0)
   }
@@ -1482,6 +1513,7 @@ function ExploreTabBar({ p, sticky }: { p: AtlasControls; sticky?: boolean }) {
   const tab = useStore(exploreTab)
   useStore(eraOn)
   useStore(bordersOn)
+  useStore(indigenousOn)
   useStore(activeCampaign)
   useStore(timeZonesOn)
   useStore(currentsOn)
@@ -1789,6 +1821,7 @@ function ExploreButton({ p, open, onToggle, compact }: { p: AtlasControls; open:
   useStore(sstOverlay) // sea temperature
   useStore(eraOn) // and the Historic Era Slider
   useStore(bordersOn) // historic borders
+  useStore(indigenousOn) // Indigenous homelands
   useStore(moonArcOn) // the Moon's arc
   useStore(nightSkyOn) // and the night sky
   const count = activeLayerCount(p)
