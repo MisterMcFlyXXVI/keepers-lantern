@@ -133,7 +133,7 @@ export interface ExpeditionVideo {
 
 /**
  * A curated 3D scan for a reading: a museum or archaeological Sketchfab model.
- * Shown in the 3D Photogrammetry & Artifact Scan card; the player
+ * Shown in the 3D card (scan or reconstruction); the player
  * (https://sketchfab.com/models/{modelId}/embed) loads only when the reader asks.
  */
 export interface Model3D {
@@ -144,6 +144,11 @@ export interface Model3D {
   modelId: string
   /** The model's own page on Sketchfab. */
   viewerUrl: string
+  /**
+   * 'scan' (the default): photogrammetry or laser scan of the real site or object.
+   * 'reconstruction': a vetted modelled reconstruction, labelled as such.
+   */
+  kind?: 'scan' | 'reconstruction'
 }
 
 export interface Shipwreck {
