@@ -14,11 +14,26 @@ export type Selection =
   | { kind: 'ship'; id: string; lng: number; lat: number }
   /** An ocean current or wind belt (data/oceanCurrents); lng/lat is where it was tapped. */
   | { kind: 'current'; id: string; lng: number; lat: number }
+  /** A live aircraft (OpenSky Network); its fix and flight data as they were when it was tapped. */
+  | AircraftSelection
   /**
    * A feature streamed from OpenStreetMap. It carries its own name and tags so a
    * Saved Treasure can be reopened on a later visit without fetching it again.
    */
   | OsmSelection
+
+export interface AircraftSelection {
+  kind: 'aircraft'
+  /** ICAO 24-bit address, hex. */
+  id: string
+  lng: number
+  lat: number
+  callsign: string
+  country: string
+  altM: number
+  speedKn: number | null
+  trackDeg: number | null
+}
 
 export type OsmLayer = 'lighthouse' | 'wreck' | 'island' | 'landmark'
 

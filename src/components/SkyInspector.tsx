@@ -10,6 +10,7 @@ import { SkyForecast } from './SkyForecast'
 import { useConditions } from '../hooks/useConditions'
 import { Telemetry } from './WeatherTelemetry'
 import { SeaStateCard } from './SeaStateCard'
+import { EventWeatherCard, hasReanalysis } from './EventWeatherCard'
 import { BuoyCard } from './BuoyCard'
 import { WeatherLore } from './WeatherLore'
 
@@ -262,6 +263,7 @@ export function SkyInspector({ selection, lat, lon }: Props) {
           {historical && event?.note ? ` ${event.note}` : ''}
         </p>
         <MoonPanel sky={sky} />
+        {historical && event && event.precision === 'day' && hasReanalysis(event.date) && <EventWeatherCard lat={lat} lon={lng} date={event.date} label={event.label} />}
       </div>
     </section>
   )

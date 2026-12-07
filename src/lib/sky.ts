@@ -170,6 +170,23 @@ export function dusks(lat: number, lon: number, from: Date, hours = 48): Dusk[] 
   return out
 }
 
+/** Moonrises and moonsets in the `hours` after `from`, in time order. */
+export function moonEvents(lat: number, lon: number, from: Date, hours = 48): { kind: 'rise' | 'set'; at: Date }[] {
+  const observer = new Observer(lat, lon, 0)
+  const end = from.getTime() + hours * 3600_000
+  const out: { kind: 'rise' | 'set'; at: Date }[] = []
+  for (const [kind, dir] of [['rise', 1], ['set', -1]] as const) {
+    let t = from
+    for (let i = 0; i < 4; i++) {
+      const hit = SearchRiseSet(Body.Moon, observer, dir, t, (end - t.getTime()) / 86_400_000)
+      if (!hit || hit.date.getTime() > end) break
+      out.push({ kind, at: hit.date })
+      t = new Date(hit.date.getTime() + 60_000)
+    }
+  }
+  return out.sort((a, b) => a.at.getTime() - b.at.getTime())
+}
+
 /* ------------------------------------------------------- dome helpers */
 
 /** A projector from J2000 catalogue places (RA hours, Dec °) to the local sky at one moment. */

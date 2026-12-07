@@ -43,22 +43,25 @@ export interface HourlyPoint {
   /** Metres, or null when the model gives none. */
   visibilityM: number | null
   windKn: number
+  /** Air temperature and dew point at 2 m, °C (NaN when missing): their spread is the fog risk. */
+  tempC: number
+  dewC: number
 }
 
-const HOURLY = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'visibility', 'wind_speed_10m', 'pressure_msl'] as const
+const HOURLY = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'visibility', 'wind_speed_10m', 'pressure_msl', 'temperature_2m', 'dewpoint_2m'] as const
 export const FORECAST_HOURS = 48
 
 function readHourly(h: Record<string, unknown> | undefined, now: number): HourlyPoint[] {
   if (!h || !Array.isArray(h.time)) return []
   const col = (k: string) => (Array.isArray(h[k]) ? (h[k] as (number | null)[]) : [])
-  const [low, mid, high, vis, wind] = HOURLY.map(col)
+  const [low, mid, high, vis, wind, , temp, dew] = HOURLY.map(col)
   const hourStart = now - (now % 3600_000)
   const out: HourlyPoint[] = []
   ;(h.time as string[]).forEach((t, i) => {
     const time = Date.parse(`${t}Z`)
     if (!Number.isFinite(time) || time < hourStart || out.length >= FORECAST_HOURS) return
     const n = (a: (number | null)[]) => (typeof a[i] === 'number' ? (a[i] as number) : NaN)
-    out.push({ time, cloudLow: n(low), cloudMid: n(mid), cloudHigh: n(high), visibilityM: typeof vis[i] === 'number' ? (vis[i] as number) : null, windKn: n(wind) })
+    out.push({ time, cloudLow: n(low), cloudMid: n(mid), cloudHigh: n(high), visibilityM: typeof vis[i] === 'number' ? (vis[i] as number) : null, windKn: n(wind), tempC: n(temp), dewC: n(dew) })
   })
   return out
 }

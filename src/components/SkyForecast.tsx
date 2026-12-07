@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { FORECAST_HOURS, type HourlyPoint } from '../lib/marineWeather'
 import { clockFor, clockMode, type Clock } from '../lib/clock'
 import { useStore } from '../lib/persisted'
-import { dusks, sunAltitude, type Dusk } from '../lib/sky'
+import { dusks, moonEvents, sunAltitude, type Dusk } from '../lib/sky'
 
 /**
  * The next 48 hours at a position: three cloud decks, wind and visibility from
@@ -30,6 +30,60 @@ function darkness(alt: number): { label: string; shade: number } {
 const pct = (v: number) => (Number.isFinite(v) ? `${Math.round(v)}%` : '—')
 const visText = (m: number | null) => (m === null ? '—' : m / 1852 >= 10 ? '10+ nm' : `${(m / 1852).toFixed(1)} nm`)
 const windText = (kn: number) => (Number.isFinite(kn) ? `${Math.round(kn)} kn` : '—')
+
+/** Fog risk from the gap between air temperature and dew point. */
+function fogRisk(tempC: number, dewC: number): { label: string; level: number } {
+  if (!Number.isFinite(tempC) || !Number.isFinite(dewC)) return { label: '—', level: 0 }
+  const spread = tempC - dewC
+  if (spread <= 1) return { label: `fog likely (spread ${spread.toFixed(1)} °C)`, level: 1 }
+  if (spread <= 2.5) return { label: `fog possible (spread ${spread.toFixed(1)} °C)`, level: 0.6 }
+  if (spread <= 4) return { label: `mist possible (spread ${spread.toFixed(1)} °C)`, level: 0.3 }
+  return { label: `no fog (spread ${spread.toFixed(1)} °C)`, level: 0 }
+}
+
+function countdown(ms: number) {
+  const m = Math.max(0, Math.round(ms / 60_000))
+  const h = Math.floor(m / 60)
+  return h ? `in ${h} h ${String(m % 60).padStart(2, '0')} min` : `in ${m} min`
+}
+
+/** The next moonrise and moonset, and how long until each depth of tonight's dusk. */
+function SkyClock({ lat, lon, now, evenings, clock }: { lat: number; lon: number; now: Date; evenings: Dusk[]; clock: Clock }) {
+  const moon = useMemo(() => moonEvents(lat, lon, now, 48), [lat, lon, now])
+  const t = now.getTime()
+  const next = (pick: (d: Dusk) => Date | null) => evenings.map(pick).find((d): d is Date => !!d && d.getTime() > t) ?? null
+  const marks = [
+    ['Sunset', next((d) => d.sunset)],
+    ['Civil dusk', next((d) => d.civil)],
+    ['Nautical dusk', next((d) => d.nautical)],
+    ['Astronomical dark', next((d) => d.astronomical)],
+  ] as const
+  return (
+    <div className="grid grid-cols-2 gap-2 font-mono text-[0.68rem] tabular-nums" data-sky-clock>
+      <div className="flex flex-col gap-1 rounded-lg border border-hairline px-3 py-2">
+        <span className="kl-eyebrow">Twilight countdown</span>
+        {marks.map(([label, d]) => (
+          <span key={label} className="flex justify-between gap-2 text-ink">
+            <span className="text-muted">{label}</span>
+            <span>{d ? `${clock.hhmm(d.getTime())} · ${countdown(d.getTime() - t)}` : '—'}</span>
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-col gap-1 rounded-lg border border-hairline px-3 py-2">
+        <span className="kl-eyebrow">Moonrise &amp; moonset</span>
+        {moon.length === 0 && <span className="text-muted">The Moon neither rises nor sets here in the next two days.</span>}
+        {moon.slice(0, 4).map((e) => (
+          <span key={e.at.getTime()} className="flex justify-between gap-2 text-ink">
+            <span className="text-muted">{e.kind === 'rise' ? '☾ Rises' : '☾ Sets'}</span>
+            <span>
+              {clock.day(e.at.getTime())} {clock.hhmm(e.at.getTime())}
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 function DuskTable({ evenings, clock }: { evenings: Dusk[]; clock: Clock }) {
   const cell = (d: Date | null) => (d ? clock.hhmm(d.getTime()) : '—')
@@ -97,8 +151,9 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
     { key: 'low', label: 'Low', y: 10 + GAP + 2 * (ROW + 2), h: ROW },
     { key: 'wind', label: 'Wind', y: 10 + 2 * GAP + 3 * (ROW + 2), h: 26 },
     { key: 'vis', label: 'Vis.', y: 10 + 3 * GAP + 3 * (ROW + 2) + 26, h: 18 },
+    { key: 'fog', label: 'Fog', y: 10 + 4 * GAP + 3 * (ROW + 2) + 26 + 18, h: 10 },
   ] as const
-  const axisY = rows[5].y + rows[5].h + 4
+  const axisY = rows[6].y + rows[6].h + 4
   const H = axisY + 16
 
   const fromPointer = (clientX: number) => {
@@ -149,6 +204,7 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
             </span>
             <span>wind {windText(h.windKn)}</span>
             <span>vis. {visText(h.visibilityM)}</span>
+            <span>{fogRisk(h.tempC, h.dewC).label}</span>
           </p>
           <svg
             ref={svg}
@@ -185,6 +241,7 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
                     {deck(x.cloudLow, rows[3].y)}
                     <rect x={cx + 1} y={rows[4].y + rows[4].h - wh} width={COL - 3} height={wh} rx={1.5} className="fill-accent" />
                     <rect x={cx + 1} y={rows[5].y + rows[5].h - vh} width={COL - 3} height={vh} rx={1.5} className="fill-current" opacity={0.45} />
+                    <rect x={cx} y={rows[6].y} width={COL - 1} height={rows[6].h} rx={1.5} fill="#9FB7C9" opacity={0.05 + fogRisk(x.tempC, x.dewC).level * 0.85} />
                     {clock.hour(x.time) % 6 === 0 && (
                       <>
                         <line x1={cx} x2={cx} y1={rows[1].y} y2={axisY} className="stroke-current" strokeOpacity={0.12} strokeWidth={0.5} />
@@ -210,7 +267,7 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
             className="kl-focus w-full accent-[var(--color-accent)]"
           />
           <p className="font-mono text-[0.6rem] leading-relaxed text-faint">
-            Darker squares mean more cloud. Wind bars scale to {Math.round(windMax)} kn; visibility bars fill at 20 km or more. Top band: daylight, fading through each twilight to full darkness. Times are {clock.long}.
+            Darker squares mean more cloud. Wind bars scale to {Math.round(windMax)} kn; visibility bars fill at 20 km or more. The fog row darkens as air temperature nears the dew point. Top band: daylight, fading through each twilight to full darkness. Times are {clock.long}.
           </p>
           <details className="font-mono text-[0.66rem] text-muted">
             <summary className="kl-focus cursor-pointer uppercase tracking-[0.12em]">Hour-by-hour table</summary>
@@ -245,6 +302,7 @@ export function SkyForecast({ hourly, lat, lon }: Props) {
           </details>
         </>
       )}
+      <SkyClock lat={lat} lon={lon} now={now} evenings={evenings} clock={clock} />
       <div className="flex flex-col gap-1.5 rounded-lg border border-hairline px-3 py-2.5">
         <span className="kl-eyebrow">Evening twilight · {clock.mode === 'lmt' ? 'local mean time' : `local clock, ${clock.label}`}</span>
         <DuskTable evenings={evenings} clock={clock} />

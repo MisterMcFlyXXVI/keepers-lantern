@@ -51,6 +51,8 @@ export function describeSelection(s: Selection): { title: string; subtitle: stri
       const v = vesselStore.get(s.id)
       return { title: v?.name ?? 'Vessel', subtitle: 'Vessel (last fix)' }
     }
+    case 'aircraft':
+      return { title: s.callsign || s.id.toUpperCase(), subtitle: `Live aircraft · ${s.country}` }
     case 'osm': {
       if (s.layer === 'landmark') return { title: s.name ?? 'Unnamed landmark', subtitle: `${landmarkSubtitle(s.tags)} · OpenStreetMap` }
       const what = s.layer === 'lighthouse' ? 'Lighthouse' : s.layer === 'wreck' ? 'Charted wreck' : s.tags.natural === 'cape' ? 'Cape' : 'Island'

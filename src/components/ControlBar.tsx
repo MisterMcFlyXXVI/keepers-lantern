@@ -36,6 +36,7 @@ import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } fro
 import { currentsOn } from '../lib/currents'
 import { chlorophyllOverlay, chlorophyllRetry, chlorophyllStatus, cToF, currentsOpacity, liveCurrentsOn, liveCurrentsRetry, liveCurrentsStatus, pressureOverlay, pressureStatus, seamarkStatus, sstOverlay, sstRetry, sstStatus, sstUnit, windOverlay, windStatus, type FeedStatus } from '../lib/scienceOverlays'
 import { relayStatus } from '../lib/relay'
+import { aircraftOn, aircraftStatus } from '../lib/aircraft'
 import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
 import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel } from '../lib/historicBorders'
 import { dividers, toggleDividers } from '../lib/dividers'
@@ -569,6 +570,7 @@ const G = {
   osm: glyph(<path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c2 2 3 4.5 3 7s-1 5-3 7c-2-2-3-4.5-3-7s1-5 3-7z" />),
   radar: glyph(<path d="M10 17a7 7 0 1 1 7-7M10 13a3 3 0 1 1 3-3M10 10l5-5" />),
   cloud: glyph(<path d="M6 15.5h8.5a3 3 0 0 0 .3-6 4.5 4.5 0 0 0-8.7-1A3.5 3.5 0 0 0 6 15.5z" />),
+  plane: glyph(<path d="M10 2.5v5l6.5 4v1.6L10 11v4l2 1.4V18l-2-.6-2 .6v-1.6L10 15v-4l-6.5 2.1v-1.6l6.5-4z" />),
   leaf: glyph(<path d="M4 16c0-7 5-11 12-12-1 7-5 12-12 12zM4 16l7-7" />),
   wind: glyph(<path d="M3 7.5h9a2.5 2.5 0 1 0-2.5-2.5M3 11h12.5a2.5 2.5 0 1 1-2.5 2.5M3 14.5h6" />),
   gauge: glyph(<path d="M3.5 13.5a6.5 6.5 0 1 1 13 0M10 13.5l3-4.5M6 13.5h0M14 13.5h0" />),
@@ -692,6 +694,7 @@ function applyPreset(p: AtlasControls, id: PresetId) {
       bordersOn.set(false)
       clearScience(p)
       p.setShipsOn(false)
+      aircraftOn.set(false)
       p.clearChart()
       p.setLayers((l) => ({
         ...l,
@@ -1019,6 +1022,22 @@ function GradientKey({ stops, ticks, label }: { stops: string; ticks: string[]; 
         ))}
       </div>
     </div>
+  )
+}
+
+/** Live Transoceanic Aircraft, beside the vessel radar. */
+function AircraftToggle() {
+  const on = useStore(aircraftOn)
+  const status = useStore(aircraftStatus)
+  return (
+    <>
+      <Toggle icon={G.plane} label="Live Transoceanic Aircraft" hint="Cruising flights above 5,000 m · OpenSky Network, every minute" checked={on} onChange={aircraftOn.set} />
+      {on && (
+        <div className="pl-9">
+          <FeedLine s={status} />
+        </div>
+      )}
+    </>
   )
 }
 
@@ -1402,6 +1421,7 @@ function LiveTab(p: AtlasControls) {
       <ScientificPanel {...p} />
       <h4 className="kl-eyebrow px-1 pb-1 pt-2">Shipping</h4>
       <Toggle icon={G.radar} label="Live Vessel Radar" hint="Real AIS only: OpenWaters worldwide from zoom 3.5, Digitraffic for the Baltic" checked={p.shipsOn} onChange={p.setShipsOn} />
+      <AircraftToggle />
       {p.shipsOn && (
         <p className="whitespace-pre-line pl-11 font-mono text-[0.68rem] leading-relaxed text-faint" aria-live="polite">
           <span className="text-ink">{feedBadge(p.shipStatus)}</span>
@@ -1442,7 +1462,7 @@ function tabCount(p: AtlasControls, tab: ExploreTab): number {
     case 'atlas':
       return CATALOG.filter((e) => e.tab === 'atlas' && !e.subOf && entryOn(p, e)).length
     case 'live':
-      return scienceCount(p) + (p.shipsOn ? 1 : 0)
+      return scienceCount(p) + (p.shipsOn ? 1 : 0) + (aircraftOn.get() ? 1 : 0)
     case 'time':
       return [eraOn.get(), bordersOn.get(), !!p.chartId].filter(Boolean).length
     case 'tours':
