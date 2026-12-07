@@ -10,7 +10,7 @@
  *
  * Either may be left unset: the app then quietly uses its open, keyless feeds.
  *
- *   GET /api/relay?op=status                      → { "owm": true, "openwaters": false }
+ *   GET /api/relay?op=status                      → { "owm": true, "openwaters": false, "nasa": false }
  *   GET /api/relay?op=owm-tile&layer=wind&z=3&x=4&y=2 → an OpenWeatherMap tile (PNG); layer is
  *       clouds (the default), wind or pressure, and nothing else can be asked for
  *   GET /api/relay?op=openwaters-vessels&bbox=w,s,e,n → OpenWaters' vessel snapshot (JSON)
@@ -36,6 +36,8 @@ interface Res {
 
 const OWM_KEY = process.env.OWM_KEY ?? ''
 const OPENWATERS_TOKEN = process.env.OPENWATERS_TOKEN ?? ''
+// Read only to report whether it is set; api/nasa-tile.ts uses it.
+const NASA_TOKEN = process.env.NASA_EARTHDATA_TOKEN ?? ''
 const TIMEOUT_MS = 10_000
 
 /** The only OpenWeatherMap map layers the relay will fetch: a fixed list, so no other path can be asked for. */
@@ -77,7 +79,7 @@ export default async function handler(req: Req, res: Res) {
 
   if (op === 'status') {
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=3600')
-    return res.status(200).json({ owm: !!OWM_KEY, openwaters: !!OPENWATERS_TOKEN })
+    return res.status(200).json({ owm: !!OWM_KEY, openwaters: !!OPENWATERS_TOKEN, nasa: !!NASA_TOKEN })
   }
 
   if (op === 'owm-tile') {

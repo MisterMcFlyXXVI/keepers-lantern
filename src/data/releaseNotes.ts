@@ -11,15 +11,15 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Wind & Buoy Update',
+  title: 'The Ocean Color Update',
   highlights: [
     {
-      lead: 'Live Wind and Pressure Maps',
-      text: 'Live Sea & Sky now has a Live Wind Map and Barometric Pressure Contours from OpenWeatherMap, each with its own opacity slider and colour key. OpenWeatherMap is also the first choice for Live Global Cloud Cover.',
+      lead: 'Ocean Color & Chlorophyll',
+      text: 'A new Ocean Color & Chlorophyll-a layer in Live Sea & Sky shows where the sea is rich in plankton, from NASA’s VIIRS and MODIS satellites: spring blooms, river plumes spilling into the sea, and the sharp edges of the Gulf Stream.',
     },
     {
-      lead: 'Real Buoys, Real Seas',
-      text: 'When a lighthouse, wreck, harbour or any point at sea lies within 100 nautical miles of a live NOAA buoy, its reading now shows what that buoy actually measured: wave height, swell period and water temperature, beside the Open-Meteo forecast.',
+      lead: 'A Sharper Sea Temperature',
+      text: 'Sea Surface Temperature reads NASA’s 1 km GHRSST MUR foundation analysis, with a °C/°F key, and tells you which day it shows. If NASA’s newest day is late, it quietly shows the one before.',
     },
   ],
 }
