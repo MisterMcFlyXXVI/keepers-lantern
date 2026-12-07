@@ -9,6 +9,7 @@ import {
   bordersStatus,
   CHAIN_IDS,
   currentSnapshot,
+  isOfflineFailure,
   empiresOpen,
   loadAtlas,
   loadBorders,
@@ -28,6 +29,10 @@ import {
 } from '../lib/historicBorders'
 import { eraOn, eraYear } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
+import { colonialHistoryAt, findColony, SOVEREIGN_NAME, type ColonialShape } from '../data/colonialNorthAmerica'
+import { nationTint } from '../data/indigenousNations'
+import { nationsAt } from '../utils/indigenousNations'
+import type { Selection } from '../state'
 import { loadWireframe } from '../lib/wireframe'
 
 /**
@@ -285,7 +290,8 @@ export function HistoricBordersLayer({ map }: { map: MLMap }) {
       bordersShown.set(null)
       bordersPlaying.set(false)
       // A failure stays on record after switching off, so the panel can still say what went wrong.
-      if (bordersStatus.get() !== 'offline') bordersStatus.set('idle')
+      const was = bordersStatus.get()
+      if (was !== 'offline' && was !== 'unavailable') bordersStatus.set('idle')
       return
     }
     for (const s of SLOTS) for (const id of LAYERS(s)) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'visible')
@@ -333,8 +339,9 @@ export function HistoricBordersLayer({ map }: { map: MLMap }) {
         }
         tween.current = requestAnimationFrame(step)
       })
-      .catch(() => {
-        if (!disposed) bordersStatus.set('offline')
+      .catch((e: unknown) => {
+        // Only a real network failure is "offline"; a map the server does not have is "unavailable".
+        if (!disposed) bordersStatus.set(isOfflineFailure(e) ? 'offline' : 'unavailable')
       })
     return () => {
       disposed = true
@@ -360,7 +367,7 @@ export function HistoricBordersLayer({ map }: { map: MLMap }) {
   // Play History: one era every 2.5 s, once the one before has faded in. The next one is fetched ahead.
   useEffect(() => {
     if (!playing || !on) return
-    if (shown !== snapId && status !== 'offline') return
+    if (shown !== snapId && status !== 'offline' && status !== 'unavailable') return
     const idx = SNAPSHOTS.findIndex((s) => s.id === snapId)
     const next: Snapshot | undefined = SNAPSHOTS[idx + 1]
     if (!next) {
@@ -421,7 +428,9 @@ export function HistoricBordersLayer({ map }: { map: MLMap }) {
         >
           <span className="max-w-full truncate font-mono text-[0.6rem] uppercase tracking-[0.1em]" aria-live="polite">
             {status === 'offline'
-              ? `Borders c. ${snap.id === 'modern' ? 'today' : snap.id} unavailable · offline?`
+              ? `Borders c. ${snap.id === 'modern' ? 'today' : snap.id} · offline`
+              : status === 'unavailable'
+                ? `Borders c. ${snap.id === 'modern' ? 'today' : snap.id} · map unavailable`
               : status === 'loading'
                 ? `Borders: drawing ${snapshotLabel(snap)}…`
                 : `Borders: ${snapshotLabel(snap)}`}
@@ -501,7 +510,7 @@ type ChainCell = { state: 'loading' } | { state: 'error' } | { state: 'ok'; poli
  * "How This Land Changed Hands" across the benchmark eras. Tapping an era moves
  * the globe's borders to it.
  */
-export function HistoricTerritoryBanner({ lat, lon, expanded = false }: { lat: number; lon: number; expanded?: boolean }) {
+export function HistoricTerritoryBanner({ lat, lon, expanded = false, onSelect }: { lat: number; lon: number; expanded?: boolean; onSelect?: (s: Selection) => void }) {
   const on = useStore(bordersOn)
   const era = useStore(eraOn)
   const year = useStore(eraYear)
@@ -639,8 +648,86 @@ export function HistoricTerritoryBanner({ lat, lon, expanded = false }: { lat: n
               )
             })}
           </ol>
+          <ColonialCharters lat={lat} lon={lon} />
+          <HomelandsBeneath lat={lat} lon={lon} onSelect={onSelect} />
         </div>
       )}
     </details>
+  )
+}
+
+/**
+ * The colonial territories that held this spot between 1715 and 1783
+ * (data/colonialNorthAmerica): charter, sovereign era by era, and the treaties
+ * that moved it from one power to another.
+ */
+function ColonialCharters({ lat, lon }: { lat: number; lon: number }) {
+  const lng = ((((lon + 180) % 360) + 360) % 360) - 180
+  const hits = colonialHistoryAt(lat, lng)
+  if (!hits.length) return null
+  const byColony = new Map<string, ColonialShape[]>()
+  for (const h of hits) byColony.set(h.colony, [...(byColony.get(h.colony) ?? []), h])
+  return (
+    <div className="mt-3 border-t pt-2" style={{ borderColor: `${BRASS}33` }} data-colonial-charters>
+      <p className="kl-eyebrow mb-1">Colonial charters &amp; treaties</p>
+      <ul className="flex flex-col gap-2.5">
+        {[...byColony.entries()].map(([id, shapes]) => {
+          const c = findColony(id)
+          if (!c) return null
+          const last = shapes[shapes.length - 1]
+          return (
+            <li key={id} className="flex flex-col gap-0.5">
+              <span className="font-display text-[0.92rem] font-semibold leading-tight text-ink">{last.name}</span>
+              <span className="font-mono text-[0.58rem] text-faint">{shapes.map((s) => `${s.era}: ${SOVEREIGN_NAME[s.sovereign]}`).join(' · ')}</span>
+              <span className="font-serif text-[0.82rem] italic leading-snug text-muted">Charter: {c.charter}</span>
+              {c.transitions.length > 0 && (
+                <ul className="mt-0.5 flex flex-col gap-0.5">
+                  {c.transitions.map((t) => (
+                    <li key={t.year + t.text} className="flex gap-2 font-serif text-[0.8rem] leading-snug text-ink">
+                      <span className="w-[4.5rem] shrink-0 font-mono text-[0.62rem] tabular-nums" style={{ color: BRASS }}>
+                        {t.year}
+                      </span>
+                      <span>{t.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-1 font-mono text-[0.56rem] text-faint">Colonial outlines are generalised to the scale of a province.</p>
+    </div>
+  )
+}
+
+/** The Indigenous nations whose homeland lies beneath the colonial and imperial titles. */
+function HomelandsBeneath({ lat, lon, onSelect }: { lat: number; lon: number; onSelect?: (s: Selection) => void }) {
+  const nations = nationsAt(lat, lon)
+  if (!nations.length) return null
+  return (
+    <div className="mt-3 border-t pt-2" style={{ borderColor: `${BRASS}33` }} data-homelands-beneath>
+      <p className="kl-eyebrow mb-1">Indigenous homelands beneath</p>
+      <div className="flex flex-wrap gap-1.5">
+        {nations.map((n) =>
+          onSelect ? (
+            <button
+              key={n.id}
+              type="button"
+              onClick={() => onSelect({ kind: 'nation', id: n.id, lng: n.center[0], lat: n.center[1] })}
+              className="kl-focus inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 font-serif text-[0.84rem] text-ink hover:bg-accent-soft"
+              style={{ borderColor: `${nationTint(n)}aa` }}
+            >
+              <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: nationTint(n) }} />
+              {n.name}
+            </button>
+          ) : (
+            <span key={n.id} className="inline-flex min-h-[32px] items-center rounded-full border px-3 font-serif text-[0.84rem] text-ink" style={{ borderColor: `${nationTint(n)}aa` }}>
+              {n.name}
+            </span>
+          ),
+        )}
+      </div>
+    </div>
   )
 }

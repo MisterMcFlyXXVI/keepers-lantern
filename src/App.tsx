@@ -858,7 +858,7 @@ export default function App() {
         <SavedTreasures onOpen={openTreasure} onSail={sailTo} />
       ) : (
         <>
-          {readingAt && <HistoricTerritoryBanner lat={readingAt.lat} lon={readingAt.lon} expanded={selection?.kind === 'point'} />}
+          {readingAt && <HistoricTerritoryBanner lat={readingAt.lat} lon={readingAt.lon} expanded={selection?.kind === 'point'} onSelect={(s) => select(s, true)} />}
           {/* A point reading has the homelands inside its place card; a nation's profile has its own. */}
           {readingAt && selection && selection.kind !== 'point' && selection.kind !== 'nation' && (
             <div className="mb-6">

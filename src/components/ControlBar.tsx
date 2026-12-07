@@ -40,7 +40,7 @@ import { chlorophyllOverlay, chlorophyllRetry, chlorophyllStatus, cToF, currents
 import { relayStatus } from '../lib/relay'
 import { aircraftOn, aircraftStatus } from '../lib/aircraft'
 import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
-import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel } from '../lib/historicBorders'
+import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel, snapshotNote } from '../lib/historicBorders'
 import { dividers, toggleDividers } from '../lib/dividers'
 import { worldSkin, type WorldSkin } from '../lib/worldSkins'
 import { VintageSkinGallery } from './VintageSkinGallery'
@@ -1151,13 +1151,16 @@ function HistoricBordersToggle() {
   const year = useStore(eraYear)
   const status = useStore(bordersStatus)
   const snap = currentSnapshot(era, year)
+  const note = snapshotNote(snap)
   const hint = !on
     ? status === 'offline'
-      ? 'The last try could not load these borders (offline?) · switch on to try again'
+      ? 'The last try could not load these borders (offline) · switch on to try again'
       : 'Empires, colonies and homelands from 1500 to today · play through history, or tap land to see how it changed hands'
     : status === 'offline'
-      ? 'Could not load these borders (offline?) · try again when back online'
-      : `Drawing ${snapshotLabel(snap)}${!era ? ' · turn on the Era Slider to go back in time' : year < 1500 ? ' · the earliest borders so far; older maps to come' : ''}`
+      ? 'Could not load these borders: you appear to be offline · try again when back online'
+      : status === 'unavailable'
+        ? `The map for ${snapshotLabel(snap)} could not be loaded from its source · try another year`
+        : `Drawing ${snapshotLabel(snap)}${note ? ` · ${note}` : ''}${!era ? ' · turn on the Era Slider to go back in time' : year < 1500 ? ' · the earliest borders so far; older maps to come' : ''}`
   return <Toggle icon={<span aria-hidden="true">⚑</span>} label="Historic Borders & Empires" hint={hint} checked={on} onChange={bordersOn.set} />
 }
 

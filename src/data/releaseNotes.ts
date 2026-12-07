@@ -11,8 +11,16 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Homelands Update',
+  title: 'The Homelands & Colonies Update',
   highlights: [
+    {
+      lead: 'Colonial North America, 1700–1783',
+      text: 'Historic Borders now draws the Thirteen Colonies one by one, with New France, Louisiana, Rupert’s Land, Quebec, the Floridas and the 1763 Indian Reserve. Step from 1715 to 1763 to 1783 to watch the Treaty of Paris and independence redraw the continent. Tap a colony for its charter, its sovereigns and the treaties that moved it.',
+    },
+    {
+      lead: 'No more false “offline” notes',
+      text: 'The 1763 and 1860 eras now draw from the nearest map the borders project actually has, and the badge says “offline” only when you really are.',
+    },
     {
       lead: 'Indigenous Nations & Ancestral Territories',
       text: 'A new layer under Explore & Layers › Time & Maps, right beneath Historic Borders. Thirty-four nations are drawn at once, even offline, from the Chickahominy, Pamunkey and Powhatan’s Tsenacommacah to the Haudenosaunee, Diné, Māori and Sámi. Homelands are soft, dotted washes that overlap, the way they did.',
