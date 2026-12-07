@@ -34,7 +34,8 @@ import { SunScrubber } from './SunScrubber'
 import { persistedStore, useStore } from '../lib/persisted'
 import { cityLights, cityLightsOpacity, lightsStatus, sunTime, timeZonesOn } from '../lib/sunlight'
 import { currentsOn } from '../lib/currents'
-import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsRetry, liveCurrentsStatus, seamarkStatus, sstOverlay, sstRetry, sstStatus, sstUnit, type FeedStatus } from '../lib/scienceOverlays'
+import { cToF, currentsOpacity, liveCurrentsOn, liveCurrentsRetry, liveCurrentsStatus, pressureOverlay, pressureStatus, seamarkStatus, sstOverlay, sstRetry, sstStatus, sstUnit, windOverlay, windStatus, type FeedStatus } from '../lib/scienceOverlays'
+import { relayStatus } from '../lib/relay'
 import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraOn, eraPositionToYear, eraYear, formatEraYear, yearToEraPosition } from '../lib/historicEra'
 import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel } from '../lib/historicBorders'
 import { dividers, toggleDividers } from '../lib/dividers'
@@ -568,6 +569,8 @@ const G = {
   osm: glyph(<path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c2 2 3 4.5 3 7s-1 5-3 7c-2-2-3-4.5-3-7s1-5 3-7z" />),
   radar: glyph(<path d="M10 17a7 7 0 1 1 7-7M10 13a3 3 0 1 1 3-3M10 10l5-5" />),
   cloud: glyph(<path d="M6 15.5h8.5a3 3 0 0 0 .3-6 4.5 4.5 0 0 0-8.7-1A3.5 3.5 0 0 0 6 15.5z" />),
+  wind: glyph(<path d="M3 7.5h9a2.5 2.5 0 1 0-2.5-2.5M3 11h12.5a2.5 2.5 0 1 1-2.5 2.5M3 14.5h6" />),
+  gauge: glyph(<path d="M3.5 13.5a6.5 6.5 0 1 1 13 0M10 13.5l3-4.5M6 13.5h0M14 13.5h0" />),
   rain: glyph(<path d="M6 11.5h8a2.6 2.6 0 0 0 .2-5.2 4 4 0 0 0-7.7-.8A3 3 0 0 0 6 11.5zM7 14l-1 2.5M10.5 14l-1 2.5M14 14l-1 2.5" />),
   thermo: glyph(<path d="M10 3.5a1.8 1.8 0 0 0-1.8 1.8v6.8a3.3 3.3 0 1 0 3.6 0V5.3A1.8 1.8 0 0 0 10 3.5zM10 8v6M13.5 6h2M13.5 9h2" />),
   sun: glyph(<path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" />),
@@ -589,6 +592,8 @@ function scienceCount(p: AtlasControls): number {
     p.terminator,
     timeZonesOn.get(),
     p.weather.seamarks.on,
+    windOverlay.get().on,
+    pressureOverlay.get().on,
     moonArcOn.get(),
     nightSkyOn.get(),
   ].filter(Boolean).length
@@ -625,6 +630,8 @@ function clearScience(p: AtlasControls) {
   p.setRadarPlaying(false)
   currentsOn.set(false)
   sstOverlay.set((v) => ({ ...v, on: false }))
+  windOverlay.set((v) => ({ ...v, on: false }))
+  pressureOverlay.set((v) => ({ ...v, on: false }))
   p.setTerminator(false)
   sunTime.set(null)
   timeZonesOn.set(false)
@@ -845,7 +852,9 @@ function ScientificPanel(p: AtlasControls) {
   const zones = useStore(timeZonesOn)
   const moon = useStore(moonArcOn)
   const night = useStore(nightSkyOn)
-  const active = [p.weather.clouds.on, p.weather.radar.on, currents.on, sst.on, p.terminator, zones, p.weather.seamarks.on, moon, night].filter(Boolean).length
+  const wind = useStore(windOverlay)
+  const pressure = useStore(pressureOverlay)
+  const active = [p.weather.clouds.on, p.weather.radar.on, currents.on, sst.on, p.terminator, zones, p.weather.seamarks.on, wind.on, pressure.on, moon, night].filter(Boolean).length
   const clear = () => clearScience(p)
   return (
       <div className="flex flex-col" data-science-overlays data-active={active}>
@@ -879,6 +888,7 @@ function ScientificPanel(p: AtlasControls) {
             </button>
           </div>
         </OverlayRow>
+        <OwmMapRows wind={wind} pressure={pressure} />
         <h4 className="kl-eyebrow px-1 pb-1 pt-2">Ocean</h4>
         <OverlayRow
           icon={G.current}
@@ -918,6 +928,64 @@ function ScientificPanel(p: AtlasControls) {
         <TimeZonesToggle />
         <SkyOverlayToggles />
       </div>
+  )
+}
+
+/**
+ * Live Wind Map and Barometric Pressure Contours (OpenWeatherMap, through the
+ * server relay). Offered only when the server holds OWM_KEY.
+ */
+function OwmMapRows({ wind, pressure }: { wind: OverlaySetting; pressure: OverlaySetting }) {
+  const [owm, setOwm] = useState<boolean | null>(null)
+  useEffect(() => {
+    let live = true
+    void relayStatus().then((s) => live && setOwm(s.owm))
+    return () => {
+      live = false
+    }
+  }, [])
+  const windState = useStore(windStatus)
+  const pressureState = useStore(pressureStatus)
+  if (owm === null) return null
+  if (!owm)
+    return <p className="px-2 pb-1 font-mono text-[0.68rem] text-faint">Wind and pressure maps appear once an OpenWeatherMap key is set on the server.</p>
+  return (
+    <>
+      <OverlayRow icon={G.wind} label="Live Wind Map" hint="Wind speed at 10 m · OpenWeatherMap" setting={wind} onChange={windOverlay.set}>
+        <div className="pl-9">
+          <GradientKey
+            stops="linear-gradient(90deg, rgba(238,206,206,0.5) 0%, #B364BC 20%, #3F213B 40%, #744CAC 60%, #4600AF 80%, #0D1126 100%)"
+            ticks={['2 kn', '10', '30', '50', '100', '190 kn']}
+            label="wind"
+          />
+          <FeedLine s={windState} />
+        </div>
+      </OverlayRow>
+      <OverlayRow icon={G.gauge} label="Barometric Pressure Contours" hint="Sea-level pressure · OpenWeatherMap" setting={pressure} onChange={pressureOverlay.set}>
+        <div className="pl-9">
+          <GradientKey
+            stops="linear-gradient(90deg, #0073FF 0%, #00AAFF 14%, #4BD0D6 28%, #8DE7C7 43%, #B0F720 50%, #F0B800 57%, #FB5515 71%, #F3363B 86%, #C60000 100%)"
+            ticks={['940 hPa', '980', '1010', '1040', '1080']}
+            label="pressure"
+          />
+          <FeedLine s={pressureState} />
+        </div>
+      </OverlayRow>
+    </>
+  )
+}
+
+/** A colour key for an overlay; the colours follow OpenWeatherMap's published scale, drawn approximately. */
+function GradientKey({ stops, ticks, label }: { stops: string; ticks: string[]; label: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 px-2 pb-1" data-owm-key={label}>
+      <div className="h-2 rounded-full" aria-hidden="true" style={{ background: stops }} />
+      <div className="flex justify-between font-mono text-[0.6rem] tabular-nums text-faint">
+        {ticks.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
+    </div>
   )
 }
 

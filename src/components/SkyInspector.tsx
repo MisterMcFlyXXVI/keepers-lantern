@@ -10,6 +10,7 @@ import { SkyForecast } from './SkyForecast'
 import { useConditions } from '../hooks/useConditions'
 import { Telemetry } from './WeatherTelemetry'
 import { SeaStateCard } from './SeaStateCard'
+import { BuoyCard } from './BuoyCard'
 import { WeatherLore } from './WeatherLore'
 
 /* ================================================================ inspector */
@@ -214,6 +215,7 @@ export function SkyInspector({ selection, lat, lon }: Props) {
         <span className="kl-eyebrow">Cloud decks &amp; sea state · now</span>
         <Telemetry w={weather} />
         <SeaStateCard lat={lat} lon={lng} />
+        <BuoyCard lat={lat} lon={lng} />
         {weather.state === 'ok' && <WeatherLore c={weather.c} />}
       </div>
 
