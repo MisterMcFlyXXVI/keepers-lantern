@@ -14,8 +14,9 @@
   --kl-border: rgba(200, 162, 82, 0.3);
   --kl-hairline: rgba(200, 162, 82, 0.16);
   --kl-text: #eae3d2;
-  --kl-muted: rgba(234, 227, 210, 0.64);
-  --kl-faint: rgba(234, 227, 210, 0.4);
+  --kl-muted: rgba(234, 227, 210, 0.72);
+  /* 0.56 keeps faint text at 4.5:1 or better (WCAG AA) on the panels. */
+  --kl-faint: rgba(234, 227, 210, 0.56);
   --kl-accent: #c8a252;
   --kl-accent-soft: rgba(200, 162, 82, 0.14);
   --kl-on-accent: #0b131e;
@@ -33,8 +34,9 @@
   --kl-border: rgba(158, 42, 43, 0.28);
   --kl-hairline: rgba(28, 35, 43, 0.14);
   --kl-text: #1c232b;
-  --kl-muted: rgba(28, 35, 43, 0.68);
-  --kl-faint: rgba(28, 35, 43, 0.45);
+  --kl-muted: rgba(28, 35, 43, 0.76);
+  /* 0.66 keeps faint text at 4.5:1 or better (WCAG AA) on vellum. */
+  --kl-faint: rgba(28, 35, 43, 0.66);
   --kl-accent: #9e2a2b;
   --kl-accent-soft: rgba(158, 42, 43, 0.1);
   --kl-on-accent: #f4efe6;

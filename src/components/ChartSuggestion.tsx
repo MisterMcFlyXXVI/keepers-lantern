@@ -11,14 +11,17 @@ interface Props {
 /** Shown when the Pirate Era filter turns on: the keeper suggests a period chart. */
 export function ChartSuggestion({ charts, onFly, onDismiss, compact }: Props) {
   return (
+    // A labelled region, not a live region: a live region would read its buttons aloud as an announcement.
     <aside
-      role="status"
-      aria-live="polite"
+      aria-label="Chart suggestion"
       className={`kl-glass absolute z-20 rounded-2xl px-4 py-3 ${
         compact ? 'inset-x-3' : 'left-1/2 w-[440px] -translate-x-1/2'
       }`}
       style={{ bottom: compact ? 'calc(var(--kl-bottom-h, var(--kl-ded-h, 0px)) + 16px)' : 'calc(var(--kl-ded-h, 0px) + 20px)' }}
     >
+      <p role="status" className="sr-only">
+        The keeper suggests a chart for the pirate coasts.
+      </p>
       <div className="flex items-start gap-3">
         <span className="mt-1 text-[#D9B062]">
           <PirateIcon />

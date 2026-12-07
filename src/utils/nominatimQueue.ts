@@ -131,6 +131,3 @@ export function nominatimReverse(lat: number, lon: number, signal?: AbortSignal)
   }
   return p
 }
-
-/** For tests and diagnostics. */
-export const nominatimQueueState = () => ({ queued: queue.length, cached: cache.size, running })

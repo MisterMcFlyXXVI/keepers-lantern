@@ -293,7 +293,7 @@ export function CloudGeneraCard({ c }: { c: Conditions }) {
               aria-checked={g.id === x.id}
               title={x.name}
               onClick={() => setBrowse(x.id === verdict.genus?.id ? null : x.id)}
-              className={`kl-focus inline-flex min-h-[32px] min-w-[40px] items-center justify-center rounded-full border px-2 font-mono text-[0.68rem] transition-colors ${
+              className={`kl-focus inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-2 font-mono text-[0.68rem] transition-colors ${
                 g.id === x.id ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink hover:bg-accent-soft'
               } ${verdict.genus?.id === x.id ? 'ring-1 ring-[#E9C46A]/60' : ''}`}
             >

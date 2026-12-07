@@ -6,6 +6,7 @@ import { useStore } from '../lib/persisted'
 import { TRADE_LAYER as LAYER, tradeAt } from '../lib/tradeRoutes'
 import type { Selection } from '../state'
 import { addAtlasLayer } from '../lib/basemaps'
+import { registerMapClick } from '../lib/mapClick'
 import { sharesPlace } from '../lib/sharedStops'
 
 /**
@@ -191,10 +192,6 @@ export function TradeRoutesLayer({ map, on, selection, onSelect }: Props) {
 
   // ---- taps --------------------------------------------------------------------
   useEffect(() => {
-    const click = (e: { point: { x: number; y: number } }) => {
-      const id = tradeAt(map, e.point)
-      if (id) onSelect({ kind: 'maritime', id })
-    }
     let pointing = false
     const move = (e: { point: { x: number; y: number } }) => {
       if (!ready.current) return
@@ -203,10 +200,14 @@ export function TradeRoutesLayer({ map, on, selection, onSelect }: Props) {
       pointing = over
       map.getCanvas().style.cursor = over ? 'pointer' : ''
     }
-    map.on('click', click)
+    // Clicks come through Globe's single hit pass (lib/mapClick).
+    const unregister = registerMapClick([LAYER.stop, LAYER.hit], 4, (f) => {
+      const id = (f.layer.id === LAYER.stop ? f.properties?.id : f.properties?.first) as string | undefined
+      if (id) onSelect({ kind: 'maritime', id })
+    })
     map.on('mousemove', move)
     return () => {
-      map.off('click', click)
+      unregister()
       map.off('mousemove', move)
       if (pointing) map.getCanvas().style.cursor = ''
     }

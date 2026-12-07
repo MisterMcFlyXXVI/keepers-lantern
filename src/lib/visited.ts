@@ -48,11 +48,6 @@ export function markVisited(s: Selection | null) {
   visited.set((v) => ({ ...v, [k]: Date.now() }))
 }
 
-export function firstVisit(s: Selection | null): number | undefined {
-  const k = visitKey(s)
-  return k ? visited.get()[k] : undefined
-}
-
 export function resetVisited() {
   visited.set({})
 }

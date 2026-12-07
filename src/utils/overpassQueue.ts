@@ -158,6 +158,3 @@ export function overpassQuery(query: string, opts: { signal?: AbortSignal; prior
   }
   return p
 }
-
-/** For tests and diagnostics. */
-export const overpassQueueState = () => ({ queued: queue.length, cached: cache.size, running })

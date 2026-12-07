@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../lib/persisted'
 import { linkCode, normaliseCode, syncCode, syncConfigured, syncedKeyRemoved, syncNow, syncStatus, type SyncStatus } from '../utils/vaultSync'
 
-const small = 'kl-touch kl-focus min-h-[40px] rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em]'
+const small = 'kl-touch kl-focus min-h-[44px] rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em]'
 
 function statusText(s: SyncStatus): { label: string; tone: string; title: string } {
   switch (s.state) {

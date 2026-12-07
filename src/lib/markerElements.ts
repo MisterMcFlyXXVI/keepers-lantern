@@ -23,6 +23,8 @@ function baseButton(className: string, label: string, onActivate: () => void) {
   const el = document.createElement('button')
   el.type = 'button'
   el.className = `kl-pin ${className}`
+  // Out of the Tab order: the atlas layers give a tab stop to the selected pin only.
+  el.tabIndex = -1
   el.setAttribute('aria-label', label)
   el.title = label
   const activate = (e: Event) => {

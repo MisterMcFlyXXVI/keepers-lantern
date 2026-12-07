@@ -6,7 +6,6 @@ import { MARITIME_COUNTS } from './maritimeLandmarks'
 import { MYTHIC_VOYAGES } from './maritimeMyths'
 import { PIRATE_SITES } from './pirates'
 import { SHIPWRECKS } from './shipwrecks'
-import { TOURS } from './voyageOfTheWeek'
 import { VOYAGES } from './voyages'
 import { WONDERS } from './wonders'
 import { TRADE_ROUTES, TRADE_STOPS } from './tradeRoutes'
@@ -146,8 +145,6 @@ export const CATALOG: CatalogEntry[] = [
   { id: 'livestreams', tab: 'atlas', group: 'astro', label: 'Harbour & Expedition Livestreams', hint: 'Harbour, lighthouse & shipboard cameras', icon: 'stream', count: LIVESTREAMS.length, defaultVisible: true, control: 'toggle', layerKey: 'livestreams', pin: true },
 ]
 
-export const catalogEntry = (id: string) => CATALOG.find((e) => e.id === id)
-
 /** The entries of one Atlas card, sub-options left out. */
 export const groupEntries = (g: AtlasGroup) => CATALOG.filter((e) => e.group === g && !e.subOf)
 
@@ -170,6 +167,3 @@ export function defaultLayerSwitches(): Pick<AtlasLayerState, BooleanLayerKey> {
 
 /** The pin layers switched by Show / Hide All and the presets. */
 export const PIN_LAYER_KEYS: BooleanLayerKey[] = CATALOG.filter((e) => e.pin && e.layerKey).map((e) => e.layerKey!)
-
-/** Guided Tours and Historic Voyages, for the Tours tab's counts. */
-export const JOURNEY_COUNT = { tours: TOURS.length, voyages: VOYAGES.length }

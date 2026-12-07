@@ -79,6 +79,3 @@ export function feedBadge(s: ShipStatus | null): string {
   return `${feeds.join(' + ')} · ${n.toLocaleString('en-GB')} real ship${n === 1 ? '' : 's'}`
 }
 
-/** Distinct real ships on the radar. */
-export const realCount = (s: ShipStatus | null) => (s ? s.total : 0)
-

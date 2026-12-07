@@ -8,29 +8,26 @@ export interface ReleaseNotes {
 }
 
 export const CURRENT_RELEASE: ReleaseNotes = {
-  version: '2026.12.07.7',
+  // The app's own version from package.json (set at build time by vite.config.ts).
+  version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Lore & Media Update',
+  title: 'The Shipshape Update',
   highlights: [
     {
-      lead: 'Instant “Within 75 Nautical Miles”',
-      text: 'Tap anywhere and the nearby list now appears at once, from 89 ranges, plateaus, island arcs, trenches, mid-ocean ridges, banks and rifts kept in the app, plus the atlas’s own lights, wrecks, wonders and battles. No more “OpenStreetMap is busy”: when nothing is near, the card simply stays hidden.',
+      lead: 'Easier to Reach, Easier to Read',
+      text: 'Small print is darker in both themes, every pill and toggle is a full finger-sized target, and the Explore sheet, Radar Console, install guide and picture viewer keep the keyboard inside them until you close them. Map pins no longer fill the Tab order: Search and the Directory take you straight to any place.',
     },
     {
-      lead: 'Words From the Time',
-      text: 'Thirty-six flagship entries now open with a period quotation in a brass-bordered epigraph: Clark’s “Ocian in view! O! the joy.”, Nelson’s signal at Trafalgar, Shackleton, Lindbergh and more.',
+      lead: 'Truer Tides, Lights and Seas',
+      text: 'Spring and neap tides now count down the right way, quick-flashing lights blink at their charted speed, Bell Rock, Eddystone and Cape Hatteras carry their first-lighting days for On This Day, and the oceans and time zones are named correctly around the edges.',
     },
     {
-      lead: 'Thematic & Route Crossovers',
-      text: 'Beside the 60 nm crossovers, the Reading now links entries by story: Marco Polo to Samarkand, Dunhuang and the Maritime Silk ports; Earhart to Howland and Midway; Lewis & Clark to Cape Disappointment Light; Greenwich to the Beagle and Endeavour; plus every other stop on the same flight or trade route.',
+      lead: 'Every Voyage in the Directory',
+      text: 'All historic voyages and tours are now listed, with a new Overland Expeditions group, and Full Atlas really does switch on everything, pirate lore and mythic voyages included.',
     },
     {
-      lead: 'Wreck Dives & Harbor Lore',
-      text: 'ROV dives for the Edmund Fitzgerald and USS Arizona join Titanic, Endurance, Bismarck and Monitor, and fourteen harbor and research-ship cams gain a “What You’re Watching & Nearby Maritime Lore” note.',
-    },
-    {
-      lead: 'Pirate Ships & Charts Then vs. Now',
-      text: 'Thirty pirate entries name their flagship and rig, eighteen with uncertain sites carry an approximate-location badge, and each chart region’s Cartographer’s Plaque adds a Then vs. Now Coastline Shift.',
+      lead: 'A Lighter Globe',
+      text: 'The map now builds pins only for the layers you have switched on and checks the far side of the globe less often, so spinning it is smoother on phones.',
     },
   ],
 }

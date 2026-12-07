@@ -11,8 +11,6 @@ import { fetchWithTimeout } from './net'
 export type ChartHealth = 'checking' | 'ok' | 'failed'
 
 const R = 6378137
-const mercX = (lon: number) => (lon * Math.PI * R) / 180
-const mercY = (lat: number) => R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
 
 /** The tile at the centre of the bounds, at a zoom where one tile roughly spans the chart. */
 function centreTile([w, s, e, n]: [number, number, number, number]) {
@@ -53,6 +51,3 @@ export async function checkChart(chart: HistoricChart): Promise<ChartHealth> {
   if (!bounds || !bounds.every(Number.isFinite)) return 'failed'
   return (await tileLoads(chart, bounds)) ? 'ok' : 'failed'
 }
-
-// Exported for tests.
-export const _internal = { centreTile, tileUrl, mercX, mercY }

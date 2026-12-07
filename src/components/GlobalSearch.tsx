@@ -279,19 +279,23 @@ export function GlobalSearch({ onPick, onClose }: Props) {
       {results.length > 0 && (
         <ul id="kl-search-results" role="listbox" aria-label="Search results" className="flex flex-col">
           {results.map((r, i) => (
-            <li key={r.key} id={`kl-sr-${i}`} role="option" aria-selected={i === shown}>
-              <button
-                type="button"
-                onMouseEnter={() => setActive(i)}
-                onClick={() => choose(r)}
-                className={`kl-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left ${i === shown ? 'bg-accent-soft' : ''}`}
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-serif text-[1rem] text-ink">{r.label}</span>
-                  <span className="truncate font-serif text-[0.82rem] italic text-muted">{r.sub}</span>
-                </span>
-                <span className={`shrink-0 font-mono text-[0.56rem] uppercase tracking-[0.12em] ${r.tag === 'Treasure' ? 'text-accent' : 'text-faint'}`}>{r.tag}</span>
-              </button>
+            // Options are plain list items (no nested buttons): focus stays in the box and
+            // aria-activedescendant points at the highlighted one; a tap or click picks it.
+            <li
+              key={r.key}
+              id={`kl-sr-${i}`}
+              role="option"
+              aria-selected={i === shown}
+              onMouseEnter={() => setActive(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(r)}
+              className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left ${i === shown ? 'bg-accent-soft' : ''}`}
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate font-serif text-[1rem] text-ink">{r.label}</span>
+                <span className="truncate font-serif text-[0.82rem] italic text-muted">{r.sub}</span>
+              </span>
+              <span className={`shrink-0 font-mono text-[0.56rem] uppercase tracking-[0.12em] ${r.tag === 'Treasure' ? 'text-accent' : 'text-faint'}`}>{r.tag}</span>
             </li>
           ))}
         </ul>

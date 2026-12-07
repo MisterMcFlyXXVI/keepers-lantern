@@ -77,13 +77,6 @@ export function offsetLabel(zone: string, ms = Date.now()): string {
   return `UTC${m[1] === '-' ? '−' : '+'}${h}${m[3] === '00' ? '' : `:${m[3]}`}`
 }
 
-/** Offset in minutes east of UTC for a zone at an instant. */
-export function offsetMinutes(zone: string, ms = Date.now()): number {
-  const m = /GMT([+-])(\d\d):(\d\d)/.exec(part(formattersFor(zone).offset, ms))
-  if (!m) return 0
-  return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]))
-}
-
 /** A named abbreviation such as "EST" or "BST", or null where Intl only knows an offset. */
 export function zoneAbbr(zone: string, ms = Date.now()): string | null {
   const a = part(formattersFor(zone).abbr, ms)

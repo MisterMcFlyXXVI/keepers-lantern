@@ -47,7 +47,7 @@ export function YearScrubber({ variant }: { variant: 'floating' | 'inline' }) {
   const prev = [...STEPS].reverse().find((s) => s < year)
   const next = STEPS.find((s) => s > year)
   const pct = eraFraction(year) * 100
-  const step = 'kl-focus inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1 rounded-full border px-2.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] disabled:opacity-35'
+  const step = 'kl-focus inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-full border px-2.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] disabled:opacity-35'
   const floating = variant === 'floating'
   return (
     <div className="flex min-w-0 flex-col gap-1.5" data-year-scrubber={variant}>
@@ -111,7 +111,7 @@ export function YearScrubber({ variant }: { variant: 'floating' | 'inline' }) {
               type="button"
               aria-pressed={active}
               onClick={() => setYear(b.year)}
-              className={`kl-focus min-h-[36px] shrink-0 rounded-full border px-2.5 font-mono text-[0.6rem] tabular-nums tracking-[0.06em] ${
+              className={`kl-focus min-h-[44px] shrink-0 rounded-full border px-2.5 font-mono text-[0.6rem] tabular-nums tracking-[0.06em] ${
                 active ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink'
               }`}
             >
@@ -173,7 +173,7 @@ export function HistoricYearScrubberBar({ isDesktop, drawerOpen }: { isDesktop: 
       <button
         type="button"
         onClick={() => scrubberHidden.set(false)}
-        className="kl-glass kl-focus fixed z-[24] min-h-[40px] rounded-full px-3.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-ink"
+        className="kl-glass kl-focus fixed z-[24] min-h-[44px] rounded-full px-3.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-ink"
         style={{ ...style, left: isDesktop ? style.left : '50%', right: undefined, transform: 'translateX(-50%)', width: 'auto', minWidth: 0, borderColor: `${BRASS}99` }}
         data-scrubber-show
       >
@@ -195,7 +195,7 @@ export function HistoricYearScrubberBar({ isDesktop, drawerOpen }: { isDesktop: 
         <button
           type="button"
           onClick={() => scrubberHidden.set(true)}
-          className="kl-focus min-h-[32px] rounded-full px-2 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-muted hover:text-ink"
+          className="kl-focus min-h-[44px] rounded-full px-2 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-muted hover:text-ink"
           aria-label="Hide the year slider bar"
         >
           Hide Bar ▾

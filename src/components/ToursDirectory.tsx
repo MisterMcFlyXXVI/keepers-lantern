@@ -84,7 +84,7 @@ export function ToursDirectory({ onLaunchVoyage, onLaunchTour, activeTourId }: P
               role="radio"
               aria-checked={on}
               onClick={() => setFilter(f.id)}
-              className={`kl-focus min-h-[36px] whitespace-nowrap rounded-full border px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.1em] transition-colors ${
+              className={`kl-focus min-h-[44px] whitespace-nowrap rounded-full border px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.1em] transition-colors ${
                 on ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink'
               }`}
             >
@@ -114,7 +114,7 @@ export function ToursDirectory({ onLaunchVoyage, onLaunchTour, activeTourId }: P
                 type="button"
                 onClick={() => (j.kind === 'tour' ? onLaunchTour(j.id) : onLaunchVoyage(j.id))}
                 aria-label={`Start the ${j.kind}: ${j.title}`}
-                className="kl-touch kl-focus inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1 rounded-full border border-accent px-3 font-mono text-[0.58rem] uppercase tracking-[0.1em] text-accent hover:bg-accent-soft"
+                className="kl-touch kl-focus inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-full border border-accent px-3 font-mono text-[0.58rem] uppercase tracking-[0.1em] text-accent hover:bg-accent-soft"
               >
                 {active ? 'Restart' : 'Start'} <span aria-hidden="true">→</span>
               </button>

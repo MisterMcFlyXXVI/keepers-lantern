@@ -1,5 +1,4 @@
 import { PIRATE_SITES_MORE } from './piratesMore'
-import { SHIPWRECKS } from './shipwrecks'
 import type { PirateChapter, PirateSite } from './types'
 
 /**
@@ -1252,8 +1251,6 @@ export const PIRATE_SITES: PirateSite[] = [
   // More of the encyclopedia, kept in its own file.
   ...PIRATE_SITES_MORE,
 ]
-
-export const PIRATE_WRECK_IDS = new Set(SHIPWRECKS.filter((w) => w.isPirate).map((w) => w.id))
 
 export const PIRATE_CHAPTER_LABEL: Record<PirateChapter, string> = {
   'sea-dogs': 'Elizabethan Sea Dogs',

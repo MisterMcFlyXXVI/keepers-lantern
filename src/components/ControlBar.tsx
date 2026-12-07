@@ -43,6 +43,7 @@ import { VintageSkinGallery } from './VintageSkinGallery'
 import { VINTAGE_SKINS } from '../data/vintageGlobeSkins'
 import { TreasuresButton } from './ReaderTools'
 import { GlobalSearch, type SearchPick } from './GlobalSearch'
+import { useModal } from '../lib/useModal'
 
 export interface AtlasControls extends WorkbenchProps {
   theme: Theme
@@ -426,7 +427,7 @@ function EraPills({ era, setEra, inline }: { era: PirateEra; setEra: (e: PirateE
             aria-label={e.label}
             title={e.years ? `${e.label} (${e.years[0]}–${e.years[1]})` : e.label}
             onClick={() => setEra(e.id)}
-            className={`kl-focus min-h-[34px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
+            className={`kl-focus min-h-[44px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
               on ? 'bg-[#D9B062] text-[#1A140C]' : 'text-muted hover:bg-accent-soft hover:text-ink'
             }`}
           >
@@ -455,7 +456,7 @@ function TraditionPills() {
             aria-checked={on}
             aria-label={`${t.label} (${n})`}
             onClick={() => mythFilter.set(t.id)}
-            className={`kl-focus min-h-[34px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
+            className={`kl-focus min-h-[44px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
               on ? 'bg-[#D9B062] text-[#1A140C]' : 'text-muted hover:bg-accent-soft hover:text-ink'
             }`}
           >
@@ -483,7 +484,7 @@ function WonderPills() {
             aria-checked={on}
             aria-label={`${t.label} (${n})`}
             onClick={() => wonderFilter.set(t.id)}
-            className={`kl-focus min-h-[34px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
+            className={`kl-focus min-h-[44px] whitespace-nowrap rounded-full px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
               on ? 'bg-[#C8A252] text-[#1A140C]' : 'text-muted hover:bg-accent-soft hover:text-ink'
             }`}
           >
@@ -779,7 +780,7 @@ function FeedLine({ s, off, onRetry }: { s: FeedStatus; off?: string; onRetry?: 
         <button
           type="button"
           onClick={onRetry}
-          className="kl-focus min-h-[32px] rounded-full border border-line px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+          className="kl-focus min-h-[44px] rounded-full border border-line px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
         >
           Try again
         </button>
@@ -818,7 +819,7 @@ function SstLegend() {
             type="button"
             aria-pressed={unit === u}
             onClick={() => sstUnit.set(u)}
-            className={`kl-focus min-h-[32px] rounded-full border px-2.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] ${unit === u ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted'}`}
+            className={`kl-focus min-h-[44px] rounded-full border px-2.5 font-mono text-[0.6rem] uppercase tracking-[0.1em] ${unit === u ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted'}`}
           >
             °{u}
           </button>
@@ -849,7 +850,7 @@ function ScientificPanel(p: AtlasControls) {
           <button
             type="button"
             onClick={clear}
-            className="kl-focus mx-1 mb-1 min-h-[36px] self-start rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+            className="kl-focus mx-1 mb-1 min-h-[44px] self-start rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
           >
             Clear Scientific Overlays ({active})
           </button>
@@ -944,7 +945,7 @@ function HistoricEraSlider() {
   const pct = eraFraction(year) * 100
   const shown = formatEraYear(year)
   const pill = (active: boolean) =>
-    `kl-focus min-h-[36px] rounded-full border px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.1em] ${active ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink'}`
+    `kl-focus min-h-[44px] rounded-full border px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.1em] ${active ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:text-ink'}`
   const jump = (y: number) => {
     eraYear.set(y)
     eraOn.set(true)
@@ -1144,7 +1145,7 @@ function setEntry(p: AtlasControls, e: CatalogEntry, on: boolean) {
   else if (e.layerKey) p.setLayers((l) => ({ ...l, [e.layerKey!]: on }))
 }
 
-const disclose = 'kl-focus ml-11 flex min-h-[40px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
+const disclose = 'kl-focus ml-11 flex min-h-[44px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
 
 /** One registry layer: its switch, its sub-options while on, and any filter or list it carries. */
 function CatalogRow({ p, e }: { p: AtlasControls; e: CatalogEntry }) {
@@ -1265,7 +1266,7 @@ function AtlasCard({ p, group, defaultOpen }: { p: AtlasControls; group: (typeof
 
 /** Tab 1, Atlas: the curated layers, in four cards. */
 function AtlasTab(p: AtlasControls) {
-  const small = 'kl-focus min-h-[36px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
+  const small = 'kl-focus min-h-[44px] rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft'
   const all = (on: boolean) => {
     if (!on) p.setPirateMode(false)
     p.setLayers((l) => ({ ...l, ...allPins(on) }))
@@ -1723,7 +1724,7 @@ export function DesktopControlBar(props: AtlasControls) {
           </div>
         </div>
         {open === 'search' && (
-          <div className="overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-3 pt-3">
+          <div className="min-h-0 overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-3 pt-3">
             <GlobalSearch
               onClose={() => setOpen('none')}
               onPick={(pick) => {
@@ -1739,7 +1740,7 @@ export function DesktopControlBar(props: AtlasControls) {
           </div>
         )}
         {open === 'overlays' && (
-          <div id="kl-layer-panel" className="overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-2 pt-1">
+          <div id="kl-layer-panel" className="min-h-0 overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-2 pt-1">
             {/* Below 1280px the theme switch lives here rather than in the bar. */}
             <div className="xl:hidden">
               <QuickRow p={props} theme onDone={() => setOpen('none')} />
@@ -1807,6 +1808,9 @@ export function MobileControlBar(props: AtlasControls) {
 
   // The sheet takes focus when it opens and gives it back to its button when it closes.
   const wasExplore = useRef(false)
+  // The full-screen sheet is modal: Tab stays inside and the page behind is inert.
+  const sheetRef = useRef<HTMLDivElement>(null)
+  useModal(sheetRef, open === 'overlays', { initialFocus: false, restoreFocus: false })
   useEffect(() => {
     if (open === 'overlays') closeRef.current?.focus()
     else if (wasExplore.current) ref.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')?.focus()
@@ -1849,6 +1853,8 @@ export function MobileControlBar(props: AtlasControls) {
       )}
       {open === 'overlays' && (
         <div
+          ref={sheetRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label="Explore & Layers"

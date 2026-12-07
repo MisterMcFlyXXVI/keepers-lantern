@@ -98,7 +98,7 @@ export function ChartWorkbench(p: WorkbenchProps) {
               role="radio"
               aria-checked={p.chartMode === m.id}
               onClick={() => p.setChartMode(m.id)}
-              className={`kl-focus min-h-[40px] rounded-full px-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] transition-colors ${
+              className={`kl-focus min-h-[44px] rounded-full px-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] transition-colors ${
                 p.chartMode === m.id ? 'bg-accent text-on-accent' : 'text-muted hover:bg-accent-soft hover:text-ink'
               }`}
             >

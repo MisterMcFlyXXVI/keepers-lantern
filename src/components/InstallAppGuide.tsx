@@ -14,6 +14,7 @@ import {
   type InstallPlatform,
 } from '../lib/installApp'
 import { useStore } from '../lib/persisted'
+import { useModal } from '../lib/useModal'
 import { seenRelease } from '../lib/releaseState'
 import { welcomed } from '../lib/welcome'
 
@@ -238,6 +239,8 @@ export function InstallGuideModal() {
   })
   const close = useCallback(() => installGuideOpen.set(false), [])
   const closeRef = useRef<HTMLButtonElement>(null)
+  const boxRef = useRef<HTMLElement>(null)
+  useModal(boxRef, open, { initialFocus: false })
 
   useEffect(() => {
     if (!open) return
@@ -256,6 +259,8 @@ export function InstallGuideModal() {
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#03060B]/70 backdrop-blur-[3px] sm:items-center sm:px-4" onClick={close}>
       <section
+        ref={boxRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="kl-install-title"
@@ -288,7 +293,7 @@ export function InstallGuideModal() {
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
-                className={`min-h-[36px] rounded-full px-1 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
+                className={`min-h-[44px] rounded-full px-1 font-mono text-[0.58rem] uppercase tracking-[0.08em] transition-colors ${
                   tab === t.id ? 'bg-[#C8A252] text-[#0B131E]' : 'text-[#C8A252] hover:bg-[#C8A252]/12'
                 }`}
               >
@@ -337,7 +342,7 @@ export function InstallBanner({ hidden }: { hidden?: boolean }) {
               setGone(true)
               installGuideOpen.set(true)
             }}
-            className="inline-flex min-h-[40px] items-center rounded-full bg-[#C8A252] px-4 font-mono text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#0B131E] hover:bg-[#D8B566] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A252]"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-[#C8A252] px-4 font-mono text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#0B131E] hover:bg-[#D8B566] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A252]"
           >
             How to Save
           </button>
@@ -347,7 +352,7 @@ export function InstallBanner({ hidden }: { hidden?: boolean }) {
               dismissInstallBanner()
               setGone(true)
             }}
-            className={`${ghostBtn} min-h-[40px]`}
+            className={`${ghostBtn} min-h-[44px]`}
           >
             Not Now
           </button>

@@ -282,7 +282,7 @@ export function SavedTreasures({ onOpen, onSail }: Props) {
             role="radio"
             aria-checked={filter === f.id}
             onClick={() => setFilter(f.id)}
-            className={`kl-focus shrink-0 rounded-full border px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] ${
+            className={`kl-focus min-h-[44px] shrink-0 rounded-full border px-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] ${
               filter === f.id ? 'border-accent bg-accent text-on-accent' : 'border-line text-ink hover:bg-accent-soft'
             }`}
           >

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { aisSettings, feedBadge, NO_COVERAGE_TEXT, streamPlan, type AisProvider } from '../lib/aisSettings'
 import { useStore } from '../lib/persisted'
+import { useModal } from '../lib/useModal'
 import { searchVessels, VESSEL_CATEGORY_LABEL, vesselCategory, vesselStore, type Vessel, type VesselCategory } from '../lib/vessels'
 import type { ShipStatus } from './LiveShipsLayer'
 
@@ -23,7 +24,7 @@ interface Props {
 }
 
 const CATS: (VesselCategory | 'all')[] = ['all', 'cargo', 'tanker', 'passenger', 'sailing', 'research', 'tug', 'fishing', 'other']
-const pill = 'kl-focus min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] transition-colors'
+const pill = 'kl-focus min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] transition-colors'
 const small = 'kl-touch kl-focus rounded-full border border-line px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-40'
 
 function streamLine(s: ShipStatus | null): string {
@@ -54,6 +55,9 @@ export function VesselRadarDrawer({ status, shipsOn, setShipsOn, followId, onFol
   const results = useMemo(() => searchVessels(query, cat, 60, fleet), [query, cat, fleet])
   const total = fleet.length
   const panelRef = useRef<HTMLElement>(null)
+  // Focus moves in on open, Tab stays inside, and focus goes back on close. The map stays
+  // usable beside the console, so the page is not made inert.
+  useModal(panelRef, true, { inertOutside: false })
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -68,7 +72,9 @@ export function VesselRadarDrawer({ status, shipsOn, setShipsOn, followId, onFol
   return (
     <aside
       ref={panelRef}
+      tabIndex={-1}
       role="dialog"
+      aria-modal="true"
       aria-label="Vessel Radar Console"
       className={`kl-glass fixed z-40 flex flex-col overflow-hidden ${
         compact ? 'inset-x-2 bottom-2 top-[18dvh] rounded-2xl' : 'bottom-4 left-4 top-[92px] w-[400px] rounded-2xl'
@@ -138,7 +144,7 @@ export function VesselRadarDrawer({ status, shipsOn, setShipsOn, followId, onFol
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ship name, MMSI, destination or type"
               aria-label="Search active vessels by name, MMSI, destination or type"
-              className="kl-focus min-h-[40px] rounded-lg border border-line bg-transparent px-3 font-serif text-[0.98rem] text-ink placeholder:text-faint"
+              className="kl-focus min-h-[44px] rounded-lg border border-line bg-transparent px-3 font-serif text-[0.98rem] text-ink placeholder:text-faint"
             />
           </label>
           <div role="radiogroup" aria-label="Vessel type" className="kl-no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
@@ -215,7 +221,7 @@ function FeedSettings() {
     aisSettings.set((v) => ({ ...v, ...patch }))
     setSaved(note)
   }
-  const field = 'kl-focus min-h-[38px] min-w-0 flex-1 rounded-lg border border-line bg-transparent px-3 font-mono text-[0.78rem] text-ink placeholder:text-faint'
+  const field = 'kl-focus min-h-[44px] min-w-0 flex-1 rounded-lg border border-line bg-transparent px-3 font-mono text-[0.78rem] text-ink placeholder:text-faint'
   const providers: { id: AisProvider; label: string }[] = [
     { id: 'auto', label: 'Automatic' },
     { id: 'openwaters', label: 'OpenWaters' },
@@ -223,7 +229,7 @@ function FeedSettings() {
   ]
   return (
     <details className="shrink-0 border-t border-hairline px-4 py-2 [&[open]]:max-h-[36dvh] [&[open]]:overflow-y-auto">
-      <summary className="kl-focus flex min-h-[40px] cursor-pointer items-center justify-between font-mono text-[0.64rem] uppercase tracking-[0.12em] text-ink">
+      <summary className="kl-focus flex min-h-[44px] cursor-pointer items-center justify-between font-mono text-[0.64rem] uppercase tracking-[0.12em] text-ink">
         AIS feed settings
         <span className="normal-case tracking-normal text-faint">
           {plan.provider === 'aisstream' ? 'AISStream' : 'OpenWaters'}
