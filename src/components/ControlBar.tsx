@@ -372,9 +372,12 @@ function SkyOverlayToggles() {
 function cloudText(s: CloudStatus) {
   switch (s.state) {
     case 'loading':
-      return s.provider === 'open-meteo' ? 'Reading the latest model run…' : 'Switching to a backup cloud source…'
+      if (s.fallback) return 'OpenWeatherMap unavailable · switching to a backup source…'
+      if (s.provider === 'owm') return 'Loading OpenWeatherMap Live Clouds…'
+      if (s.provider === 'open-meteo') return 'Reading the latest model run…'
+      return 'Looking for a cloud source…'
     case 'ready':
-      return s.detail
+      return s.fallback ? `Fallback · ${s.detail} (OpenWeatherMap unavailable)` : s.detail
     case 'unavailable':
       return 'No cloud source is answering right now. Try again later.'
     default:
@@ -856,7 +859,7 @@ function ScientificPanel(p: AtlasControls) {
           </button>
         )}
         <h4 className="kl-eyebrow px-1 pb-1 pt-1">Atmosphere</h4>
-        <OverlayRow icon={G.cloud} label="Live Global Cloud Cover" hint="Total cloud %, this hour · Open-Meteo, NASA GIBS fallback" setting={p.weather.clouds} onChange={set('clouds')}>
+        <OverlayRow icon={G.cloud} label="Live Global Cloud Cover" hint="Live cloud cover · OpenWeatherMap, with Open-Meteo and NASA GIBS as backups" setting={p.weather.clouds} onChange={set('clouds')}>
           <span className="pl-11 font-mono text-[0.68rem] text-faint" aria-live="polite">
             {cloudText(p.cloudStatus)}
           </span>

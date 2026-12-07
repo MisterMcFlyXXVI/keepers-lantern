@@ -9,14 +9,16 @@ import type { OverlaySetting } from '../state'
 /**
  * Live Cloud Cover.
  *
- * First choice: Open-Meteo's `om://` protocol, which reads total cloud cover
- * (`cloud_cover`, %) for the current hour from the latest ECMWF IFS run and
- * paints it on the client, in our own white-to-silver scale. It needs no key.
- * This is a model field refreshed with every run, not a photograph.
+ * First choice, whenever the server holds an OWM_KEY: OpenWeatherMap's live
+ * clouds layer, fetched tile by tile through our own relay (api/relay.ts reads
+ * process.env.OWM_KEY and adds it on the server, so the key never reaches the
+ * browser or any URL it can see).
  *
- * If that cannot load (the package fails to start, or its tiles keep failing),
- * we fall back to OpenWeatherMap's clouds layer when the server relay holds an
- * OWM_KEY (api/relay.ts), and otherwise to today's NASA VIIRS satellite passes.
+ * If that key is missing, or its tiles keep failing, we fall back to Open-Meteo's
+ * `om://` protocol, which reads total cloud cover (`cloud_cover`, %) for the
+ * current hour from the latest ECMWF IFS run and paints it on the client in our
+ * own white-to-silver scale (no key needed), and then to today's NASA VIIRS
+ * satellite passes from GIBS.
  */
 
 export const CLOUD_LAYER = 'live-clouds'
@@ -26,8 +28,8 @@ export type CloudProvider = 'open-meteo' | 'owm' | 'gibs'
 
 export type CloudStatus =
   | { state: 'off' }
-  | { state: 'loading'; provider: CloudProvider }
-  | { state: 'ready'; provider: CloudProvider; detail: string }
+  | { state: 'loading'; provider: CloudProvider | null; fallback: boolean }
+  | { state: 'ready'; provider: CloudProvider; detail: string; fallback: boolean }
   | { state: 'unavailable' }
 
 
@@ -35,8 +37,8 @@ const OM_META = 'https://openmeteo.s3.amazonaws.com/data_spatial/ecmwf_ifs/lates
 const OM_URL = `om://${OM_META}?variable=cloud_cover&time_step=current_time_1H&interpolation=linear`
 const REFRESH_MS = 30 * 60 * 1000
 
-/** The order tried: OpenWeatherMap only when the server relay holds its key (api/relay.ts). */
-const providersFor = (owm: boolean): CloudProvider[] => ['open-meteo', ...(owm ? (['owm'] as const) : []), 'gibs']
+/** The order tried: OpenWeatherMap first whenever the server relay holds its key (api/relay.ts). */
+const providersFor = (owm: boolean): CloudProvider[] => [...(owm ? (['owm'] as const) : []), 'open-meteo', 'gibs']
 
 // White at full cover, fading through silver to clear sky.
 type RGBA = [number, number, number, number]
@@ -112,7 +114,7 @@ const SOURCE_SPEC = {
 }
 
 const DETAIL: Record<Exclude<CloudProvider, 'open-meteo'>, string> = {
-  owm: 'OpenWeather · live clouds',
+  owm: 'OpenWeatherMap Live Clouds',
   gibs: `NASA VIIRS satellite passes · ${gibsDate()} UTC`,
 }
 
@@ -129,8 +131,9 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
   const run = `${setting.on}:${epoch}`
   const [tries, setTries] = useState({ run, attempt: 0 })
   const attempt = tries.run === run ? tries.attempt : 0
-  // Whether the server holds an OpenWeatherMap key; asked once, quietly.
-  const [owm, setOwm] = useState(false)
+  // Whether the server holds an OpenWeatherMap key; asked once, quietly. Nothing is
+  // drawn until the answer is in (at most 8 s), so OpenWeatherMap really goes first.
+  const [owm, setOwm] = useState<boolean | null>(null)
   useEffect(() => {
     let live = true
     void relayStatus().then((st) => live && setOwm(st.owm))
@@ -138,7 +141,10 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
       live = false
     }
   }, [])
-  const provider = providersFor(owm)[attempt] as CloudProvider | undefined
+  const order = owm === null ? [] : providersFor(owm)
+  const provider = order[attempt] as CloudProvider | undefined
+  // True when OpenWeatherMap is the site's first choice but is not the one in use.
+  const fallback = owm === true && provider !== 'owm'
 
   // Re-read the current model hour every half hour.
   useEffect(() => {
@@ -150,6 +156,10 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
   useEffect(() => {
     if (!setting.on) {
       onStatus({ state: 'off' })
+      return
+    }
+    if (owm === null) {
+      onStatus({ state: 'loading', provider: null, fallback: false })
       return
     }
     if (!provider) {
@@ -168,10 +178,10 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
     }
     const onData = (e: MapSourceDataEvent) => {
       if (e.sourceId !== SOURCE || !e.tile) return
-      if (loads++ === 0 && provider !== 'open-meteo') onStatus({ state: 'ready', provider, detail: DETAIL[provider] })
+      if (loads++ === 0 && provider !== 'open-meteo') onStatus({ state: 'ready', provider, detail: DETAIL[provider], fallback })
     }
 
-    onStatus({ state: 'loading', provider })
+    onStatus({ state: 'loading', provider, fallback })
     // A provider that has drawn nothing within this time is passed over quietly.
     const watchdog = window.setTimeout(() => loads === 0 && next(), LOAD_TIMEOUT_MS)
     const ready = provider === 'open-meteo' ? registerOpenMeteo() : Promise.resolve()
@@ -191,7 +201,7 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
           CLOUD_ANCHOR,
         )
         if (provider === 'open-meteo') {
-          openMeteoDetail().then((detail) => !cancelled && onStatus({ state: 'ready', provider, detail }))
+          openMeteoDetail().then((detail) => !cancelled && onStatus({ state: 'ready', provider, detail, fallback }))
         }
       })
       .catch(next)
@@ -206,7 +216,7 @@ export function CloudLayer({ map, setting, onStatus }: Props) {
     }
     // Opacity is applied below without rebuilding the source.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, setting.on, provider, epoch, run, onStatus])
+  }, [map, setting.on, owm, provider, fallback, epoch, run, onStatus])
 
   useEffect(() => {
     if (map.getLayer(CLOUD_LAYER)) map.setPaintProperty(CLOUD_LAYER, 'raster-opacity', setting.opacity)

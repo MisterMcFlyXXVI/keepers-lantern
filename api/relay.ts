@@ -5,7 +5,7 @@
  * Set these in Vercel (Project → Settings → Environment Variables), without a
  * VITE_ prefix so Vite never puts them in the bundle:
  *
- *   OWM_KEY            OpenWeatherMap key, for the clouds fallback layer
+ *   OWM_KEY            OpenWeatherMap key, for the live clouds layer (first choice)
  *   OPENWATERS_TOKEN   OpenWaters AIS token, for the ship radar
  *
  * Either may be left unset: the app then quietly uses its open, keyless feeds.
