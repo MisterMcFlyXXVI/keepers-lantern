@@ -29,3 +29,9 @@ export const sstRetry = memoryStore<number>(0)
 export const liveCurrentsRetry = memoryStore<number>(0)
 
 export const cToF = (c: number) => (c * 9) / 5 + 32
+
+/** OpenWeatherMap wind and pressure maps, drawn through the server relay (needs OWM_KEY there). */
+export const windOverlay = persistedStore<OverlaySetting>('kl.owm.wind', { on: false, opacity: 0.7 }, isSetting)
+export const pressureOverlay = persistedStore<OverlaySetting>('kl.owm.pressure', { on: false, opacity: 0.6 }, isSetting)
+export const windStatus = memoryStore<FeedStatus>({ state: 'off' })
+export const pressureStatus = memoryStore<FeedStatus>({ state: 'off' })

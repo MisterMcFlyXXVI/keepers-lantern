@@ -5,13 +5,14 @@
  * Set these in Vercel (Project → Settings → Environment Variables), without a
  * VITE_ prefix so Vite never puts them in the bundle:
  *
- *   OWM_KEY            OpenWeatherMap key, for the live clouds layer (first choice)
+ *   OWM_KEY            OpenWeatherMap key, for the live clouds (first choice), wind and pressure layers
  *   OPENWATERS_TOKEN   OpenWaters AIS token, for the ship radar
  *
  * Either may be left unset: the app then quietly uses its open, keyless feeds.
  *
  *   GET /api/relay?op=status                      → { "owm": true, "openwaters": false }
- *   GET /api/relay?op=owm-tile&z=3&x=4&y=2        → the OpenWeatherMap clouds tile (PNG)
+ *   GET /api/relay?op=owm-tile&layer=wind&z=3&x=4&y=2 → an OpenWeatherMap tile (PNG); layer is
+ *       clouds (the default), wind or pressure, and nothing else can be asked for
  *   GET /api/relay?op=openwaters-vessels&bbox=w,s,e,n → OpenWaters' vessel snapshot (JSON)
  *   GET /api/relay?op=openwaters-token            → { "token": "…" } for the AIS WebSocket,
  *       same-site requests only. A browser WebSocket cannot be relayed by a serverless
@@ -36,6 +37,13 @@ interface Res {
 const OWM_KEY = process.env.OWM_KEY ?? ''
 const OPENWATERS_TOKEN = process.env.OPENWATERS_TOKEN ?? ''
 const TIMEOUT_MS = 10_000
+
+/** The only OpenWeatherMap map layers the relay will fetch: a fixed list, so no other path can be asked for. */
+const OWM_LAYERS: Record<string, string> = {
+  clouds: 'clouds_new',
+  wind: 'wind_new',
+  pressure: 'pressure_new',
+}
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
 const int = (v: string) => (/^\d{1,7}$/.test(v) ? Number(v) : NaN)
@@ -74,12 +82,15 @@ export default async function handler(req: Req, res: Res) {
 
   if (op === 'owm-tile') {
     if (!OWM_KEY) return bad(res, 404, 'No OpenWeatherMap key is set on the server.')
+    const name = one(req.query.layer) || 'clouds'
+    const layer = Object.prototype.hasOwnProperty.call(OWM_LAYERS, name) ? OWM_LAYERS[name] : undefined
+    if (!layer) return bad(res, 400, 'Pass layer=clouds, wind or pressure.')
     const z = int(one(req.query.z))
     const x = int(one(req.query.x))
     const y = int(one(req.query.y))
     if (!(z >= 0 && z <= 10) || !(x >= 0 && x < 2 ** z) || !(y >= 0 && y < 2 ** z)) return bad(res, 400, 'Pass z (0–10), x and y tile numbers.')
     try {
-      const r = await fetch(`https://tile.openweathermap.org/map/clouds_new/${z}/${x}/${y}.png?appid=${encodeURIComponent(OWM_KEY)}`, {
+      const r = await fetch(`https://tile.openweathermap.org/map/${layer}/${z}/${x}/${y}.png?appid=${encodeURIComponent(OWM_KEY)}`, {
         signal: AbortSignal.timeout(TIMEOUT_MS),
         redirect: 'error',
       })
