@@ -1,7 +1,7 @@
 import type { MaritimeFact, MaritimePoi, MythTradition } from './maritimeLandmarks'
 
 /**
- * Myths & Legends of the Sea: 45 stories anchored to the real islands, straits,
+ * Myths & Legends of the Sea: 50 stories anchored to the real islands, straits,
  * cliffs and shoals where sailors and storytellers set them, in five traditions,
  * and two mythic voyages drawn as dashed lines.
  *
@@ -1294,6 +1294,167 @@ export const MARITIME_MYTHS: MaritimePoi[] = [
       reality:
         'St Elmo’s fire is a corona discharge: in the strong electric field before or during a thunderstorm, the air around a pointed object such as a mast ionises and glows blue or violet. It is harmless in itself but means lightning is close.\n\nOff Cape Hatteras the warm Gulf Stream meets cold water from the north, breeding sudden squalls and thunderstorms. Diamond Shoals reach about 14 km out from the cape, and the waters here, the Graveyard of the Atlantic, hold hundreds of wrecks.',
       art: { wiki: 'St. Elmo’s fire', search: "St. Elmo's fire" },
+    },
+  },
+  // --- Phantom Seas: sea-monster & giant-squid sightings from ships' logs -------
+  {
+    id: 'myth-daedalus-serpent',
+    category: 'myth',
+    name: 'HMS Daedalus Sea-Serpent Sighting',
+    place: 'South Atlantic, between the Cape of Good Hope and St Helena',
+    lat: -24.73,
+    lon: 9.37,
+    date: '6 Aug 1848',
+    dateWhat: 'Sighted from HMS Daedalus, late afternoon',
+    lede: 'A Royal Navy frigate’s officers report a sea serpent sixty feet long, and London argues for months.',
+    primaryQuote: { text: 'It was discovered to be an enormous serpent, with head and shoulders kept about four feet constantly above the surface of the sea', attribution: 'Captain Peter M’Quhae’s report to the Admiralty, printed in The Times', year: '1848' },
+    facts: [
+      f('Figures', 'Captain Peter M’Quhae; Lieutenant Edgar Drummond; the officer of the watch and the midshipman who first saw it'),
+      f('Logged position', '24°44′S, 9°22′E, homeward bound from the East Indies'),
+      f('Reported', 'About sixty feet of body in a straight line at the surface; it held its course and passed within a few hundred yards'),
+      f('The debate', 'Richard Owen, the leading anatomist, argued it was a large seal; M’Quhae refused to give way'),
+    ],
+    story:
+      'On 6 August 1848 a midshipman on HMS Daedalus reported something coming towards the ship. Captain M’Quhae and several officers watched it pass for some twenty minutes, head held above the water, moving fast and steadily without any visible fins or flukes.\n\nWhen the ship reached Plymouth, the story got out, and the Admiralty asked for a report. Printed in The Times and illustrated in the Illustrated London News, it set off one of the great scientific quarrels of Victorian London.',
+    wiki: 'HMS Daedalus (1826)',
+    myth: {
+      tradition: 'phantom',
+      figures: 'The Daedalus serpent',
+      source: 'Captain M’Quhae’s report to the Admiralty, October 1848',
+      sourceNote: 'Printed in The Times and the Illustrated London News; Lieutenant Drummond’s journal gives a slightly different account.',
+      reality:
+        'No sea serpent of that kind is known to science, and the officers’ honesty was never in doubt. Owen thought they had seen a large seal, such as a southern elephant seal, swimming with its head up. In 2015 the zoologist Gary Galbreath argued for a sei whale skim-feeding at the surface: its long back and open, upturned jaw can look like a snake’s head and neck at a distance.\n\nAt sea, size and distance are hard to judge without anything to compare. A dark animal against bright, low evening light shows only as a silhouette, and a straight wake behind it can read as a long body.',
+      art: { wiki: 'Sea serpent', search: 'Daedalus sea serpent 1848', context: 'Illustrated London News' },
+      realityTitle: 'Marine Biology & Optical Reality',
+      realityKicker: 'What the crew most likely saw',
+    },
+  },
+  {
+    id: 'myth-gloucester-serpent',
+    category: 'myth',
+    name: 'Gloucester Harbor Sea-Serpent Sightings',
+    place: 'Gloucester Harbor, Cape Ann, Massachusetts, USA',
+    lat: 42.6,
+    lon: -70.66,
+    date: '14 Aug 1817',
+    dateWhat: 'Matthew Gaffney fires at the serpent',
+    lede: 'A whole New England town watches a serpent in its harbour for weeks, and a learned society takes sworn statements.',
+    primaryQuote: { text: 'I had a good gun, and took good aim', attribution: 'Matthew Gaffney, ship carpenter, in his deposition to the Linnaean Society of New England', year: '1817' },
+    facts: [
+      f('Figures', 'Matthew Gaffney; the mariners Amos Story and Solomon Allen; Lonson Nash, the justice of the peace who took the depositions'),
+      f('Reported', 'A dark, jointed back like a string of buoys or casks, a head like a turtle’s, moving with a vertical, caterpillar-like motion'),
+      f('Investigation', 'The Linnaean Society of New England sent a committee and printed the witnesses’ sworn statements (Boston, 1817)'),
+      f('Scoliophis', 'A deformed black snake found nearby was named Scoliophis atlanticus as the serpent’s young, until Charles Alexandre Lesueur showed it was a common snake'),
+    ],
+    story:
+      'In August 1817 dozens of people in Gloucester said they saw a sea serpent in the harbour and off Cape Ann, some from the shore, some from boats within a few yards. Gaffney fired at its head from about thirty feet away; it sank and came up again further off.\n\nThe Linnaean Society in Boston took the matter seriously enough to appoint a committee. Sightings off Cape Ann went on for years, and the Gloucester serpent became part of the town’s lore.',
+    wiki: 'Gloucester sea serpent',
+    myth: {
+      tradition: 'phantom',
+      figures: 'The Gloucester serpent',
+      source: 'Report of a Committee of the Linnaean Society of New England, relative to a large marine animal, supposed to be a serpent (Boston, 1817)',
+      sourceNote: 'Gives the sworn depositions of the witnesses, taken in August 1817.',
+      reality:
+        'Snakes and eels swim by bending side to side, but the witnesses described humps rising and falling, the movement of a swimming mammal. A line of porpoises or dolphins surfacing one after another, or a group of bluefin tuna or basking sharks, can look like a single long, humped body.\n\nOn a calm sea, a dark object’s wake and its reflection make it look larger and more continuous than it is, and over cool northern water light can bend enough to stretch low objects on the horizon. The sheer number of honest witnesses shows how hard it is to judge a moving animal at sea.',
+      art: { wiki: 'Gloucester sea serpent', search: 'Gloucester sea serpent 1817' },
+      realityTitle: 'Marine Biology & Optical Reality',
+      realityKicker: 'What the watchers most likely saw',
+    },
+  },
+  {
+    id: 'myth-valhalla-sea-monster',
+    category: 'myth',
+    name: 'RYS Valhalla Sea-Monster Log',
+    place: 'South Atlantic, off Paraíba, Brazil',
+    lat: -7.23,
+    lon: -34.45,
+    date: '7 Dec 1905',
+    dateWhat: 'Sighted from the yacht Valhalla, 10:15 am',
+    lede: 'Two trained naturalists see a great frilled fin and a long neck rise beside a scientific yacht.',
+    primaryQuote: { text: 'Is that the fin of a great fish?', attribution: 'Michael J. Nicoll to E. G. B. Meade-Waldo aboard the Valhalla, as Meade-Waldo reported to the Zoological Society of London', year: '1906' },
+    facts: [
+      f('Figures', 'E. G. B. Meade-Waldo and Michael J. Nicoll, naturalists and Fellows of the Zoological Society'),
+      f('Ship', 'The Earl of Crawford’s steam yacht Valhalla, of the Royal Yacht Squadron, on an ornithological voyage'),
+      f('Reported', 'A dark seaweed-brown fin or frill, crinkled at the edge; then a long neck with a turtle-like head and eye; a large brownish-black body under the water'),
+      f('Published', 'Proceedings of the Zoological Society of London, 1906'),
+    ],
+    story:
+      'The two men were on the poop of the Valhalla when Nicoll pointed out a large fin breaking the surface about a hundred yards away. As they watched through field glasses, a neck rose in front of the fin, with a head like a turtle’s, and swept from side to side.\n\nThe yacht was under way and could not turn in time. Because both men were experienced naturalists who wrote careful, measured accounts, the Valhalla sighting is often counted among the most credible of all sea-serpent reports.',
+    wiki: 'Paraíba River',
+    myth: {
+      tradition: 'phantom',
+      figures: 'The Valhalla monster',
+      source: 'E. G. B. Meade-Waldo, account read to the Zoological Society of London (Proceedings, 1906)',
+      sourceNote: 'Nicoll published his own account in Three Voyages of a Naturalist (1908).',
+      reality:
+        'No known animal fits the whole description, and there is no agreed answer. Suggestions have included a large leatherback turtle raising its head and front flipper, a whale shark or other large fish with its fin up, and a pair of animals swimming together that the eye joined into one.\n\nThe frill was seen first and the neck later, and never clearly together, so the observers had to assume they belonged to the same creature. Glare, a moving deck and an object seen only partly above the surface make that kind of joining very easy.',
+      art: { wiki: 'Sea serpent', search: 'Valhalla sea serpent 1905', context: 'Meade-Waldo' },
+      realityTitle: 'Marine Biology & Optical Reality',
+      realityKicker: 'What the naturalists may have seen',
+    },
+  },
+  {
+    id: 'myth-alecton-giant-squid',
+    category: 'myth',
+    name: 'French Aviso Alecton Giant Squid Battle',
+    place: 'Atlantic, off Tenerife, Canary Islands',
+    lat: 28.45,
+    lon: -16.05,
+    date: '30 Nov 1861',
+    dateWhat: 'The Alecton fights a giant squid',
+    lede: 'A French warship harpoons and lassoes a giant squid, and brings home a piece of its tail.',
+    primaryQuote: { text: '…pris la résolution de m’emparer du monstre', attribution: 'Lieutenant Frédéric Bouyer, commander of the Alecton: “(I) resolved to seize the monster”, in his account of the encounter', year: '1861' },
+    facts: [
+      f('Figures', 'Lieutenant Frédéric Bouyer and the crew of the steam aviso Alecton, bound for Cayenne'),
+      f('Reported', 'A huge reddish squid with a body some 5–6 m long without its arms, floating at the surface'),
+      f('The fight', 'Musket shots and harpoons seemed to do little; a noose slipped round the tail, which tore off as the crew hauled'),
+      f('Evidence', 'A piece of the tail, said to weigh about 14 kg, was brought aboard and reported to the Académie des Sciences'),
+    ],
+    story:
+      'The lookout reported a large body lying half-submerged near the ship. Bouyer decided to capture it, and for some three hours the crew chased it, firing muskets and throwing harpoons.\n\nAt last they got a running noose round the animal, but as they hauled it up the side the body tore apart and only the tail came aboard. The French Academy was sceptical, but Jules Verne read the report, and the Alecton is named in Twenty Thousand Leagues Under the Seas (1870).',
+    wiki: 'French corvette Alecton',
+    myth: {
+      tradition: 'phantom',
+      figures: 'The Alecton’s kraken',
+      source: 'Lieutenant Bouyer’s report to the Ministry of Marine, read at the Académie des Sciences in December 1861',
+      sourceNote: 'Bouyer’s fuller account was printed in 1867; a sketch made aboard was widely reproduced.',
+      reality:
+        'This was almost certainly a giant squid, Architeuthis dux, which is real: a few years later carcasses washed up in Newfoundland, and one was first photographed alive in its deep home in 2004. Females can reach some 12–13 m including the two long feeding tentacles.\n\nGiant squid keep afloat with ammonium-rich tissue, and a sick or dying one drifts at the surface, which is how ships met them. The soft, watery body would not stop a musket ball, and it would tear under its own weight out of the water, just as the Alecton’s crew found.',
+      art: { wiki: 'French corvette Alecton', search: 'Alecton giant squid 1861' },
+      realityTitle: 'Marine Biology & Optical Reality',
+      realityKicker: 'The animal behind the legend',
+    },
+  },
+  {
+    id: 'myth-pearl-giant-squid',
+    category: 'myth',
+    name: 'Schooner Pearl Giant Squid Encounter',
+    place: 'Bay of Bengal, east of Ceylon (Sri Lanka)',
+    lat: 8.83,
+    lon: 84.08,
+    date: '10 May 1874',
+    dateWhat: 'The Pearl is dragged under, about 5 pm',
+    lede: 'A schooner’s master tells how a squid as big as his ship pulled her down in a flat calm.',
+    primaryQuote: { text: 'the brute holding on by his arms, slipped his vast body overboard, and pulled the vessel down with him on her beam ends', attribution: 'James Floyd, late master of the schooner Pearl, in the account printed in the newspapers', year: '1874' },
+    facts: [
+      f('Figures', 'James Floyd, master of the Pearl; the passengers and officers of the steamer Strathowen, said to have watched'),
+      f('Logged position', '8°50′N, 84°05′E, the Pearl becalmed on passage from Mauritius to Rangoon'),
+      f('Reported', 'A squid whose body was half the length of the 150-ton schooner, which Floyd shot at with his rifle'),
+      f('Doubts', 'A correspondent of The Field could find neither the Pearl nor the Strathowen in the shipping registers, and Lloyd’s had no report of the loss'),
+    ],
+    story:
+      'Floyd said that as the schooner lay becalmed, a great mass rose from the sea a few hundred yards off, and his crew told him it was a squid. Floyd fired at it, and the animal swam at the ship, threw its arms over her and pulled her over on her side. Some of the crew were lost; the rest were picked up by the Strathowen.\n\nPrinted in The Times on 4 July 1874 and copied round the world, the story became one of the best known of all kraken tales, and one of the most doubted.',
+    wiki: 'Bay of Bengal',
+    myth: {
+      tradition: 'phantom',
+      figures: 'The Pearl’s kraken',
+      source: 'Captain James Floyd’s account, The Times, 4 July 1874',
+      sourceNote: 'Reprinted in Indian, Australian and New Zealand papers; Bernard Heuvelmans later judged it unconfirmed and possibly a hoax.',
+      reality:
+        'A giant squid weighs a few hundred kilograms at most, far too little to capsize a 150-ton schooner, and no squid is known to attack a ship. Sperm whales really do hunt giant squid in deep water, and their skin is often scarred by the suckers, so fights at the surface may sometimes have been seen.\n\nA dark mass in a glassy calm, its outline blurred by the water, is easy to overestimate. Without the ship in any register, the tale may have been invented or much embroidered by the time it reached the papers.',
+      art: { wiki: 'Giant squid', search: 'giant squid attacking ship engraving', context: 'kraken' },
+      realityTitle: 'Marine Biology & Optical Reality',
+      realityKicker: 'What lies behind the tale',
     },
   },
 ]

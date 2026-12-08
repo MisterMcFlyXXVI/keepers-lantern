@@ -23,6 +23,9 @@ export type GlyphKind =
   | 'myth'
   | 'wonder'
   | 'sacred'
+  | 'river'
+  | 'deep'
+  | 'quarantine'
 
 const INK = 'var(--kl-maritime-ink)'
 const BRASS = 'var(--kl-pin-brass)'
@@ -159,6 +162,29 @@ const BODY: Record<GlyphKind, string> = {
   <circle cx="12" cy="12" r="9" fill="none" stroke="${ACCENT}" stroke-width=".5" stroke-dasharray=".6 1.4" opacity=".8"/>
   <path d="M6.6 18.2V9.6a2.7 2.7 0 0 1 5.4 0v8.6zM12 18.2V9.6a2.7 2.7 0 0 1 5.4 0v8.6z" fill="${ACCENT}" fill-opacity=".22" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>
   <path d="M8 11.4h2.6M8 13.4h2.6M8 15.4h2.6M13.4 11.4h2.6M13.4 13.4h2.6M13.4 15.4h2.6" stroke="${INK}" stroke-width=".7" opacity=".7"/>`,
+  /* A river winding between two banks to a delta fan, a port bollard at its mouth. */
+  river: `
+  ${RING}
+  <path d="M8.2 3.6c-1.6 2.4 2.2 3.6.8 6.2s-3.4 3.2-1.6 5.8c1.2 1.7 3.4 2.2 4.6 4.6" fill="none" stroke="${ACCENT}" stroke-width="2" stroke-linecap="round"/>
+  <path d="M12 20.2l-3.2 1.2M12 20.2l3.2 1.1M12 20.2l.1 1.9" stroke="${ACCENT}" stroke-width="1" stroke-linecap="round"/>
+  <path d="M15.4 5.2c1.4 1.6 1.2 3.4.4 5.2M17.6 8.4c.8 1.6.6 3.2-.2 4.6" fill="none" stroke="${INK}" stroke-width=".9" stroke-linecap="round" opacity=".7"/>
+  <circle cx="16.4" cy="16" r="1.4" fill="${INK}" fill-opacity=".35" stroke="${INK}" stroke-width=".9"/>`,
+
+  /* A sounding lead on its line, dropping through banded depth zones into a trench. */
+  deep: `
+  <circle cx="12" cy="12" r="10.9" fill="${FILL}" stroke="${BRASS}" stroke-width="1.1"/>
+  <path d="M2.6 8.6h18.8M2.2 12.4h19.6M2.8 16.2h18.4" stroke="${INK}" stroke-width=".6" stroke-dasharray="1.4 1.2" opacity=".55"/>
+  <path d="M5.2 18.6 9 14.2l1.6 2 1.4-4.4 1.6 4.6 1.8-2.4 3.6 4.6" fill="${INK}" fill-opacity=".3" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M12 2.4v8" stroke="${BRASS}" stroke-width=".9"/>
+  <path d="M10.7 7.4h2.6l-.4 4.2h-1.8z" fill="${ACCENT}" stroke="${ACCENT}" stroke-width=".6" stroke-linejoin="round"/>`,
+
+  /* The yellow quarantine flag (code letter Q) flying from a staff above the waves. */
+  quarantine: `
+  ${RING}
+  <path d="M7.4 4.8v13.6" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M7.9 5.4h9.6v7H7.9z" fill="${ACCENT}" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>
+  <circle cx="7.4" cy="4.4" r=".9" fill="${BRASS}"/>
+  ${WAVES(19, 0.75)}`,
 }
 
 export const GLYPH_LABEL: Record<GlyphKind, string> = {
@@ -173,6 +199,9 @@ export const GLYPH_LABEL: Record<GlyphKind, string> = {
   myth: 'Myth or sea legend',
   wonder: 'World wonder or monument',
   sacred: 'Speculated biblical site',
+  river: 'Great river delta or port',
+  deep: 'Deep-ocean landmark or vent',
+  quarantine: 'Quarantine station or migration gateway',
 }
 
 /** World-view beacon colour per category (the zoomed-out dot). */
@@ -191,6 +220,9 @@ export const BEACON_COLOR: Record<GlyphKind | 'lighthouse' | 'pirate' | 'pirateW
   myth: '#E2BE78',
   wonder: '#C8A252',
   sacred: '#D8B77A',
+  river: '#2EC4C9',
+  deep: '#5B8DEF',
+  quarantine: '#F2C94C',
   stream: '#E5484D',
 }
 

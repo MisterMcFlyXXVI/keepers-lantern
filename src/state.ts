@@ -148,6 +148,12 @@ export interface AtlasLayerState {
   lostCities: boolean
   /** Norse & Viking strongholds, thing sites, emporia and runestones (data/wonders, category norse-site). */
   norseSites: boolean
+  /** Great river systems (data/riverSystems), teal river lines with delta & port waypoints. */
+  rivers: boolean
+  /** Deep-ocean trenches, vents, canyons & blue holes (category deep-ocean), with the depth profile. */
+  deepOcean: boolean
+  /** Historic quarantine stations & migration gateways (category quarantine). */
+  quarantine: boolean
   /** Odysseus' and the Argonauts' voyages, dashed. */
   mythVoyages: boolean
   /** Voyage id → shown on the globe. */
@@ -155,7 +161,7 @@ export interface AtlasLayerState {
 }
 
 /** The Explore & Layers switch for each curated maritime category. */
-export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes' | 'aviation' | 'lostCities' | 'norseSites' | 'hurricanes'> = {
+export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'islands' | 'observatories' | 'cables' | 'museums' | 'mysteries' | 'myths' | 'wonders' | 'biblical' | 'skyMonuments' | 'tradeRoutes' | 'aviation' | 'lostCities' | 'norseSites' | 'hurricanes' | 'rivers' | 'deepOcean' | 'quarantine'> = {
   battle: 'battles',
   strait: 'straits',
   island: 'islands',
@@ -174,6 +180,9 @@ export const CATEGORY_LAYER: Record<MaritimeCategory, 'battles' | 'straits' | 'i
   hurricane: 'hurricanes',
   'lost-city': 'lostCities',
   'norse-site': 'norseSites',
+  river: 'rivers',
+  'deep-ocean': 'deepOcean',
+  quarantine: 'quarantine',
 }
 
 export function selectionKey(s: Selection | null): string | null {

@@ -17,7 +17,7 @@ export function MarkerGlyph({ kind, size = 18 }: { kind: GlyphKind | 'lighthouse
   )
 }
 
-const KEY: (GlyphKind | 'lighthouse')[] = ['lighthouse', 'wreck', 'battle', 'strait', 'island', 'observatory', 'cable', 'museum', 'mystery', 'myth', 'wonder', 'sacred']
+const KEY: (GlyphKind | 'lighthouse')[] = ['lighthouse', 'wreck', 'battle', 'strait', 'island', 'observatory', 'cable', 'museum', 'mystery', 'myth', 'wonder', 'sacred', 'river', 'deep', 'quarantine']
 
 /** The layers drawn without an engraved glyph: a dot, ring or wash, and what it stands for. */
 const SWATCHES: { label: string; style: React.CSSProperties }[] = [

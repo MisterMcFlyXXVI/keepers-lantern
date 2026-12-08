@@ -13,6 +13,7 @@ import { AVIATION_FLIGHTS, AVIATION_STOPS } from './aviationRoutes'
 import { HISTORIC_STORMS, STORM_ENTRIES } from './historicHurricanes'
 import { WARTIME_CAMPAIGNS } from './wartimeCampaigns'
 import { INDIGENOUS_NATIONS } from './indigenousNations'
+import { RIVER_STOPS, RIVER_SYSTEMS } from './riverSystems'
 
 /**
  * The catalog registry: one entry per layer the Explore & Layers drawer offers,
@@ -69,6 +70,9 @@ export type CatalogIcon =
   | 'osm'
   | 'current'
   | 'meridian'
+  | 'river'
+  | 'deep'
+  | 'quarantine'
 
 /** How the drawer draws the layer's control. */
 export type CatalogControl =
@@ -136,6 +140,8 @@ export const CATALOG: CatalogEntry[] = [
   { id: 'battles', tab: 'atlas', group: 'maritime', label: 'Naval Battles', hint: 'Salamis and Actium to the Philippine Sea · sky on the day', icon: 'battle', count: MARITIME_COUNTS.battle, defaultVisible: false, control: 'toggle', layerKey: 'battles', pin: true },
   { id: 'cables', tab: 'atlas', group: 'maritime', label: 'Telegraph Cables & Wireless', hint: 'Valentia, Heart’s Content, Signal Hill · cable routes', icon: 'cable', count: MARITIME_COUNTS.cable, defaultVisible: false, control: 'toggle', layerKey: 'cables', pin: true },
   { id: 'museums', tab: 'atlas', group: 'maritime', label: 'Maritime Museums & Tall Ships', hint: 'Victory, Vasa, Cutty Sark, Constitution…', icon: 'museum', count: MARITIME_COUNTS.museum, defaultVisible: false, control: 'toggle', layerKey: 'museums', pin: true },
+  { id: 'deepOcean', tab: 'atlas', group: 'maritime', label: 'Deep-Ocean Landmarks & Vents', hint: 'Challenger Deep, Lost City, the Great Blue Hole… with a depth & sunlight-zone profile', icon: 'deep', count: MARITIME_COUNTS['deep-ocean'], defaultVisible: false, control: 'toggle', layerKey: 'deepOcean', pin: true },
+  { id: 'quarantine', tab: 'atlas', group: 'maritime', label: 'Quarantine Stations & Migration Gateways', hint: 'Lazzaretto Vecchio, Ellis Island, Angel Island, Grosse Île, North Head', icon: 'quarantine', count: MARITIME_COUNTS.quarantine, defaultVisible: false, control: 'toggle', layerKey: 'quarantine', pin: true },
   { id: 'mysteries', tab: 'atlas', group: 'maritime', label: 'Sea Mysteries & Ghost Ships', hint: 'Mary Celeste, Waratah, Joyita · drift lines', icon: 'mystery', count: MARITIME_COUNTS.mystery, defaultVisible: false, control: 'toggle', layerKey: 'mysteries', pin: true },
   { id: 'noaaWrecks', tab: 'atlas', group: 'maritime', label: 'Official NOAA Charted Wrecks (US Coasts & Great Lakes)', hint: 'NOAA Office of Coast Survey wrecks & obstructions · names, depths, years sunk · zoom 7+', icon: 'wreck', defaultVisible: false, control: 'toggle', layerKey: 'noaaWrecks' },
   { id: 'hurricanes', tab: 'atlas', group: 'maritime', label: 'Historic Hurricanes & Tempests', hint: `Sea Venture 1609 to the Perfect Storm 1991 · ${HISTORIC_STORMS.length} storm tracks by category, era-synced`, icon: 'mystery', count: STORM_ENTRIES.length, defaultVisible: false, control: 'toggle', layerKey: 'hurricanes', pin: true },
@@ -144,8 +150,9 @@ export const CATALOG: CatalogEntry[] = [
   // --- 2. Voyages & Pirates ---------------------------------------------------------
   { id: 'voyages', tab: 'atlas', group: 'voyages', label: 'Historic Voyages', hint: 'Numbered, dated stops', icon: 'voyage', count: VOYAGES.length, defaultVisible: true, control: 'voyages', pin: true },
   { id: 'pirates', tab: 'atlas', group: 'voyages', label: 'Pirate Lore & Treasure Routes', hint: 'Havens, battles, treasure lanes · pirate wrecks', icon: 'pirate', count: PIRATE_SITES.length, defaultVisible: false, control: 'pirate' },
-  { id: 'myths', tab: 'atlas', group: 'voyages', label: 'Myths & Sea Legends', hint: 'Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman', icon: 'myth', count: MARITIME_COUNTS.myth, defaultVisible: false, control: 'toggle', layerKey: 'myths', pin: true },
+  { id: 'myths', tab: 'atlas', group: 'voyages', label: 'Myths & Sea Legends', hint: 'Scylla, the Maelstrom, Pele, Sinbad, the Flying Dutchman, the Daedalus serpent', icon: 'myth', count: MARITIME_COUNTS.myth, defaultVisible: false, control: 'toggle', layerKey: 'myths', pin: true },
   { id: 'tradeRoutes', tab: 'atlas', group: 'voyages', label: 'Historic Trade & Spice Routes', hint: `Silk & spice, Phoenician tin, Viking Atlantic, incense · ${TRADE_ROUTES.length} routes, era-synced`, icon: 'voyage', count: TRADE_STOPS.length, defaultVisible: false, control: 'toggle', layerKey: 'tradeRoutes', pin: true },
+  { id: 'rivers', tab: 'atlas', group: 'voyages', label: 'Great Rivers & Deltas', hint: `Nile, Amazon, Yangtze, Danube, Mississippi, Mekong, Rhine · ${RIVER_SYSTEMS.length} river lines with delta & port stops`, icon: 'river', count: RIVER_STOPS.length, defaultVisible: false, control: 'toggle', layerKey: 'rivers', pin: true },
   { id: 'aviation', tab: 'atlas', group: 'voyages', label: 'Historic Aviation Crossings', hint: `Alcock & Brown, Lindbergh, the Norge, Graf Zeppelin, China Clipper, Earhart · ${AVIATION_FLIGHTS.length} flights, great-circle arcs`, icon: 'voyage', count: AVIATION_STOPS.length, defaultVisible: false, control: 'toggle', layerKey: 'aviation', pin: true },
   { id: 'mythVoyages', tab: 'atlas', group: 'voyages', label: 'Mythic Voyages', hint: 'Odysseus’ homecoming · the Argo to Colchis · dashed', icon: 'voyage', count: MYTHIC_VOYAGES.length, defaultVisible: false, control: 'toggle', layerKey: 'mythVoyages', subOf: 'myths' },
 

@@ -27,6 +27,8 @@ import { useStore } from '../lib/persisted'
 import { treasures } from '../lib/treasures'
 import { visitKey, visited } from '../lib/visited'
 import { MediaGallery } from './MediaGallery'
+import { DeepOceanProfile } from './DeepOceanProfile'
+import { RiverBasinCard } from './RiverBasinCard'
 import { Model3DBadge, Model3DCard } from './Model3DCard'
 import { CuratedLinks, WreckVideoCard } from './WreckVideoCard'
 import { VesselSilhouette } from './VesselSilhouette'
@@ -530,8 +532,43 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
   hurricane: 'The Storm',
   'lost-city': 'The City',
   'norse-site': 'The Site & the Saga',
+  river: 'The River Port',
+  'deep-ocean': 'The Deep',
+  quarantine: 'The Station & Its People',
 }
-const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B' } as const
+const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B', river: '#2EC4C9' } as const
+
+/**
+ * Links to the other atlas entries an entry names in `relatedIds`: a harbour
+ * light, a wreck, a voyage, a pirate site or another curated place.
+ */
+function RelatedLinks({ ids, onSelect }: { ids?: string[]; onSelect: Props['onSelect'] }) {
+  if (!ids?.length) return null
+  const links = ids
+    .map((id) => {
+      const l = LIGHTHOUSES.find((x) => x.id === id)
+      if (l) return { id, eyebrow: 'Harbour light', label: l.name, go: () => onSelect({ kind: 'lighthouse', id }) }
+      const w = SHIPWRECKS.find((x) => x.id === id)
+      if (w) return { id, eyebrow: 'Wreck', label: w.name, go: () => onSelect({ kind: 'wreck', id }) }
+      const v = VOYAGES.find((x) => x.id === id)
+      if (v) return { id, eyebrow: v.routeType === 'overland' ? 'Expedition' : 'Voyage', label: v.name, go: () => onSelect({ kind: 'waypoint', voyageId: id, index: 0 }) }
+      const p = PIRATE_SITES.find((x) => x.id === id)
+      if (p) return { id, eyebrow: 'Pirate lore', label: p.name, go: () => onSelect({ kind: 'pirate', id }) }
+      const m = findMaritime(id)
+      if (m) return { id, eyebrow: MARITIME_CATEGORY_LABEL[m.category], label: m.name, go: () => onSelect({ kind: 'maritime', id }) }
+      return null
+    })
+    .filter((x) => x !== null)
+  if (!links.length) return null
+  return (
+    <section className="flex flex-col gap-2" data-related-links>
+      <span className="kl-eyebrow">Connected in the atlas</span>
+      {links.map((x) => (
+        <CrossLink key={x.id} eyebrow={x.eyebrow} label={x.label} onClick={x.go} />
+      ))}
+    </section>
+  )
+}
 
 /** A curated maritime place: battle, strait, island, observatory, cable, museum or sea mystery (data/maritimeLandmarks). */
 function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'] }) {
@@ -545,7 +582,7 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
         title={m.name}
         lede={m.lede}
         emblem={m.category}
-        at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' || isWonder(m) }}
+        at={{ lat: m.lat, lon: m.lon, approx: m.approx, inland: m.category === 'observatory' || m.category === 'river' || m.category === 'quarantine' || isWonder(m) }}
         badge={<Model3DBadge model={m.model3d} />}
       />
       <Epigraph q={m.primaryQuote} />
@@ -563,6 +600,8 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
           </div>
         ))}
       </dl>
+      {m.category === 'river' && <RiverBasinCard stopId={m.id} onSelect={onSelect} />}
+      {m.depthM != null && <DeepOceanProfile m={m} />}
       <MediaGallery query={galleryFor({ kind: 'maritime', id: m.id })} />
       <Model3DCard key={`3d-m-${m.id}`} model={m.model3d} />
       <Chapter numeral="I." title={MARITIME_CHAPTER[m.category]}>
@@ -588,11 +627,12 @@ function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSele
       )}
       {m.routeNote && (
         <p className="flex items-center gap-2 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-faint" data-route-note>
-          <span aria-hidden="true" className="inline-block w-6 border-t-2 border-dashed" style={{ borderColor: ROUTE_SWATCH[m.routeKind ?? 'course'] }} />
+          <span aria-hidden="true" className="inline-block w-6 border-t-2 border-dashed" style={{ borderColor: ROUTE_SWATCH[m.routeKind ?? 'course'], borderTopStyle: m.routeKind === 'river' ? 'solid' : undefined }} />
           On the globe: {m.routeNote}
         </p>
       )}
       {m.category === 'hurricane' && <StormTrack entryId={m.id} />}
+      <RelatedLinks ids={m.relatedIds} onSelect={onSelect} />
       <Position lat={m.lat} lon={m.lon} approx={m.approx} />
     </article>
   )
@@ -636,6 +676,7 @@ function MythReading({ m, onSelect }: { m: NonNullable<ReturnType<typeof findMar
   return (
     <article className="flex flex-col gap-6 pb-6">
       <Header eyebrow={`${MARITIME_CATEGORY_LABEL[m.category]} · ${m.place}`} title={m.name} lede={m.lede} emblem="myth" at={{ lat: m.lat, lon: m.lon, approx: m.approx }} />
+      <Epigraph q={m.primaryQuote} />
       {card ? (
         <card.MythReadingCard key={m.id} m={m} onSelect={onSelect} />
       ) : (
