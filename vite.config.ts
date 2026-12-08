@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { parseAst } from 'rolldown/parseAst'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 /**
@@ -13,6 +14,8 @@ function serviceWorker(): Plugin {
   return {
     name: 'kl-service-worker',
     apply: 'build',
+    // After kl-stories, so the stories file is precached with the rest.
+    enforce: 'post',
     generateBundle(_options, bundle) {
       const files = Object.keys(bundle)
         .filter((f) => f.startsWith('assets/') && !f.endsWith('.wasm') && !f.endsWith('.map'))
@@ -23,6 +26,67 @@ function serviceWorker(): Plugin {
         .replace('__KL_VERSION__', version)
         .replace('__KL_PRECACHE__', JSON.stringify(files))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
+
+/**
+ * Stories on demand. The long reading texts of the curated atlas (a wreck's story,
+ * a pirate narrative, a voyage stop's log...) make up about a third of the data,
+ * yet nobody reads one until they open a reading. In a build they are lifted out
+ * of src/data into one JSON file, fetched just after the globe appears; each is
+ * left in place as a short token that lib/stories.ts swaps back for the text.
+ * Every place that shows these fields waits for storiesReady() first.
+ * `npm run dev` leaves the texts inline.
+ */
+export const STORY_KEYS = new Set(['story', 'narrative', 'log', 'reality', 'discovery', 'wreckLore'])
+export const STORY_TOKEN = '\u0001kl:'
+
+function storySplit(): Plugin {
+  const texts = new Map<string, string[]>()
+  return {
+    name: 'kl-stories',
+    apply: 'build',
+    enforce: 'post',
+    transform(code, id) {
+      const m = /[\\/]src[\\/]data[\\/]([A-Za-z0-9]+)\.ts$/.exec(id)
+      if (!m) return null
+      const file = m[1]
+      const found: { start: number; end: number; text: string }[] = []
+      const visit = (n: unknown): void => {
+        if (!n || typeof n !== 'object') return
+        if (Array.isArray(n)) return n.forEach(visit)
+        const node = n as { type?: string; key?: { name?: string; value?: unknown }; computed?: boolean; value?: { type?: string; value?: unknown; start: number; end: number } }
+        if (node.type === 'Property' && !node.computed && node.value) {
+          const key = node.key?.name ?? String(node.key?.value)
+          const v = node.value
+          if (STORY_KEYS.has(key) && v.type === 'Literal' && typeof v.value === 'string' && v.value.length >= 60) {
+            found.push({ start: v.start, end: v.end, text: v.value })
+            return
+          }
+        }
+        for (const [k, v] of Object.entries(n)) if (k !== 'parent') visit(v)
+      }
+      visit(parseAst(code, { lang: 'ts' }))
+      if (!found.length) return null
+      const list: string[] = []
+      let out = code
+      for (const f of [...found].sort((a, b) => b.start - a.start)) {
+        out = out.slice(0, f.start) + JSON.stringify(`${STORY_TOKEN}${file}#${found.indexOf(f)}`) + out.slice(f.end)
+      }
+      for (const f of found) list.push(f.text)
+      texts.set(file, list)
+      return { code: out, map: null }
+    },
+    generateBundle(_options, bundle) {
+      const json = JSON.stringify(Object.fromEntries([...texts].sort(([a], [b]) => a.localeCompare(b))))
+      const hash = createHash('sha256').update(json).digest('hex').slice(0, 10)
+      const fileName = `assets/stories-${hash}.json`
+      this.emitFile({ type: 'asset', fileName, source: json })
+      const html = bundle['index.html']
+      if (html && html.type === 'asset') {
+        html.source = String(html.source).replace('</head>', `  <meta name="kl-stories" content="/${fileName}" />\n  </head>`)
+      }
     },
   }
 }
@@ -108,7 +172,7 @@ function devApi(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), serviceWorker(), devApi()],
+  plugins: [react(), tailwindcss(), storySplit(), serviceWorker(), devApi()],
   // The release notes read the version from package.json.
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   // The Historic Borders worker loads the bundled Natural Earth land as its own chunk.

@@ -86,10 +86,12 @@ import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
 import { selectionKey, type AtlasLayerState, type PirateEra, type Selection, type WeatherState } from './state'
 import { historicalSkyRequest } from './lib/skyOverlays'
+import { storiesReady } from './lib/stories'
 
 // The reading panel (encyclopedia text, galleries, sky and tide cards) is the
 // largest piece of UI and is not needed to draw the globe: it loads on first use.
-const ReadingContent = lazy(() => import('./components/ReadingContent').then((m) => ({ default: m.ReadingContent })))
+// Its long texts arrive separately (lib/stories), so it waits for them too.
+const ReadingContent = lazy(() => Promise.all([import('./components/ReadingContent'), storiesReady()]).then(([m]) => ({ default: m.ReadingContent })))
 
 export type Theme = 'night' | 'vellum'
 

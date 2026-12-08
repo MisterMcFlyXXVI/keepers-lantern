@@ -27,7 +27,17 @@
     <title>Keeper’s Lantern</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the app draws its first frame; React replaces it. -->
+    <div id="root"><div class="kl-boot" role="status" aria-live="polite"><svg width="44" height="56" viewBox="0 0 44 56" aria-hidden="true"><path d="M22 2v6M12 10h20l-3 6H15zM15 16h14v24H15zM11 40h22v6H11zM22 22a4 4 0 1 1 0 8a4 4 0 1 1 0-8" fill="none" stroke="#C8A252" stroke-width="2" stroke-linejoin="round"/></svg><p class="kl-boot-title">Keeper’s Lantern</p><p class="kl-boot-note">Lighting the lantern…</p></div></div>
+    <style>
+      html, body { margin: 0; background: #0B131E; }
+      .kl-boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #EAE3D2; font-family: 'Cormorant Garamond', Georgia, serif; }
+      .kl-boot svg { animation: kl-boot-glow 1.6s ease-in-out infinite alternate; }
+      .kl-boot-title { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: 0.02em; }
+      .kl-boot-note { margin: 0; font: 13px/1.4 ui-monospace, 'JetBrains Mono', monospace; color: #A89F8C; }
+      @keyframes kl-boot-glow { from { opacity: 0.55; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .kl-boot svg { animation: none; } }
+    </style>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
