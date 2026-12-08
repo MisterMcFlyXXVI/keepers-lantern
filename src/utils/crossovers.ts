@@ -8,6 +8,7 @@ import { VOYAGES } from '../data/voyages'
 import { THEMES, type ThemeMember } from '../data/thematicLinks'
 import { AVIATION_STOPS, flightOf } from '../data/aviationRoutes'
 import { TRADE_STOPS, tradeRouteOf } from '../data/tradeRoutes'
+import { RIVER_STOPS, riverOf } from '../data/riverSystems'
 import { STORM_ENTRIES, findStorm, stormPath } from '../data/historicHurricanes'
 import { isWaypoint } from '../lib/curves'
 import type { OsmFeature } from '../lib/overpass'
@@ -366,6 +367,23 @@ export function thematicCrossovers(selection: Selection, origin: GeoPoint | null
     if (route)
       for (const s of TRADE_STOPS.filter((x) => x.routeId === route.id))
         push(route.name, { key: `maritime:${s.id}`, kind: 'maritime', selection: { kind: 'maritime', id: s.id }, title: s.name, subtitle: `Same route · ${s.date}`, lat: s.lat, lon: s.lon })
+    const river = riverOf(selection.id)
+    if (river)
+      for (const s of RIVER_STOPS.filter((x) => x.riverId === river.id))
+        push(river.name, { key: `maritime:${s.id}`, kind: 'maritime', selection: { kind: 'maritime', id: s.id }, title: s.name, subtitle: `Same river · ${s.role}`, lat: s.lat, lon: s.lon })
+    // Linked by the entry itself (quarantine stations, deep-ocean landmarks): its relatedIds.
+    const self = findMaritime(selection.id)
+    for (const id of self?.relatedIds ?? []) {
+      const l = LIGHTHOUSES.find((x) => x.id === id)
+      if (l) push('Connected', { key: `lighthouse:${l.id}`, kind: 'lighthouse', selection: { kind: 'lighthouse', id: l.id }, title: l.name, subtitle: `Lighthouse · ${l.place}`, lat: l.lat, lon: l.lon })
+      const w = SHIPWRECKS.find((x) => x.id === id)
+      if (w) push('Connected', { key: `wreck:${w.id}`, kind: 'wreck', selection: { kind: 'wreck', id: w.id }, title: w.name, subtitle: `Shipwreck · ${w.date}`, lat: w.lat, lon: w.lon })
+      const v = VOYAGES.find((x) => x.id === id)
+      const wp = v?.route.filter(isWaypoint)[0]
+      if (v && wp) push('Connected', { key: `waypoint:${v.id}:0`, kind: 'waypoint', selection: { kind: 'waypoint', voyageId: v.id, index: 0 }, title: v.name, subtitle: `Voyage · ${v.ship}`, lat: wp.lat, lon: wp.lon })
+      const x = findMaritime(id)
+      if (x) push('Connected', { key: `maritime:${x.id}`, kind: 'maritime', selection: { kind: 'maritime', id: x.id }, title: x.name, subtitle: `${MARITIME_CATEGORY_LABEL[x.category]} · ${x.date}`, lat: x.lat, lon: x.lon })
+    }
   }
   return out
 }

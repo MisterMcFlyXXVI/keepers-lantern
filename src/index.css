@@ -462,6 +462,24 @@ body {
 .kl-glyph-sacred {
   --kl-glyph-accent: #d8b77a;
 }
+.kl-glyph-river {
+  --kl-glyph-accent: #2ec4c9;
+}
+.kl-glyph-deep {
+  --kl-glyph-accent: #5b8def;
+}
+.kl-glyph-quarantine {
+  --kl-glyph-accent: #f2c94c;
+}
+[data-theme='vellum'] .kl-glyph-river {
+  --kl-glyph-accent: #1f7f86;
+}
+[data-theme='vellum'] .kl-glyph-deep {
+  --kl-glyph-accent: #2f5fb8;
+}
+[data-theme='vellum'] .kl-glyph-quarantine {
+  --kl-glyph-accent: #b8860b;
+}
 [data-theme='vellum'] .kl-glyph-strait {
   --kl-glyph-accent: #2f7f86;
 }

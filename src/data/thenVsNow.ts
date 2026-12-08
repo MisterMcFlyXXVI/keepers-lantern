@@ -1,3 +1,5 @@
+import { findMaritime } from './maritimeLandmarks'
+
 /**
  * Then vs. Now: a place as it was at the moment the atlas remembers, beside
  * what stands there today. Keyed by reading kind and id ("maritime:suez-canal"),
@@ -102,6 +104,7 @@ THEN_VS_NOW['maritime:cocos-treasure-lima'] = {
   now: 'A Costa Rican national park and World Heritage Site, guarded by park rangers. Only liveaboard dive boats visit, for the schools of hammerhead sharks; digging for treasure is forbidden.',
 }
 
+/** A keyed entry here, or else the Then & Now a curated place carries itself (MaritimePoi `thenVsNow`). */
 export function thenVsNowFor(kind: string, id: string): ThenVsNow | undefined {
-  return THEN_VS_NOW[`${kind}:${id}`]
+  return THEN_VS_NOW[`${kind}:${id}`] ?? (kind === 'maritime' ? findMaritime(id)?.thenVsNow : undefined)
 }

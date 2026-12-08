@@ -13,6 +13,7 @@ import type { PirateChapter } from '../data/types'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
 import { isWaypoint, legAzimuth, routeLine, smoothLine } from '../lib/curves'
+import { RIVER_COLOR } from '../data/riverSystems'
 import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { CATEGORY_LAYER, inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 import { addAtlasLayer } from '../lib/basemaps'
@@ -48,7 +49,7 @@ interface PinEntry {
 
 const ATLAS_ROUTE_SOURCE = 'atlas-routes'
 /** Cable routes, drift lines and courses drawn with the curated pins. */
-const ROUTE_COLOR = ['match', ['get', 'kind'], 'cable', '#D9B062', 'drift', '#9FB7C9', 'legend', '#B9A7D6', 'myth', '#E2BE78', '#C98C6B'] as unknown as string
+const ROUTE_COLOR = ['match', ['get', 'kind'], 'river', RIVER_COLOR, 'cable', '#D9B062', 'drift', '#9FB7C9', 'legend', '#B9A7D6', 'myth', '#E2BE78', '#C98C6B'] as unknown as string
 
 type ZoomBand = 'world' | 'region' | 'local'
 const zoomBand = (z: number): ZoomBand => (z < 3.5 ? 'world' : z <= 6.5 ? 'region' : 'local')
@@ -226,10 +227,11 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       source: ATLAS_ROUTE_SOURCE,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': ROUTE_COLOR,
-        'line-width': ['match', ['get', 'kind'], 'cable', 1.6, 'myth', 1.9, 1.4],
+        // Great rivers run in solid teal, wider as you zoom in; every other line is the brass route colour.
+        'line-color': ['match', ['get', 'kind'], 'river', RIVER_COLOR, ROUTE_COLOR],
+        'line-width': ['match', ['get', 'kind'], 'cable', 1.6, 'myth', 1.9, 'river', ['interpolate', ['linear'], ['zoom'], 1, 1.6, 6, 2.8, 10, 4], 1.4] as unknown as number,
         'line-opacity': 0.75,
-        'line-dasharray': ['match', ['get', 'kind'], 'cable', ['literal', [4, 1.5]], 'drift', ['literal', [0.6, 1.8]], 'myth', ['literal', [3, 2.2]], ['literal', [2, 2]]] as unknown as number[],
+        'line-dasharray': ['match', ['get', 'kind'], 'cable', ['literal', [4, 1.5]], 'drift', ['literal', [0.6, 1.8]], 'myth', ['literal', [3, 2.2]], 'river', ['literal', [1, 0]], ['literal', [2, 2]]] as unknown as number[],
       },
     })
 

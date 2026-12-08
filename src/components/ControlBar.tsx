@@ -1280,7 +1280,7 @@ function ChartsPanel(p: AtlasControls) {
 
 const exploreTab = persistedStore<ExploreTab>('kl.exploreTab', 'atlas', (v): v is ExploreTab => typeof v === 'string' && EXPLORE_TABS.some((t) => t.id === v))
 
-const GLYPH_ICONS: CatalogIcon[] = ['wreck', 'battle', 'strait', 'island', 'observatory', 'cable', 'museum', 'mystery', 'myth', 'wonder', 'sacred']
+const GLYPH_ICONS: CatalogIcon[] = ['wreck', 'battle', 'strait', 'island', 'observatory', 'cable', 'museum', 'mystery', 'myth', 'wonder', 'sacred', 'river', 'deep', 'quarantine']
 
 /** A registry icon as artwork: an engraved map glyph, or one of the drawer's line icons. */
 function iconFor(icon: CatalogIcon): ReactNode {

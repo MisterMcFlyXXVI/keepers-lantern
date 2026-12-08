@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { LIGHTHOUSES } from '../data/lighthouses'
 import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory } from '../data/maritimeLandmarks'
+import { RIVER_SYSTEMS, riverOf } from '../data/riverSystems'
 import { isWonder, WONDER_CATEGORY_LABEL } from '../data/wonders'
 import { MYTH_TRADITION_LABEL } from '../data/maritimeMyths'
 import { FLOW_KIND_LABEL, OCEAN_FLOWS, flowAnchor } from '../data/oceanCurrents'
@@ -58,6 +59,9 @@ const MARITIME_TAG: Record<MaritimeCategory, string> = {
   hurricane: 'Historic storm',
   'lost-city': 'Lost city & oasis',
   'norse-site': 'Norse & Viking site',
+  river: 'Great river',
+  'deep-ocean': 'Deep ocean',
+  quarantine: 'Quarantine & migration',
 }
 const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   battle: 'battle',
@@ -78,6 +82,9 @@ const MARITIME_WORDS: Record<MaritimeCategory, string> = {
   'lost-city': 'lost city ancient capital ruins archaeology silk road caravan oasis sahara',
   'norse-site': 'norse viking vikings saga rune runestone thing althing fortress emporium jomsvikings scandinavia',
   hurricane: 'hurricane storm tempest typhoon gale noreaster nor’easter cyclone weather',
+  river: 'river rivers delta inland waterway port steamboat barge navigation basin',
+  'deep-ocean': 'deep ocean trench abyss hadal vent hydrothermal canyon blue hole seafloor geology submersible depth',
+  quarantine: 'quarantine lazaretto lazzaretto immigration immigrant emigrant migration gateway plague cholera typhus inspection station',
 }
 
 /** Everything the bar can find, built once (plus the reader's treasures and loaded islands). */
@@ -116,8 +123,18 @@ function staticIndex(): Result[] {
       label: m.name,
       sub: m.myth ? `${m.myth.figures} · ${MYTH_TRADITION_LABEL[m.myth.tradition]}` : `${MARITIME_CATEGORY_LABEL[m.category]} · ${m.date}`,
       tag: MARITIME_TAG[m.category],
-      haystack: `${m.name} ${m.place} ${m.date} ${m.facts.map((f) => f.value).join(' ')} ${(m.theories ?? []).map((t) => t.name).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]} ${MARITIME_WORDS[m.category]}${m.myth ? ` ${m.myth.figures} ${m.myth.source} ${MYTH_TRADITION_LABEL[m.myth.tradition]} ${m.lede}` : ''}${isWonder(m) ? ` ${WONDER_CATEGORY_LABEL[m.category]} ${m.lede}${m.tradition ? ` ${m.tradition.source}` : ''}` : ''}`,
+      haystack: `${m.name} ${m.place} ${m.date}${m.category === 'river' ? ` ${riverOf(m.id)?.name ?? ''}` : ''} ${m.facts.map((f) => f.value).join(' ')} ${(m.theories ?? []).map((t) => t.name).join(' ')} ${MARITIME_CATEGORY_LABEL[m.category]} ${MARITIME_WORDS[m.category]}${m.myth ? ` ${m.myth.figures} ${m.myth.source} ${MYTH_TRADITION_LABEL[m.myth.tradition]} ${m.lede}` : ''}${isWonder(m) ? ` ${WONDER_CATEGORY_LABEL[m.category]} ${m.lede}${m.tradition ? ` ${m.tradition.source}` : ''}` : ''}`,
       pick: { kind: 'selection', selection: { kind: 'maritime', id: m.id }, zoom: isWonder(m) ? m.zoom : m.category === 'observatory' || m.category === 'museum' ? 11 : 6 },
+    })
+  // A great river by name: opens its delta & mouth, with the river line.
+  for (const r of RIVER_SYSTEMS)
+    out.push({
+      key: `r:${r.id}`,
+      label: r.name,
+      sub: `Great river · ${r.lengthKm.toLocaleString('en-GB')} km to the ${r.mouthSea.split(',')[0]}`,
+      tag: 'Great river',
+      haystack: `${r.name} river ${r.sourceRegion} ${r.mouthSea} ${r.countries} ${r.historicVessels.join(' ')} ${r.notableHazard} delta basin waterway`,
+      pick: { kind: 'selection', selection: { kind: 'maritime', id: r.stops[0] }, zoom: 4 },
     })
   for (const f of OCEAN_FLOWS) {
     const at = flowAnchor(f)

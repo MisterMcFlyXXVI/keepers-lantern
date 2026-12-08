@@ -85,7 +85,7 @@ export function MythReadingCard({ m, onSelect }: Props) {
         <MythicVoyagePanel id={m.id} onSelect={onSelect} />
       </Half>
 
-      <Half numeral="II." title="The Mariner’s Reality" kicker="Why sailors set the story here" id={`myth-reality-${m.id}`}>
+      <Half numeral="II." title={lore.realityTitle ?? 'The Mariner’s Reality'} kicker={lore.realityKicker ?? 'Why sailors set the story here'} id={`myth-reality-${m.id}`}>
         <Paras text={lore.reality} />
         <LiveWaters lat={m.lat} lon={m.lon} />
         <NearestInAtlas m={m} onSelect={onSelect} />

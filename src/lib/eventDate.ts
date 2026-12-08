@@ -137,6 +137,7 @@ export function eventDateFor(s: Selection): EventDate | null {
       const m = findMaritime(s.id)
       if (!m) return null
       if (m.ancient) return ancientEventDate(m.ancient, m.lon, m.date, m.dateWhat)
+      if (m.eventDate) return isoEventDate(m.eventDate, 'day', m.lon, m.date, m.dateWhat)
       return parseEventDate(m.date, m.lon, m.dateWhat)
     }
     case 'waypoint': {

@@ -7,6 +7,8 @@ import { STORM_ENTRIES } from './historicHurricanes'
 import { AVIATION_STOPS } from './aviationRoutes'
 import type { Model3D, PrimaryQuote } from './types'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
+import { RIVER_STOPS } from './riverSystems'
+import type { ThenVsNow } from './thenVsNow'
 
 /**
  * Four curated layers of maritime history: 29 naval battles; 25 straits, canals
@@ -20,7 +22,7 @@ import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MO
  * is not well recorded, the entry says so rather than guess.
  */
 
-export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | 'trade-route' | 'aviation' | 'hurricane' | WonderCategory
+export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 'cable' | 'museum' | 'mystery' | 'myth' | 'trade-route' | 'aviation' | 'hurricane' | 'river' | 'deep-ocean' | 'quarantine' | WonderCategory
 
 export type MythTradition = 'greek' | 'norse' | 'polynesian' | 'eastern' | 'phantom'
 
@@ -40,6 +42,10 @@ export interface MythLore {
    * a Commons file search on a phrase, narrowed by a context word or two.
    */
   art: { wiki: string; search: string; context?: string }
+  /** A different title for the second half (default "The Mariner’s Reality"), e.g. "Marine Biology & Optical Reality". */
+  realityTitle?: string
+  /** Its kicker (default "Why sailors set the story here"). */
+  realityKicker?: string
 }
 
 export interface MaritimeFact {
@@ -77,7 +83,7 @@ export interface MaritimePoi {
   theories?: { name: string; text: string }[]
   /** A line drawn with the pin: a cable route, a drift, or a course (lon, lat). */
   route?: [number, number][]
-  routeKind?: 'cable' | 'drift' | 'course' | 'legend'
+  routeKind?: 'cable' | 'drift' | 'course' | 'legend' | 'river'
   /** What the line shows, under the reading's map note. */
   routeNote?: string
   /** Myths & sea legends only. */
@@ -86,6 +92,16 @@ export interface MaritimePoi {
   primaryQuote?: PrimaryQuote
   /** A verified 3D scan of the site, ship or object (Smithsonian 3D or a museum Sketchfab model). */
   model3d?: Model3D
+  /** Deep-ocean landmarks: depth of the deepest point below sea level, in metres (drives the depth profile). */
+  depthM?: number
+  /** The year the place began its role, as a number (for sorting and the era). */
+  year?: number
+  /** A day-exact date, YYYY-MM-DD, for the sky on the event date when `date` is only a year. */
+  eventDate?: string
+  /** Then vs. Now, carried on the entry itself (data/thenVsNow keeps the rest). */
+  thenVsNow?: ThenVsNow
+  /** Other atlas entries tied to this one (lighthouse, wreck, voyage, pirate or maritime ids), shown as links in the reading. */
+  relatedIds?: string[]
 }
 
 export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
@@ -107,7 +123,321 @@ export const MARITIME_CATEGORY_LABEL: Record<MaritimeCategory, string> = {
   'biblical-speculated': 'Speculated biblical site',
   'sky-monument': 'Archaeoastronomy & sky monument',
   'norse-site': 'Norse & Viking site',
+  river: 'Great river delta & port',
+  'deep-ocean': 'Deep-ocean landmark & vent',
+  quarantine: 'Quarantine station & migration gateway',
 }
+
+// --- Submarine Geology, Hydrothermal Vents & Deep-Ocean Landmarks --------------
+/**
+ * Seven deep-ocean landmarks: trenches, a vent field, a canyon, a blue hole and
+ * the deepest point of the Arctic. Each carries `depthM`, the depth of its
+ * deepest point, which draws the Ocean Depth & Sunlight-Zone Profile in the
+ * reading. Depths are the commonly cited figures; where surveys differ, a fact
+ * says so.
+ */
+export const DEEP_OCEAN_LANDMARKS: MaritimePoi[] = [
+  {
+    id: 'deep-challenger-deep',
+    category: 'deep-ocean',
+    name: 'Challenger Deep (Mariana Trench)',
+    place: 'Mariana Trench, western Pacific, south-west of Guam',
+    lat: 11.373,
+    lon: 142.591,
+    depthM: 10920,
+    date: '23 Jan 1960',
+    dateWhat: 'Trieste reaches the bottom',
+    lede: 'The deepest known point of the ocean floor, deeper than Everest is high.',
+    facts: [
+      { label: 'Depth', value: 'About 10,920 m; modern surveys range from about 10,900 to 10,935 m' },
+      { label: 'Pressure', value: 'Over 1,000 times the pressure at the surface' },
+      { label: 'Named for', value: 'HMS Challenger, whose 1875 sounding found the trench, and her namesake, the survey ship Challenger, which located the deep in 1951' },
+      { label: 'Crewed dives', value: 'Piccard and Walsh in Trieste (1960); James Cameron in Deepsea Challenger (2012); Victor Vescovo in Limiting Factor (2019) and many since' },
+    ],
+    story:
+      'The Mariana Trench is where the Pacific plate dives beneath the Philippine Sea plate. Its deepest stretch, the Challenger Deep, is a slot in the trench floor some 11 km below the waves.\n\nIn 1960 Jacques Piccard and Don Walsh spent about twenty minutes on the bottom in the bathyscaphe Trieste, and saw what they took to be a flatfish. Since 2019 crewed submersibles have returned many times, and found amphipods, sea cucumbers and, sadly, plastic.',
+    wiki: 'Challenger Deep',
+    relatedIds: ['trieste-1960', 'challenger'],
+  },
+  {
+    id: 'deep-puerto-rico-trench',
+    category: 'deep-ocean',
+    name: 'Puerto Rico Trench (Milwaukee Deep)',
+    place: 'Puerto Rico Trench, North Atlantic, north of Puerto Rico',
+    lat: 19.7,
+    lon: -67.3,
+    depthM: 8376,
+    date: 'Dec 2018',
+    dateWhat: 'First crewed dive to the bottom',
+    lede: 'The deepest place in the Atlantic Ocean.',
+    facts: [
+      { label: 'Depth', value: '8,376 m, measured by pressure on Victor Vescovo’s solo dive in Limiting Factor (2018)' },
+      { label: 'Named for', value: 'The cruiser USS Milwaukee, which sounded the deep in 1939' },
+      { label: 'Plates', value: 'The North American plate slides past and beneath the Caribbean plate' },
+      { label: 'Gravity', value: 'One of the strongest negative gravity anomalies on Earth lies over the trench' },
+    ],
+    story:
+      'The trench lies about 120 km north of Puerto Rico, where the North American and Caribbean plates grind past one another. It can produce large earthquakes and tsunamis, and in 1918 a tsunami struck Puerto Rico’s west coast.\n\nIn December 2018 Victor Vescovo made the first crewed dive to its floor, the first of the Five Deeps Expedition to the bottom of every ocean.',
+    wiki: 'Milwaukee Deep',
+  },
+  {
+    id: 'deep-lost-city',
+    category: 'deep-ocean',
+    name: 'Lost City Hydrothermal Field (Mid-Atlantic Ridge)',
+    place: 'Atlantis Massif, Mid-Atlantic Ridge',
+    lat: 30.125,
+    lon: -42.118,
+    depthM: 750,
+    date: 'Dec 2000',
+    dateWhat: 'Discovered',
+    lede: 'White carbonate towers, some taller than a 20-storey building, venting warm alkaline water.',
+    facts: [
+      { label: 'Depth', value: 'About 700–800 m, on top of the Atlantis Massif' },
+      { label: 'Towers', value: 'Up to about 60 m tall; the largest is called Poseidon' },
+      { label: 'Chemistry', value: 'Seawater reacting with mantle rock (serpentinisation) gives warm, alkaline fluid rich in hydrogen and methane' },
+      { label: 'Found by', value: 'Scientists aboard R/V Atlantis using the camera sled Argo II and the submersible Alvin' },
+    ],
+    story:
+      'Unlike the black smokers of volcanic ridges, Lost City is not driven by magma. Heat and chemistry from mantle rock pushed up to the sea floor make its fluids, at about 40–90 °C, and limestone towers grow where they meet seawater.\n\nThe field has been venting for at least 120,000 years. Its microbes live on hydrogen and methane without sunlight, and some scientists think life may have begun at vents like these.',
+    wiki: 'Lost City Hydrothermal Field',
+  },
+  {
+    id: 'deep-monterey-canyon',
+    category: 'deep-ocean',
+    name: 'Monterey Submarine Canyon',
+    place: 'Monterey Bay, California, USA',
+    lat: 36.8,
+    lon: -121.9,
+    depthM: 3600,
+    date: '1987',
+    dateWhat: 'MBARI founded to explore it',
+    lede: 'A canyon the size of the Grand Canyon, its head just offshore of Moss Landing.',
+    facts: [
+      { label: 'Depth', value: 'Down to about 3,600 m where it opens onto the abyssal plain' },
+      { label: 'Explorers', value: 'The Monterey Bay Aquarium Research Institute (MBARI), founded by David Packard, and its robot submersibles' },
+      { label: 'Life', value: 'Barreleye fish, vampire squid, siphonophores and sea-floor whale falls' },
+    ],
+    story:
+      'The canyon starts close to the beach, so deep water comes almost to the shore of Monterey Bay. Turbidity currents of sand and mud race down it, and the deep water near land helped make the bay so rich for whalers, sardine fishermen and scientists.\n\nMBARI’s remotely operated vehicles have filmed animals here that had never been seen alive.',
+    wiki: 'Monterey Canyon',
+    relatedIds: ['pigeon-point', 'monterey-1818'],
+  },
+  {
+    id: 'deep-great-blue-hole',
+    category: 'deep-ocean',
+    name: 'Great Blue Hole (Lighthouse Reef, Belize)',
+    place: 'Lighthouse Reef, off Belize City, Belize',
+    lat: 17.316,
+    lon: -87.535,
+    depthM: 124,
+    date: '1971',
+    dateWhat: 'Explored by Jacques Cousteau’s Calypso',
+    lede: 'A perfectly round sinkhole about 300 m across, deep blue within the turquoise reef.',
+    facts: [
+      { label: 'Depth', value: 'About 124 m' },
+      { label: 'Origin', value: 'A limestone cave system formed when sea level was far lower in the ice ages; its roof fell in and the sea flooded it' },
+      { label: 'Stalactites', value: 'Hang from ledges about 40 m down, proof that the cave was once dry' },
+      { label: 'Reef', value: 'Part of the Belize Barrier Reef Reserve System, a World Heritage Site' },
+    ],
+    story:
+      'Cousteau brought the Calypso here in 1971 and declared it one of the best dive sites in the world. Below the ledges the walls drop into still water, and a layer of hydrogen sulphide lies near the bottom, where little can live.\n\nCores from the floor hold layers of sediment that record past hurricanes and droughts, including those of the Maya collapse.',
+    wiki: 'Great Blue Hole',
+  },
+  {
+    id: 'deep-java-trench',
+    category: 'deep-ocean',
+    name: 'Java / Sunda Trench',
+    place: 'Indian Ocean, south of Lombok and Sumbawa, Indonesia',
+    lat: -11.2,
+    lon: 118.47,
+    depthM: 7290,
+    date: 'Apr 2019',
+    dateWhat: 'First crewed dive to the floor',
+    lede: 'The deepest trench of the Indian Ocean, arcing 3,000 km round Sumatra and Java.',
+    facts: [
+      { label: 'Depth', value: 'About 7,290 m at its deepest point; Vescovo’s 2019 dive further west touched 7,192 m' },
+      { label: 'Plates', value: 'The Australian plate sinks beneath the Sunda plate' },
+      { label: 'Earthquakes', value: 'Its northern part broke in the 2004 Indian Ocean earthquake and tsunami' },
+      { label: 'Volcanoes', value: 'The trench feeds the volcanic arc of Krakatoa, Tambora and Merapi' },
+    ],
+    story:
+      'The trench is the line where the Indian Ocean floor dives under Indonesia. The volcanoes behind it include Tambora, whose 1815 eruption caused the “year without a summer”, and Krakatoa (1883).\n\nIn April 2019 Victor Vescovo dived in the trench south of Bali, and the expedition found new species of animals on its floor.',
+    wiki: 'Sunda Trench',
+  },
+  {
+    id: 'deep-molloy-deep',
+    category: 'deep-ocean',
+    name: 'Fram Strait / Molloy Deep',
+    place: 'Fram Strait, between Svalbard and Greenland',
+    lat: 79.14,
+    lon: 2.78,
+    depthM: 5550,
+    date: 'Aug 2019',
+    dateWhat: 'First crewed dive to the floor',
+    lede: 'The deepest point of the Arctic Ocean, in the only deep gateway to the Atlantic.',
+    facts: [
+      { label: 'Depth', value: 'About 5,550 m by Vescovo’s 2019 dive; a 2019 survey of sonar data gives up to 5,669 m' },
+      { label: 'Named for', value: 'Arthur E. Molloy, a US Navy oceanographer' },
+      { label: 'Currents', value: 'The warm West Spitsbergen Current flows north, and the cold East Greenland Current carries sea ice south' },
+    ],
+    story:
+      'The Fram Strait is named for Nansen’s ship Fram, which drifted out of the Arctic ice here in 1896 after three years locked in the pack. It is the main way Arctic sea ice leaves the polar basin.\n\nThe Molloy Deep is a small pit in the strait’s floor. When Vescovo dived it in 2019 he became the first person to reach the bottom of all five oceans.',
+    wiki: 'Molloy Deep',
+    relatedIds: ['fram', 'norge-ny-alesund'],
+  },
+]
+
+// --- Historic Quarantine Stations & Maritime Migration Gateways ---------------
+/**
+ * Five ports where ships, crews and emigrants were held and inspected before
+ * landing. Each has the year it began (`year`), a Then & Now pair, a primary
+ * quotation, and links to nearby harbour lights, wrecks and steamship voyages.
+ */
+export const QUARANTINE_STATIONS: MaritimePoi[] = [
+  {
+    id: 'quarantine-lazzaretto-vecchio',
+    category: 'quarantine',
+    name: 'Lazzaretto Vecchio',
+    place: 'Venetian Lagoon, Venice, Italy',
+    lat: 45.4062,
+    lon: 12.3595,
+    year: 1423,
+    date: '1423',
+    dateWhat: 'Venice’s Senate founds the lazaretto',
+    lede: 'The world’s first permanent maritime quarantine island, where the forty days of the quarantena took shape.',
+    primaryQuote: { text: 'It looked like hell… The sick lay three or four in a bed.', attribution: 'Rocco Benedetti, Venetian chronicler, on the Lazzaretto Vecchio in the plague of the 1570s (as quoted by National Geographic)' },
+    facts: [
+      { label: 'Founded', value: '1423, on the island of the hermits of Santa Maria di Nazareth' },
+      { label: 'Quarantena', value: 'Crews and goods from suspect ports were held for forty days (quaranta giorni) before entering the city' },
+      { label: 'Name', value: '“Lazaretto” is thought to blend Nazareth with St Lazarus, patron of the sick' },
+      { label: 'Excavations', value: 'Since 2004, more than 1,500 skeletons of plague victims from the 15th–17th centuries' },
+    ],
+    story:
+      'Venice lived on seaborne trade, and trade brought plague. In 1423 the Senate turned the small island off the Lido into a permanent hospital where the sick were isolated. In 1468 a second island, the Lazzaretto Nuovo, took ships and crews that had to wait out their quarantine, while the old lazaretto kept the sick.\n\nSuspect ships anchored off the island, their cargo aired and fumigated, and boats of the Venetian navy kept anyone from slipping ashore. The Venetian model was copied by ports across the Mediterranean.',
+    wiki: 'Lazzaretto Vecchio',
+    thenVsNow: {
+      thenLabel: '1423–1630s',
+      then: 'A walled hospital island of wards, chapels and warehouses. In the great plagues of 1576 and 1630, thousands died here and were buried in mass graves.',
+      now: 'Uninhabited and largely ruined after use as a military depot. Archaeologists have excavated the plague burials, and there are long-standing plans for a museum of the lagoon.',
+    },
+    relatedIds: ['marco-polo-1271'],
+  },
+  {
+    id: 'quarantine-ellis-island',
+    category: 'quarantine',
+    name: 'Ellis Island Immigration Station',
+    place: 'Upper New York Bay, New York and New Jersey, USA',
+    lat: 40.6995,
+    lon: -74.0396,
+    year: 1892,
+    eventDate: '1892-01-01',
+    date: '1 Jan 1892',
+    dateWhat: 'Opened',
+    lede: 'The great transatlantic gateway, where about 12 million steerage passengers were inspected.',
+    primaryQuote: { text: 'Give me your tired, your poor, / Your huddled masses yearning to breathe free', attribution: 'Emma Lazarus, “The New Colossus”, now on the pedestal of the Statue of Liberty across the bay', year: '1883' },
+    facts: [
+      { label: 'Years', value: '1892–1954' },
+      { label: 'First', value: 'Annie Moore, aged 17, from County Cork, on opening day' },
+      { label: 'Inspection', value: 'First- and second-class passengers were usually checked aboard ship; steerage came by ferry to the island' },
+      { label: 'Main building', value: 'The French Renaissance Revival hall of 1900, after a fire destroyed the first wooden station in 1897' },
+    ],
+    story:
+      'Liners docked at the piers of Manhattan, Hoboken and Brooklyn, and their steerage passengers were ferried to Ellis Island. In the Great Hall doctors watched them climb the stairs, chalking letters on the coats of anyone who seemed ill, and inspectors asked a list of questions.\n\nMost were through in a few hours. About 2 per cent were sent back, and the island became known in many languages as the Island of Tears.',
+    wiki: 'Ellis Island',
+    thenVsNow: {
+      thenLabel: '1907',
+      then: 'The busiest year: over a million immigrants reached the United States, most through Ellis Island, on some days more than 11,000.',
+      now: 'The Ellis Island National Museum of Immigration (1990), part of the Statue of Liberty National Monument. The National Park Service estimates that some 40 per cent of Americans have an ancestor who passed through it.',
+    },
+    relatedIds: ['carpathia', 'titanic', 'fire-island', 'general-slocum', 'charles-gibbs-1831'],
+  },
+  {
+    id: 'quarantine-angel-island',
+    category: 'quarantine',
+    name: 'Angel Island Immigration Station',
+    place: 'China Cove, Angel Island, San Francisco Bay, California, USA',
+    lat: 37.8697,
+    lon: -122.4256,
+    year: 1910,
+    eventDate: '1910-01-21',
+    date: '21 Jan 1910',
+    dateWhat: 'Opened',
+    lede: 'The transpacific gateway, where Chinese immigrants carved poems into the barracks walls.',
+    primaryQuote: { text: 'Imprisoned in the wooden building day after day,', attribution: 'Anonymous poem carved on the barracks wall, Poem 43, in the translation of Him Mark Lai, Genny Lim and Judy Yung (Island)' },
+    facts: [
+      { label: 'Years', value: '1910–1940' },
+      { label: 'Law', value: 'Built to enforce the Chinese Exclusion Act of 1882' },
+      { label: 'Detention', value: 'Chinese arrivals were held for weeks or months while their papers and family histories were tested' },
+      { label: 'Poems', value: 'Over 200 poems in Chinese, carved or inked on the walls, were noticed by a park ranger in 1970' },
+    ],
+    story:
+      'Steamships from Hong Kong, Yokohama and Manila docked at San Francisco, and passengers from Asia were sent across to the island. Interrogators asked detailed questions about villages and families to catch “paper sons” claiming kinship with American citizens.\n\nDetainees waited in crowded wooden barracks, and many expressed their homesickness and anger in classical Chinese verse on the walls.',
+    wiki: 'Angel Island Immigration Station',
+    thenVsNow: {
+      thenLabel: '1910–1940',
+      then: 'Immigrants from China, Japan, India, Russia, Mexico and many other countries passed through. A fire in August 1940 destroyed the administration building, and the station closed.',
+      now: 'Part of Angel Island State Park and a National Historic Landmark. The restored barracks is a museum where the poems can still be read on the walls.',
+    },
+    relatedIds: ['alcatraz', 'point-reyes', 'clipper-alameda'],
+  },
+  {
+    id: 'quarantine-grosse-ile',
+    category: 'quarantine',
+    name: 'Grosse Île Quarantine Station',
+    place: 'St. Lawrence River, near Montmagny, Quebec, Canada',
+    lat: 47.025,
+    lon: -70.66,
+    year: 1832,
+    date: '1832',
+    dateWhat: 'Quarantine station opened against cholera',
+    lede: 'The island barrier in the St. Lawrence that guarded Quebec and Montreal from cholera and typhus.',
+    primaryQuote: { text: 'Sacred to the memory of thousands of Irish emigrants who, to preserve the faith, suffered hunger and exile in 1847-48, and stricken with fever ended here their sorrowful pilgrimage.', attribution: 'English inscription on the Celtic Cross raised by the Ancient Order of Hibernians', year: '1909' },
+    facts: [
+      { label: 'Years', value: '1832–1937' },
+      { label: 'Cholera', value: 'Opened as the cholera pandemic of 1832 reached North America' },
+      { label: '1847', value: 'The famine year: ships of Irish emigrants arrived full of typhus; over 5,000 people are buried on the island' },
+      { label: 'Memorial', value: 'The Celtic Cross (1909) on the island’s western cliff' },
+    ],
+    story:
+      'Every ship bound up the St. Lawrence had to stop at Grosse Île for inspection. In 1847, at the height of the Great Famine, a line of ships stretched for kilometres down the river, waiting with the sick and dying aboard.\n\nDoctors, nurses, priests and soldiers worked among the fever sheds, and many of them died too. Orphaned children were taken in by families in Quebec.',
+    wiki: 'Grosse Île',
+    thenVsNow: {
+      thenLabel: '1847',
+      then: 'Tents and fever sheds on the beach, ships at anchor off the island, and mass graves dug through the summer.',
+      now: 'Grosse Île and the Irish Memorial National Historic Site, run by Parks Canada, reached by boat from Berthier-sur-Mer. The lazaretto, disinfection building and cemeteries remain.',
+    },
+    relatedIds: ['empress-of-ireland'],
+  },
+  {
+    id: 'quarantine-north-head',
+    category: 'quarantine',
+    name: 'North Head Quarantine Station',
+    place: 'North Head, Manly, Sydney Harbour, Australia',
+    lat: -33.816,
+    lon: 151.2889,
+    year: 1832,
+    eventDate: '1832-08-14',
+    date: '14 Aug 1832',
+    dateWhat: 'Proclaimed a quarantine station',
+    lede: 'A sandstone headland guarding Port Jackson at the end of the convict and emigrant routes.',
+    primaryQuote: { text: '…not aggravating by unnecessary restrictions the embarrassment inseparable from a strict quarantine on British Vessels.', attribution: 'Viscount Goderich, Colonial Secretary, instructing the Governor of New South Wales' },
+    facts: [
+      { label: 'Years', value: '1832–1984' },
+      { label: 'First ship', value: 'The Bussorah Merchant was quarantined in Spring Cove in 1828' },
+      { label: 'Epidemics', value: 'Typhus (1837), smallpox, bubonic plague (1900) and the 1919 influenza' },
+      { label: 'Inscriptions', value: 'Over 850 recorded carvings by people held here, and at least 1,000 more' },
+    ],
+    story:
+      'After the long voyage from Britain, ships with sickness aboard were held at Spring Cove, inside North Head. In 1837 the Lady Macnaghten arrived with typhus, and permanent buildings followed.\n\nPassengers were divided by class, and their luggage steamed in autoclaves. Many carved their names, ships and dates into the sandstone while they waited.',
+    wiki: 'North Head Quarantine Station',
+    thenVsNow: {
+      thenLabel: '1837',
+      then: 'Tents and huts on the slopes above Spring Cove, a burial ground on the headland, and ships at anchor in the cove.',
+      now: 'Q Station, a heritage hotel and museum within Sydney Harbour National Park, with ghost tours and the carved rocks to explore.',
+    },
+    relatedIds: ['dunbar', 'investigator', 'museum-anmm-sydney', 'sydney-observatory'],
+  },
+]
 
 export const MARITIME_LANDMARKS: MaritimePoi[] = [
   // --- Historic Naval Battles ------------------------------------------------
@@ -692,6 +1022,9 @@ export const MARITIME_LANDMARKS: MaritimePoi[] = [
   ...TRADE_STOPS,
   ...AVIATION_STOPS,
   ...STORM_ENTRIES,
+  ...RIVER_STOPS,
+  ...DEEP_OCEAN_LANDMARKS,
+  ...QUARANTINE_STATIONS,
 ]
 
 export const findMaritime = (id: string) => MARITIME_LANDMARKS.find((m) => m.id === id)
