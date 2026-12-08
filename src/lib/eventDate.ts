@@ -1,9 +1,9 @@
-import { LIGHTHOUSES } from '../data/lighthouses'
-import { findMaritime } from '../data/maritimeLandmarks'
-import { PIRATE_SITES } from '../data/pirates'
-import { SHIPWRECKS } from '../data/shipwrecks'
-import { VOYAGES } from '../data/voyages'
-import { campaignSubject } from '../data/wartimeCampaigns'
+import { LIGHTHOUSES } from '../data/lights/lighthouses'
+import { findMaritime } from '../data/places/maritimeLandmarks'
+import { PIRATE_SITES } from '../data/pirates/pirates'
+import { SHIPWRECKS } from '../data/wrecks/shipwrecks'
+import { VOYAGES } from '../data/voyages/voyages'
+import { campaignSubject } from '../data/wartime/wartimeCampaigns'
 import type { Selection } from '../state'
 import { isWaypoint } from './curves'
 import { localSolar } from './sky'
@@ -181,3 +181,6 @@ export function osmDate(v: string | undefined): string | null {
   const parts = [m[4] ? String(Number(m[4])) : '', month ? month[0].toUpperCase() + month.slice(1) : '', m[2]].filter(Boolean)
   return `${m[1] ? 'c. ' : ''}${parts.join(' ')}`
 }
+
+/** Whether a day can be looked up in the ERA5 reanalysis: it runs from 1940 to about five days ago. */
+export const hasReanalysis = (d: Date) => d.getUTCFullYear() >= 1940 && d.getTime() < Date.now() - 6 * 86_400_000

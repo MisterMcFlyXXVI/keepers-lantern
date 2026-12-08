@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Tour } from '../data/voyageOfTheWeek'
+import type { Tour } from '../data/tours/voyageOfTheWeek'
 import { CloseIcon, CompassIcon } from './icons'
 import { VoyageDirectory } from './VoyageDirectory'
 

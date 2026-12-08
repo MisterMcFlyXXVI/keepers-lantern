@@ -1,6 +1,6 @@
 import { DeviceSync } from './DeviceSync'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { HISTORIC_CHARTS } from '../data/historicCharts'
+import { HISTORIC_CHARTS } from '../data/maps/historicCharts'
 import type { Selection } from '../state'
 import { OnThisDayCard } from './OnThisDayCard'
 import { PrintDossierButton } from './ReaderTools'

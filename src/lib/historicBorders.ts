@@ -4,7 +4,7 @@ import { memoryStore, persistedStore } from './persisted'
 import { loadWireframe } from './wireframe'
 import { fetchWithTimeout } from './net'
 import type { ProcessRequest, WorkerAsk, WorkerRequest, WorkerResult } from './bordersWorker'
-import { colonialEraFor, colonialFeatures, SOVEREIGN_MATCH, SOVEREIGN_NAME, type ColonialEra, type ColonialSovereign } from '../data/colonialNorthAmerica'
+import { colonialEraFor, colonialFeatures, SOVEREIGN_MATCH, SOVEREIGN_NAME, type ColonialEra, type ColonialSovereign } from '../data/earth/colonialNorthAmerica'
 
 /**
  * Historic Borders & Empires: world political maps from the open-source
@@ -126,7 +126,7 @@ export interface PolityProps {
   tint: string
   /** Rough area, for ranking the empires in view (set once the snapshot is shaped). */
   area?: number
-  /** A colonial territory from data/colonialNorthAmerica: its colony id. */
+  /** A colonial territory from data/earth/colonialNorthAmerica: its colony id. */
   colony?: string
 }
 
@@ -243,7 +243,7 @@ function bboxOf(polys: Position[][][]): [number, number, number, number] {
 }
 
 /**
- * Lays colonial North America (data/colonialNorthAmerica) over a world snapshot:
+ * Lays colonial North America (data/earth/colonialNorthAmerica) over a world snapshot:
  * the base map's territories are cut away wherever a colony lies, and the colonies
  * added in their place, named for the base map's own empires where it has them, so
  * the Empires in View legend and the highlight group them with the rest.

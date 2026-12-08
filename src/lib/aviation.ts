@@ -1,5 +1,5 @@
 import type { Map as MLMap, PointLike } from 'maplibre-gl'
-import { AVIATION_STOPS, type AviationFlight } from '../data/aviationRoutes'
+import { AVIATION_STOPS, type AviationFlight } from '../data/voyages/aviationRoutes'
 import { unwrap } from './curves'
 
 /** The MapLibre layers of components/AviationLayer. */

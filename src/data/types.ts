@@ -63,7 +63,7 @@ export interface Waypoint {
   navigationMethod?: string
   /** A verbatim line from a journal or account of this leg, with its source. */
   primaryQuote?: { text: string; source: string }
-  /** A wreck (data/shipwrecks) made at this stop, for a link to it. */
+  /** A wreck (data/wrecks/shipwrecks) made at this stop, for a link to it. */
   wreckId?: string
   /**
    * 'overland' when the leg that ends at this stop runs up a river, across a lake
@@ -93,7 +93,7 @@ export interface Voyage {
   color: string
   summary: string
   route: RoutePoint[]
-  /** Wrecks (data/shipwrecks ids) this voyage ended in, linked from every stop's reading. */
+  /** Wrecks (data/wrecks/shipwrecks ids) this voyage ended in, linked from every stop's reading. */
   relatedIds?: string[]
 }
 
@@ -183,7 +183,7 @@ export interface Shipwreck {
   /** What has been raised from the wreck and where it can be seen. */
   notableArtifacts?: string[]
   vesselRigType?: VesselRigType
-  /** The voyage (data/voyages) this ship was making, for a link to it. */
+  /** The voyage (data/voyages/voyages) this ship was making, for a link to it. */
   voyageId?: string
   /** A verified 3D scan of the wreck or the raised ship. */
   model3d?: Model3D

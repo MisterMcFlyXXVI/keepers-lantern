@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { JOURNEY_FILTERS, journeyThemes, TOUR_ERA, voyageStops, type JourneyTheme } from '../data/directory'
-import { TOURS } from '../data/voyageOfTheWeek'
-import { VOYAGES } from '../data/voyages'
+import { JOURNEY_FILTERS, journeyThemes, TOUR_ERA, voyageStops, type JourneyTheme } from '../data/tours/directory'
+import { TOURS } from '../data/tours/voyageOfTheWeek'
+import { VOYAGES } from '../data/voyages/voyages'
 
 interface Props {
   onLaunchVoyage: (id: string) => void

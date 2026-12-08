@@ -1,6 +1,6 @@
 import { fetchWithTimeout } from '../lib/net'
 import { memoryStore, safeSetItem } from '../lib/persisted'
-import { oceanAt, seaAt } from '../data/seaRegions'
+import { oceanAt, seaAt } from '../data/earth/seaRegions'
 import { landAt } from '../lib/landLookup'
 
 /**

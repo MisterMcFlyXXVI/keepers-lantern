@@ -11,23 +11,19 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'Rivers, the Deep, Quarantine & Sea Monsters',
+  title: 'A Faster, Tidier Lantern',
   highlights: [
     {
-      lead: 'Great Rivers & Deltas',
-      text: 'The Nile, Amazon, Yangtze, Danube, Mississippi, Mekong and Rhine run in teal from source to sea, with 21 delta and port stops. Each opens a River Basin & Navigation Profile: length, source, mouth, the boats that worked it and the hazard every pilot feared.',
+      lead: 'Faster to open',
+      text: 'The globe now asks for about a third less before it appears, and a lantern glows while it loads. The long stories follow a moment later, before you have time to open one.',
     },
     {
-      lead: 'Into the deep',
-      text: 'Seven deep-ocean landmarks, from the Challenger Deep and the Lost City vents to the Great Blue Hole and the Molloy Deep, each with a depth profile through the sunlight, twilight, midnight, abyssal and hadal zones beside the Titanic’s wreck.',
+      lead: 'Find a layer',
+      text: 'Type in the box at the top of Explore & Layers (“wrecks”, “clouds”, “borders”) to find any of the atlas’s layers at once. The Atlas tab now lists what is on the globe, and one tap hides it.',
     },
     {
-      lead: 'Quarantine & migration gateways',
-      text: 'Venice’s Lazzaretto Vecchio, Ellis Island, Angel Island, Grosse Île and North Head, with Then & Now, their own words and links to the harbour lights, wrecks and steamship voyages around them.',
-    },
-    {
-      lead: 'Sea monsters in the log',
-      text: 'Five logged sightings join Phantom Seas: the Daedalus serpent, the Gloucester serpent, the Valhalla monster, the Alecton’s giant squid and the Pearl, each with the sky on the night and a Marine Biology & Optical Reality reading.',
+      lead: 'Truer courses',
+      text: 'The Odyssey and the Argo, eight mystery courses and drifts, and Drake’s grounding off Celebes no longer cut across land; the Joyita and Sarah Joe drifts no longer wrap the wrong way round the world.',
     },
   ],
 }

@@ -1,19 +1,19 @@
 import { Marker, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
-import { LIGHTHOUSES, lightState } from '../data/lighthouses'
-import { LIVESTREAMS } from '../data/livestreams'
-import { isWonder } from '../data/wonders'
-import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory, type MythTradition } from '../data/maritimeLandmarks'
-import { MYTHIC_VOYAGES, voyagesThrough } from '../data/maritimeMyths'
+import { LIGHTHOUSES, lightState } from '../data/lights/lighthouses'
+import { LIVESTREAMS } from '../data/places/livestreams'
+import { isWonder } from '../data/places/wonders'
+import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, type MaritimeCategory, type MythTradition } from '../data/places/maritimeLandmarks'
+import { MYTHIC_VOYAGES, voyagesThrough } from '../data/places/maritimeMyths'
 import { mythFilter } from '../lib/mythFilter'
 import { useStore } from '../lib/persisted'
 import { eraOn, eraYear, firstYear, inEra } from '../lib/historicEra'
-import { PIRATE_SITES, pirateChapter } from '../data/pirates'
+import { PIRATE_SITES, pirateChapter } from '../data/pirates/pirates'
 import type { PirateChapter } from '../data/types'
-import { SHIPWRECKS } from '../data/shipwrecks'
-import { VOYAGES } from '../data/voyages'
-import { isWaypoint, legAzimuth, routeLine, smoothLine } from '../lib/curves'
-import { RIVER_COLOR } from '../data/riverSystems'
+import { SHIPWRECKS } from '../data/wrecks/shipwrecks'
+import { VOYAGES } from '../data/voyages/voyages'
+import { isWaypoint, legAzimuth, routeLine, smoothLine, unwrap } from '../lib/curves'
+import { RIVER_COLOR } from '../data/places/riverSystems'
 import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { CATEGORY_LAYER, inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 import { addAtlasLayer } from '../lib/basemaps'
@@ -204,7 +204,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           ...MARITIME_LANDMARKS.filter((m) => m.route).map((m) => ({
             type: 'Feature' as const,
             properties: { id: m.id, kind: m.routeKind ?? 'course' },
-            geometry: { type: 'LineString' as const, coordinates: m.routeKind === 'cable' ? smoothLine(m.route!) : m.route! },
+            geometry: { type: 'LineString' as const, coordinates: m.routeKind === 'cable' ? smoothLine(m.route!) : unwrap(m.route!) },
           })),
           ...MYTHIC_VOYAGES.map((v) => ({
             type: 'Feature' as const,

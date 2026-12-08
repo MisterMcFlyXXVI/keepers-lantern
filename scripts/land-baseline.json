@@ -1,0 +1,33 @@
+{
+  "note": "Known land crossings, mostly fjords, rivers and harbour mouths finer than the 1:50m coastline. Fix one and remove it; never add one to hide a real mistake.",
+  "known": [
+    "Course line mystery-el-cazador :: along the line",
+    "Mythic voyage mythic-argo :: along the course",
+    "Mythic voyage mythic-nostos :: along the course",
+    "Pirate course flota-tierra-firme :: along the course",
+    "Pirate course manila-galleon-east :: along the course",
+    "Pirate course manila-galleon-west :: along the course",
+    "Pirate course pirate-round :: along the course",
+    "Trade route maritime-silk :: on sea leg 3",
+    "Voyage beagle :: between “Bahia (Salvador)” and “Rio de Janeiro”",
+    "Voyage beagle :: between “Bay of Islands, New Zealand” and “Sydney”",
+    "Voyage bounty-launch-1789 :: between “Great Barrier Reef (Restoration Island)” and “Torres Strait”",
+    "Voyage carpathia :: between “New York (Pier 54)” and “The distress call”",
+    "Voyage challenger :: between “Hong Kong” and “Challenger Deep, Mariana Trench”",
+    "Voyage challenger :: between “Honolulu” and “Papeete, Tahiti”",
+    "Voyage challenger :: between “Papeete, Tahiti” and “Valparaíso”",
+    "Voyage challenger :: between “Valparaíso” and “Port Stanley, Falkland Islands”",
+    "Voyage da-gama :: between “Calicut (Kappad)” and “Malindi (return)”",
+    "Voyage endeavour :: between “Botany Bay” and “Endeavour Reef”",
+    "Voyage fram :: between “Khabarova, Yugor Strait” and “Cape Chelyuskin”",
+    "Voyage fram :: between “Tromsø” and “Christiania (return)”",
+    "Voyage gjoa :: between “Godhavn, Greenland” and “Beechey Island”",
+    "Voyage golden-hind :: between “Mogador (Essaouira)” and “Cape Verde Islands”",
+    "Voyage ingvar-caspian-1036 :: between “Lake Mälaren (Gripsholm)” and “Gulf of Riga”",
+    "Voyage investigator :: between “Cape Town” and “Cape Leeuwin”",
+    "Voyage jeannette-1879 :: between “Bennett Island” and “Lena Delta”",
+    "Voyage pytheas :: between “Thule (identity disputed)” and “Kantion (Kent)”",
+    "Voyage varangian-route-900 :: between “Birka (Lake Mälaren, Sweden)” and “Gulf of Finland”",
+    "Voyage zheng-he :: between “Nanjing” and “Changle, Fujian”"
+  ]
+}

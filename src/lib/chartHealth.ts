@@ -1,4 +1,4 @@
-import type { HistoricChart } from '../data/historicCharts'
+import type { HistoricChart } from '../data/maps/historicCharts'
 import { fetchAllmapsMeta } from './allmaps'
 import { fetchWithTimeout } from './net'
 

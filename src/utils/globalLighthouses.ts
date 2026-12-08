@@ -1,4 +1,4 @@
-import { LIGHTHOUSES } from '../data/lighthouses'
+import { LIGHTHOUSES } from '../data/lights/lighthouses'
 import { createOverpassLoader, elementPosition, pickTags, type OsmElement, type OsmFeature } from '../lib/overpass'
 import { haversineNm } from './crossovers'
 

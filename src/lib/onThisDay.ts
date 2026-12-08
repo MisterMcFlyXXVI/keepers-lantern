@@ -1,8 +1,8 @@
-import { LIGHTHOUSES } from '../data/lighthouses'
-import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS } from '../data/maritimeLandmarks'
-import { PIRATE_SITES } from '../data/pirates'
-import { SHIPWRECKS } from '../data/shipwrecks'
-import { VOYAGES } from '../data/voyages'
+import { LIGHTHOUSES } from '../data/lights/lighthouses'
+import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS } from '../data/places/maritimeLandmarks'
+import { PIRATE_SITES } from '../data/pirates/pirates'
+import { SHIPWRECKS } from '../data/wrecks/shipwrecks'
+import { VOYAGES } from '../data/voyages/voyages'
 import type { Selection } from '../state'
 import { isWaypoint } from './curves'
 

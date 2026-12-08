@@ -1,19 +1,19 @@
 import type { AtlasLayerState } from '../state'
-import { COASTAL_LANDMARKS } from './coastalLandmarks'
-import { LIGHTHOUSES } from './lighthouses'
-import { LIVESTREAMS } from './livestreams'
-import { MARITIME_COUNTS } from './maritimeLandmarks'
-import { MYTHIC_VOYAGES } from './maritimeMyths'
-import { PIRATE_SITES } from './pirates'
-import { SHIPWRECKS } from './shipwrecks'
-import { VOYAGES } from './voyages'
-import { WONDERS } from './wonders'
-import { TRADE_ROUTES, TRADE_STOPS } from './tradeRoutes'
-import { AVIATION_FLIGHTS, AVIATION_STOPS } from './aviationRoutes'
-import { HISTORIC_STORMS, STORM_ENTRIES } from './historicHurricanes'
-import { WARTIME_CAMPAIGNS } from './wartimeCampaigns'
-import { INDIGENOUS_NATIONS } from './indigenousNations'
-import { RIVER_STOPS, RIVER_SYSTEMS } from './riverSystems'
+import { COASTAL_LANDMARKS } from './places/coastalLandmarks'
+import { LIGHTHOUSES } from './lights/lighthouses'
+import { LIVESTREAMS } from './places/livestreams'
+import { MARITIME_COUNTS } from './places/maritimeLandmarks'
+import { MYTHIC_VOYAGES } from './places/maritimeMyths'
+import { PIRATE_SITES } from './pirates/pirates'
+import { SHIPWRECKS } from './wrecks/shipwrecks'
+import { VOYAGES } from './voyages/voyages'
+import { WONDERS } from './places/wonders'
+import { TRADE_ROUTES, TRADE_STOPS } from './voyages/tradeRoutes'
+import { AVIATION_FLIGHTS, AVIATION_STOPS } from './voyages/aviationRoutes'
+import { HISTORIC_STORMS, STORM_ENTRIES } from './wrecks/historicHurricanes'
+import { WARTIME_CAMPAIGNS } from './wartime/wartimeCampaigns'
+import { INDIGENOUS_NATIONS } from './earth/indigenousNations'
+import { RIVER_STOPS, RIVER_SYSTEMS } from './places/riverSystems'
 
 /**
  * The catalog registry: one entry per layer the Explore & Layers drawer offers,
@@ -29,7 +29,7 @@ export type ExploreTab = 'atlas' | 'live' | 'time' | 'tours'
 
 export const EXPLORE_TABS: { id: ExploreTab; label: string; short: string; icon: CatalogIcon }[] = [
   { id: 'atlas', label: 'Atlas: curated layers & filters', short: 'Atlas', icon: 'landmark' },
-  { id: 'live', label: 'Live Sea & Sky: scientific overlays', short: 'Live Sea & Sky', icon: 'current' },
+  { id: 'live', label: 'Live Sea & Sky: scientific overlays', short: 'Sea & Sky', icon: 'current' },
   { id: 'time', label: 'Time & Maps: base maps, borders & charts', short: 'Time & Maps', icon: 'meridian' },
   { id: 'tours', label: 'Tours: guided journeys & voyages', short: 'Tours', icon: 'voyage' },
 ]

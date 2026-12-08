@@ -1,6 +1,6 @@
 import type { ErrorEvent, Map as MLMap, MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect, type CSSProperties } from 'react'
-import { BUILTIN_STYLES } from '../data/vintageGlobeSkins'
+import { BUILTIN_STYLES } from '../data/maps/vintageGlobeSkins'
 import { styleAntique } from '../lib/antique'
 import { SKIN_ANCHOR, WIREFRAME_SOURCES } from '../lib/basemaps'
 import type { WorldSkin } from '../lib/worldSkins'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CHART_COLLECTIONS, type ChartEntry, type ChartRegion } from '../data/historicCharts'
+import { CHART_COLLECTIONS, type ChartEntry, type ChartRegion } from '../data/maps/historicCharts'
 import { inViewMaps, inViewOn } from '../lib/inViewMaps'
 import { useStore } from '../lib/persisted'
 import { coverageLine, mapDetails, titleOf, yearMakerLine, type AllmapsHit } from '../utils/allmapsDiscovery'

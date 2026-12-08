@@ -1,4 +1,4 @@
-import { chartYear } from '../data/historicCharts'
+import { chartYear } from '../data/maps/historicCharts'
 import { memoryStore } from './persisted'
 
 /**

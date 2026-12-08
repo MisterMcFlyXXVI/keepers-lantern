@@ -1,4 +1,4 @@
-import { MARITIME_LANDMARKS } from '../data/maritimeLandmarks'
+import { MARITIME_LANDMARKS } from '../data/places/maritimeLandmarks'
 
 /**
  * Trade-route waystations and flight stops that sit on the same spot as another

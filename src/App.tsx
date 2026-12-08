@@ -51,8 +51,8 @@ import { SavedTreasures } from './components/SavedTreasures'
 import type { SearchPick } from './components/GlobalSearch'
 import { setViewGetter, type Treasure } from './lib/treasures'
 import { Spyglass } from './components/Spyglass'
-import { CHART_COLLECTIONS, HISTORIC_CHARTS, allmapsChart, chartRegion, chartYear, type ChartEntry, type ChartRegion, type HistoricChart } from './data/historicCharts'
-import { VOYAGES } from './data/voyages'
+import { CHART_COLLECTIONS, HISTORIC_CHARTS, allmapsChart, chartRegion, chartYear, type ChartEntry, type ChartRegion, type HistoricChart } from './data/maps/historicCharts'
+import { VOYAGES } from './data/voyages/voyages'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { discoverAllmaps, fetchAllmapsMeta, type AllmapsMeta } from './lib/allmaps'
 import { checkChart, type ChartHealth } from './lib/chartHealth'
@@ -70,7 +70,7 @@ import { dividers, placeDividerPoint } from './lib/dividers'
 import { mapHandle, setFramePadding, sheetRequest } from './lib/mapHandle'
 import { BrassDividersTool } from './components/BrassDividersTool'
 import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
-import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/voyageOfTheWeek'
+import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/tours/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
 import { DedicationBar } from './components/DedicationBar'
 import { ReleaseUpdateCard } from './components/ReleaseUpdateCard'
@@ -86,10 +86,12 @@ import { surprisePick } from './lib/surprise'
 import { markVisited, visitKey } from './lib/visited'
 import { selectionKey, type AtlasLayerState, type PirateEra, type Selection, type WeatherState } from './state'
 import { historicalSkyRequest } from './lib/skyOverlays'
+import { storiesReady } from './lib/stories'
 
 // The reading panel (encyclopedia text, galleries, sky and tide cards) is the
 // largest piece of UI and is not needed to draw the globe: it loads on first use.
-const ReadingContent = lazy(() => import('./components/ReadingContent').then((m) => ({ default: m.ReadingContent })))
+// Its long texts arrive separately (lib/stories), so it waits for them too.
+const ReadingContent = lazy(() => Promise.all([import('./components/ReadingContent'), storiesReady()]).then(([m]) => ({ default: m.ReadingContent })))
 
 export type Theme = 'night' | 'vellum'
 
@@ -717,7 +719,7 @@ export default function App() {
   )
 
   // Passing notes ride under the control bar, so they never sit beneath an open panel.
-  const noteClass = 'kl-glass mt-2 flex items-center gap-3 rounded-2xl px-4 py-3'
+  const noteClass = 'kl-glass mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3'
   const dismissButton = (onClick: () => void) => (
     <button
       type="button"
@@ -731,7 +733,7 @@ export default function App() {
   const notice =
     baseTrouble && baseTrouble === baseMap ? (
       <aside role="alert" className={noteClass}>
-        <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+        <p className="min-w-[15rem] flex-1 font-serif text-[0.95rem] italic text-muted">
           The {BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles aren’t reaching this browser. The brass coastlines
           underneath are drawn offline.
         </p>
@@ -746,7 +748,7 @@ export default function App() {
       </aside>
     ) : chartTrouble ? (
       <aside role="status" className={noteClass}>
-        <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+        <p className="min-w-[15rem] flex-1 font-serif text-[0.95rem] italic text-muted">
           The chart “{chartTrouble}” isn’t reaching this browser just now, so the keeper has put it back in the drawer.
         </p>
         {dismissButton(() => setChartTrouble(null))}

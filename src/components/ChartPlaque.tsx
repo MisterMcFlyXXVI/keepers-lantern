@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { persistedStore, useStore } from '../lib/persisted'
-import { ALLMAPS_COAST_NOTE, CHART_COLLECTIONS, USGS_COAST_NOTE, type ChartEntry } from '../data/historicCharts'
+import { ALLMAPS_COAST_NOTE, CHART_COLLECTIONS, USGS_COAST_NOTE, type ChartEntry } from '../data/maps/historicCharts'
 
 export type ChartMode = 'fade' | 'spyglass' | 'split'
 

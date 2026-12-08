@@ -7,6 +7,7 @@ import { useStore } from '../lib/persisted'
 import { readerPrefs, TEXT_SIZES } from '../lib/readerPrefs'
 import type { Selection } from '../state'
 import { BellIcon, ChestIcon, PrinterIcon, StarIcon, TextSizeIcon } from './icons'
+import { storiesReady } from '../lib/stories'
 
 const iconButton =
   'kl-touch kl-focus inline-flex items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink'
@@ -231,7 +232,7 @@ export function PrintDossierButton({ selections, label = 'Print / Save Dossier',
     <button
       type="button"
       disabled={!selections.length}
-      onClick={() => void import('../utils/printDossier').then((m) => m.openDossier(selections, heading))}
+      onClick={() => void Promise.all([import('../utils/printDossier'), storiesReady()]).then(([m]) => m.openDossier(selections, heading))}
       className="kl-touch kl-focus inline-flex items-center gap-2 rounded-full border border-[#B08A47] px-4 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft disabled:opacity-35"
     >
       <span aria-hidden="true" className="text-[#E2BF6E]">

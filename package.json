@@ -1,11 +1,12 @@
 {
   "name": "keepers-lantern",
   "private": true,
-  "version": "1.16.0",
+  "version": "1.17.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "check": "node scripts/check-data.mjs",
+    "build": "tsc -b && node scripts/check-data.mjs && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

@@ -1,6 +1,6 @@
-import { continentOf } from '../data/continents'
-import { physiographyAt, physiographyNear, type PhysioHit } from '../data/physiography'
-import { oceanAt, seaAt } from '../data/seaRegions'
+import { continentOf } from '../data/earth/continents'
+import { physiographyAt, physiographyNear, type PhysioHit } from '../data/earth/physiography'
+import { oceanAt, seaAt } from '../data/earth/seaRegions'
 import { landAt, type LandFix } from '../lib/landLookup'
 import { fetchWithTimeout } from '../lib/net'
 import { elementPosition } from '../lib/overpass'
@@ -15,8 +15,8 @@ import { bearingDeg, findCrossovers, haversineNm } from './crossovers'
  *
  *  - On the device: land or sea, the nearest coast and whose it is (Natural Earth
  *    outlines, lib/landLookup.ts), the named sea and ocean at sea
- *    (data/seaRegions.ts), and the great ranges, rifts, ridges, trenches and
- *    seas of a curated physiographic lookup (data/physiography.ts).
+ *    (data/earth/seaRegions.ts), and the great ranges, rifts, ridges, trenches and
+ *    seas of a curated physiographic lookup (data/earth/physiography.ts).
  *    Approximate, but never unavailable.
  *  - OpenStreetMap's Nominatim reverse geocoder, through a 1.1 s queue
  *    (nominatimQueue.ts), for the country, region, town and island on land and
@@ -177,7 +177,7 @@ const OSM_KIND: Record<string, string> = { peak: 'Peak', ridge: 'Ridge', bay: 'B
 
 /**
  * What lies within 75 nm of a tap, instantly and on the device:
- *  1. the curated physiography (data/physiography.ts): ranges, plateaus, arcs,
+ *  1. the curated physiography (data/earth/physiography.ts): ranges, plateaus, arcs,
  *     trenches, ridges, shelves and rifts, measured to their nearest edge;
  *  2. the atlas's own curated entries (lights, wrecks, wonders, battles,
  *     straits, observatories, islands…).

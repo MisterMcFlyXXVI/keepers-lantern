@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { builtinTitle, eraOf, SKIN_ERAS, VINTAGE_SKINS, type SkinEra, type SkinPalette, type VintageSkin } from '../data/vintageGlobeSkins'
+import { builtinTitle, eraOf, SKIN_ERAS, VINTAGE_SKINS, type SkinEra, type SkinPalette, type VintageSkin } from '../data/maps/vintageGlobeSkins'
 import type { BaseMapId } from '../lib/basemaps'
 import { useStore } from '../lib/persisted'
 import { curatedSkin, gallerySkinId, liveWorldMaps, loadLiveWorldMaps, matchCatalogue, vectorSkin, withDetails } from '../lib/vintageSkins'

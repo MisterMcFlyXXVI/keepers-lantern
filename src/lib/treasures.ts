@@ -1,4 +1,4 @@
-import { findMaritime } from '../data/maritimeLandmarks'
+import { findMaritime } from '../data/places/maritimeLandmarks'
 import { selectionKey, type Selection } from '../state'
 import { describeSelection } from '../utils/describe'
 import { selectionPosition } from '../utils/crossovers'

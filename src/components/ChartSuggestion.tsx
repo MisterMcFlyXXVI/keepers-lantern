@@ -1,4 +1,4 @@
-import type { HistoricChart } from '../data/historicCharts'
+import type { HistoricChart } from '../data/maps/historicCharts'
 import { CloseIcon, PirateIcon } from './icons'
 
 interface Props {

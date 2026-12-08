@@ -29,8 +29,8 @@ import {
 } from '../lib/historicBorders'
 import { eraOn, eraYear } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
-import { colonialHistoryAt, findColony, SOVEREIGN_NAME, type ColonialShape } from '../data/colonialNorthAmerica'
-import { nationTint } from '../data/indigenousNations'
+import { colonialHistoryAt, findColony, SOVEREIGN_NAME, type ColonialShape } from '../data/earth/colonialNorthAmerica'
+import { nationTint } from '../data/earth/indigenousNations'
 import { nationsAt } from '../utils/indigenousNations'
 import type { Selection } from '../state'
 import { loadWireframe } from '../lib/wireframe'
@@ -658,7 +658,7 @@ export function HistoricTerritoryBanner({ lat, lon, expanded = false, onSelect }
 
 /**
  * The colonial territories that held this spot between 1715 and 1783
- * (data/colonialNorthAmerica): charter, sovereign era by era, and the treaties
+ * (data/earth/colonialNorthAmerica): charter, sovereign era by era, and the treaties
  * that moved it from one power to another.
  */
 function ColonialCharters({ lat, lon }: { lat: number; lon: number }) {

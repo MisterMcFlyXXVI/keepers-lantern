@@ -1,7 +1,7 @@
 import type { FilterSpecification, Map as MLMap, PaddingOptions } from 'maplibre-gl'
 import type { Feature, FeatureCollection, LineString, MultiPolygon, Point } from 'geojson'
 import { useEffect, useRef } from 'react'
-import { factionColor, findCampaign, findPhase, turningBattle, type Campaign, type CampaignPhase, type ControlStatus, type LonLat, type ZoneProps } from '../data/wartimeCampaigns'
+import { factionColor, findCampaign, findPhase, turningBattle, type Campaign, type CampaignPhase, type ControlStatus, type LonLat, type ZoneProps } from '../data/wartime/wartimeCampaigns'
 import { addAtlasLayer } from '../lib/basemaps'
 import { smoothLine, unwrap } from '../lib/curves'
 import { clipToCoast } from '../lib/historicBorders'
