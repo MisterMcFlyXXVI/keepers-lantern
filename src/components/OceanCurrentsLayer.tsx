@@ -1,6 +1,6 @@
 import type { Map as MLMap } from 'maplibre-gl'
 import { useEffect } from 'react'
-import { FLOW_COLOR, OCEAN_FLOWS } from '../data/oceanCurrents'
+import { FLOW_COLOR, OCEAN_FLOWS } from '../data/earth/oceanCurrents'
 import { DASHES, FLOW_HIT_LAYER, FLOW_SOURCE, currentAt } from '../lib/currents'
 import { registerMapClick } from '../lib/mapClick'
 

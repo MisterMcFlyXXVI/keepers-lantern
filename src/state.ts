@@ -1,4 +1,4 @@
-import type { MaritimeCategory } from './data/maritimeLandmarks'
+import type { MaritimeCategory } from './data/places/maritimeLandmarks'
 import type { PirateChapter } from './data/types'
 
 export type Selection =
@@ -6,22 +6,22 @@ export type Selection =
   | { kind: 'lighthouse'; id: string }
   | { kind: 'wreck'; id: string }
   | { kind: 'pirate'; id: string }
-  /** A naval battle, strait or canal, or observatory (data/maritimeLandmarks). */
+  /** A naval battle, strait or canal, or observatory (data/places/maritimeLandmarks). */
   | { kind: 'maritime'; id: string }
   | { kind: 'waypoint'; voyageId: string; index: number }
   | { kind: 'stream'; id: string }
   /** A live AIS vessel; lng/lat is the fix when it was selected. */
   | { kind: 'ship'; id: string; lng: number; lat: number }
-  /** An ocean current or wind belt (data/oceanCurrents); lng/lat is where it was tapped. */
+  /** An ocean current or wind belt (data/earth/oceanCurrents); lng/lat is where it was tapped. */
   | { kind: 'current'; id: string; lng: number; lat: number }
   /** A live aircraft (OpenSky Network); its fix and flight data as they were when it was tapped. */
   | AircraftSelection
   /**
-   * A Wartime Frontlines dispatch (data/wartimeCampaigns): a phase of a campaign,
+   * A Wartime Frontlines dispatch (data/wartime/wartimeCampaigns): a phase of a campaign,
    * opened from a key battle or a zone of control; lng/lat is the place tapped.
    */
   | CampaignSelection
-  /** An Indigenous nation's profile (data/indigenousNations); lng/lat is its homeland's centre. */
+  /** An Indigenous nation's profile (data/earth/indigenousNations); lng/lat is its homeland's centre. */
   | { kind: 'nation'; id: string; lng: number; lat: number }
   /**
    * A feature streamed from OpenStreetMap. It carries its own name and tags so a
@@ -130,25 +130,25 @@ export interface AtlasLayerState {
   mysteries: boolean
   /** Myths & sea legends, filtered by tradition (lib/mythFilter). */
   myths: boolean
-  /** World Wonders & Monuments (data/wonders), with their uncertainty zones. */
+  /** World Wonders & Monuments (data/places/wonders), with their uncertainty zones. */
   wonders: boolean
-  /** Speculated biblical & Near Eastern sites (data/wonders, category biblical-speculated). */
+  /** Speculated biblical & Near Eastern sites (data/places/wonders, category biblical-speculated). */
   biblical: boolean
-  /** Archaeoastronomy & megalithic sky monuments (data/wonders, category sky-monument). */
+  /** Archaeoastronomy & megalithic sky monuments (data/places/wonders, category sky-monument). */
   skyMonuments: boolean
-  /** Historic trade & spice routes (data/tradeRoutes), filtered by the Era Slider. */
+  /** Historic trade & spice routes (data/voyages/tradeRoutes), filtered by the Era Slider. */
   tradeRoutes: boolean
-  /** Historic hurricanes & tempests (data/historicHurricanes), filtered by the Era Slider. */
+  /** Historic hurricanes & tempests (data/wrecks/historicHurricanes), filtered by the Era Slider. */
   hurricanes: boolean
   /** NOAA's official charted wrecks & obstructions, fetched for the view from zoom 7. */
   noaaWrecks: boolean
-  /** Historic transoceanic & polar flights (data/aviationRoutes), great-circle arcs. */
+  /** Historic transoceanic & polar flights (data/voyages/aviationRoutes), great-circle arcs. */
   aviation: boolean
-  /** Lost cities & Silk Road / Sahara caravan oases (data/wonders, category lost-city). */
+  /** Lost cities & Silk Road / Sahara caravan oases (data/places/wonders, category lost-city). */
   lostCities: boolean
-  /** Norse & Viking strongholds, thing sites, emporia and runestones (data/wonders, category norse-site). */
+  /** Norse & Viking strongholds, thing sites, emporia and runestones (data/places/wonders, category norse-site). */
   norseSites: boolean
-  /** Great river systems (data/riverSystems), teal river lines with delta & port waypoints. */
+  /** Great river systems (data/places/riverSystems), teal river lines with delta & port waypoints. */
   rivers: boolean
   /** Deep-ocean trenches, vents, canyons & blue holes (category deep-ocean), with the depth profile. */
   deepOcean: boolean

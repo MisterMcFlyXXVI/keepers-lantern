@@ -1,6 +1,6 @@
 import { LIGHTHOUSES_NORTH } from './lighthousesNorth'
 import { LIGHTHOUSES_SOUTH } from './lighthousesSouth'
-import type { Lighthouse } from './types'
+import type { Lighthouse } from '../types'
 
 /**
  * Lights of the world. Characteristics follow chart notation:

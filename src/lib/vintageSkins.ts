@@ -1,4 +1,4 @@
-import { BUILTIN_STYLES, nearestStyle, type VintageSkin } from '../data/vintageGlobeSkins'
+import { BUILTIN_STYLES, nearestStyle, type VintageSkin } from '../data/maps/vintageGlobeSkins'
 import { collectionOfHost, discoverWorldMaps, placeTitle, worldGeometryOk, isWorldFootprint, resolveMapDetails, type AllmapsHit, type MapDetails } from '../utils/allmapsDiscovery'
 import { fetchAllmapsMeta } from './allmaps'
 import { memoryStore, persistedStore } from './persisted'

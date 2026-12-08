@@ -1,6 +1,6 @@
 import { useStore } from '../../lib/persisted'
 import { selectionKey, type CampaignSelection } from '../../state'
-import { campaignSubject, factionColor, factionLabel, phaseIndex, turningBattle, type ArrowType, type CampaignPhase, type ControlStatus } from '../../data/wartimeCampaigns'
+import { campaignSubject, factionColor, factionLabel, phaseIndex, turningBattle, type ArrowType, type CampaignPhase, type ControlStatus } from '../../data/wartime/wartimeCampaigns'
 import { activeCampaign, campaignPhase, startCampaign } from '../../lib/wartime'
 import { historicalSkyRequest } from '../../lib/skyOverlays'
 import { type Props, scrollToSkyChart } from './helpers'

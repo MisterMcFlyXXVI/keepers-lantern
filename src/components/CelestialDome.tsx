@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { NavStar } from '../data/navStars'
-import { CONSTELLATIONS, DEEP_SKY, FIGURE_OF, STAR_NOTES, asNavStar, catalogStar, eclipticPoints, galacticPoints } from '../data/starCatalog'
+import type { NavStar } from '../data/sky/navStars'
+import { CONSTELLATIONS, DEEP_SKY, FIGURE_OF, STAR_NOTES, asNavStar, catalogStar, eclipticPoints, galacticPoints } from '../data/sky/starCatalog'
 import { compassPoint } from '../lib/format'
 import { mapHandle, revealGlobe } from '../lib/mapHandle'
 import { EYE_HEIGHT_M, formatArc, formatDec, reduceBodySight, reduceStarSight, starBodySight, sumnerGeometry, sumnerSight, type BodySight, type StarSight } from '../lib/sightReduction'

@@ -132,7 +132,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
   today in UTC, five minutes a step; **Reset to Live** returns to the clock.
 - **Time Zones** (`components/TimeZonesLayer.tsx`, `lib/timeZones.ts`): Natural
   Earth's 1:10m time zones (public domain), simplified and bundled as TopoJSON
-  (`data/timeZones.topo.json`, loaded only when switched on) so it works offline with
+  (`data/earth/timeZones.topo.json`, loaded only when switched on) so it works offline with
   no keys. Thin brass borders, small offset labels (`UTC−5`, `UTC+5:30`, `UTC+9`) and
   a dashed International Date Line (the borders between zones east and west of UTC
   near ±180°, extracted from the data and carried to the poles). Hover a zone on a
@@ -152,7 +152,7 @@ sw/sw.template.js      service worker, filled in with the build's file list
   Natural Earth night globe and says so. Vellum Chart falls back to Esri's World Light
   Gray Base, washed in parchment.
 - **Vintage Globe Skins** (a section of the Chart & Imagery picker): the **Vintage Globe
-  Gallery** (`components/VintageSkinGallery.tsx`, `data/vintageGlobeSkins.ts`,
+  Gallery** (`components/VintageSkinGallery.tsx`, `data/maps/vintageGlobeSkins.ts`,
   `lib/vintageSkins.ts`) has era pills (All, 1500s, 1600s, 1700s, 1800s) and three
   groups. Each card has a round preview, a credit line and a status line. Allmaps has no
   text search (`?q=` is not supported), so nothing here searches by name.
@@ -291,7 +291,7 @@ Atlas tab, the OpenStreetMap layers).
   Wrecks Only** is on by default.
 - **Islands & Historic Capes** (`utils/globalIslands.ts`), from zoom 5.5.
 - **Nautical Landmarks & Ports** (`utils/globalNauticalLandmarks.ts`,
-  `components/NauticalLandmarksLayer.tsx`, `data/coastalLandmarks.ts`), on by default.
+  `components/NauticalLandmarksLayer.tsx`, `data/places/coastalLandmarks.ts`), on by default.
   90 famous coastal forts, sea batteries, historic naval dockyards and canals
   (Fort Sumter, Fort McHenry, Castillo de San Marcos, Kronborg, Suomenlinna, Portsmouth
   Historic Dockyard, Valletta's Grand Harbour, Elmina, Fort Jesus, Galle Fort, the
@@ -314,7 +314,7 @@ Atlas tab, the OpenStreetMap layers).
   wrap onto a second row rather than scroll, so all seven show at 375 px; each pill's
   full name and years are its accessible name and tooltip.
 - **Naval Battles (27)**, **Straits, Canals & Capes (25)**, **Remote & Historic Islands
-  (31)** and **Maritime Observatories (12)** (`data/maritimeLandmarks.ts`, with later
+  (31)** and **Maritime Observatories (12)** (`data/places/maritimeLandmarks.ts`, with later
   batches in `maritimeMore.ts` and `maritimeIslands.ts`), each layer with its own pin and
   toggle. Battles carry the date, commanders, fleets, the course of the action and the
   wind and weather; straits, canals and capes a dated crossing, rounding or opening;
@@ -324,14 +324,14 @@ Atlas tab, the OpenStreetMap layers).
   Dates before 15 October 1582 are Julian, as recorded; Salamis uses the traditional
   date (about 29 September 480 BC), which is not certain, and Actium 2 September 31 BC.
 - **Telegraph Cables & Wireless (14)**, **Maritime Museums & Tall Ships (18)** and
-  **Sea Mysteries & Ghost Ships (16)** (`data/expandedMaritimeAtlas.ts`), three more
+  **Sea Mysteries & Ghost Ships (16)** (`data/places/expandedMaritimeAtlas.ts`), three more
   curated layers with their own pins and toggles, in search, crossovers, Surprise Me,
   Atlas Progress and Time-Travel Sky like the others. Cable stations draw their
   cable routes (generalised arcs, not surveyed paths); each sea mystery draws its
   drift line or last course from its last known position, and its reading weighs the
   **Competing Explanations**. Legends with no surviving record (Ourang Medan, Octavius,
   the Flying Dutchman) say so. The selected line glows.
-- **Trade Winds & Currents** (`data/oceanCurrents.ts`,
+- **Trade Winds & Currents** (`data/earth/oceanCurrents.ts`,
   `components/OceanCurrentsLayer.tsx`; Weather & Sky Overlays, off by default): the Gulf
   Stream, North Atlantic Drift, Kuroshio, Humboldt, Agulhas and Antarctic Circumpolar
   currents as animated dashed streamlines running in the direction of flow (warm in
@@ -347,32 +347,32 @@ Atlas tab, the OpenStreetMap layers).
   true bearings, the distance in nautical miles, leagues (3 nm) and fathoms, and the
   passage time at 11 knots (19th-century tea clipper), 14 knots (early steamship) and
   21 knots (modern container vessel). Escape or the close button puts them away.
-- **Historic voyages** (`data/voyages.ts`, `voyagesMore.ts`, `voyagesOverland.ts`): 30
+- **Historic voyages** (`data/voyages/voyages.ts`, `voyagesMore.ts`, `voyagesOverland.ts`): 30
   routes with numbered, dated stops, drawn as smoothed tracks kept off land. Four are
   overland (`routeType: 'overland'`: Marco Polo, Lewis & Clark, Humboldt and the
   Trans-Siberian), and their land legs are intentional. Two **Mythic Voyages**
   (Odysseus and the Argo) draw dashed with the myths layer.
-- **Wonders & Sacred Sites** (`data/wonders.ts`, `components/WondersLayer.tsx`): 53
+- **Wonders & Sacred Sites** (`data/places/wonders.ts`, `components/WondersLayer.tsx`): 53
   places in six kinds: 7 ancient wonders, 12 modern wonders, 5 lost legends, 7
   biblical sites of debated location, 8 sky monuments and 14 lost cities. Each has a
   certainty (verified site, ruins, or an estimated zone drawn as a soft outline), and
   the Wonders pill filters them; sky monuments and lost cities have their own switches.
-- **Historic Trade & Spice Routes** (`data/tradeRoutes.ts`,
+- **Historic Trade & Spice Routes** (`data/voyages/tradeRoutes.ts`,
   `components/TradeRoutesLayer.tsx`): 4 routes (the Maritime Silk & Spice Route, the
   Phoenician tin trade, the Viking North Atlantic stepping stones and the Frankincense
   & Petra caravan trail) with 21 waystations; sea
   legs in dashed gold, caravan legs in terracotta, each shown under the Era Slider only
   in its own years.
-- **Pioneers of the Sky** (`data/aviationRoutes.ts`, `components/AviationLayer.tsx`):
+- **Pioneers of the Sky** (`data/voyages/aviationRoutes.ts`, `components/AviationLayer.tsx`):
   6 record and lost flights from 1919 to 1937 with 34 airfield stops, drawn as
   great-circle arcs (`lib/aviation.ts`), with search zones for flights that vanished.
   A waystation or airfield that shares a spot with another pin hangs just beneath it
   (`lib/sharedStops.ts`).
-- **Within 75 nm** (`data/physiography.ts`, `physiographyMore.ts`): tapping open water
+- **Within 75 nm** (`data/earth/physiography.ts`, `physiographyMore.ts`): tapping open water
   or land lists the ranges, trenches, ridges, banks and island arcs nearby (89
   features, kept in the app), plus the atlas's own entries; OpenStreetMap is asked
   only when nothing local is near.
-- **Thematic crossovers** (`data/thematicLinks.ts`): readings link entries by story as
+- **Thematic crossovers** (`data/places/thematicLinks.ts`): readings link entries by story as
   well as by distance (Marco Polo to Samarkand, Earhart to Howland and Midway).
 - **Live at Sea**: 14 harbour, lighthouse and shipboard cameras, and the **Live
   Vessel Radar** (off by default). Every ship on the globe and in the console is a
@@ -416,7 +416,7 @@ Atlas tab, the OpenStreetMap layers).
     the antique chart on the left, today's globe on the right; arrow keys move it).
     Spyglass and Split draw the chart on a second, camera-locked globe clipped with
     CSS, so the main globe stays fully interactive.
-  - **Six regional collections** (`CHART_COLLECTIONS` in `data/historicCharts.ts`):
+  - **Six regional collections** (`CHART_COLLECTIONS` in `data/maps/historicCharts.ts`):
     North America & Caribbean, British Isles & North Sea, Mediterranean & Red Sea,
     Indian Ocean & Spice Routes, East Asia & South China Sea, and Pacific & Polar.
     Every chart is filed by the centre of its extent (Allmaps charts by the extent
@@ -480,7 +480,7 @@ Atlas tab, the OpenStreetMap layers).
     "Double-Hemisphere / World Chart (74°N–74°S) #a38b", "Mercator World Projection
     (80°N–65°S) #…" or "Antique World Planisphere (…) #…". A regional chart is named
     from the place at its centre, with the same on-device sea and land lookups as
-    `utils/placeContext.ts` (`data/seaRegions.ts`, `lib/landLookup.ts`): "Historical
+    `utils/placeContext.ts` (`data/earth/seaRegions.ts`, `lib/landLookup.ts`): "Historical
     Chart of Chesapeake Bay · #…", "Antique Coastal Chart · Strait of Dover · #…",
     "Historical Map · France · #…", "Antique Coastal Chart · Coast of Portugal · #…",
     or the ocean for a chart of open water. World-map lists cached by earlier versions
@@ -638,12 +638,12 @@ point) has:
 **Tap anywhere**: the place card (`utils/placeContext.ts`, `components/PlaceCard.tsx`):
 - Land or sea, the nearest coast and whose it is, worked out on the device from the
   Natural Earth outlines the globe already carries (`lib/landLookup.ts`). At sea: the
-  named sea, strait, gulf or bay (`data/seaRegions.ts`) and the ocean, the territorial
+  named sea, strait, gulf or bay (`data/earth/seaRegions.ts`) and the ocean, the territorial
   sea (12 nm) or exclusive economic zone (200 nm) it lies in, or international waters.
   These are approximate: the boxes are not the IHO limits, and zones ignore treaties
   and median lines.
 - On land and within 12 nm of a coast: country, region, nearest town and island from
-  Nominatim; continent from the country code (`data/continents.ts`).
+  Nominatim; continent from the country code (`data/earth/continents.ts`).
 - Named mountain ranges, ridges, straits, bays and charted sea areas within 75 nm
   (Overpass), who has held the place (Wikidata) and a short history (Wikipedia).
 - Anything that could not be reached is said plainly, with **Retry what failed**.
@@ -653,7 +653,7 @@ point; see the geometric and refracted horizon for an eye height, which lights,
 islands and wrecks along the ray clear it, and which stars rise or set on it tonight.
 
 ### Myths & Legends of the Sea
-`data/maritimeMyths.ts`, `components/MythReadingCard.tsx`, `lib/mythFilter.ts`
+`data/places/maritimeMyths.ts`, `components/MythReadingCard.tsx`, `lib/mythFilter.ts`
 - **40 myths and sea legends**, each pinned to the real island, strait, cliff or shoal
   where it is set, in five traditions: Greek & Mediterranean (14), Norse, Celtic &
   North Atlantic (9), Polynesian & Pacific (6), Arabian, Indian Ocean & East Asian (6),
@@ -724,22 +724,22 @@ OpenStreetMap lighthouses, wrecks, islands and capes loaded so far; also accepts
 coordinates (`35.22, -75.52`, `35°13'N 75°31'W`, `N35.22 W75.52`; `lib/coords.ts`).
 
 ### Guided Voyages
-`data/voyageOfTheWeek.ts`, `components/GuidedVoyage.tsx`: narrated tours with
+`data/tours/voyageOfTheWeek.ts`, `components/GuidedVoyage.tsx`: narrated tours with
 Previous and Next: The Outer Cape, Graveyard of the Atlantic, Pirate Republic of
 Nassau, Scottish Hebrides & Northern Lights, The Gales of November, Sea Dogs & Silver,
 Found in the Deep, 1609 Tempest: The Sea Venture & Rescue of Jamestown, Ancient
 Wonders & Biblical Crossroads, Ancient Silk & Spice Routes, Race to the Bottom of the
 World, Overland Across Continents, Pioneers of the Sky, The Middle Sea, The Spice &
 Monsoon Route, South China Sea & Malacca, The Roaring Forties & Cape Horn, and High
-Arctic Explorers: 18 in all (the last five in `data/toursMore.ts`). One is featured
+Arctic Explorers: 18 in all (the last five in `data/tours/toursMore.ts`). One is featured
 each ISO week; the picker in the card switches to any other. **Guided Voyages** is in
 the top bar on desktop and at the top of Explore & Layers on phones. Six more,
 from the Wartime Campaigns (Rome, the Revolution, the Civil War, the Western Front,
-WW2 Europe and the Pacific), live in `data/toursWartime.ts` and bring the directory
+WW2 Europe and the Pacific), live in `data/tours/toursWartime.ts` and bring the directory
 to 24 guided tours.
 
 **Voyages & Tours Directory** (`components/VoyageDirectory.tsx`, groups in
-`data/directory.ts`): all 30 historic voyages and 24 guided tours (18 + the 6 wartime campaigns), grouped by region
+`data/tours/directory.ts`): all 30 historic voyages and 24 guided tours (18 + the 6 wartime campaigns), grouped by region
 (with Overland Expeditions and Across the Continents groups), each with its years or
 era, its number of stops and a **Start** button; the counts are of what is listed, and
 in development `directoryProblems()` warns of anything left out. It is the **Tours**

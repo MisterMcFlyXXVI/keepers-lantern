@@ -1,6 +1,6 @@
-import type { Selection } from '../state'
+import type { Selection } from '../../state'
 import type { Tour, TourStop } from './voyageOfTheWeek'
-import { turningBattle, WARTIME_CAMPAIGNS, type Campaign, type CampaignPhase } from './wartimeCampaigns'
+import { turningBattle, WARTIME_CAMPAIGNS, type Campaign, type CampaignPhase } from '../wartime/wartimeCampaigns'
 
 /**
  * The six Guided Wartime Tours (Tours › Wartime Campaigns): one stop per phase

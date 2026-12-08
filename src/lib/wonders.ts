@@ -1,5 +1,5 @@
 import type { Map as MLMap, PointLike } from 'maplibre-gl'
-import { WONDER_FILTERS, type WonderFilter } from '../data/wonders'
+import { WONDER_FILTERS, type WonderFilter } from '../data/places/wonders'
 import { persistedStore } from './persisted'
 
 /** The MapLibre layers of components/WondersLayer. */

@@ -9,7 +9,7 @@ import { ERA_ANCIENT_SHARE, ERA_MIN, ERA_POSITIONS, ERA_TICKS, eraFraction, eraO
 import { bordersOn, bordersStatus, currentSnapshot, snapshotLabel, snapshotNote } from '../../lib/historicBorders'
 import { worldSkin } from '../../lib/worldSkins'
 import { VintageSkinGallery } from '../VintageSkinGallery'
-import { VINTAGE_SKINS } from '../../data/vintageGlobeSkins'
+import { VINTAGE_SKINS } from '../../data/maps/vintageGlobeSkins'
 import { indigenousOn, indigenousStatus } from '../../utils/indigenousNations'
 import type { AtlasControls } from './types'
 

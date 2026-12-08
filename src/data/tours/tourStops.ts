@@ -1,6 +1,6 @@
-import type { Selection } from '../state'
-import { isWaypoint } from '../lib/curves'
-import { VOYAGES } from './voyages'
+import type { Selection } from '../../state'
+import { isWaypoint } from '../../lib/curves'
+import { VOYAGES } from '../voyages/voyages'
 
 /** Tour stops that name a voyage stop which is not on that voyage; `npm run check` fails on any. */
 export const TOUR_WAYPOINT_MISSES: { voyageId: string; name: string }[] = []

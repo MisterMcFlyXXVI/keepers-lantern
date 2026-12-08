@@ -3,7 +3,7 @@ import type { PhysioFeature, PhysioKind } from './physiography'
 /**
  * The wider physiographic set: ranges, plateaus, island arcs, trenches, ridges,
  * shelves and rifts around the world, read on the device by
- * data/physiography.ts. Spines and outlines are generalised by hand from
+ * data/earth/physiography.ts. Spines and outlines are generalised by hand from
  * standard atlases: good for "what lies near here", not for survey.
  */
 

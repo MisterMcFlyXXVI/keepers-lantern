@@ -1,4 +1,4 @@
-import type { Lighthouse } from './types'
+import type { Lighthouse } from '../types'
 
 /**
  * Lights of the Mediterranean, the Atlantic coasts of Europe, the Baltic, North

@@ -1,6 +1,6 @@
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl'
 import { useEffect, useState, type ReactNode } from 'react'
-import { findNation, nationLabels, nationPolygons, nationTint, NATION_SCOPE_LABEL, type IndigenousNation } from '../data/indigenousNations'
+import { findNation, nationLabels, nationPolygons, nationTint, NATION_SCOPE_LABEL, type IndigenousNation } from '../data/earth/indigenousNations'
 import { RADAR_ANCHOR } from '../lib/basemaps'
 import { bordersOn, bordersShown, clipToCoast } from '../lib/historicBorders'
 import { useStore } from '../lib/persisted'

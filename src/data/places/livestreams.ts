@@ -1,4 +1,4 @@
-import type { Livestream, StreamGroup } from './types'
+import type { Livestream, StreamGroup } from '../types'
 
 /**
  * Fourteen curated maritime livestreams.

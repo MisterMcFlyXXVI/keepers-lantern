@@ -1,6 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../../data/livestreams'
-import { AVIATION_FLIGHTS, AVIATION_STOPS } from '../../data/aviationRoutes'
+import { findStream, liveEmbedUrl, STREAM_GROUPS } from '../../data/places/livestreams'
+import { AVIATION_FLIGHTS, AVIATION_STOPS } from '../../data/voyages/aviationRoutes'
 import { aircraftById } from '../../lib/aircraft'
 import { flightLines } from '../../lib/aviation'
 import { nearestOnPath } from '../../utils/crossovers'

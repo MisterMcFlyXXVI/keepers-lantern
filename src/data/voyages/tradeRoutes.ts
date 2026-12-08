@@ -1,4 +1,4 @@
-import type { MaritimePoi } from './maritimeLandmarks'
+import type { MaritimePoi } from '../places/maritimeLandmarks'
 
 /**
  * Historic Trade & Spice Routes: four great routes of the ancient and medieval

@@ -1,6 +1,6 @@
 import type { ErrorEvent, Map as MLMap, MapSourceDataEvent } from 'maplibre-gl'
 import { useEffect } from 'react'
-import type { HistoricChart } from '../data/historicCharts'
+import type { HistoricChart } from '../data/maps/historicCharts'
 import { CHART_ANCHOR } from '../lib/basemaps'
 
 const SOURCE = 'historic-chart'

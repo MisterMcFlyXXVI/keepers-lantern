@@ -1,4 +1,4 @@
-import type { MaritimePoi } from './maritimeLandmarks'
+import type { MaritimePoi } from '../places/maritimeLandmarks'
 
 /**
  * Historic Hurricanes & Tempests: ten landmark storms of maritime history,

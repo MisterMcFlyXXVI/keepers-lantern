@@ -1,6 +1,6 @@
 import { Body, EquatorFromVector, GeoMoon, MoonPhase, Illumination, Rotation_EQJ_EQD, RotateVector, SiderealTime } from 'astronomy-engine'
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson'
-import { CONSTELLATIONS, DEEP_SKY, catalogStar, eclipticPoints, equatorPoints } from '../data/starCatalog'
+import { CONSTELLATIONS, DEEP_SKY, catalogStar, eclipticPoints, equatorPoints } from '../data/sky/starCatalog'
 import { moonPhaseName } from './sky'
 import { starOfDate } from './sightReduction'
 import { subsolarPoint } from './terminator'

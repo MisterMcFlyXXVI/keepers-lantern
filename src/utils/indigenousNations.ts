@@ -1,11 +1,11 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
-import { findNation, INDIGENOUS_NATIONS, scopeRank, type IndigenousNation } from '../data/indigenousNations'
+import { findNation, INDIGENOUS_NATIONS, scopeRank, type IndigenousNation } from '../data/earth/indigenousNations'
 import { memoryStore, persistedStore } from '../lib/persisted'
 import { fetchWithTimeout } from '../lib/net'
 
 /**
  * Indigenous Nations & Ancestral Territories: the bundled nations
- * (data/indigenousNations) joined with Native Land Digital's live map.
+ * (data/earth/indigenousNations) joined with Native Land Digital's live map.
  *
  * Where Native Land is asked, in order:
  *  1. The site's proxy, /api/native-land, which adds the site's free Native Land

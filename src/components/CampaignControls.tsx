@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { CatalogEntry } from '../data/catalogRegistry'
-import { factionColor, findCampaign, findPhase, phaseIndex, WARTIME_CAMPAIGNS, type Campaign } from '../data/wartimeCampaigns'
+import { factionColor, findCampaign, findPhase, phaseIndex, WARTIME_CAMPAIGNS, type Campaign } from '../data/wartime/wartimeCampaigns'
 import { useStore } from '../lib/persisted'
 import { activeCampaign, campaignPhase, campaignPlaying, exitCampaign, setCampaignPhase, startCampaign, stepCampaign, togglePlayCampaign } from '../lib/wartime'
 

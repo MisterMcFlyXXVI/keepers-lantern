@@ -1,4 +1,4 @@
-import type { Lighthouse } from './types'
+import type { Lighthouse } from '../types'
 
 /**
  * Lights of the southern oceans, Africa, the Indian Ocean, Asia and the Pacific,

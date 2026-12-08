@@ -1,4 +1,4 @@
-import { DEEP_OCEAN_LANDMARKS, type MaritimePoi } from '../data/maritimeLandmarks'
+import { DEEP_OCEAN_LANDMARKS, type MaritimePoi } from '../data/places/maritimeLandmarks'
 
 /**
  * Ocean Depth & Sunlight-Zone Profile: a compact engraved section of the water

@@ -14,7 +14,7 @@ import {
   Spherical,
   VectorFromSphere,
 } from 'astronomy-engine'
-import { NAV_STARS, type NavStar } from '../data/navStars'
+import { NAV_STARS, type NavStar } from '../data/sky/navStars'
 
 /** A body's place in the local sky: altitude above the horizon, azimuth east of true north. */
 export interface SkyPlace {

@@ -1,4 +1,4 @@
-import type { Voyage } from './types'
+import type { Voyage } from '../types'
 
 /**
  * The Norse & Viking maritime world: five voyages west to Vinland, north round

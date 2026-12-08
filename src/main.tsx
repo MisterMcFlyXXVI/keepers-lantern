@@ -25,7 +25,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 // While developing, flag any livestream entry without a working direct link.
 if (import.meta.env.DEV) {
-  void import('./data/livestreams').then(({ auditLivestreams }) => {
+  void import('./data/places/livestreams').then(({ auditLivestreams }) => {
     const problems = auditLivestreams()
     if (problems.length) console.warn('Livestream list problems:', problems)
   })

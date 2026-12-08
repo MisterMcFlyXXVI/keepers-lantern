@@ -1,6 +1,6 @@
 import { Map as MLMapCtor, type Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
-import type { HistoricChart } from '../data/historicCharts'
+import type { HistoricChart } from '../data/maps/historicCharts'
 
 interface Props {
   map: MLMap

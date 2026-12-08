@@ -1,6 +1,6 @@
 import { SHIPWRECKS_HISTORIC } from './shipwrecksHistoric'
 import { SHIPWRECKS_MODERN } from './shipwrecksModern'
-import type { Shipwreck } from './types'
+import type { Shipwreck } from '../types'
 
 /** A YouTube search for expedition footage, used where no single video ID has been confirmed. */
 function yt(query: string): string {

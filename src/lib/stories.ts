@@ -51,7 +51,7 @@ export function storiesReady(): Promise<void> {
         const res = await fetch(url)
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const texts = (await res.json()) as Record<string, string[]>
-        const modules = import.meta.glob('../data/*.ts', { eager: true })
+        const modules = import.meta.glob('../data/**/*.ts', { eager: true })
         hydrate(texts, modules)
         done = true
         return
@@ -62,7 +62,7 @@ export function storiesReady(): Promise<void> {
     }
     // Give up gracefully: every passage says why it is missing, and nothing breaks.
     console.warn('Keeper’s Lantern: the reading texts could not be loaded', last)
-    hydrate({}, import.meta.glob('../data/*.ts', { eager: true }))
+    hydrate({}, import.meta.glob('../data/**/*.ts', { eager: true }))
     done = true
   })()
   return ready

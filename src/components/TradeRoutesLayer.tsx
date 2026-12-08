@@ -1,6 +1,6 @@
 import type { FilterSpecification, Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
-import { routeInEra, TRADE_ROUTES, TRADE_STOPS } from '../data/tradeRoutes'
+import { routeInEra, TRADE_ROUTES, TRADE_STOPS } from '../data/voyages/tradeRoutes'
 import { eraOn, eraYear } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
 import { TRADE_LAYER as LAYER, tradeAt } from '../lib/tradeRoutes'

@@ -1,6 +1,6 @@
 import type { FilterSpecification, Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
-import { AVIATION_FLIGHTS, AVIATION_STOPS, flightInEra } from '../data/aviationRoutes'
+import { AVIATION_FLIGHTS, AVIATION_STOPS, flightInEra } from '../data/voyages/aviationRoutes'
 import { AVIATION_LAYER as LAYER, aviationAt, flightLines } from '../lib/aviation'
 import { eraOn, eraYear } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'

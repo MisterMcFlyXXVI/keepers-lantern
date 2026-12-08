@@ -1,5 +1,5 @@
 import { PIRATE_SITES_MORE } from './piratesMore'
-import type { PirateChapter, PirateSite } from './types'
+import type { PirateChapter, PirateSite } from '../types'
 
 /**
  * Pirate, privateer and treasure-fleet history: the Caribbean buccaneers and the

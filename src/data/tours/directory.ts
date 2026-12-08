@@ -1,6 +1,6 @@
-import { isWaypoint } from '../lib/curves'
+import { isWaypoint } from '../../lib/curves'
 import { TOURS } from './voyageOfTheWeek'
-import { VOYAGES } from './voyages'
+import { VOYAGES } from '../voyages/voyages'
 import { TOURS_WARTIME, WARTIME_TOUR_ERA } from './toursWartime'
 
 /**

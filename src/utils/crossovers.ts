@@ -1,15 +1,15 @@
-import type { HistoricChart } from '../data/historicCharts'
-import { LIGHTHOUSES } from '../data/lighthouses'
-import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, findMaritime } from '../data/maritimeLandmarks'
-import { LIVESTREAMS } from '../data/livestreams'
-import { PIRATE_SITES } from '../data/pirates'
-import { SHIPWRECKS } from '../data/shipwrecks'
-import { VOYAGES } from '../data/voyages'
-import { THEMES, type ThemeMember } from '../data/thematicLinks'
-import { AVIATION_STOPS, flightOf } from '../data/aviationRoutes'
-import { TRADE_STOPS, tradeRouteOf } from '../data/tradeRoutes'
-import { RIVER_STOPS, riverOf } from '../data/riverSystems'
-import { STORM_ENTRIES, findStorm, stormPath } from '../data/historicHurricanes'
+import type { HistoricChart } from '../data/maps/historicCharts'
+import { LIGHTHOUSES } from '../data/lights/lighthouses'
+import { MARITIME_CATEGORY_LABEL, MARITIME_LANDMARKS, findMaritime } from '../data/places/maritimeLandmarks'
+import { LIVESTREAMS } from '../data/places/livestreams'
+import { PIRATE_SITES } from '../data/pirates/pirates'
+import { SHIPWRECKS } from '../data/wrecks/shipwrecks'
+import { VOYAGES } from '../data/voyages/voyages'
+import { THEMES, type ThemeMember } from '../data/places/thematicLinks'
+import { AVIATION_STOPS, flightOf } from '../data/voyages/aviationRoutes'
+import { TRADE_STOPS, tradeRouteOf } from '../data/voyages/tradeRoutes'
+import { RIVER_STOPS, riverOf } from '../data/places/riverSystems'
+import { STORM_ENTRIES, findStorm, stormPath } from '../data/wrecks/historicHurricanes'
 import { isWaypoint } from '../lib/curves'
 import type { OsmFeature } from '../lib/overpass'
 import type { Vessel } from '../lib/vessels'
@@ -302,7 +302,7 @@ export interface ThematicCrossover extends Crossover {
 
 /**
  * Thematic & Route Crossovers: entries linked by story rather than distance.
- * Hand-made themes (data/thematicLinks) plus the other stops of the same flight
+ * Hand-made themes (data/places/thematicLinks) plus the other stops of the same flight
  * or trade route. Ids that do not resolve are skipped; each entry is listed once.
  */
 export function thematicCrossovers(selection: Selection, origin: GeoPoint | null): ThematicCrossover[] {

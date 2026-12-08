@@ -1,6 +1,6 @@
-import { SHIPWRECKS } from '../../data/shipwrecks'
+import { SHIPWRECKS } from '../../data/wrecks/shipwrecks'
 import type { Waypoint } from '../../data/types'
-import { VOYAGES } from '../../data/voyages'
+import { VOYAGES } from '../../data/voyages/voyages'
 import { isWaypoint } from '../../lib/curves'
 import { MediaGallery } from '../MediaGallery'
 import { galleryFor } from '../../utils/galleryQueries'

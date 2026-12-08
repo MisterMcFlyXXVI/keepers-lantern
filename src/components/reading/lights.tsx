@@ -1,4 +1,4 @@
-import { LIGHTHOUSES, lightState } from '../../data/lighthouses'
+import { LIGHTHOUSES, lightState } from '../../data/lights/lighthouses'
 import type { Lighthouse } from '../../data/types'
 import { MediaGallery } from '../MediaGallery'
 import { Model3DBadge, Model3DCard } from '../Model3DCard'

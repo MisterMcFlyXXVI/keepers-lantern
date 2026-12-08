@@ -1,4 +1,4 @@
-import type { PirateSite } from './types'
+import type { PirateSite } from '../types'
 
 /**
  * More of the pirate and privateer encyclopedia: Barbary corsairs from Oruç Reis

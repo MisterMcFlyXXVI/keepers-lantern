@@ -1,5 +1,5 @@
 import { Body, EquatorFromVector, GeoVector, Refraction, RotateVector, Rotation_EQJ_EQD, SiderealTime, Spherical, VectorFromSphere } from 'astronomy-engine'
-import type { NavStar } from '../data/navStars'
+import type { NavStar } from '../data/sky/navStars'
 import { memoryStore } from './persisted'
 
 /**

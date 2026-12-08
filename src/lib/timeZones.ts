@@ -3,7 +3,7 @@ import type { GeometryCollection, MultiLineString as TopoMultiLine, Topology } f
 
 /**
  * World time zones from Natural Earth's 1:10m `ne_10m_time_zones` (public domain),
- * simplified and shipped as TopoJSON in `data/timeZones.topo.json` so the overlay
+ * simplified and shipped as TopoJSON in `data/earth/timeZones.topo.json` so the overlay
  * works offline with no keys. Natural Earth gives each zone's standard offset;
  * the live clock in the HUD comes from tz-lookup and includes daylight saving.
  *
@@ -28,7 +28,7 @@ type Objects = { zones: GeometryCollection<ZoneProps>; dateline: TopoMultiLine }
 let pending: Promise<TimeZoneData> | null = null
 
 export function loadTimeZones(): Promise<TimeZoneData> {
-  pending ??= Promise.all([import('../data/timeZones.topo.json'), import('topojson-client')]).then(([mod, topo]) => {
+  pending ??= Promise.all([import('../data/earth/timeZones.topo.json'), import('topojson-client')]).then(([mod, topo]) => {
     const t = ((mod as { default?: unknown }).default ?? mod) as unknown as Topology<Objects>
     const zones = topo.feature(t, t.objects.zones) as unknown as FeatureCollection<MultiPolygon, ZoneProps>
     const borders: Feature<MultiLineString> = { type: 'Feature', properties: {}, geometry: topo.mesh(t, t.objects.zones, (a, b) => a !== b) }

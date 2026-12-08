@@ -1,4 +1,4 @@
-import type { Voyage } from './types'
+import type { Voyage } from '../types'
 
 /**
  * Voyages of Mediterranean antiquity: Hanno of Carthage down the coast of West

@@ -1,5 +1,5 @@
-import type { OsmFeature } from '../lib/overpass'
-import type { Model3D } from './types'
+import type { OsmFeature } from '../../lib/overpass'
+import type { Model3D } from '../types'
 
 /**
  * Bundled coastal forts, sea batteries, naval dockyards and canals: drawn on

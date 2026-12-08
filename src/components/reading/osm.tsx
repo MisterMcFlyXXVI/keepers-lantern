@@ -9,7 +9,7 @@ import { islandKind } from '../../utils/globalIslands'
 import { landmarkKind, landmarkSubtitle, type LandmarkKind } from '../../utils/globalNauticalLandmarks'
 import { WRECK_CATEGORY } from '../../utils/globalShipwrecks'
 import { composeCharacter } from '../../utils/globalLighthouses'
-import { coastalModel3d } from '../../data/coastalLandmarks'
+import { coastalModel3d } from '../../data/places/coastalLandmarks'
 import { Header, LiveLamp, Position, Readout, RetryButton } from './parts'
 
 /** Wikipedia's summary of the place, with its picture, or a plain note when there is none. */

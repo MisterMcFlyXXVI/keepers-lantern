@@ -1,5 +1,5 @@
-import type { MaritimePoi } from './maritimeLandmarks'
-import type { UncertaintyPolygon } from './wonders'
+import type { MaritimePoi } from '../places/maritimeLandmarks'
+import type { UncertaintyPolygon } from '../places/wonders'
 
 /**
  * Historic Aviation Crossings: six pioneering transoceanic and polar flights,

@@ -1,6 +1,6 @@
 import type { FilterSpecification, Map as MLMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
-import { HISTORIC_STORMS, STORM_COLORS, STORM_ENTRIES, stormInEra, type StormCategory } from '../data/historicHurricanes'
+import { HISTORIC_STORMS, STORM_COLORS, STORM_ENTRIES, stormInEra, type StormCategory } from '../data/wrecks/historicHurricanes'
 import { addAtlasLayer } from '../lib/basemaps'
 import { eraOn, eraYear } from '../lib/historicEra'
 import { registerMapClick } from '../lib/mapClick'

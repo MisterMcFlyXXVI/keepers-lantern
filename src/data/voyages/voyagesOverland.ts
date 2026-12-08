@@ -1,4 +1,4 @@
-import type { Voyage } from './types'
+import type { Voyage } from '../types'
 
 /**
  * Four great overland expeditions and surveys. They are tagged

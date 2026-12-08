@@ -1,12 +1,12 @@
 import { coastDistanceNm, coastReady, prepareCoast } from '../lib/landLookup'
-import { COASTAL_LANDMARKS } from '../data/coastalLandmarks'
+import { COASTAL_LANDMARKS } from '../data/places/coastalLandmarks'
 import { createOverpassLoader, elementPosition, pickTags, type Bbox, type OsmElement, type OsmFeature } from '../lib/overpass'
 
 /**
  * Nautical Landmarks & Ports.
  *
  * Over 80 famous coastal forts, batteries, naval dockyards and canals are
- * bundled (`data/coastalLandmarks.ts`) and drawn at any zoom with no request.
+ * bundled (`data/places/coastalLandmarks.ts`) and drawn at any zoom with no request.
  * Around them, named coastal and maritime places come from OpenStreetMap once
  * the globe is zoomed in to 8.5 or closer, for at most a 1.5° × 1.5° box about
  * the view's centre (nodes and ways only, at most 120 per request):

@@ -1,4 +1,4 @@
-import { ENGRAVED_STYLE, type VectorStyle } from '../lib/antique'
+import { ENGRAVED_STYLE, type VectorStyle } from '../../lib/antique'
 
 /**
  * The Vintage Globe Gallery.

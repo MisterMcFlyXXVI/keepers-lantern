@@ -1,4 +1,4 @@
-import type { Voyage } from './types'
+import type { Voyage } from '../types'
 import { VOYAGES_MORE } from './voyagesMore'
 import { OVERLAND_VOYAGES } from './voyagesOverland'
 import { NORSE_VOYAGES } from './voyagesNorse'

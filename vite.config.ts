@@ -49,7 +49,7 @@ function storySplit(): Plugin {
     apply: 'build',
     enforce: 'post',
     transform(code, id) {
-      const m = /[\\/]src[\\/]data[\\/]([A-Za-z0-9]+)\.ts$/.exec(id)
+      const m = /[\\/]src[\\/]data[\\/](?:[a-z]+[\\/])?([A-Za-z0-9]+)\.ts$/.exec(id)
       if (!m) return null
       const file = m[1]
       const found: { start: number; end: number; text: string }[] = []

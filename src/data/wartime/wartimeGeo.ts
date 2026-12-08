@@ -2,7 +2,7 @@ import type { Feature, FeatureCollection, LineString, MultiPolygon } from 'geojs
 
 /**
  * Types and small geometry helpers for the Wartime Frontlines & Campaigns data
- * (data/wartimeCampaigns and the campaign files it gathers).
+ * (data/wartime/wartimeCampaigns and the campaign files it gathers).
  *
  * Zones of control are drawn as coarse outlines that run out to sea on purpose:
  * on the globe they are clipped to the Natural Earth coastline (the same worker

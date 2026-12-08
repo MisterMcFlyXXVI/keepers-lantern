@@ -1,6 +1,6 @@
-import { peakCategory, STORM_CATEGORY_LABEL, STORM_COLORS, stormOf } from '../../data/historicHurricanes'
-import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../../data/maritimeLandmarks'
-import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../../data/oceanCurrents'
+import { peakCategory, STORM_CATEGORY_LABEL, STORM_COLORS, stormOf } from '../../data/wrecks/historicHurricanes'
+import { MARITIME_CATEGORY_LABEL, findMaritime, type MaritimeCategory } from '../../data/places/maritimeLandmarks'
+import { FLOW_COLOR, FLOW_KIND_LABEL, findFlow } from '../../data/earth/oceanCurrents'
 import { formatDM } from '../../lib/format'
 import { MediaGallery } from '../MediaGallery'
 import { DeepOceanProfile } from '../DeepOceanProfile'
@@ -8,7 +8,7 @@ import { RiverBasinCard } from '../RiverBasinCard'
 import { Model3DBadge, Model3DCard } from '../Model3DCard'
 import { galleryFor } from '../../utils/galleryQueries'
 import { useModule } from '../../hooks/useModule'
-import { isWonder } from '../../data/wonders'
+import { isWonder } from '../../data/places/wonders'
 import { BiblicalSiteCallout, WonderCertaintyBadge } from '../WondersLayer'
 import { type Props, loadMyth } from './helpers'
 import { Chapter, Epigraph, Header, Position, Readout, RelatedLinks, ThenVsNowPanel } from './parts'
@@ -38,7 +38,7 @@ const MARITIME_CHAPTER: Record<MaritimeCategory, string> = {
 }
 const ROUTE_SWATCH = { cable: '#D9B062', drift: '#9FB7C9', legend: '#B9A7D6', course: '#C98C6B', river: '#2EC4C9' } as const
 
-/** A curated maritime place: battle, strait, island, observatory, cable, museum or sea mystery (data/maritimeLandmarks). */
+/** A curated maritime place: battle, strait, island, observatory, cable, museum or sea mystery (data/places/maritimeLandmarks). */
 export function MaritimeReading({ id, onSelect }: { id: string; onSelect: Props['onSelect'] }) {
   const m = findMaritime(id)
   if (!m) return null
@@ -155,7 +155,7 @@ function MythReading({ m, onSelect }: { m: NonNullable<ReturnType<typeof findMar
   )
 }
 
-/** An ocean current or wind belt: a compact card (data/oceanCurrents). */
+/** An ocean current or wind belt: a compact card (data/earth/oceanCurrents). */
 export function CurrentReading({ id, lat, lng }: { id: string; lat: number; lng: number }) {
   const f = findFlow(id)
   if (!f) return null

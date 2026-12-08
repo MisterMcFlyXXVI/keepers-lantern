@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { findMaritime } from '../data/maritimeLandmarks'
-import { LIGHTHOUSES } from '../data/lighthouses'
+import { findMaritime } from '../data/places/maritimeLandmarks'
+import { LIGHTHOUSES } from '../data/lights/lighthouses'
 import { vesselStore } from '../lib/vessels'
 import { KeeperNote } from './ReaderTools'
 import { useStore } from '../lib/persisted'

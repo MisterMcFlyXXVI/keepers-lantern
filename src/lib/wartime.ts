@@ -1,4 +1,4 @@
-import { findCampaign, findPhase, phaseIndex } from '../data/wartimeCampaigns'
+import { findCampaign, findPhase, phaseIndex } from '../data/wartime/wartimeCampaigns'
 import { bordersOn, bordersPlaying } from './historicBorders'
 import { memoryStore } from './persisted'
 

@@ -6,7 +6,7 @@ import {
   WONDERS,
   type Wonder,
   type WonderCertainty,
-} from '../data/wonders'
+} from '../data/places/wonders'
 import { eraOn, eraYear, inEra } from '../lib/historicEra'
 import { useStore } from '../lib/persisted'
 import { WONDER_LAYER as LAYER, wonderAt, wonderFilter } from '../lib/wonders'

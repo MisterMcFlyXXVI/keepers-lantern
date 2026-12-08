@@ -1,4 +1,4 @@
-import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../../data/pirates'
+import { PIRATE_CHAPTER_LABEL, PIRATE_SITES, pirateChapter } from '../../data/pirates/pirates'
 import type { PirateKind } from '../../data/types'
 import { MediaGallery } from '../MediaGallery'
 import { WreckVideoCard } from '../WreckVideoCard'

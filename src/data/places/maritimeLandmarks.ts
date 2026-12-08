@@ -2,10 +2,10 @@ import { MARITIME_ISLANDS } from './maritimeIslands'
 import { EXPANDED_MARITIME_ATLAS } from './expandedMaritimeAtlas'
 import { MARITIME_MYTHS } from './maritimeMyths'
 import { WONDERS, type WonderCategory } from './wonders'
-import { TRADE_STOPS } from './tradeRoutes'
-import { STORM_ENTRIES } from './historicHurricanes'
-import { AVIATION_STOPS } from './aviationRoutes'
-import type { Model3D, PrimaryQuote } from './types'
+import { TRADE_STOPS } from '../voyages/tradeRoutes'
+import { STORM_ENTRIES } from '../wrecks/historicHurricanes'
+import { AVIATION_STOPS } from '../voyages/aviationRoutes'
+import type { Model3D, PrimaryQuote } from '../types'
 import { MARITIME_BATTLES_MORE, MARITIME_OBSERVATORIES_MORE, MARITIME_STRAITS_MORE } from './maritimeMore'
 import { RIVER_STOPS } from './riverSystems'
 import type { ThenVsNow } from './thenVsNow'
@@ -26,7 +26,7 @@ export type MaritimeCategory = 'island' | 'battle' | 'strait' | 'observatory' | 
 
 export type MythTradition = 'greek' | 'norse' | 'polynesian' | 'eastern' | 'phantom'
 
-/** The second half of a myth entry (data/maritimeMyths.ts). */
+/** The second half of a myth entry (data/places/maritimeMyths.ts). */
 export interface MythLore {
   tradition: MythTradition
   /** Who the story is about, short. */
@@ -98,7 +98,7 @@ export interface MaritimePoi {
   year?: number
   /** A day-exact date, YYYY-MM-DD, for the sky on the event date when `date` is only a year. */
   eventDate?: string
-  /** Then vs. Now, carried on the entry itself (data/thenVsNow keeps the rest). */
+  /** Then vs. Now, carried on the entry itself (data/places/thenVsNow keeps the rest). */
   thenVsNow?: ThenVsNow
   /** Other atlas entries tied to this one (lighthouse, wreck, voyage, pirate or maritime ids), shown as links in the reading. */
   relatedIds?: string[]

@@ -1,4 +1,4 @@
-import { RIVER_COLOR, RIVER_STOPS, riverOf } from '../data/riverSystems'
+import { RIVER_COLOR, RIVER_STOPS, riverOf } from '../data/places/riverSystems'
 import type { Selection } from '../state'
 
 /**

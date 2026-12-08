@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import type { MaritimePoi } from '../data/maritimeLandmarks'
-import { MYTH_TRADITION_LABEL, voyagesThrough } from '../data/maritimeMyths'
+import type { MaritimePoi } from '../data/places/maritimeLandmarks'
+import { MYTH_TRADITION_LABEL, voyagesThrough } from '../data/places/maritimeMyths'
 import { useConditions } from '../hooks/useConditions'
 import { compassPoint, formatAzimuth } from '../lib/format'
 import { readSky, tonight } from '../lib/sky'

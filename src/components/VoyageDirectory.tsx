@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { listedCount, TOUR_ERA, TOUR_GROUPS, VOYAGE_GROUPS, voyageStops } from '../data/directory'
-import { tourById } from '../data/voyageOfTheWeek'
-import { VOYAGES } from '../data/voyages'
+import { listedCount, TOUR_ERA, TOUR_GROUPS, VOYAGE_GROUPS, voyageStops } from '../data/tours/directory'
+import { tourById } from '../data/tours/voyageOfTheWeek'
+import { VOYAGES } from '../data/voyages/voyages'
 
 interface Props {
   onLaunchVoyage: (id: string) => void

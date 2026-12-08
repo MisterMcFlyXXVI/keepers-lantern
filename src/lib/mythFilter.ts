@@ -1,4 +1,4 @@
-import type { MythTradition } from '../data/maritimeLandmarks'
+import type { MythTradition } from '../data/places/maritimeLandmarks'
 import { persistedStore } from './persisted'
 
 /** The Myths & Sea Legends tradition pill: all, or one tradition. Remembered. */

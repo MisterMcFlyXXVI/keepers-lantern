@@ -1,4 +1,4 @@
-import { SHIPWRECKS } from '../data/shipwrecks'
+import { SHIPWRECKS } from '../data/wrecks/shipwrecks'
 import { createOverpassLoader, elementPosition, pickTags, type OsmElement, type OsmFeature } from '../lib/overpass'
 import { haversineNm } from './crossovers'
 

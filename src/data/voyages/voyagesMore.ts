@@ -1,4 +1,4 @@
-import type { Voyage } from './types'
+import type { Voyage } from '../types'
 
 /**
  * Six more expeditions, from Pytheas to the Carpathia. As in voyages.ts, numbered

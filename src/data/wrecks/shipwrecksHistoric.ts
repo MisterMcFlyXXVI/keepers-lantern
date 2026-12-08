@@ -1,4 +1,4 @@
-import type { Shipwreck } from './types'
+import type { Shipwreck } from '../types'
 
 const yt = (query: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
 
