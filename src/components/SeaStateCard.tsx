@@ -32,7 +32,7 @@ export function SeaStateCard({ lat, lon }: { lat: number; lon: number }) {
   }, [lat, lon, key])
   const r: Result = result?.key === key ? result.value : { state: 'loading' }
 
-  if (r.state === 'loading') return <div className="h-24 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Reading the sea…" />
+  if (r.state === 'loading') return <div className="h-24 kl-shimmer rounded-xl border border-hairline" aria-label="Reading the sea…" />
   if (r.state === 'error')
     return <p className="rounded-lg border border-hairline px-3 py-2.5 font-serif text-[0.95rem] italic text-muted">Open-Meteo Marine isn’t answering right now, so there is no sea-state reading here.</p>
   const s = r.s

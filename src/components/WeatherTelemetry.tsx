@@ -104,7 +104,7 @@ function Readout({ label, value, sub, wide }: { label: string; value: string; su
 
 export function Telemetry({ w }: { w: WeatherState }) {
   if (w.state === 'loading') {
-    return <div className="h-40 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Reading the weather…" />
+    return <div className="h-40 kl-shimmer rounded-xl border border-hairline" aria-label="Reading the weather…" />
   }
   if (w.state === 'error') {
     return (

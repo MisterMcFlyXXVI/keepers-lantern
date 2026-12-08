@@ -148,7 +148,7 @@ function MythReading({ m, onSelect }: { m: NonNullable<ReturnType<typeof findMar
       {card ? (
         <card.MythReadingCard key={m.id} m={m} onSelect={onSelect} />
       ) : (
-        <div className="h-64 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Unrolling the scroll…" />
+        <div className="h-64 kl-shimmer rounded-xl border border-hairline" aria-label="Unrolling the scroll…" />
       )}
       <Position lat={m.lat} lon={m.lon} approx={m.approx} />
     </article>

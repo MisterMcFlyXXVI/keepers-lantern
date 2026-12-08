@@ -1,6 +1,6 @@
 import { Map as MLMapCtor, Marker, setWorkerUrl, type GeoJSONSource, type Map as MLMap } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { NO_OP, pickAt, registerMapClick } from '../lib/mapClick'
+import { NO_OP, nearestPin, pickAt, registerMapClick } from '../lib/mapClick'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
   BASE_MAPS,
@@ -94,6 +94,7 @@ function watchAttribution(map: MLMap): () => void {
 export function Globe(props: Props) {
   const { baseMap, sepia, weather, terminator, theme, selected } = props
   const containerRef = useRef<HTMLDivElement>(null)
+  const haloRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MLMap | null>(null)
   const markerRef = useRef<Marker | null>(null)
   const readyRef = useRef(false)
@@ -124,6 +125,7 @@ export function Globe(props: Props) {
     })
     mapRef.current = map
     const stopAttribution = watchAttribution(map)
+    const stopHalo = haloRef.current ? followHalo(map, haloRef.current) : () => {}
 
     map.on('style.load', () => {
       map.setProjection({ type: 'globe' })
@@ -209,6 +211,16 @@ export function Globe(props: Props) {
     const unregisterOwn = [registerMapClick([SHIP_LAYER], 0, NO_OP), registerMapClick(OSM_HIT_LAYERS, 1, NO_OP)]
     map.on('click', (e) => {
       const hit = pickAt(map, e.point)
+      // A drawn pin or dot (wonders, NOAA wrecks, ships) under the tap opens as before.
+      const type = hit?.feature.layer.type
+      if (hit && (type === 'symbol' || type === 'circle')) return hit.target.handle(hit.feature, e)
+      // A near miss on a pin opens the pin, ahead of the sea, a border area or a route
+      // line beneath it: a fingertip is wider than a lantern.
+      const near = nearestPin(map.getContainer(), e.point)
+      if (near) {
+        near.click()
+        return
+      }
       if (hit) hit.target.handle(hit.feature, e)
       else latest.current.onSelect({ lng: e.lngLat.lng, lat: e.lngLat.lat })
     })
@@ -220,6 +232,7 @@ export function Globe(props: Props) {
       markerRef.current = null
       for (const off of unregisterOwn) off()
       stopAttribution()
+      stopHalo()
       map.remove()
       mapRef.current = null
     }
@@ -312,13 +325,78 @@ export function Globe(props: Props) {
 
   return (
     <div className="kl-starfield absolute inset-0">
+      <div ref={haloRef} className="kl-globe-halo" aria-hidden="true" />
       <div
         ref={containerRef}
         // Inline style: MapLibre's own CSS sets position: relative on this node.
-        style={{ position: 'absolute', inset: 0 }}
+        style={{ position: 'absolute', inset: 0, zIndex: 1 }}
         role="application"
         aria-label="Interactive 3D globe. Select any point to open its reading."
       />
     </div>
   )
+}
+
+/**
+ * The atmosphere: a soft, even glow all the way round the globe's rim, drawn
+ * behind the map canvas. The rim is found by stepping out from the globe's
+ * middle until a screen point no longer lands on the globe, so the glow keeps
+ * hugging the edge as the globe zooms, tilts or slides aside for a panel.
+ */
+function followHalo(map: MLMap, el: HTMLDivElement): () => void {
+  let frame = 0
+  const onGlobe = (x: number, y: number) => {
+    const ll = map.unproject([x, y])
+    const back = map.project(ll)
+    return Math.hypot(back.x - x, back.y - y) < 1.5
+  }
+  // Distance from (x, y) to the rim in direction (dx, dy), by halving the step.
+  const rim = (x: number, y: number, dx: number, dy: number, far: number) => {
+    if (onGlobe(x + dx * far, y + dy * far)) return null
+    let lo = 0
+    let hi = far
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2
+      if (onGlobe(x + dx * mid, y + dy * mid)) lo = mid
+      else hi = mid
+    }
+    return lo
+  }
+  const place = () => {
+    frame = 0
+    const { clientWidth: W, clientHeight: H } = map.getContainer()
+    const c = map.project(map.getCenter())
+    const far = Math.max(W, H) * 2
+    const right = rim(c.x, c.y, 1, 0, far)
+    const left = rim(c.x, c.y, -1, 0, far)
+    const down = rim(c.x, c.y, 0, 1, far)
+    const up = rim(c.x, c.y, 0, -1, far)
+    // Zoomed in so far that the rim is off screen: no halo to draw.
+    if (right == null || left == null || down == null || up == null || map.getZoom() > 5.5) {
+      el.style.opacity = '0'
+      return
+    }
+    const cx = c.x + (right - left) / 2
+    const cy = c.y + (down - up) / 2
+    const r = (right + left + down + up) / 4
+    // The gradient peaks at 80% of the box, which is where the rim sits.
+    const size = (r / 0.8) * 2
+    el.style.opacity = ''
+    el.style.width = `${size}px`
+    el.style.height = `${size}px`
+    el.style.transform = `translate(${cx - size / 2}px, ${cy - size / 2}px)`
+  }
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(place)
+  }
+  map.on('move', schedule)
+  map.on('resize', schedule)
+  map.on('load', schedule)
+  schedule()
+  return () => {
+    cancelAnimationFrame(frame)
+    map.off('move', schedule)
+    map.off('resize', schedule)
+    map.off('load', schedule)
+  }
 }

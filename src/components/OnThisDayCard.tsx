@@ -99,9 +99,11 @@ export function OnThisDayCard({ onSail, variant = 'floating', autoFold = false, 
           <ol className="flex min-h-0 flex-col gap-1.5 overflow-y-auto overscroll-contain px-3 pb-3 pt-2">
             {d.events.map((e) => (
               <li key={`${e.title}:${e.label}`} className="flex items-center gap-3 rounded-xl border border-hairline px-3 py-2" data-dispatch-item>
-                <span className="w-[3.2rem] shrink-0 text-right font-mono text-[0.95rem] font-medium tabular-nums text-accent">{e.yearLabel}</span>
+                <span className="w-[2.9rem] shrink-0 text-right font-mono text-[0.95rem] font-medium tabular-nums text-accent">{e.yearLabel}</span>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-display text-[1.02rem] font-semibold leading-tight text-ink">{e.title}</span>
+                  <span className="line-clamp-2 break-words font-display text-[1.02rem] font-semibold leading-tight text-ink" title={e.title}>
+                    {e.title}
+                  </span>
                   <span className="truncate font-mono text-[0.6rem] text-faint">
                     {e.what} · {e.label}
                     {e.offset !== 0 ? ` (${offsetText(e.offset)})` : ''}
@@ -114,9 +116,13 @@ export function OnThisDayCard({ onSail, variant = 'floating', autoFold = false, 
                   type="button"
                   onClick={() => onSail(e.selection)}
                   aria-label={`Sail There: ${e.title}`}
-                  className="kl-touch kl-focus shrink-0 rounded-full border border-[#B08A47] px-3 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
+                  title="Sail there"
+                  className="kl-touch kl-focus inline-flex shrink-0 items-center justify-center rounded-full border border-[#B08A47] text-accent transition-colors hover:bg-accent-soft"
                 >
-                  Sail There
+                  {/* A compact sail arrow: the row keeps its room for the title. */}
+                  <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
+                    <path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </button>
               </li>
             ))}

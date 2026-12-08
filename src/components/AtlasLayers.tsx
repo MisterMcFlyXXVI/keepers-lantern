@@ -17,6 +17,8 @@ import { RIVER_COLOR } from '../data/places/riverSystems'
 import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { CATEGORY_LAYER, inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
 import { addAtlasLayer } from '../lib/basemaps'
+import { clusterBubble, groupByScreen, setBubbleCount, type ClusterInput } from '../lib/pinClusters'
+import { SAIL_SOURCE, VoyageSailer, nearestVertex } from '../lib/voyageSail'
 
 interface Props {
   map: MLMap
@@ -75,6 +77,9 @@ const LABEL_PAD = 6
  */
 const NEIGHBOUR_PX = 50
 
+/** Pins closer than this on screen fold into one bubble (none once zoomed in close). */
+const CLUSTER_PX: Record<ZoomBand, number> = { world: 28, region: 30, local: 0 }
+
 const VOYAGE_SOURCE = 'atlas-voyages'
 const PIRATE_ROUTE_SOURCE = 'atlas-pirate-routes'
 
@@ -84,6 +89,14 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
   /** Keys of the pins whose markers are on the map: only pins of visible layers are attached. */
   const attachedRef = useRef(new Set<string>())
   const relabel = useRef<() => void>(() => {})
+  /** Draws voyage lines on and sails the little ship between stops. */
+  const sailer = useRef<VoyageSailer | null>(null)
+  const voyageLines = useRef(new Map<string, [number, number][]>())
+  /** Voyages shown on the globe, and those still drawing themselves (hidden from the full line meanwhile). */
+  const shownVoyages = useRef<string[] | null>(null)
+  const drawingVoyages = useRef<string[]>([])
+  const applyVoyageFilter = useRef<() => void>(() => {})
+  const lastSelection = useRef<Selection | null>(null)
   const onSelectRef = useRef(onSelect)
   useEffect(() => {
     onSelectRef.current = onSelect
@@ -162,6 +175,26 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       id: 'voyage-line',
       type: 'line',
       source: VOYAGE_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [3, 2] },
+    })
+    for (const v of VOYAGES) voyageLines.current.set(v.id, routeLine(v.route) as [number, number][])
+    const sail = new VoyageSailer(map, (ids) => {
+      drawingVoyages.current = ids
+      applyVoyageFilter.current()
+    })
+    sailer.current = sail
+    addAtlasLayer(map, {
+      id: 'voyage-sail-glow',
+      type: 'line',
+      source: SAIL_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': ['get', 'color'], 'line-width': 7, 'line-blur': 6, 'line-opacity': 0.35 },
+    })
+    addAtlasLayer(map, {
+      id: 'voyage-sail-line',
+      type: 'line',
+      source: SAIL_SOURCE,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [3, 2] },
     })
@@ -257,15 +290,111 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       for (const [key, p] of pins.current) {
         // Only pins on the map and not filtered out need the far-side test.
         if (!attached.has(key) || p.el.classList.contains('kl-hidden')) continue
-        const [lon, lat] = p.lngLat
-        const back = map.unproject(map.project(p.lngLat))
-        const φ1 = (lat * Math.PI) / 180
-        const φ2 = (back.lat * Math.PI) / 180
-        const Δλ = ((back.lng - lon) * Math.PI) / 180
-        const cos = Math.sin(φ1) * Math.sin(φ2) + Math.cos(φ1) * Math.cos(φ2) * Math.cos(Δλ)
-        const angle = (Math.acos(Math.min(1, Math.max(-1, cos))) * 180) / Math.PI
-        p.el.classList.toggle('kl-occluded', angle > 1.5)
+        p.el.classList.toggle('kl-occluded', behind(p.lngLat))
       }
+      for (const b of bubbles) b.el.classList.toggle('kl-occluded', behind(b.lngLat))
+    }
+    const behind = (lngLat: [number, number]) => {
+      const [lon, lat] = lngLat
+      const back = map.unproject(map.project(lngLat))
+      const φ1 = (lat * Math.PI) / 180
+      const φ2 = (back.lat * Math.PI) / 180
+      const Δλ = ((back.lng - lon) * Math.PI) / 180
+      const cos = Math.sin(φ1) * Math.sin(φ2) + Math.cos(φ1) * Math.cos(φ2) * Math.cos(Δλ)
+      const angle = (Math.acos(Math.min(1, Math.max(-1, cos))) * 180) / Math.PI
+      return angle > 1.5
+    }
+
+    /**
+     * Pin bubbles. Zoomed out, pins nearly on top of each other fold into one
+     * brass bubble with their count; a tap zooms in until they part. The
+     * selected pin, a Focused Beacon and voyage stops always stand alone.
+     * Bubbles are reused where a group stays put, so they do not blink as the
+     * globe comes to rest.
+     */
+    interface Bubble {
+      marker: Marker
+      el: HTMLButtonElement
+      lngLat: [number, number]
+      members: [number, number][]
+      x: number
+      y: number
+    }
+    let bubbles: Bubble[] = []
+    const zoomInto = (b: Bubble) => {
+      const [lon0] = b.lngLat
+      // Unwrap longitudes around the bubble so a group across the antimeridian keeps a tight box.
+      const lons = b.members.map(([lon]) => lon0 + ((((lon - lon0) % 360) + 540) % 360) - 180)
+      const lats = b.members.map(([, lat]) => lat)
+      const w = Math.max(...lons) - Math.min(...lons)
+      const h = Math.max(...lats) - Math.min(...lats)
+      const z = map.getZoom()
+      if (w < 0.05 && h < 0.05) {
+        map.easeTo({ center: b.lngLat, zoom: Math.max(z + 2.5, 7), duration: 900, essential: true })
+        return
+      }
+      map.fitBounds(
+        [
+          [Math.min(...lons), Math.min(...lats)],
+          [Math.max(...lons), Math.max(...lats)],
+        ],
+        { padding: 90, maxZoom: Math.max(z + 3, 7), duration: 1000, essential: true },
+      )
+    }
+    const cluster = () => {
+      const radius = CLUSTER_PX[band ?? 'world']
+      const { clientWidth: W, clientHeight: H } = container
+      const points: ClusterInput<PinEntry>[] = []
+      for (const [key, p] of pins.current) {
+        const c = p.el.classList
+        c.remove('kl-clustered')
+        if (!radius || !attached.has(key) || p.group === 'waypoint') continue
+        if (c.contains('kl-hidden') || c.contains('kl-occluded') || c.contains('is-selected') || c.contains('kl-beacon')) continue
+        const pt = map.project(p.lngLat)
+        if (pt.x < -20 || pt.y < -20 || pt.x > W + 20 || pt.y > H + 20) continue
+        points.push({ item: p, x: pt.x, y: pt.y })
+      }
+      points.sort((a, b) => LABEL_RANK[a.item.group] - LABEL_RANK[b.item.group])
+      const groups = radius ? groupByScreen(points, radius).filter((g) => g.members.length > 1) : []
+      const old = bubbles
+      const next: Bubble[] = []
+      for (const g of groups) {
+        for (const m of g.members) m.item.el.classList.add('kl-clustered')
+        const ll = map.unproject([g.x, g.y])
+        const lngLat: [number, number] = [ll.lng, ll.lat]
+        // Reuse the nearest old bubble within reach; otherwise make one, which pops in.
+        let reuse = -1
+        let bestD = radius
+        old.forEach((b, i) => {
+          const d = Math.hypot(b.x - g.x, b.y - g.y)
+          if (d <= bestD) {
+            bestD = d
+            reuse = i
+          }
+        })
+        let b: Bubble
+        if (reuse >= 0) {
+          b = old.splice(reuse, 1)[0]
+          b.marker.setLngLat(lngLat)
+          b.el.classList.remove('kl-occluded')
+        } else {
+          const holder: { b?: Bubble } = {}
+          const el = clusterBubble(() => holder.b && zoomInto(holder.b))
+          el.classList.add('kl-cluster-enter')
+          el.addEventListener('animationend', () => el.classList.remove('kl-cluster-enter'), { once: true })
+          const marker = new Marker({ element: el, opacityWhenCovered: 0 }).setLngLat(lngLat).addTo(map)
+          b = { marker, el, lngLat, members: [], x: g.x, y: g.y }
+          holder.b = b
+        }
+        b.lngLat = lngLat
+        b.x = g.x
+        b.y = g.y
+        b.members = g.members.map((m) => m.item.lngLat)
+        setBubbleCount(b.el, g.members.length)
+        next.push(b)
+      }
+      for (const b of old) b.marker.remove()
+      bubbles = next
     }
     // At most one occlusion pass every 100 ms while the globe moves, with a final pass at rest.
     const OCCLUDE_MS = 100
@@ -289,12 +418,13 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     const placeLabels = () => {
       labelFrame = 0
       occlude()
+      cluster()
       const local = band === 'local'
       const { clientWidth: W, clientHeight: H } = container
       const shown: { key: string; p: PinEntry; x: number; y: number }[] = []
       for (const [key, p] of pins.current) {
         p.el.classList.remove('kl-label-on', 'kl-label-left')
-        if (band === 'world' || p.el.classList.contains('kl-hidden') || p.el.classList.contains('kl-occluded')) continue
+        if (band === 'world' || p.el.classList.contains('kl-hidden') || p.el.classList.contains('kl-occluded') || p.el.classList.contains('kl-clustered')) continue
         const pt = map.project(p.lngLat)
         if (pt.x < -40 || pt.y < -40 || pt.x > W + 40 || pt.y > H + 40) continue
         // Lighthouse pins hang above their point; centre the box on the lantern.
@@ -320,6 +450,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       const hits = (b: number[]) =>
         cells(b).some((c) => grid.get(c)?.some((o) => o !== b && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]))
       const scale = local ? 1 : 0.62
+      for (const b of bubbles) insert([b.x - 16, b.y - 16, b.x + 16, b.y + 16])
       for (const s of shown) {
         const [hw, hh] = PIN_HALF[s.p.group]
         insert([s.x - hw * scale, s.y - hh * scale, s.x + hw * scale, s.y + hh * scale])
@@ -373,16 +504,22 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       window.clearTimeout(timer)
       cancelAnimationFrame(labelFrame)
       relabel.current = () => {}
+      for (const b of bubbles) b.marker.remove()
+      bubbles = []
+      sailer.current = null
+      applyVoyageFilter.current = () => {}
+      shownVoyages.current = null
       if (band) container.classList.remove(`kl-zoom-${band}`)
       for (const [key, p] of current) if (attached.has(key)) p.marker.remove()
       attached.clear()
       current.clear()
-      for (const id of ['voyage-glow', 'voyage-line', 'pirate-route-glow', 'pirate-route-line', 'atlas-route-glow', 'atlas-route-line']) {
+      for (const id of ['voyage-sail-glow', 'voyage-sail-line', 'voyage-glow', 'voyage-line', 'pirate-route-glow', 'pirate-route-line', 'atlas-route-glow', 'atlas-route-line']) {
         if (map.getLayer(id)) map.removeLayer(id)
       }
       for (const id of [VOYAGE_SOURCE, PIRATE_ROUTE_SOURCE, ATLAS_ROUTE_SOURCE]) {
         if (map.getSource(id)) map.removeSource(id)
       }
+      sail.destroy()
     }
   }, [map])
 
@@ -435,6 +572,10 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       if (visible && !onMap.has(key)) {
         p.marker.addTo(map)
         onMap.add(key)
+        // A layer switched on ripples in: each pin pops up a beat after its neighbours.
+        p.el.style.setProperty('--kl-enter-delay', `${Math.round(Math.random() * 420)}ms`)
+        p.el.classList.add('kl-pin-enter')
+        p.el.addEventListener('animationend', () => p.el.classList.remove('kl-pin-enter'), { once: true })
       } else if (!visible && onMap.has(key)) {
         p.marker.remove()
         onMap.delete(key)
@@ -450,11 +591,46 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     const shown = Object.entries(layers.voyages)
       .filter(([id, on]) => on && inEra(firstYear(VOYAGES.find((v) => v.id === id)?.years), eraActive, eraLimit))
       .map(([id]) => id)
-    for (const id of ['voyage-glow', 'voyage-line']) {
-      map.setFilter(id, ['in', ['get', 'id'], ['literal', shown]])
+    // A voyage switched on draws itself from its first stop; one switched off stops at once.
+    const before = shownVoyages.current
+    const sail = sailer.current
+    const added = before ? shown.filter((id) => !before.includes(id)) : []
+    // A preset that lights every voyage at once just shows them: a few dozen lines redrawn
+    // each frame would stutter, and the motion is meant for one voyage at a time.
+    if (sail && before && added.length <= 3) {
+      for (const id of added) {
+        const line = voyageLines.current.get(id)
+        const v = VOYAGES.find((x) => x.id === id)
+        if (line && v) sail.draw(id, v.color, line)
+      }
+    }
+    if (sail && before) for (const id of before) if (!shown.includes(id)) sail.cancel(id)
+    shownVoyages.current = shown
+    applyVoyageFilter.current = () => {
+      const drawn = (shownVoyages.current ?? []).filter((id) => !drawingVoyages.current.includes(id))
+      for (const id of ['voyage-glow', 'voyage-line']) map.setFilter(id, ['in', ['get', 'id'], ['literal', drawn]])
+    }
+    applyVoyageFilter.current()
+    // Moving from one stop of a voyage to another sails the little ship along that stretch.
+    const prev = lastSelection.current
+    lastSelection.current = selection
+    if (sail && prev?.kind === 'waypoint' && selection?.kind === 'waypoint' && prev.voyageId === selection.voyageId && prev.index !== selection.index && shown.includes(selection.voyageId)) {
+      const v = VOYAGES.find((x) => x.id === selection.voyageId)
+      const line = voyageLines.current.get(selection.voyageId)
+      const stops = v?.route.filter(isWaypoint)
+      const a = stops?.[prev.index]
+      const b = stops?.[selection.index]
+      if (v && line && a && b) {
+        const i = nearestVertex(line, [a.lon, a.lat])
+        const j = nearestVertex(line, [b.lon, b.lat])
+        const stretch = i <= j ? line.slice(i, j + 1) : line.slice(j, i + 1).reverse()
+        sail.sail(v.id, v.color, stretch)
+      }
     }
     map.setPaintProperty('voyage-line', 'line-opacity', pirateMode ? 0.3 : 0.95)
     map.setPaintProperty('voyage-glow', 'line-opacity', pirateMode ? 0.08 : 0.35)
+    map.setPaintProperty('voyage-sail-line', 'line-opacity', pirateMode ? 0.3 : 0.95)
+    map.setPaintProperty('voyage-sail-glow', 'line-opacity', pirateMode ? 0.08 : 0.35)
     relabel.current()
     const atlasRoutes = MARITIME_LANDMARKS.filter((m) => m.route && (layers[CATEGORY_LAYER[m.category]] || selected === `maritime:${m.id}`)).map((m) => m.id)
     // The mythic voyages: shown with their switch (and the myths layer), or with a myth on them that is open.

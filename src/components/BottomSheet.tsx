@@ -212,7 +212,7 @@ export function BottomSheet({ snap, onSnapChange, header, onClose, children }: P
             onClick={onClose}
             aria-label="Close the reading sheet"
             title="Close"
-            className="kl-touch kl-focus inline-flex shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink"
+            className="kl-touch kl-focus kl-focus-tight inline-flex shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-ink"
           >
             <CloseIcon />
           </button>

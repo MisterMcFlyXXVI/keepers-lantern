@@ -235,7 +235,7 @@ function Instruments({ selection, lat, lon }: { selection: Selection; lat: numbe
   const key = JSON.stringify(selection)
   const want = tideFor(selection)
   if (!sky || (want && !tide)) {
-    return <div className="h-40 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Loading the instruments…" />
+    return <div className="h-40 kl-shimmer rounded-xl border border-hairline" aria-label="Loading the instruments…" />
   }
   return (
     <>

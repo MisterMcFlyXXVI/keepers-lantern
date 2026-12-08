@@ -348,11 +348,27 @@ export function DesktopControlBar(props: AtlasControls) {
   }
   const openSearch = useCallback(() => setOpen('search'), [])
   useSlashToSearch(openSearch)
+  // The Explore panel hangs below the whole header (bar, era pills, notice): it is told where that ends.
+  const headerRef = useRef<HTMLElement>(null)
+  const [headerBottom, setHeaderBottom] = useState(96)
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const measure = () => setHeaderBottom(Math.round(el.getBoundingClientRect().bottom))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
   return (
-    <header className="kl-safe-top kl-safe-left absolute z-20 w-[620px] max-w-[calc(100vw-24px)] xl:w-[912px] 2xl:w-[1080px]">
+    <header ref={headerRef} className="kl-safe-top kl-safe-left absolute z-20 w-[620px] max-w-[calc(100vw-24px)] xl:w-[912px] 2xl:w-[1080px]">
       <div
         className="kl-glass flex flex-col rounded-2xl"
-        style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 92 : 0) + (props.notice ? 116 : 0)}px)` }}
+        style={{ maxHeight: `calc(100dvh - ${24 + (props.pirateMode ? 92 : 0) + (props.notice ? 60 : 0)}px)` }}
       >
         <div className="flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
           <Brand />
@@ -391,41 +407,47 @@ export function DesktopControlBar(props: AtlasControls) {
             <ImageryPicker {...props} />
           </div>
         )}
-        {open === 'overlays' && (
-          <div id="kl-layer-panel" className="min-h-0 overflow-y-auto overscroll-contain border-t border-hairline px-3 pb-2 pt-1">
-            {/* Below 1280px the theme switch lives here rather than in the bar. */}
-            <div className="xl:hidden">
-              <QuickRow p={props} theme onDone={() => setOpen('none')} />
-            </div>
-            <div className="pb-1 pt-2.5">
-              <div className="kl-eyebrow mb-1.5 px-1">Quick Presets</div>
-              <Presets p={props} />
-            </div>
-            <div className="sticky top-0 z-10 -mx-3 bg-[var(--kl-panel-solid)] px-3 pb-1 pt-1">
-              <LayerFinder />
-              {!finding && <ExploreTabBar p={props} />}
-            </div>
-            {finding ? (
-              <LayerResults p={props} />
-            ) : (
-              <ExploreTabPanel
-                {...props}
-                onOpenRadar={() => {
-                  setOpen('none')
-                  props.onOpenRadar()
-                }}
-                onLaunchTour={(id) => {
-                  setOpen('none')
-                  props.onLaunchTour(id)
-                }}
-              />
-            )}
-            <InstallAppButton />
-          </div>
-        )}
       </div>
       {props.pirateMode && <EraPills era={props.pirateEra} setEra={props.setPirateEra} />}
       {props.notice}
+      {open === 'overlays' && (
+        <div
+          id="kl-layer-panel"
+          role="region"
+          aria-label="Explore & Layers"
+          className="kl-glass kl-side-panel absolute right-0 top-full mt-2 w-[460px] max-w-full overflow-y-auto overscroll-contain rounded-2xl px-3 pb-2 pt-1"
+          style={{ maxHeight: `calc(100dvh - ${headerBottom + 20}px - var(--kl-ded-h, 0px))` }}
+        >
+          {/* Below 1280px the theme switch lives here rather than in the bar. */}
+          <div className="xl:hidden">
+            <QuickRow p={props} theme onDone={() => setOpen('none')} />
+          </div>
+          <div className="pb-1 pt-2.5">
+            <div className="kl-eyebrow mb-1.5 px-1">Quick Presets</div>
+            <Presets p={props} />
+          </div>
+          <div className="sticky top-0 z-10 -mx-3 bg-[var(--kl-panel-solid)] px-3 pb-1 pt-1">
+            <LayerFinder />
+            {!finding && <ExploreTabBar p={props} />}
+          </div>
+          {finding ? (
+            <LayerResults p={props} />
+          ) : (
+            <ExploreTabPanel
+              {...props}
+              onOpenRadar={() => {
+                setOpen('none')
+                props.onOpenRadar()
+              }}
+              onLaunchTour={(id) => {
+                setOpen('none')
+                props.onLaunchTour(id)
+              }}
+            />
+          )}
+          <InstallAppButton />
+        </div>
+      )}
     </header>
   )
 }
