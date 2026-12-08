@@ -72,6 +72,8 @@ import { BrassDividersTool } from './components/BrassDividersTool'
 import { cameraPadding, hiddenByPanel, NO_PADDING } from './lib/cameraPadding'
 import { TOURS, tourById, tourOfTheWeek, type Tour } from './data/tours/voyageOfTheWeek'
 import { GuidedVoyage } from './components/GuidedVoyage'
+import { TuckedNotice } from './components/TuckedNotice'
+import { ReadingFade } from './components/ReadingFade'
 import { DedicationBar } from './components/DedicationBar'
 import { ReleaseUpdateCard } from './components/ReleaseUpdateCard'
 import { InstallBanner, InstallGuideModal } from './components/InstallAppGuide'
@@ -719,40 +721,25 @@ export default function App() {
   )
 
   // Passing notes ride under the control bar, so they never sit beneath an open panel.
-  const noteClass = 'kl-glass mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3'
-  const dismissButton = (onClick: () => void) => (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label="Dismiss"
-      className="kl-touch kl-focus -mr-2 inline-flex shrink-0 items-center justify-center rounded-full text-muted hover:text-ink"
-    >
-      ×
-    </button>
-  )
   const notice =
     baseTrouble && baseTrouble === baseMap ? (
-      <aside role="alert" className={noteClass}>
-        <p className="min-w-[15rem] flex-1 font-serif text-[0.95rem] italic text-muted">
-          The {BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles aren’t reaching this browser. The brass coastlines
-          underneath are drawn offline.
-        </p>
-        <button
-          type="button"
-          onClick={() => setBaseMap('wireframe')}
-          className="kl-touch kl-focus shrink-0 rounded-full border border-accent px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink hover:bg-accent-soft"
-        >
-          Use Brass &amp; Slate
-        </button>
-        {dismissButton(() => setBaseTrouble(null))}
-      </aside>
+      <TuckedNotice
+        key={`base:${baseTrouble}`}
+        role="alert"
+        text={`${BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles offline · brass coastlines drawn instead`}
+        detail={`The ${BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles aren’t reaching this browser. The brass coastlines underneath are drawn offline.`}
+        tucked="Tiles offline"
+        action={{ label: 'Brass & Slate', onClick: () => setBaseMap('wireframe') }}
+        onDismiss={() => setBaseTrouble(null)}
+      />
     ) : chartTrouble ? (
-      <aside role="status" className={noteClass}>
-        <p className="min-w-[15rem] flex-1 font-serif text-[0.95rem] italic text-muted">
-          The chart “{chartTrouble}” isn’t reaching this browser just now, so the keeper has put it back in the drawer.
-        </p>
-        {dismissButton(() => setChartTrouble(null))}
-      </aside>
+      <TuckedNotice
+        key={`chart:${chartTrouble}`}
+        text={`“${chartTrouble}” isn’t loading · back in the drawer`}
+        detail={`The chart “${chartTrouble}” isn’t reaching this browser just now, so the keeper has put it back in the drawer.`}
+        tucked="Chart offline"
+        onDismiss={() => setChartTrouble(null)}
+      />
     ) : null
 
   const controls: AtlasControls = {
@@ -837,14 +824,16 @@ export default function App() {
 
   const reading = (
     <Suspense fallback={<p className="px-5 py-6 font-display text-sm italic text-ink-faint">Opening the logbook…</p>}>
-      <ReadingContent
-        selection={selection}
-        onSelect={(s) => select(s, true)}
-        onCrossover={(s) => select(s, true, 6)}
-        charts={charts}
-        onFlyToChart={flyToChart}
-        shipsOn={shipsOn}
-      />
+      <ReadingFade selection={selection}>
+        <ReadingContent
+          selection={selection}
+          onSelect={(s) => select(s, true)}
+          onCrossover={(s) => select(s, true, 6)}
+          charts={charts}
+          onFlyToChart={flyToChart}
+          shipsOn={shipsOn}
+        />
+      </ReadingFade>
     </Suspense>
   )
   const tools = (

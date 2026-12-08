@@ -11,19 +11,19 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'A Faster, Tidier Lantern',
+  title: 'A Livelier Globe',
   highlights: [
     {
-      lead: 'Faster to open',
-      text: 'The globe now asks for about a third less before it appears, and a lantern glows while it loads. The long stories follow a moment later, before you have time to open one.',
+      lead: 'Easier to tap',
+      text: 'A tap just beside a lighthouse, wreck or stop now opens it, instead of the sea beneath. Crowded pins fold into numbered brass bubbles when you zoom out; tap one to zoom in until they part.',
     },
     {
-      lead: 'Find a layer',
-      text: 'Type in the box at the top of Explore & Layers (“wrecks”, “clouds”, “borders”) to find any of the atlas’s layers at once. The Atlas tab now lists what is on the globe, and one tap hides it.',
+      lead: 'Voyages that sail',
+      text: 'Switch on a voyage and its route draws itself from the first stop, with a small ship at the tip. Step from stop to stop and the ship sails that stretch.',
     },
     {
-      lead: 'Truer courses',
-      text: 'The Odyssey and the Argo, eight mystery courses and drifts, and Drake’s grounding off Celebes no longer cut across land; the Joyita and Sarah Joe drifts no longer wrap the wrong way round the world.',
+      lead: 'A warmer sky',
+      text: 'The globe wears a soft glow all the way round, a few stars twinkle, pins fade over the horizon, and on a computer Explore & Layers opens as a neat side panel that leaves the globe in view.',
     },
   ],
 }

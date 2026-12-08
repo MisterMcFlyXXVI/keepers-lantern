@@ -53,7 +53,7 @@ export function EventWeatherCard({ lat, lon, date, label }: { lat: number; lon: 
   }, [lat, lon, day, key])
   const s: State = result?.key === key ? result.s : { state: 'loading' }
   if (s.state === 'none') return null
-  if (s.state === 'loading') return <div className="h-24 animate-pulse rounded-xl border border-hairline bg-accent-soft/40" aria-label="Looking up the weather on the day…" />
+  if (s.state === 'loading') return <div className="h-24 kl-shimmer rounded-xl border border-hairline" aria-label="Looking up the weather on the day…" />
   const w = s.w
   const t = (c: number | null) => (c === null ? '—' : unit === 'C' ? `${c.toFixed(0)} °C` : `${cToF(c).toFixed(0)} °F`)
   const cells: [string, string, string?][] = [

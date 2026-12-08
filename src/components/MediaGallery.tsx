@@ -43,7 +43,7 @@ export function MediaGallery({ query, title = 'Illustrated Plates & Photographs'
     return (
       <div aria-label="Gathering illustrations…" aria-busy="true" className="kl-plate-frame grid grid-cols-3 gap-1.5 p-1.5">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="aspect-[4/3] animate-pulse rounded bg-accent-soft/50" />
+          <div key={i} className="kl-shimmer aspect-[4/3] rounded" />
         ))}
       </div>
     )
