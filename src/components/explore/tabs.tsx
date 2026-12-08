@@ -1,8 +1,8 @@
 import { ToursDirectory } from '../ToursDirectory'
 import { activeCampaign } from '../../lib/wartime'
-import { EXPLORE_TABS, type ExploreTab } from '../../data/catalogRegistry'
+import { EXPLORE_TABS } from '../../data/catalogRegistry'
 import { moonArcOn, nightSkyOn } from '../../lib/skyOverlays'
-import { persistedStore, useStore } from '../../lib/persisted'
+import { useStore } from '../../lib/persisted'
 import { timeZonesOn } from '../../lib/sunlight'
 import { currentsOn } from '../../lib/currents'
 import { sstOverlay } from '../../lib/scienceOverlays'
@@ -10,14 +10,13 @@ import { eraOn } from '../../lib/historicEra'
 import { bordersOn } from '../../lib/historicBorders'
 import { indigenousOn } from '../../utils/indigenousNations'
 import type { AtlasControls } from './types'
-import { tabCount } from './layerState'
+import { exploreTab, tabCount } from './layerState'
 
 import { iconFor } from './glyphs'
 import { AtlasTab } from './atlasTab'
 import { LiveTab } from './liveTab'
 import { TimeTab } from './timeTab'
 
-const exploreTab = persistedStore<ExploreTab>('kl.exploreTab', 'atlas', (v): v is ExploreTab => typeof v === 'string' && EXPLORE_TABS.some((t) => t.id === v))
 
 
 /** The sticky segmented header: four tabs with icons, short labels and active counts. */

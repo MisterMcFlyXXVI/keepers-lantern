@@ -1,6 +1,7 @@
 /** What is switched on in Explore & Layers, and the bulk switches the presets and tabs share. */
 import { activeCampaign } from '../../lib/wartime'
-import { CATALOG, PIN_LAYER_KEYS, type CatalogEntry, type ExploreTab } from '../../data/catalogRegistry'
+import { CATALOG, EXPLORE_TABS, PIN_LAYER_KEYS, type CatalogEntry, type ExploreTab } from '../../data/catalogRegistry'
+import { memoryStore, persistedStore } from '../../lib/persisted'
 import { moonArcOn, nightSkyOn } from '../../lib/skyOverlays'
 import { VOYAGES } from '../../data/voyages'
 import { type AtlasLayerState } from '../../state'
@@ -13,6 +14,12 @@ import { bordersOn } from '../../lib/historicBorders'
 import { indigenousOn } from '../../utils/indigenousNations'
 
 import type { AtlasControls } from './types'
+
+/** The open tab of Explore & Layers (remembered between visits). */
+export const exploreTab = persistedStore<ExploreTab>('kl.exploreTab', 'atlas', (v): v is ExploreTab => typeof v === 'string' && EXPLORE_TABS.some((t) => t.id === v))
+
+/** What the reader typed in Find a layer; while it is set, the drawer shows matches instead of the tabs. */
+export const layerQuery = memoryStore('')
 
 /** The live and planetary overlays switched on (Live Sea & Sky), radar aside. */
 export function scienceCount(p: AtlasControls): number {

@@ -29,7 +29,7 @@ export type ExploreTab = 'atlas' | 'live' | 'time' | 'tours'
 
 export const EXPLORE_TABS: { id: ExploreTab; label: string; short: string; icon: CatalogIcon }[] = [
   { id: 'atlas', label: 'Atlas: curated layers & filters', short: 'Atlas', icon: 'landmark' },
-  { id: 'live', label: 'Live Sea & Sky: scientific overlays', short: 'Live Sea & Sky', icon: 'current' },
+  { id: 'live', label: 'Live Sea & Sky: scientific overlays', short: 'Sea & Sky', icon: 'current' },
   { id: 'time', label: 'Time & Maps: base maps, borders & charts', short: 'Time & Maps', icon: 'meridian' },
   { id: 'tours', label: 'Tours: guided journeys & voyages', short: 'Tours', icon: 'voyage' },
 ]

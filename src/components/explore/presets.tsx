@@ -154,12 +154,12 @@ export function Presets({ p }: { p: AtlasControls }) {
               setLast(x.id)
             }}
             aria-describedby={`kl-preset-${x.id}`}
-            className={`kl-focus flex min-h-[44px] w-[7.6rem] shrink-0 snap-start flex-col justify-center rounded-xl border px-2.5 py-1 text-left transition-colors ${
+            className={`kl-focus flex min-h-[44px] w-[8.6rem] shrink-0 snap-start flex-col justify-center rounded-xl border px-2.5 py-1 text-left transition-colors ${
               pressed(x.id) ? 'border-accent bg-accent-soft' : 'border-hairline hover:border-line hover:bg-accent-soft'
             }`}
           >
             <span className={`font-serif text-[0.9rem] leading-tight ${pressed(x.id) ? 'text-accent' : 'text-ink'}`}>{x.label}</span>
-            <span id={`kl-preset-${x.id}`} className="line-clamp-1 font-mono text-[0.52rem] uppercase tracking-[0.06em] text-faint">
+            <span id={`kl-preset-${x.id}`} className="line-clamp-2 font-mono text-[0.52rem] uppercase tracking-[0.06em] text-faint">
               {x.hint}
             </span>
           </button>

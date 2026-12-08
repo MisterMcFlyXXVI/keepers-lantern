@@ -23,6 +23,8 @@ import { EraPills } from './explore/atlasTab'
 import { Presets } from './explore/presets'
 import { activeLayerCount } from './explore/layerState'
 import { ExploreTabBar, ExploreTabPanel } from './explore/tabs'
+import { LayerFinder, LayerResults } from './explore/layerFinder'
+import { layerQuery } from './explore/layerState'
 
 function ThemeToggle({ theme, setTheme, withLabel }: Pick<AtlasControls, 'theme' | 'setTheme'> & { withLabel?: boolean }) {
   const next = theme === 'night' ? 'vellum' : 'night'
@@ -337,6 +339,7 @@ function ExploreButton({ p, open, onToggle, compact }: { p: AtlasControls; open:
 /** Desktop: floating translucent bar anchored top-left. */
 export function DesktopControlBar(props: AtlasControls) {
   const [open, setOpen] = useState<OpenPanel>('none')
+  const finding = useStore(layerQuery).trim().length > 0
   const { onPanelOpen } = props
   useEffect(() => onPanelOpen?.(open !== 'none'), [open, onPanelOpen])
   const toggle = (panel: OpenPanel) => {
@@ -399,19 +402,24 @@ export function DesktopControlBar(props: AtlasControls) {
               <Presets p={props} />
             </div>
             <div className="sticky top-0 z-10 -mx-3 bg-[var(--kl-panel-solid)] px-3 pb-1 pt-1">
-              <ExploreTabBar p={props} />
+              <LayerFinder />
+              {!finding && <ExploreTabBar p={props} />}
             </div>
-            <ExploreTabPanel
-              {...props}
-              onOpenRadar={() => {
-                setOpen('none')
-                props.onOpenRadar()
-              }}
-              onLaunchTour={(id) => {
-                setOpen('none')
-                props.onLaunchTour(id)
-              }}
-            />
+            {finding ? (
+              <LayerResults p={props} />
+            ) : (
+              <ExploreTabPanel
+                {...props}
+                onOpenRadar={() => {
+                  setOpen('none')
+                  props.onOpenRadar()
+                }}
+                onLaunchTour={(id) => {
+                  setOpen('none')
+                  props.onLaunchTour(id)
+                }}
+              />
+            )}
             <InstallAppButton />
           </div>
         )}
@@ -430,6 +438,7 @@ export function DesktopControlBar(props: AtlasControls) {
  */
 export function MobileControlBar(props: AtlasControls) {
   const [open, setOpen] = useState<OpenPanel>('none')
+  const finding = useStore(layerQuery).trim().length > 0
   const { onPanelOpen } = props
   useEffect(() => onPanelOpen?.(open !== 'none'), [open, onPanelOpen])
   const toggle = (panel: OpenPanel) => {
@@ -531,34 +540,39 @@ export function MobileControlBar(props: AtlasControls) {
             <div className="kl-eyebrow mb-1.5 mt-1">Quick Presets</div>
             <Presets p={props} />
             <div className="mt-2">
-              <ExploreTabBar p={props} />
+              <LayerFinder />
+              {!finding && <ExploreTabBar p={props} />}
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}>
-            <QuickRow p={props} voyage measure theme onDone={close} />
-            <ExploreTabPanel
-              {...props}
-              onOpenRadar={() => {
-                close()
-                props.onOpenRadar()
-              }}
-              onShowVoyage={(id) => {
-                close()
-                props.onShowVoyage(id)
-              }}
-              onLaunchTour={(id) => {
-                close()
-                props.onLaunchTour(id)
-              }}
-              onOpenStream={(id) => {
-                close()
-                props.onOpenStream(id)
-              }}
-              flyToChart={(id) => {
-                close()
-                props.flyToChart(id)
-              }}
-            />
+            {!finding && <QuickRow p={props} voyage measure theme onDone={close} />}
+            {finding ? (
+              <LayerResults p={props} />
+            ) : (
+              <ExploreTabPanel
+                {...props}
+                onOpenRadar={() => {
+                  close()
+                  props.onOpenRadar()
+                }}
+                onShowVoyage={(id) => {
+                  close()
+                  props.onShowVoyage(id)
+                }}
+                onLaunchTour={(id) => {
+                  close()
+                  props.onLaunchTour(id)
+                }}
+                onOpenStream={(id) => {
+                  close()
+                  props.onOpenStream(id)
+                }}
+                flyToChart={(id) => {
+                  close()
+                  props.flyToChart(id)
+                }}
+              />
+            )}
             <InstallAppButton />
           </div>
         </div>

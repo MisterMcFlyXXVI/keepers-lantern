@@ -19,6 +19,7 @@ import { Toggle } from '../Toggle'
 import { useStore } from '../../lib/persisted'
 import { noaaWrecksRetry, noaaWrecksStatus } from '../../lib/noaaWrecks'
 import type { AtlasControls } from './types'
+import { OnNow } from './layerFinder'
 import { allPins, entryOn, setEntry } from './layerState'
 
 import { FeedLine } from './liveTab'
@@ -241,7 +242,7 @@ const LOADERS: Record<NonNullable<CatalogEntry['osm']>, OverpassLoader> = {
 const disclose = 'kl-focus ml-11 flex min-h-[44px] items-center gap-1.5 self-start rounded-lg px-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted hover:text-ink'
 
 /** One registry layer: its switch, its sub-options while on, and any filter or list it carries. */
-function CatalogRow({ p, e }: { p: AtlasControls; e: CatalogEntry }) {
+export function CatalogRow({ p, e }: { p: AtlasControls; e: CatalogEntry }) {
   const [more, setMore] = useState(false)
   const on = entryOn(p, e)
   const label = e.count !== undefined && e.control !== 'osm' ? `${e.label} (${e.count})` : e.label
@@ -379,6 +380,7 @@ export function AtlasTab(p: AtlasControls) {
           Hide All
         </button>
       </div>
+      <OnNow p={p} />
       <div className="px-1">
         <AtlasKey />
       </div>

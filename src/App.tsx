@@ -719,7 +719,7 @@ export default function App() {
   )
 
   // Passing notes ride under the control bar, so they never sit beneath an open panel.
-  const noteClass = 'kl-glass mt-2 flex items-center gap-3 rounded-2xl px-4 py-3'
+  const noteClass = 'kl-glass mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3'
   const dismissButton = (onClick: () => void) => (
     <button
       type="button"
@@ -733,7 +733,7 @@ export default function App() {
   const notice =
     baseTrouble && baseTrouble === baseMap ? (
       <aside role="alert" className={noteClass}>
-        <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+        <p className="min-w-[15rem] flex-1 font-serif text-[0.95rem] italic text-muted">
           The {BASE_MAPS.find((b) => b.id === baseTrouble)?.label} tiles aren’t reaching this browser. The brass coastlines
           underneath are drawn offline.
         </p>
@@ -748,7 +748,7 @@ export default function App() {
       </aside>
     ) : chartTrouble ? (
       <aside role="status" className={noteClass}>
-        <p className="flex-1 font-serif text-[0.95rem] italic text-muted">
+        <p className="min-w-[15rem] flex-1 font-serif text-[0.95rem] italic text-muted">
           The chart “{chartTrouble}” isn’t reaching this browser just now, so the keeper has put it back in the drawer.
         </p>
         {dismissButton(() => setChartTrouble(null))}
