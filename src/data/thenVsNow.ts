@@ -84,6 +84,24 @@ THEN_VS_NOW['maritime:jomsborg'] = {
   now: 'Wolin is a small Polish town. Excavations have uncovered its Viking-age port and workshops, but no fortress. Every summer it hosts one of Europe’s largest Viking festivals, at a reconstructed village on the lagoon shore.',
 }
 
+THEN_VS_NOW['maritime:cothon-carthage'] = {
+  thenLabel: '149 BC',
+  then: 'A walled circular war harbour reached only through the merchant harbour, ringed with roofed slipways for some 220 warships behind columned fronts, and in the middle an island headquarters from which the admiral watched the sea.',
+  now: 'Two quiet lagoons in the seaside suburb of Salammbô, the round one still with its island. Excavated slipways and a small display can be seen on the island, a short walk from the Tophet.',
+}
+
+THEN_VS_NOW['maritime:caesarea-sebastos'] = {
+  thenLabel: '10 BC',
+  then: 'A brand-new harbour built out into open sea: two concrete moles with towers and warehouses, a lighthouse at the entrance, and a white temple to Rome and Augustus above the quays.',
+  now: 'The moles lie broken 5–10 m down, cracked by subsidence and earthquakes. Divers follow a marked underwater trail among the concrete blocks and anchors, while the city’s theatre, hippodrome and Crusader walls stand on shore in a national park.',
+}
+
+THEN_VS_NOW['maritime:cocos-treasure-lima'] = {
+  thenLabel: '1820',
+  then: 'An uninhabited, rain-soaked island visited only by whalers and passing ships for water and coconuts, the kind of place, legend says, where a captain could bury a city’s treasure and hope to come back.',
+  now: 'A Costa Rican national park and World Heritage Site, guarded by park rangers. Only liveaboard dive boats visit, for the schools of hammerhead sharks; digging for treasure is forbidden.',
+}
+
 export function thenVsNowFor(kind: string, id: string): ThenVsNow | undefined {
   return THEN_VS_NOW[`${kind}:${id}`]
 }

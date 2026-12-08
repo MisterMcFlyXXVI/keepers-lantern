@@ -15,7 +15,8 @@ export interface DirectoryGroup {
 
 export const VOYAGE_GROUPS: DirectoryGroup[] = [
   { title: 'Around the World', ids: ['magellan', 'golden-hind', 'endeavour', 'beagle', 'challenger'] },
-  { title: 'Atlantic & Northern Europe', ids: ['pytheas', 'mayflower', 'sea-venture-deliverance-patience-1609', 'carpathia'] },
+  { title: 'Ancient Seas', ids: ['pytheas', 'hanno-periplus-500bc', 'st-paul-malta-60'] },
+  { title: 'Atlantic & Northern Europe', ids: ['mayflower', 'sea-venture-deliverance-patience-1609', 'carpathia'] },
   { title: 'Indian Ocean, Asia & Australia', ids: ['zheng-he', 'da-gama', 'investigator', 'cutty-sark'] },
   { title: 'The Pacific', ids: ['kon-tiki', 'polynesian-star-compass', 'hokulea-1976', 'bounty-launch-1789', 'trieste-1960'] },
   { title: 'Polar Seas', ids: ['fram', 'gjoa', 'jeannette-1879', 'franklin-1845', 'endurance', 'james-caird-1916', 'south-pole-race-1911', 'mawson-aae-1911'] },
@@ -25,7 +26,8 @@ export const VOYAGE_GROUPS: DirectoryGroup[] = [
 
 export const TOUR_GROUPS: DirectoryGroup[] = [
   { title: 'The Americas & the Caribbean', ids: ['outer-cape', 'sea-venture-1609', 'graveyard-atlantic', 'pirate-republic', 'sea-dogs', 'gales-of-november'] },
-  { title: 'Europe & the Mediterranean', ids: ['hebrides', 'middle-sea'] },
+  { title: 'Europe & the Mediterranean', ids: ['hebrides', 'middle-sea', 'bronze-triremes'] },
+  { title: 'The Pacific', ids: ['star-compass-pacific'] },
   { title: 'The Norse & Viking World', ids: ['saga-longships'] },
   { title: 'Indian Ocean & Asia', ids: ['spice-monsoon', 'south-china-sea', 'silk-spice-routes'] },
   { title: 'Southern & Polar Seas', ids: ['roaring-forties', 'high-arctic', 'race-bottom-world'] },
@@ -56,6 +58,8 @@ export const TOUR_ERA: Record<string, string> = {
   'overland-continents': '1271–1806',
   'pioneers-sky': '1919–1937',
   'saga-longships': 'AD 930–1070',
+  'star-compass-pacific': 'c. AD 1000–1976',
+  'bronze-triremes': 'c. 1300 BC–AD 60',
   ...WARTIME_TOUR_ERA,
 }
 
@@ -121,6 +125,8 @@ const THEMES: Record<string, JourneyTheme[]> = {
   'ohthere-white-sea-890': ['maritime', 'polar'],
   'varangian-route-900': ['maritime', 'overland'],
   'ingvar-caspian-1036': ['maritime', 'overland'],
+  'hanno-periplus-500bc': ['maritime', 'ancient'],
+  'st-paul-malta-60': ['maritime', 'ancient'],
   // Tours
   'outer-cape': ['maritime', 'pirates'],
   'graveyard-atlantic': ['maritime', 'pirates'],
@@ -135,6 +141,7 @@ const THEMES: Record<string, JourneyTheme[]> = {
   'overland-continents': ['overland'],
   'pioneers-sky': ['overland', 'polar'],
   'saga-longships': ['maritime', 'polar'],
+  'bronze-triremes': ['maritime', 'ancient'],
   ...Object.fromEntries(TOURS_WARTIME.map((t): [string, JourneyTheme[]] => [t.id, t.id === 'war-rome' ? ['wartime', 'ancient'] : ['wartime']])),
 }
 
