@@ -50,7 +50,7 @@ export function pronunciationFor(name: string): Pronunciation | null {
 
 /** Whether a name looks foreign enough to be worth hearing: accents, an ʻokina, or a French or Celtic form. */
 export function worthHearing(name: string): boolean {
-  return /[^\u0000-\u007f]/.test(name.replace(/[’‘“”–—]/g, '')) || /\b(phare|d’|d'|l’|l'|eilean|sgeir|ynys|enez|fjord|fjörður)\b/i.test(name)
+  return /[\u0080-\uffff]/.test(name.replace(/[’‘“”–—]/g, '')) || /\b(phare|d’|d'|l’|l'|eilean|sgeir|ynys|enez|fjord|fjörður)\b/i.test(name)
 }
 
 export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'

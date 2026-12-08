@@ -39,9 +39,6 @@ function load(lat: number, lon: number, date: string): Promise<DayWeather | null
   return p
 }
 
-/** Whether a day can be looked up: ERA5 runs from 1940 to about five days ago. */
-export const hasReanalysis = (d: Date) => d.getUTCFullYear() >= 1940 && d.getTime() < Date.now() - 6 * 86_400_000
-
 export function EventWeatherCard({ lat, lon, date, label }: { lat: number; lon: number; date: Date; label: string }) {
   const day = date.toISOString().slice(0, 10)
   const key = `${lat.toFixed(2)},${lon.toFixed(2)},${day}`

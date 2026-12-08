@@ -12,7 +12,7 @@ import { PIRATE_SITES, pirateChapter } from '../data/pirates'
 import type { PirateChapter } from '../data/types'
 import { SHIPWRECKS } from '../data/shipwrecks'
 import { VOYAGES } from '../data/voyages'
-import { isWaypoint, legAzimuth, routeLine, smoothLine } from '../lib/curves'
+import { isWaypoint, legAzimuth, routeLine, smoothLine, unwrap } from '../lib/curves'
 import { RIVER_COLOR } from '../data/riverSystems'
 import { attachLabel, lighthousePin, maritimePin, pirateSitePin, streamPin, waypointPin, wreckPin } from '../lib/markerElements'
 import { CATEGORY_LAYER, inPirateEra, pirateSiteInEra, selectionKey, type AtlasLayerState, type PirateEra, type Selection } from '../state'
@@ -204,7 +204,7 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
           ...MARITIME_LANDMARKS.filter((m) => m.route).map((m) => ({
             type: 'Feature' as const,
             properties: { id: m.id, kind: m.routeKind ?? 'course' },
-            geometry: { type: 'LineString' as const, coordinates: m.routeKind === 'cable' ? smoothLine(m.route!) : m.route! },
+            geometry: { type: 'LineString' as const, coordinates: m.routeKind === 'cable' ? smoothLine(m.route!) : unwrap(m.route!) },
           })),
           ...MYTHIC_VOYAGES.map((v) => ({
             type: 'Feature' as const,

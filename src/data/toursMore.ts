@@ -1,13 +1,5 @@
-import type { Selection } from '../state'
-import { isWaypoint } from '../lib/curves'
 import type { Tour } from './voyageOfTheWeek'
-import { VOYAGES } from './voyages'
-
-const waypoint = (voyageId: string, name: string): Selection => ({
-  kind: 'waypoint',
-  voyageId,
-  index: Math.max(0, VOYAGES.find((v) => v.id === voyageId)?.route.filter(isWaypoint).findIndex((w) => w.name === name) ?? 0),
-})
+import { waypoint } from './tourStops'
 
 /** Five more guided tours, from the Mediterranean to the high Arctic. */
 export const TOURS_MORE: Tour[] = [

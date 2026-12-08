@@ -1,8 +1,7 @@
 import type { Selection } from '../state'
-import { isWaypoint } from '../lib/curves'
 import { TOURS_MORE } from './toursMore'
 import { TOURS_WARTIME } from './toursWartime'
-import { VOYAGES } from './voyages'
+import { waypoint } from './tourStops'
 
 /**
  * "Voyage of the Week": short narrated tours that step across the globe from a
@@ -45,11 +44,6 @@ export interface Tour {
   stops: TourStop[]
 }
 
-const waypoint = (voyageId: string, name: string): Selection => ({
-  kind: 'waypoint',
-  voyageId,
-  index: Math.max(0, VOYAGES.find((v) => v.id === voyageId)?.route.filter(isWaypoint).findIndex((w) => w.name === name) ?? 0),
-})
 
 export const TOURS: Tour[] = [
   {
