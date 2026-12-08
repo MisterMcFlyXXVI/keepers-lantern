@@ -293,6 +293,8 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         p.el.classList.toggle('kl-occluded', behind(p.lngLat))
       }
       for (const b of bubbles) b.el.classList.toggle('kl-occluded', behind(b.lngLat))
+      // Bubbles regroup as the globe turns or zooms, not only once it rests.
+      cluster()
     }
     const behind = (lngLat: [number, number]) => {
       const [lon, lat] = lngLat
@@ -319,8 +321,11 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       members: [number, number][]
       x: number
       y: number
+      /** The running glide, if any. */
+      tween: number
     }
     let bubbles: Bubble[] = []
+    const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     const zoomInto = (b: Bubble) => {
       const [lon0] = b.lngLat
       // Unwrap longitudes around the bubble so a group across the antimeridian keeps a tight box.
@@ -357,6 +362,12 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       points.sort((a, b) => LABEL_RANK[a.item.group] - LABEL_RANK[b.item.group])
       const groups = radius ? groupByScreen(points, radius).filter((g) => g.members.length > 1) : []
       const old = bubbles
+      // Where each old bubble sits now: the globe may have turned since it was placed.
+      for (const b of old) {
+        const pt = map.project(b.marker.getLngLat())
+        b.x = pt.x
+        b.y = pt.y
+      }
       const next: Bubble[] = []
       for (const g of groups) {
         for (const m of g.members) m.item.el.classList.add('kl-clustered')
@@ -375,15 +386,14 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         let b: Bubble
         if (reuse >= 0) {
           b = old.splice(reuse, 1)[0]
-          b.marker.setLngLat(lngLat)
-          b.el.classList.remove('kl-occluded')
+          glide(b, lngLat, Math.hypot(b.x - g.x, b.y - g.y))
         } else {
           const holder: { b?: Bubble } = {}
           const el = clusterBubble(() => holder.b && zoomInto(holder.b))
           el.classList.add('kl-cluster-enter')
           el.addEventListener('animationend', () => el.classList.remove('kl-cluster-enter'), { once: true })
           const marker = new Marker({ element: el, opacityWhenCovered: 0 }).setLngLat(lngLat).addTo(map)
-          b = { marker, el, lngLat, members: [], x: g.x, y: g.y }
+          b = { marker, el, lngLat, members: [], x: g.x, y: g.y, tween: 0 }
           holder.b = b
         }
         b.lngLat = lngLat
@@ -393,8 +403,32 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
         setBubbleCount(b.el, g.members.length)
         next.push(b)
       }
-      for (const b of old) b.marker.remove()
+      // Bubbles no longer needed fade out rather than vanish.
+      for (const b of old) {
+        cancelAnimationFrame(b.tween)
+        b.el.classList.add('kl-cluster-gone')
+        window.setTimeout(() => b.marker.remove(), 260)
+      }
       bubbles = next
+    }
+    /** Slides a reused bubble to its group's new middle over a short beat, rather than jumping. */
+    const glide = (b: Bubble, to: [number, number], px: number) => {
+      cancelAnimationFrame(b.tween)
+      const from = b.marker.getLngLat()
+      if (px < 1.5 || reducedMotion()) {
+        b.marker.setLngLat(to)
+        return
+      }
+      // Longitudes are eased the short way round.
+      const dLon = ((((to[0] - from.lng) % 360) + 540) % 360) - 180
+      const start = performance.now()
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / 180)
+        const e = 1 - Math.pow(1 - t, 3)
+        b.marker.setLngLat([from.lng + dLon * e, from.lat + (to[1] - from.lat) * e])
+        b.tween = t < 1 ? requestAnimationFrame(step) : 0
+      }
+      b.tween = requestAnimationFrame(step)
     }
     // At most one occlusion pass every 100 ms while the globe moves, with a final pass at rest.
     const OCCLUDE_MS = 100
@@ -418,7 +452,6 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
     const placeLabels = () => {
       labelFrame = 0
       occlude()
-      cluster()
       const local = band === 'local'
       const { clientWidth: W, clientHeight: H } = container
       const shown: { key: string; p: PinEntry; x: number; y: number }[] = []
@@ -504,7 +537,10 @@ export function AtlasLayers({ map, layers, pirateMode, pirateEra, selection, onS
       window.clearTimeout(timer)
       cancelAnimationFrame(labelFrame)
       relabel.current = () => {}
-      for (const b of bubbles) b.marker.remove()
+      for (const b of bubbles) {
+        cancelAnimationFrame(b.tween)
+        b.marker.remove()
+      }
       bubbles = []
       sailer.current = null
       applyVoyageFilter.current = () => {}
