@@ -831,6 +831,159 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    id: 'star-compass-pacific',
+    title: 'Star Compass of the Pacific: Hawaiʻi to Tahiti',
+    subtitle: 'The wayfinders’ sea road, from Kanaloa’s island to Hawaiki and Maui’s hook',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'The way to Tahiti',
+        narration:
+          'Kealaikahiki, “the way to Tahiti”, is the channel off the western point of Kahoʻolawe where southbound canoes are said to have taken their departure. The navigator holds a star compass in his head: the horizon split into houses where stars rise and set. Open tonight’s sky and find the stars that would lead you south.',
+        selection: waypoint('polynesian-star-compass', 'Kealaikahiki Channel'),
+        zoom: 8,
+        voyageId: 'polynesian-star-compass',
+        showSky: true,
+      },
+      {
+        chapter: 'II',
+        title: 'Kanaloa’s island',
+        narration:
+          'Kahoʻolawe’s old name makes it the body of Kanaloa, god of the deep ocean and of voyaging; across the Pacific he is Tangaroa. Bombed for fifty years, it was reclaimed by Hawaiians from 1976, the same year Hōkūleʻa first sailed south.',
+        selection: { kind: 'maritime', id: 'myth-kanaloa-kahoolawe' },
+        zoom: 10,
+      },
+      {
+        chapter: 'III',
+        title: 'Reading the swells',
+        narration:
+          'In the doldrums the trade winds die and the stars are often hidden. Mau Piailug kept Hōkūleʻa on course in 1976 by feeling the long swells under the hull, swells raised by winds hundreds of miles away that hold their direction for days.',
+        selection: waypoint('hokulea-1976', 'The Doldrums'),
+        zoom: 5,
+        voyageId: 'hokulea-1976',
+      },
+      {
+        chapter: 'IV',
+        title: 'Birds at dawn',
+        narration:
+          'Terns and noddies fly out from land to fish at dawn and home at dusk, so a navigator who sees them knows which way the island lies. After a month at sea, Hōkūleʻa’s crew sighted the low atoll of Mataiva almost exactly where Mau had expected it.',
+        selection: waypoint('hokulea-1976', 'Mataiva, Tuamotus'),
+        zoom: 8,
+        voyageId: 'hokulea-1976',
+      },
+      {
+        chapter: 'V',
+        title: 'Taputapuātea',
+        narration:
+          'On Raiatea stands the great marae of Taputapuātea, the sacred centre of the voyaging world. Chiefs and navigators came here from distant islands, and a stone carried away from it founded new marae across the ocean.',
+        selection: { kind: 'maritime', id: 'myth-taputapuatea' },
+        zoom: 11,
+      },
+      {
+        chapter: 'VI',
+        title: 'Hawaiki',
+        narration:
+          'Every Polynesian people remembers Hawaiki, the homeland the canoes came from and where souls return. Raiatea was once called Havaiʻi; the hatched zone covers it and its neighbours Tahaʻa and Bora Bora, the most likely heart of that memory.',
+        selection: { kind: 'maritime', id: 'hawaiki-raiatea' },
+        zoom: 8,
+      },
+      {
+        chapter: 'VII',
+        title: 'Tupaia’s chart',
+        narration:
+          'In 1769 the Raiatean priest and navigator Tupaia joined Cook’s Endeavour. Off Rurutu he began drawing a chart of the islands he knew, 74 of them by name across some 2,000 miles of ocean: Polynesian geography set down on paper for the first time.',
+        selection: waypoint('endeavour', 'Raiatea (Ulietea) — Tupaia’s island'),
+        zoom: 7,
+        voyageId: 'endeavour',
+      },
+      {
+        chapter: 'VIII',
+        title: 'Maui’s fishhook',
+        narration:
+          'In Aotearoa, Māui fished up the North Island with a magic hook, and the hook still lies at Cape Kidnappers, Te Matau-a-Māui. Look up from a southern night: the curve of Scorpius is Maui’s fishhook across the sky.',
+        selection: { kind: 'maritime', id: 'myth-maui-fishhook' },
+        zoom: 9,
+        showSky: true,
+      },
+    ],
+  },
+  {
+    id: 'bronze-triremes',
+    title: 'Bronze & Triremes: Ancient Mediterranean Seas',
+    subtitle: 'From a Bronze Age cargo to St Paul’s shipwreck, by way of rams, harbours and sea battles',
+    stops: [
+      {
+        chapter: 'I',
+        title: 'A cargo from the Bronze Age',
+        narration:
+          'About 1300 BC a merchant ship sank off Uluburun on the Lycian coast with ten tons of Cypriot copper, a ton of tin, glass ingots, ebony and gold. It is the richest picture we have of trade in the age of the pharaohs.',
+        selection: { kind: 'wreck', id: 'uluburun' },
+        zoom: 9,
+      },
+      {
+        chapter: 'II',
+        title: 'Triremes in the strait',
+        narration:
+          'In 480 BC the Greek triremes lured the Persian fleet into the narrow strait of Salamis and rammed it to pieces. Open the sky on the event date to see the September night over the strait.',
+        selection: { kind: 'maritime', id: 'salamis' },
+        zoom: 10,
+        historicalSky: true,
+      },
+      {
+        chapter: 'III',
+        title: 'Carthage’s hidden fleet',
+        narration:
+          'Carthage kept its warships out of sight in the cothon, a circular harbour ringed with ship sheds round an island admiralty. From this city, about 500 BC, Hanno sailed out past the Pillars to Mount Cameroon. His track is now on the globe.',
+        selection: { kind: 'maritime', id: 'cothon-carthage' },
+        zoom: 13,
+        voyageId: 'hanno-periplus-500bc',
+      },
+      {
+        chapter: 'IV',
+        title: 'Rams on the sea floor',
+        narration:
+          'On 10 March 241 BC Rome’s new fleet caught the Carthaginians off the Egadi Islands and ended the First Punic War. Divers and robots have since raised 27 bronze rams from the battlefield, some cast with the names of the Roman officials who passed them.',
+        selection: { kind: 'wreck', id: 'aegates-rams' },
+        zoom: 10,
+      },
+      {
+        chapter: 'V',
+        title: 'The first computer',
+        narration:
+          'Around 60 BC a ship loaded with Greek bronzes and marbles sank off Antikythera. Among its cargo was a box of gears that modelled the Sun, Moon and planets: the Antikythera mechanism.',
+        selection: { kind: 'wreck', id: 'antikythera' },
+        zoom: 10,
+      },
+      {
+        chapter: 'VI',
+        title: 'Actium',
+        narration:
+          'On 2 September 31 BC Agrippa’s fleet trapped Antony and Cleopatra at the mouth of the Ambracian Gulf. Cleopatra’s squadron broke away for Egypt and Antony followed; Octavian became master of Rome. Open the sky on the day of the battle.',
+        selection: { kind: 'maritime', id: 'actium' },
+        zoom: 10,
+        historicalSky: true,
+      },
+      {
+        chapter: 'VII',
+        title: 'A harbour of concrete',
+        narration:
+          'Herod built Caesarea’s harbour in open sea with Roman concrete that set under water. Its moles now lie broken a few metres down. From here, in about AD 59, a prisoner named Paul was put aboard ship for Rome.',
+        selection: { kind: 'maritime', id: 'caesarea-sebastos' },
+        zoom: 13,
+        voyageId: 'st-paul-malta-60',
+      },
+      {
+        chapter: 'VIII',
+        title: 'Shipwrecked on Malta',
+        narration:
+          'Driven for fourteen days by the Euraquilo gale, the grain ship ran aground in a Maltese bay. All 276 aboard reached shore. Luke’s account is one of the finest descriptions of seamanship to survive from the ancient world.',
+        selection: waypoint('st-paul-malta-60', 'St Paul’s Bay, Malta (Melite)'),
+        zoom: 10,
+        voyageId: 'st-paul-malta-60',
+      },
+    ],
+  },
   ...TOURS_MORE,
   ...TOURS_WARTIME,
 ]

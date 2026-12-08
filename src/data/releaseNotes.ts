@@ -11,23 +11,23 @@ export const CURRENT_RELEASE: ReleaseNotes = {
   // The app's own version from package.json (set at build time by vite.config.ts).
   version: __APP_VERSION__,
   date: 'December 2026',
-  title: 'The Norse & Viking Update',
+  title: 'Wayfinders, Triremes & the Age of Sail',
   highlights: [
     {
-      lead: 'Five Viking voyages',
-      text: 'Follow Erik the Red to Greenland, Leif Erikson to Vinland, Ohthere round the North Cape to the White Sea, the Varangians down the rivers to Constantinople, and Ingvar the Far-Travelled to the Caspian. River and portage legs are marked as such.',
+      lead: 'Two ancient voyages',
+      text: 'Hanno of Carthage sails past the Pillars of Hercules to the “Chariot of the Gods”, Mount Cameroon, and St Paul’s grain ship drifts for fourteen days to its wreck on Malta. Cook’s Endeavour now stops at Raiatea and Rurutu with the navigator-priest Tupaia, and Pytheas rounds Cape Finisterre.',
     },
     {
-      lead: 'Viking ships and sea battles',
-      text: 'The Skuldelev ships, the Oseberg and Gokstad burials and the Hedeby harbour wrecks join Featured Shipwrecks, and the battles of Hjörungavágr and Svolder join Naval Battles, each with the sky on the day.',
+      lead: 'Rams, gold and a lost first-rate',
+      text: 'The bronze rams of the Battle of the Aegates join Featured Shipwrecks. La Girona and HMS Victory (1744) gain fuller ship details and quotations, and Victory’s pin moves to where the wreck was really found.',
     },
     {
-      lead: 'Norse & Viking Sites',
-      text: 'A new Atlas switch under Wonders & Sacred Sites: Þingvellir, Birka, Hedeby and the Danevirke, Jelling, Trelleborg, the Rök runestone, and a hatched search zone for the lost Jomsborg.',
+      lead: 'Homelands, harbours and lost treasure',
+      text: 'Hatched zones for Hawaiki, Atlantis and the Treasure of Lima on Cocos Island, and the drowned harbours of Carthage and Caesarea, with Then & Now.',
     },
     {
-      lead: 'Sagas of the sea',
-      text: 'Three Norse sea legends (Rán and Ægir, the hafgufa, and Raven-Flóki’s ravens and sun-stone) and a new tour, Saga of the Longships: From Scandinavia to Vinland.',
+      lead: 'Polynesian myths and two tours',
+      text: 'Maui’s fishhook and Kanaloa, lord of the deep, join Myths & Legends, with two new tours: Star Compass of the Pacific and Bronze & Triremes.',
     },
   ],
 }

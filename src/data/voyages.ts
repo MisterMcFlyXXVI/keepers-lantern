@@ -2,6 +2,7 @@ import type { Voyage } from './types'
 import { VOYAGES_MORE } from './voyagesMore'
 import { OVERLAND_VOYAGES } from './voyagesOverland'
 import { NORSE_VOYAGES } from './voyagesNorse'
+import { ANTIQUITY_VOYAGES } from './voyagesAntiquity'
 
 /**
  * Twenty expeditions (six more live in voyagesMore.ts, and four overland expeditions, tagged routeType 'overland', in voyagesOverland.ts). Numbered stops carry a date and a short paraphrased log précis
@@ -226,10 +227,10 @@ export const VOYAGES: Voyage[] = [
     name: 'Cook’s First Voyage',
     ship: 'HMS Endeavour',
     years: '1768–1771',
-    commander: 'Lt. James Cook · naturalist Joseph Banks',
+    commander: 'Lt. James Cook · naturalist Joseph Banks · the Raiatean navigator-priest Tupaia',
     color: '#F4A261',
     summary:
-      'A converted Whitby collier sent by the Admiralty and the Royal Society to watch the transit of Venus from Tahiti, then, under sealed orders, to search for a great southern continent. Cook charted the whole coastline of New Zealand and the east coast of Australia, and nearly lost the ship on the Great Barrier Reef.',
+      'A converted Whitby collier sent by the Admiralty and the Royal Society to watch the transit of Venus from Tahiti, then, under sealed orders, to search for a great southern continent. Cook charted the whole coastline of New Zealand and the east coast of Australia, and nearly lost the ship on the Great Barrier Reef. From Tahiti the ship carried Tupaia, a high priest and navigator of Raiatea, who piloted Cook through the Society Islands, drew a chart of some 74 islands he could name across the ocean around him, and spoke for the expedition with the Māori of Aotearoa.',
     route: [
       { name: 'Plymouth', lat: 50.36, lon: -4.14, date: '26 Aug 1768', log: 'The Endeavour sails with 94 people aboard, including Joseph Banks, the botanist Daniel Solander and two artists, and a supply of sauerkraut against scurvy.', prevailingWindOrCurrent: 'Prevailing westerlies, Atlantic gales and strong tidal streams', navigationMethod: 'Lunar distances with the new Nautical Almanac (this voyage carried no chronometer)' },
       [-12, 42],
@@ -244,10 +245,18 @@ export const VOYAGES: Voyage[] = [
       [-90, -45],
       [-125, -25],
       { name: 'Matavai Bay, Tahiti', lat: -17.5, lon: -149.5, date: '13 Apr 1769', log: 'The ship anchors for three months. On 3 June the transit of Venus is observed from “Fort Venus,” but a dark blur around the planet spoils the timings.', prevailingWindOrCurrent: 'South-east trade winds and the South Equatorial Current', legDistanceNm: 4768, navigationMethod: 'Astronomical observations ashore, timing the transit of Venus' },
+      [-149.7, -17.35],
+      [-150.5, -17.2],
+      [-150.9, -17.0],
+      { name: 'Raiatea (Ulietea) — Tupaia’s island', lat: -16.84, lon: -151.32, date: '20 Jul 1769', log: 'Tupaia, a high priest of the great marae of Taputapuātea who fled Raiatea after Bora Bora warriors conquered it, has joined the ship at Tahiti with his young servant Taiata. He pilots Endeavour to Huahine and then through the reef pass to Ōpoa on Raiatea, below his old marae, where Cook claims the islands for Britain.', prevailingWindOrCurrent: 'South-east trade winds inside the Society Islands', legDistanceNm: 308, navigationMethod: 'Tupaia’s pilotage through the reef passes, by the colour of the water and his knowledge of the islands' },
+      [-151.28, -17.0],
+      [-151.45, -17.4],
+      [-151.4, -21.5],
+      { name: 'Rurutu (Ohetiroa), Austral Islands', lat: -22.4, lon: -151.36, date: '13–14 Aug 1769', log: 'Heading south on Tupaia’s word, they raise an island he knows of. Surf and armed islanders keep the boat from landing. Next day, 15 August, Tupaia begins drawing his chart with Cook and the officers: some 130 islands within about 2,000 miles, 74 of which he can name. A copy survives in the British Library.', prevailingWindOrCurrent: 'South-east trades giving way to variable winds south of the Tropic', legDistanceNm: 357, navigationMethod: 'Tupaia’s knowledge of the islands, set against Cook’s lunar distances' },
       [-152, -30],
       [-165, -40],
       [-178.81, -38.93],
-      { name: 'Poverty Bay (Tūranganui-a-Kiwa)', lat: -38.69, lon: 178.02, date: 'Oct 1769', log: 'First European landing in New Zealand. Misunderstandings with Māori turn violent, and several are killed in the first days.', prevailingWindOrCurrent: 'Westerlies at the edge of the Roaring Forties', legDistanceNm: 2428, navigationMethod: 'Lunar distances with the new Nautical Almanac (this voyage carried no chronometer)' },
+      { name: 'Poverty Bay (Tūranganui-a-Kiwa)', lat: -38.69, lon: 178.02, date: 'Oct 1769', log: 'First European landing in New Zealand. Misunderstandings with Māori turn violent, and several are killed in the first days. Tupaia can speak with the Māori, whose language is close to his own, and from now on he is the voice of the expedition ashore.', prevailingWindOrCurrent: 'Westerlies at the edge of the Roaring Forties', legDistanceNm: 2148, navigationMethod: 'Lunar distances with the new Nautical Almanac (this voyage carried no chronometer)' },
       [178.4, -38.61],
       [178.6, -37.6],
       [177.96, -37.43],
@@ -282,7 +291,7 @@ export const VOYAGES: Voyage[] = [
       [121, -11],
       [118.26, -9.9], [115.76, -8.79], [115.81, -8.44], [113.81, -6.44],
       [107.06, -5.79],
-      { name: 'Batavia (Jakarta)', lat: -6.12, lon: 106.8, date: 'Oct–Dec 1770', log: 'The ship is refitted in the Dutch port, but malaria and dysentery spread. More than thirty men die before and after leaving.', prevailingWindOrCurrent: 'South-east trade winds and the South Equatorial Current', legDistanceNm: 2271, navigationMethod: 'Lunar distances with the new Nautical Almanac (this voyage carried no chronometer)' },
+      { name: 'Batavia (Jakarta)', lat: -6.12, lon: 106.8, date: 'Oct–Dec 1770', log: 'The ship is refitted in the Dutch port, but malaria and dysentery spread. More than thirty men die before and after leaving. Taiata and then Tupaia, on 20 December 1770, are among them.', prevailingWindOrCurrent: 'South-east trade winds and the South Equatorial Current', legDistanceNm: 2271, navigationMethod: 'Lunar distances with the new Nautical Almanac (this voyage carried no chronometer)' },
       [106.05, -5.75],
       [90, -15],
       [50, -30],
@@ -779,5 +788,6 @@ export const VOYAGES: Voyage[] = [
   },
   ...VOYAGES_MORE,
   ...NORSE_VOYAGES,
+  ...ANTIQUITY_VOYAGES,
   ...OVERLAND_VOYAGES,
 ]

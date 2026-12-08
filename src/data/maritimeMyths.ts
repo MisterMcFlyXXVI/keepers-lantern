@@ -1,7 +1,7 @@
 import type { MaritimeFact, MaritimePoi, MythTradition } from './maritimeLandmarks'
 
 /**
- * Myths & Legends of the Sea: 43 stories anchored to the real islands, straits,
+ * Myths & Legends of the Sea: 45 stories anchored to the real islands, straits,
  * cliffs and shoals where sailors and storytellers set them, in five traditions,
  * and two mythic voyages drawn as dashed lines.
  *
@@ -762,7 +762,7 @@ export const MARITIME_MYTHS: MaritimePoi[] = [
       art: { wiki: 'Hrafna-Flóki Vilgerðarson', search: 'Iceland spar calcite sunstone', context: 'Viking navigation' },
     },
   },
-  // --- Polynesian & Pacific (6) --------------------------------------------------
+  // --- Polynesian & Pacific (8) --------------------------------------------------
   {
     id: 'myth-taputapuatea',
     category: 'myth',
@@ -925,6 +925,62 @@ export const MARITIME_MYTHS: MaritimePoi[] = [
       reality:
         'Rapa Nui is one of the most isolated inhabited islands on earth, about 2,000 km from Pitcairn, its nearest inhabited neighbour. Finding it meant sailing towards a speck the size of a small city, probably by following seabirds and reading swells deflected by the island.\n\nAlmost all its coast is cliff and lava rock pounded by swell. Anakena is the one wide beach where a canoe could land safely, and archaeology places some of the earliest settlement here, around AD 1200.',
       art: { wiki: "Hotu Matu'a", search: 'Anakena', context: 'moai' },
+    },
+  },
+  {
+    id: 'myth-maui-fishhook',
+    category: 'myth',
+    name: 'Te Matau-a-Māui: Maui’s Fishhook & the Raising of the Islands',
+    place: 'Cape Kidnappers (Te Matau-a-Māui), Hawke’s Bay, Aotearoa New Zealand',
+    lat: -39.645,
+    lon: 177.09,
+    date: '15 Oct 1769',
+    dateWhat: 'Cook names Cape Kidnappers',
+    lede: 'The trickster hero who hauled whole islands out of the deep with a hook of his grandmother’s jawbone.',
+    facts: [
+      f('Figures', 'Māui-tikitiki-a-Taranga, his brothers, and his ancestress Muri-ranga-whenua, whose jawbone made the hook'),
+      f('The land', 'Te Ika-a-Māui, “the fish of Māui”, is the North Island; Te Waka-a-Māui, his canoe, the South Island; Stewart Island its anchor stone'),
+      f('In the sky', 'In Hawaiʻi and across Polynesia the curve of Scorpius is Ka Makau Nui o Māui, Maui’s great fishhook'),
+    ],
+    story:
+      'Māui, the youngest and cleverest of his brothers, hid in the bottom of their canoe and came out when they were far at sea. He baited his enchanted hook with blood from his own nose and let it down into the depths, and it caught on something enormous. He hauled up a great fish, the land itself. While he went to make an offering, his brothers began to cut it up, which is why the North Island is all mountains and valleys.\n\nThe same Māui fishes up islands across the Pacific: in Hawaiʻi he pulls up the island chain and tries to join it into one, until his brothers look back and the line breaks; in Tonga he raises the islands of the group. He also snares the Sun to slow it and steals fire from the underworld.',
+    wiki: 'Te Ika-a-Māui',
+    myth: {
+      tradition: 'polynesian',
+      figures: 'Māui & the great fish',
+      source: 'Māori, Hawaiian, Tongan and wider Polynesian oral tradition',
+      sourceNote: 'Recorded from the 19th century, notably in George Grey’s Polynesian Mythology (1855) from Māori sources, and in Hawaiian chants such as the Kumulipo.',
+      reality:
+        'To voyagers the story fits the sea: islands really do rise out of the ocean as a canoe approaches, first a cloud, then a peak, then a whole coast. The North Island is shaped like a stingray, its head at Wellington and its tail at Cape Reinga, and the sharp point of Cape Kidnappers, the barb of the hook, juts into Hawke Bay.\n\nCook named the cape on 15 October 1769, when men in a canoe seized Taiata, the young servant of the Raiatean navigator Tupaia, from the Endeavour’s side; he leapt into the sea and was saved. The cape now holds the world’s largest mainland gannet colony. Scorpius, Maui’s hook, rides high in the southern winter sky.',
+      art: { wiki: 'Māui (Māori mythology)', search: 'Maui fishing up the North Island', context: 'Maori' },
+    },
+  },
+  {
+    id: 'myth-kanaloa-kahoolawe',
+    category: 'myth',
+    name: 'Kanaloa & Tangaroa: Lords of the Deep Ocean',
+    place: 'Kahoʻolawe (Kohemālamalama o Kanaloa), Hawaiʻi',
+    lat: 20.55,
+    lon: -156.61,
+    date: '1976',
+    dateWhat: 'Protect Kahoʻolawe ʻOhana’s first landing',
+    lede: 'The god of the deep sea and of voyaging, whose own island points the way to Tahiti.',
+    facts: [
+      f('Figures', 'Kanaloa (Hawaiʻi), Tangaroa (Māori, Cook Islands), Taʻaroa (Tahiti), Tagaloa (Samoa), Tanaoa (Marquesas)'),
+      f('His island', 'Kahoʻolawe’s ancient name, Kohemālamalama o Kanaloa, makes it the island body of the god; its western point Kealaikahiki means “the way to Tahiti”'),
+      f('Today', 'Used as a US Navy bombing range from 1941 to 1990; returned to Hawaiʻi and held as the Kahoʻolawe Island Reserve for Native Hawaiian cultural use'),
+    ],
+    story:
+      'In Hawaiian tradition Kanaloa is one of the four great gods, with Kāne, Kū and Lono: lord of the ocean’s depths, of the creatures of the sea, and of voyaging and navigation. Kāne and Kanaloa travelled together, opening springs of fresh water with their staffs. The squid and the octopus are his.\n\nFurther south he is Tangaroa, god of the sea and father of fish and reptiles; in Tahiti, as Taʻaroa, he is the creator who broke out of the shell of the cosmic egg and made the world from his own body. In Māori tradition his quarrel with Tāwhirimātea, god of the winds, raises every storm at sea, and fishermen still return their first catch to him.',
+    wiki: 'Kanaloa',
+    myth: {
+      tradition: 'polynesian',
+      figures: 'Kanaloa & Tangaroa',
+      source: 'Hawaiian, Māori, Tahitian and Samoan oral tradition and chant',
+      sourceNote: 'Recorded from the 19th century by Hawaiian scholars such as David Malo and Samuel Kamakau and by missionaries; see also Nuku Hiva for the Marquesan Tanaoa.',
+      reality:
+        'Kahoʻolawe lies in the rain shadow of Haleakalā, dry and windswept, but it was a navigators’ island: at Kealaikahiki, its western tip, canoes are said to have lined up their departure for the long passage south, and a stone platform near Moaʻulaiki on its summit is remembered as a school of navigation. The channel beyond, also called Kealaikahiki, is where the star-compass route on the globe begins.\n\nFrom 1976 the Protect Kahoʻolawe ʻOhana occupied the island in protest at the bombing, a key moment in the Hawaiian Renaissance alongside Hōkūleʻa’s first voyage that same year.',
+      art: { wiki: 'Kahoʻolawe', search: 'Kanaloa', context: 'Hawaiian' },
     },
   },
 
